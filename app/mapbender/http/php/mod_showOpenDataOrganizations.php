@@ -115,22 +115,22 @@ $returnObject = array();
 
 while ($row = db_fetch_array($result)) {
         unset($orga);
-	$orga->serialId = $row['mb_group_id'];
-	$orga->id = $row['mb_group_ckan_uuid'];
-	$orga->department_address = $row['mb_group_address'];
-	$orga->department_city = $row['mb_group_city'];
-	$orga->department_postcode = $row['mb_group_postcode'];
-	$orga->department_email = $row['mb_group_email'];
-	$orga->title = $row['mb_group_title'];
-	$orga->description = $row['mb_group_description'];
-	$orga->image_url = $row['mb_group_logo_path'];
-	$orga->image_display_url = $row['mb_group_logo_path'];
-	$orga->is_organization = true;
-	$orga->display_name = $row['mb_group_title'];
-	$orga->state = "active";
-	$orga->type = "organization";
-	$orga->approval_status = "approved";
-	$orga->package_count = $row['number_of_opendata_ressources'];
+	mb_obj($orga)->serialId = $row['mb_group_id'];
+	mb_obj($orga)->id = $row['mb_group_ckan_uuid'];
+	mb_obj($orga)->department_address = $row['mb_group_address'];
+	mb_obj($orga)->department_city = $row['mb_group_city'];
+	mb_obj($orga)->department_postcode = $row['mb_group_postcode'];
+	mb_obj($orga)->department_email = $row['mb_group_email'];
+	mb_obj($orga)->title = $row['mb_group_title'];
+	mb_obj($orga)->description = $row['mb_group_description'];
+	mb_obj($orga)->image_url = $row['mb_group_logo_path'];
+	mb_obj($orga)->image_display_url = $row['mb_group_logo_path'];
+	mb_obj($orga)->is_organization = true;
+	mb_obj($orga)->display_name = $row['mb_group_title'];
+	mb_obj($orga)->state = "active";
+	mb_obj($orga)->type = "organization";
+	mb_obj($orga)->approval_status = "approved";
+	mb_obj($orga)->package_count = $row['number_of_opendata_ressources'];
 	$returnObject[] = $orga;
 }
 

@@ -174,7 +174,7 @@ function checkWmsPermission($wmsid,$userId){
 		$service["wms_getfeatureinfo"] = $row["wms_getfeatureinfo"];
 		$service["wms_getcapabilities_doc"] = $row["wms_getcapabilities_doc"];
 	}
-	if(!$row || count($mywms) == 0){
+	if(!$row || mb_count($mywms) == 0){
 		throwE(array("No wms data for this user available."));
 		die();	
 	}
@@ -231,8 +231,8 @@ function throwImage($e){
 	ImageFilledRectangle($image,0,0,$width,$height,$transparent);
 	imagecolortransparent($image, $transparent);
 	$text_color = ImageColorAllocate ($image, 233, 14, 91);
-	if (count($e) > 1){
-		for($i=0; $i<count($e); $i++){
+	if (mb_count($e) > 1){
+		for($i=0; $i<mb_count($e); $i++){
 			$imageString = $e[$i];
 			ImageString ($image, 3, 5, $i*20, $imageString, $text_color);
 		}

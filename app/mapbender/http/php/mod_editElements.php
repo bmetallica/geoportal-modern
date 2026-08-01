@@ -495,12 +495,12 @@ $admin = new administration();
 $ownguis = $admin->getGuisByOwner(Mapbender::session()->get("mb_user_id"),true);
 $permguis = $admin->getGuisByPermission(Mapbender::session()->get("mb_user_id"),true);
 echo "<form name='form1' action='" . $self ."' method='post'>\n";
-if(count($ownguis)>0){
+if(mb_count($ownguis)>0){
 	$v = array();
 	$t = array();
 	$c = 1;
 	$sql = "SELECT * from gui WHERE gui.gui_id IN(";
-	for($i=0; $i<count($ownguis); $i++){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".$c;
 		array_push($v,$ownguis[$i]);
@@ -521,7 +521,7 @@ if(count($ownguis)>0){
 	$t = array();
 	$c = 1;
 	$sql = "SELECT * from gui WHERE gui.gui_id IN(";
-	for($i=0; $i<count($permguis); $i++){
+	for($i=0; $i<mb_count($permguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".$c;
 		array_push($v,$permguis[$i]);
@@ -542,7 +542,7 @@ if(count($ownguis)>0){
 	if(!isset($guiList1)){
 		echo "<div class= 'guiList1_text'>GUI:</div>\n";
 		echo "<select class='guiList1' size='20' name='guiList1' onchange='setGui(this.value)'>\n";
-		for ($i=0; $i<count($gui_id_own);$i++){
+		for ($i=0; $i<mb_count($gui_id_own);$i++){
 			echo "<option value='".$gui_id_own[$i]."' ";
 			if($guiList1 && $guiList1 == $gui_id_own[$i]){
 				echo "selected";
@@ -551,7 +551,7 @@ if(count($ownguis)>0){
 		}
 		echo "</select>\n";
 
-		for ($i=0; $i<count($gui_id_own);$i++){
+		for ($i=0; $i<mb_count($gui_id_own);$i++){
 			echo "<input type='hidden'  name='guiDesc_" . $gui_name_own[$i] . "' value='" . $gui_description_own[$i] . "' >\n";
 		    echo "<input type='hidden'  name='guiId_" . $gui_name_own[$i] . "' value='" . $gui_id_own[$i] . "' >\n";
 		}
@@ -598,7 +598,7 @@ if(count($ownguis)>0){
 	if(isset($guiList1)){
 		echo "<select name='guiList2' class='guiList2' onchange='clearRadio();submit()'>\n";
 		echo "<option>GUI...</option>\n";
-		for ($i=0; $i<count($gui_id_perm);$i++){
+		for ($i=0; $i<mb_count($gui_id_perm);$i++){
 			echo "<option value='".$gui_id_perm[$i]."' ";
 			if($guiList2 && $guiList2 == $gui_id_perm[$i]){
 				echo "selected";

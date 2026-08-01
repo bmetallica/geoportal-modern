@@ -28,7 +28,7 @@ include(dirname(__FILE__)."/../include/dyn_php.php");
 
 
 echo "var tab_titles = [];\n";
-for ($i=0; $i < count($tab_ids); $i++) {
+for ($i=0; $i < mb_count($tab_ids); $i++) {
 	$sql = "SELECT gettext($1, e_title) AS e_title FROM gui_element WHERE fkey_gui_id = $2 AND e_id = $3";
 	$v = array(Mapbender::session()->get("mb_lang"), $gui_id, $tab_ids[$i]);
 	$t = array("s", "s", "s");

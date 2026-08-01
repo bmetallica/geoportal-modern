@@ -53,7 +53,7 @@ function getWfs ($wfsId = null) {
 function getLayer ($layerId = null) {
 	$user = new User(Mapbender::session()->get("mb_user_id"));
 	$wmsIdArray = $user->getOwnedWms();
-	if (!is_array($wmsIdArray) || count($wmsIdArray) === 0) {
+	if (!is_array($wmsIdArray) || mb_count($wmsIdArray) === 0) {
 		abort(_mb("No metadata sets available."));
 	}
 	$wmsId = wms::getWmsIdByLayerId($layerId);
@@ -66,7 +66,7 @@ function getLayer ($layerId = null) {
 function getFeaturetype ($featuretypeId = null) {
 	$user = new User(Mapbender::session()->get("mb_user_id"));
 	$wfsIdArray = $user->getOwnedWfs();
-	if (!is_array($wfsIdArray) || count($wfsIdArray) === 0) {
+	if (!is_array($wfsIdArray) || mb_count($wfsIdArray) === 0) {
 		abort(_mb("No metadata sets available."));
 	}
 	$wfsId = wfs::getWfsIdByFeaturetypeId($featuretypeId);
@@ -83,10 +83,10 @@ function extractPolygonArray($domXpath, $path) {
 		//read posList
 		$exteriorRingPoints = $domXpath->query($path.'/gml:Polygon/gml:exterior/gml:LinearRing/gml:posList');
 		$exteriorRingPoints = DOMNodeListObjectValuesToArray($exteriorRingPoints);
-		if (count($exteriorRingPoints) > 0) {
+		if (mb_count($exteriorRingPoints) > 0) {
 			//poslist is only space separated
 			$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-			for ($i = 0; $i <= count($exteriorRingPointsArray)/2-1; $i++) {
+			for ($i = 0; $i <= mb_count($exteriorRingPointsArray)/2-1; $i++) {
 				$polygonalExtentExterior[$i]['x'] = $exteriorRingPointsArray[2*$i];
 				$polygonalExtentExterior[$i]['y'] = $exteriorRingPointsArray[(2*$i)+1];
 			}
@@ -95,12 +95,12 @@ function extractPolygonArray($domXpath, $path) {
 		//try to read coordinates
 		$exteriorRingPoints = $domXpath->query($path.'/gml:Polygon/gml:exterior/gml:LinearRing/gml:coordinates');
 		$exteriorRingPoints = DOMNodeListObjectValuesToArray($exteriorRingPoints);
-		if (count($exteriorRingPoints) > 0) {
+		if (mb_count($exteriorRingPoints) > 0) {
 			//two coordinates of one point are comma separated
 			//problematic= ", " or " ," have to be deleted before
 			$exteriorRingPoints[0] = str_replace(', ',',',str_replace(' ,',',',$exteriorRingPoints[0]));
 			$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-			for ($i = 0; $i <= count($exteriorRingPointsArray)-1;$i++) {
+			for ($i = 0; $i <= mb_count($exteriorRingPointsArray)-1;$i++) {
 				$coords = explode(",",$exteriorRingPointsArray[$i]);
 				$polygonalExtentExterior[$i]['x'] = $coords[0];
 				$polygonalExtentExterior[$i]['y'] = $coords[1];
@@ -141,7 +141,7 @@ function gml2wkt($gml) {
 			$crsArray = DOMNodeListObjectValuesToArray($crs);
 			$crsId = end(explode(":",$crsArray[0]));
 			//count surfaceMembers
-			$numberOfSurfaces = count(DOMNodeListObjectValuesToArray($xpath->query('/gml:MultiSurface/gml:surfaceMember')));
+			$numberOfSurfaces = mb_count(DOMNodeListObjectValuesToArray($xpath->query('/gml:MultiSurface/gml:surfaceMember')));
 			for ($k = 0; $k < $numberOfSurfaces; $k++) {
 				$polygonalExtentExterior[] = extractPolygonArray($xpath, '/gml:MultiSurface/gml:surfaceMember['. (string)($k + 1) .']');
 			}
@@ -675,7 +675,7 @@ SQL;
 		 * @param reference &$left - The reference to the left value of the mptt leaf where closer of parents will start. This will be incremented.
 		 */
 		function built_mptt_elements_recursive($adjacense_index, $adjacense_array, $left, &$mptt_array){
-		    while ($adjacense_index < count($adjacense_array)) {
+		    while ($adjacense_index < mb_count($adjacense_array)) {
 		        $mptt_entry = array();
 		        //print "Index: " . $adjacense_index . " - Title: " . $adjacense_array[$adjacense_index]['title'] . "\n";
 		        //initialize default values
@@ -689,7 +689,7 @@ SQL;
 		            $left = $left + 1;
 		        } else {
 		            //check if leaf is not last leaf - if it is the last one - try to close tree
-		            if (($adjacense_index + 1) == count($adjacense_array)) {
+		            if (($adjacense_index + 1) == mb_count($adjacense_array)) {
 		                $mptt_array[$adjacense_index]['rgt']  = $mptt_array[$adjacense_index]['lft'] + 1;
 		                $left = $left + 1;
 		                //get index of parent leaf
@@ -727,7 +727,7 @@ SQL;
 		    $adjacense_index = 0;
 		    $mptt_array = array();
 		    built_mptt_elements_recursive($adjacense_index, $adjacense_array, $left, $mptt_array);
-		    $mptt_array[0]['rgt'] = count($mptt_array) * 2;
+		    $mptt_array[0]['rgt'] = mb_count($mptt_array) * 2;
 		    return $mptt_array;
 		}
 		/*
@@ -736,7 +736,7 @@ SQL;
 		
 		function createNode ($left, $right, $row) {
 			$inspireCatsArray = explode(",",str_replace("}","",str_replace("{","",$row["inspire_cats"])));
-			if (count($inspireCatsArray) >= 0) {
+			if (mb_count($inspireCatsArray) >= 0) {
 				$inspireCats = 1;
 			} else {
 				$inspireCats = 0;
@@ -779,10 +779,10 @@ SQL;
 						$addedNodeArray = addSubTree($rows, $j, ++$left);
 						$nodeArray[mb_count($nodeArray)-1]["right"] =
 							$nodeArray[mb_count($nodeArray)-1]["left"] +
-							2 * count($addedNodeArray) + 1;
+							2 * mb_count($addedNodeArray) + 1;
 						$left = $nodeArray[mb_count($nodeArray)-1]["right"] + 1;
 						$nodeArray = array_merge($nodeArray, $addedNodeArray);
-						$j += count($addedNodeArray) - 1;
+						$j += mb_count($addedNodeArray) - 1;
 						$addNewNode = true;
 					}// siblings
 					elseif ($parent === $nodeArray[mb_count($nodeArray)-1]["parent"]) {

@@ -22,7 +22,7 @@ function mb_validateInput($text){
 		0 => "/drop/i",
 		1 => "/--/"
 	);
-	for($i=0; $i<count($match);$i++){
+	for($i=0; $i<mb_count($match);$i++){
 		if( preg_match($match[$i], $text) == true){
 			return null;
 			exit;

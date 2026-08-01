@@ -29,7 +29,7 @@ $t = array();
 $sql = "SELECT metadata_id, uuid, datasetid, datasetid_codespace from mb_metadata WHERE ";
 $sql .= "metadata_id IN (SELECT fkey_metadata_id FROM ows_relation_metadata WHERE fkey_layer_id IN ";
 $sql .= "(";
-for($i=0; $i<count($layerIdsArray); $i++){
+for($i=0; $i<mb_count($layerIdsArray); $i++){
     if($i>0){ $sql .= ",";}
     $sql .= "$".strval($i+1);
     array_push($v, $layerIdsArray[$i]);

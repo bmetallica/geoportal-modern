@@ -223,7 +223,7 @@ class File extends BinaryStream {
       $tags = array_keys($this->directory);
     }
 
-    $num_tables = count($tags);
+    $num_tables = mb_count($tags);
     $n          = 16; // @todo
 
     Font::d("Tables : " . implode(", ", $tags));

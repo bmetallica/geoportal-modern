@@ -155,17 +155,17 @@ if ($command == "getWmsData") {
 		//get information for subscribers
 		$subscribers_ids = $admin->getSubscribersByWms($myWMS);
 		//if some person exists which is interested in changing of wms information ;-)
-		if (($owner_ids && count($owner_ids)>0) || ($subscribers_ids && count($subscribers_ids)>0)) {
+		if (($owner_ids && mb_count($owner_ids)>0) || ($subscribers_ids && mb_count($subscribers_ids)>0)) {
 			$notification_mail_addresses = array();
 			$j=0;
-			for ($i=0; $i<count($owner_ids); $i++) {
+			for ($i=0; $i<mb_count($owner_ids); $i++) {
 				$adr_tmp = $admin->getEmailByUserId($owner_ids[$i]);
 				if (!in_array($adr_tmp, $notification_mail_addresses) && $adr_tmp) {
 					$notification_mail_addresses[$j] = $adr_tmp;
 					$j++;
 				} 
 			}
-			for ($i=0; $i<count($subscribers_ids); $i++) {
+			for ($i=0; $i<mb_count($subscribers_ids); $i++) {
 				$adr_tmp = $admin->getEmailByUserId($subscribers_ids[$i]);
 				if (!in_array($adr_tmp, $notification_mail_addresses) && $adr_tmp) {
 					$notification_mail_addresses[$j] = $adr_tmp;
@@ -194,7 +194,7 @@ if ($command == "getWmsData") {
 			}
 			$error_msg = "";
 
-			for ($i=0; $i<count($notification_mail_addresses); $i++) {
+			for ($i=0; $i<mb_count($notification_mail_addresses); $i++) {
 				if (!$admin->sendEmail($replyto, $from, $notification_mail_addresses[$i], $notification_mail_addresses[$i], _mb("Update of an observed WMS"), utf8_decode($body), $error)) {
 					if ($error){
 						$error_msg .= $error . " ";

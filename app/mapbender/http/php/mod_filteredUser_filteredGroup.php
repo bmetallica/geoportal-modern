@@ -138,8 +138,8 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_group)>0){
-		for($i=0; $i<count($selected_group); $i++){
+	if(mb_count($selected_group)>0){
+		for($i=0; $i<mb_count($selected_group); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from mb_user_mb_group where fkey_mb_user_id = $1 and fkey_mb_group_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL) ";
 			$v = array($selected_user,$selected_group[$i]);
@@ -156,8 +156,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_group)>0){
-		for($i=0; $i<count($remove_group); $i++){
+	if(mb_count($remove_group)>0){
+		for($i=0; $i<mb_count($remove_group); $i++){
 			$sql_remove = "DELETE FROM mb_user_mb_group WHERE fkey_mb_group_id = $1 and fkey_mb_user_id = $2 AND fkey_mb_group_id = $3 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($remove_group[$i],$selected_user,$remove_group[$i]);
 			$t = array('i','i','i');
@@ -192,7 +192,7 @@ while($row = db_fetch_array($res_user)){
 }
 
 /*get owner group from selected_user***************************************************************/
-if (count($user_id) == 0 AND count($group_id) == 0){ die("There is no group or user available for this user");}
+if (mb_count($user_id) == 0 AND mb_count($group_id) == 0){ die("There is no group or user available for this user");}
 $sql_user_mb_group = "SELECT mb_group.mb_group_id, mb_group.mb_group_name, mb_user_mb_group.fkey_mb_user_id FROM mb_user_mb_group ";
 $sql_user_mb_group .= "INNER JOIN mb_group ON mb_user_mb_group.fkey_mb_group_id = mb_group.mb_group_id ";
 $sql_user_mb_group .= "WHERE mb_user_mb_group.fkey_mb_user_id = $1 AND (mb_user_mb_group.mb_user_mb_group_type = 1 or mb_user_mb_group.mb_user_mb_group_type IS NULL) ";

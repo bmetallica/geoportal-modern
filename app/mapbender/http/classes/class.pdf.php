@@ -1377,12 +1377,12 @@ function openFont($font){
             foreach($bits as $bit){
               $bits2 = explode(' ',trim($bit));
               if (strlen($bits2[0])){
-                if (count($bits2)>2){
+                if (mb_count($bits2)>2){
                   $dtmp[$bits2[0]]=array();
-                  for ($i=1;$i<count($bits2);$i++){
+                  for ($i=1;$i<mb_count($bits2);$i++){
                     $dtmp[$bits2[0]][]=$bits2[$i];
                   }
-                } else if (count($bits2)==2){
+                } else if (mb_count($bits2)==2){
                   $dtmp[$bits2[0]]=$bits2[1];
                 }
               }
@@ -1998,7 +1998,7 @@ function PRVTgetTextPosition($x,$y,$angle,$size,$wa,$text){
   $w = $this->getTextWidth($size,$text);
   // need to adjust for the number of spaces in this text
   $words = explode(' ',$text);
-  $nspaces=count($words)-1;
+  $nspaces=mb_count($words)-1;
   $w += $wa*$nspaces;
   $a = deg2rad((float)$angle);
   return array(cos($a)*$w+$x,-sin($a)*$w+$y);
@@ -2331,7 +2331,7 @@ function PRVTadjustWrapText($text,$actual,$width,&$x,&$adjust,$justification){
     case 'full':
       // count the number of words
       $words = explode(' ',$text);
-      $nspaces=count($words)-1;
+      $nspaces=mb_count($words)-1;
       if ($nspaces>0){
         $adjust = ($width-$actual)/$nspaces;
       } else {

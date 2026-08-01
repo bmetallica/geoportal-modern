@@ -13,7 +13,7 @@ function getAsArray($object, $asArray){
     } else {
         $tmpArr = $object;
     }
-    if(array_keys($tmpArr) !== range(0, count($tmpArr) - 1)) { //associative array
+    if(array_keys($tmpArr) !== range(0, mb_count($tmpArr) - 1)) { //associative array
         foreach ($tmpArr as $key => $value) {
             if(is_string($value)) {
                 $asArray[$key] = $value;

@@ -108,7 +108,7 @@ while($row_os = db_fetch_array($res_os)){
 
 if (!$from_cli) {
 #give out count of interfaces to use
-	echo "\nCount of registrated OpenSearch Interfaces: ".count($os_list)."\n";
+	echo "\nCount of registrated OpenSearch Interfaces: ".mb_count($os_list)."\n";
 	#***
 }
 
@@ -143,7 +143,7 @@ echo "\nFile to open: ".$resdir."/".$cli_id."_os.xml\n";
 }
 	if($os_catalogs_file_handle = fopen($resdir."/".$cli_id."_os.xml","w")){
 		fwrite($os_catalogs_file_handle,"<interfaces>\n");
-		for ($i_c = 0; $i_c < count($os_list); $i_c++) {
+		for ($i_c = 0; $i_c < mb_count($os_list); $i_c++) {
 			$content = $os_list[$i_c] ['name'];
 			fwrite($os_catalogs_file_handle,"<opensearchinterface>");
 			fwrite($os_catalogs_file_handle,$content);
@@ -164,7 +164,7 @@ echo "\nFile to open: ".$resdir."/".$cli_id."_os.xml\n";
 #***loop for things to do for each registrated search interface - only if the search should be done in all interfaces!
 #use only one catalogue if a further page is requested
 $start_cat=0;
-$end_cat=count($os_list);
+$end_cat=mb_count($os_list);
 $cat=$_REQUEST["cat"];
 if (isset($cat)){
 $start_cat=(int)$cat;

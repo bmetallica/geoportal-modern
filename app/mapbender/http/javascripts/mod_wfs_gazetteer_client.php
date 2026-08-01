@@ -1134,7 +1134,7 @@ function validate(){
 	parent.Mapbender.modules[frameName].events.onWfsConfSelect.trigger({
 		wfsConfId: global_selectedWfsConfId
 	});
-	if(geomArray.count()>0){
+	if(geomArray.mb_count()>0){
  		geomArray.empty();
  	}
 	//close old dialogs
@@ -1382,7 +1382,7 @@ function validate(){
 						}
 						currentAndCondition += "</ogc:PropertyName><gml:Polygon srsName=\""+srs+"\">";
 						currentAndCondition += "<gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>";
-						for(var k=0; k<spatialRequestGeom.count(); k++) {
+						for(var k=0; k<spatialRequestGeom.mb_count(); k++) {
 							if(k>0)	currentAndCondition += " ";
 							if(isLatLonSrs == 1) {
 								currentAndCondition += spatialRequestGeom.get(k).y+","+spatialRequestGeom.get(k).x;
@@ -1404,7 +1404,7 @@ function validate(){
 						}
 						currentAndCondition += "</ogc:PropertyName><gml:Polygon srsName=\""+srs+"\">";
 						currentAndCondition += "<gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>";
-						for(var k=0; k<spatialRequestGeom.count(); k++){
+						for(var k=0; k<spatialRequestGeom.mb_count(); k++){
 							if(k>0)	currentAndCondition += " ";
 							if(isLatLonSrs == 1) {
 								currentAndCondition += spatialRequestGeom.get(k).y+","+spatialRequestGeom.get(k).x;

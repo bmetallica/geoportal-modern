@@ -57,7 +57,7 @@
 		if (defined("UPLOAD_MAX_SIZE_KB") && UPLOAD_MAX_SIZE_KB < $maxSize) {
 			$maxSize = UPLOAD_MAX_SIZE_KB;
 		}
-		if (count($_FILES) === 0 || filesize($uploadedFile) > UPLOAD_MAX_SIZE_KB * 1024) {
+		if (mb_count($_FILES) === 0 || filesize($uploadedFile) > UPLOAD_MAX_SIZE_KB * 1024) {
 			$cancel = true;
 			$message = _mb("File size limit (%s KB) exceeded.", UPLOAD_MAX_SIZE_KB);
 //			$message = _mb("Datei zu groß (maximal %s KB).", UPLOAD_MAX_SIZE_KB);

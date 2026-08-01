@@ -58,7 +58,7 @@ class VersionSelector {
 	public static function GetParams($StaticCall){
 		
             $exploded = explode("::", $StaticCall);
-            if (count($exploded) > 1) {
+            if (mb_count($exploded) > 1) {
             $classname = $exploded[0];
             $classname = VersionSelector::GetVersioned($classname)[0];
             $method = $exploded[1];
@@ -92,7 +92,7 @@ class VersionSelector {
 	public function GetParamsForStatic($StaticCall){
 
             $exploded = explode("::", $StaticCall);
-            if (count($exploded) > 1) {
+            if (mb_count($exploded) > 1) {
                 $classname = $exploded[0];
                 $classname = VersionSelector::GetVersioned($classname)[0];
                 $method = $exploded[1];

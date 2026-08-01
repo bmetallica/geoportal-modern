@@ -86,7 +86,7 @@ class WmcToXml {
 		$overviewLayerArray = array();
 		if ($this->wmc->overviewMap !== null) {
 			$currentOverviewWmsArray = $this->wmc->overviewMap->getWmsArray();
-			for ($k = 0; $k < count($currentOverviewWmsArray); $k++) {
+			for ($k = 0; $k < mb_count($currentOverviewWmsArray); $k++) {
 				$currentOverviewWms = $currentOverviewWmsArray[$k];
 				for ($l = 0; $l < mb_count($currentOverviewWms->objLayer); $l++) {
 					$currentOverviewLayer = $currentOverviewWms->objLayer[$l];
@@ -98,14 +98,14 @@ class WmcToXml {
 		$currentWmsArray = $this->wmc->mainMap->getWmsArray();
 		//$e = new mb_exception("classes/class_wmcToXml.php: wmsArray of mainMap: " . json_encode($currentWmsArray));
 		$currentMap = $this->wmc->mainMap;
-		for ($i = 0; $i < count($currentWmsArray); $i++) {
+		for ($i = 0; $i < mb_count($currentWmsArray); $i++) {
 			$currentWms = $currentWmsArray[$i];
 			for ($j = 0; $j < mb_count($currentWms->objLayer); $j++) {
 				$currentLayer = $currentWms->objLayer[$j];
 
 				$layerNode = null;
 				$found = false;
-				for ($k = 0; $k < count($overviewLayerArray); $k++) {
+				for ($k = 0; $k < mb_count($overviewLayerArray); $k++) {
 					$currentOverviewLayer = $overviewLayerArray[$k];
 					if ($currentLayer->layer_uid == $currentOverviewLayer->layer_uid) {
 						$layerNode = $this->createLayerNode($currentMap, $currentWms, $currentLayer, $currentOverviewLayer);

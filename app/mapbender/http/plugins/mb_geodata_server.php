@@ -28,7 +28,7 @@ function getGeodata ($geodataId = null) {
 function getLayer ($layerId = null) {
 	$user = new User(Mapbender::session()->get("mb_user_id"));
 	$wmsIdArray = $user->getOwnedWms();
-	if (!is_array($wmsIdArray) || count($wmsIdArray) === 0) {
+	if (!is_array($wmsIdArray) || mb_count($wmsIdArray) === 0) {
 		abort(_mb("No metadata sets available."));
 	}
 	$wmsId = wms::getWmsIdByLayerId($layerId);
@@ -324,7 +324,7 @@ SQL;
 
 		function createNode ($left, $right, $row) {
 			$inspireCatsArray = explode(",",str_replace("}","",str_replace("{","",$row["inspire_cats"])));
-			if (count($inspireCatsArray) >= 0) {
+			if (mb_count($inspireCatsArray) >= 0) {
 				$inspireCats = 1;
 			} else {
 				$inspireCats = 0;
@@ -349,7 +349,7 @@ SQL;
 		function addSubTree ($rows, $i, $left) {
 			$nodeArray = array();
 			$addNewNode = true;
-			for ($j = $i; $j < count($rows); $j++) {
+			for ($j = $i; $j < mb_count($rows); $j++) {
 				$row = $rows[$j];
 				$pos = intval($row["layer_pos"]);
 				$parent = $row["layer_parent"] !== "" ? intval($row["layer_parent"]) : null;
@@ -366,12 +366,12 @@ SQL;
 						
 						$nodeArray[mb_count($nodeArray)-1]["right"] = 
 							$nodeArray[mb_count($nodeArray)-1]["left"] + 
-							2 * count($addedNodeArray) + 1;
+							2 * mb_count($addedNodeArray) + 1;
 						
 						$left = $nodeArray[mb_count($nodeArray)-1]["right"] + 1;
 
 						$nodeArray = array_merge($nodeArray, $addedNodeArray);
-						$j += count($addedNodeArray) - 1;
+						$j += mb_count($addedNodeArray) - 1;
 						$addNewNode = true;
 						
 					}

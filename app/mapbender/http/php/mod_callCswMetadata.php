@@ -68,7 +68,7 @@ $MD_ScopeCode[] = "spatialData";
 //control if some request variables are not set and set them explicit to NULL
 $checkForNullRequests = array("registratingDepartments","isoCategories","inspireThemes","customCategories","regTimeBegin","regTimeEnd","timeBegin","timeEnd","searchBbox","searchTypeBbox","searchResources","orderBy","hostName","resourceIds","restrictToOpenData");
 
-for($i=0; $i < count($checkForNullRequests); $i++){
+for($i=0; $i < mb_count($checkForNullRequests); $i++){
 	if (!$_REQUEST[$checkForNullRequests[$i]] or $_REQUEST[$checkForNullRequests[$i]] == 'false' or $_REQUEST[$checkForNullRequests[$i]] == 'undefined') {
 		$_REQUEST[$checkForNullRequests[$i]] = "";
 		$searchURL = delTotalFromQuery($checkForNullRequests[$i],$searchURL);
@@ -245,11 +245,11 @@ if (isset($_REQUEST["searchBbox"]) & $_REQUEST["searchBbox"] != "") {
 	//$pattern = '/^[-\d,]*$/';
 	$pattern = '/^[-+]?([0-9]*\.[0-9]+|[0-9]+)*$/';
 	$testMatchArray = explode(',',$testMatch);
- 	if (count($testMatchArray) != 4) {
+ 	if (mb_count($testMatchArray) != 4) {
 		echo 'Parameter <b>searchBbox</b> has a wrong amount of entries.<br/>';
 		die();
 	}
-	for($i=0; $i<count($testMatchArray);$i++){
+	for($i=0; $i<mb_count($testMatchArray);$i++){
 		if (!preg_match($pattern,$testMatchArray[$i])){
 			echo 'Parameter <b>searchBbox</b> is not a valid coordinate value.<br/>';
 			die();
@@ -362,14 +362,14 @@ if (isset($_REQUEST["searchResources"]) & $_REQUEST["searchResources"] != "") {
 	//validate to wms,wfs,wmc,georss
 	$testMatch = $_REQUEST["searchResources"];
 	#$pattern = '/^(19|20)[0-9]{2}[-](0[1-9]|1[012])[-](0[1-9]|[12][0-9]|3[01])$/';
-	$countSR = count(explode(',',$testMatch));
+	$countSR = mb_count(explode(',',$testMatch));
  	if (!($countSR >= 1 && $countSR <= 6)){
 		//echo 'searchResources: <b>'.$testMatch.'</b> count of requested resources out of sync.<br/>';
 		echo 'Parameter <b>searchResources</b> count of requested resource types is more than 5.<br/>';
 		die();
  	} else {
 		$testArray = explode(',',$testMatch);
-		for($i=0; $i<count($testArray);$i++){
+		for($i=0; $i<mb_count($testArray);$i++){
 			if (!in_array($testArray[$i], $MD_ScopeCode)) {
 			//echo 'searchResources: <b>'.$testMatch.'</b>at least one of them does not exists!<br/>';
 			echo 'Parameter <b>searchResources</b> at least one of them does not exists!<br>';
@@ -392,7 +392,7 @@ if (isset($_REQUEST["searchPages"]) & $_REQUEST["searchPages"] != "") {
 		echo 'Parameter <b>searchPages</b> is not valid (integer or integer csv).<br/>';
 		die();
  	}
-	if (count(explode(',',$testMatch)) != count(explode(',',$searchResources))) {
+	if (mb_count(explode(',',$testMatch)) != mb_count(explode(',',$searchResources))) {
 		//echo 'searchPages: <b>'.$testMatch.'</b> has a wrong amount of entries.<br/>';
 		echo 'Parameter <b>searchPages</b> has a wrong amount of entries.<br/>';
 		die();
@@ -457,8 +457,8 @@ if ($resultTarget == 'file' or $resultTarget == 'webclient') {
 	}
 
 }
-if (!isset($searchPages) OR ($searchPages == "") or count(explode(",",$searchPages)) !== count(explode(",",$searchResources))) {
-	for($i=0;$i<count(explode(",",$searchResources));$i++) {
+if (!isset($searchPages) OR ($searchPages == "") or mb_count(explode(",",$searchPages)) !== mb_count(explode(",",$searchResources))) {
+	for($i=0;$i<mb_count(explode(",",$searchResources));$i++) {
 		$searchPages[$i] = 1;
 	}
 	$searchPages = implode(",",$searchPages);
@@ -524,7 +524,7 @@ function getServiceUrl($mdServiceType, $mdServiceTypeVersion, $accessUrls) {
 				}
 			}
 		} else {
-			if ($accessUrls == "" || count($accessUrls) == 0) {
+			if ($accessUrls == "" || mb_count($accessUrls) == 0) {
 				return null;
 			} else {
 				return $accessUrls[0];
@@ -549,7 +549,7 @@ switch ($combineTextOption) {
     case "single":
         $fullTextFilter .= '<ogc:PropertyIsLike wildCard="*" singleChar="_" escapeChar="/">';
 	$fullTextFilter .= '<ogc:PropertyName>AnyText</ogc:PropertyName>';
-	if (count($searchTextArray) > 1) {
+	if (mb_count($searchTextArray) > 1) {
 	    $fullTextFilter .= '<ogc:Literal>*'.implode('*', $searchTextArray).'*</ogc:Literal>';
 	} else {
 	    $fullTextFilter .= '<ogc:Literal>*'.$searchTextArray[0].'*</ogc:Literal>';
@@ -558,7 +558,7 @@ switch ($combineTextOption) {
 	$fullTextFilter .= '</ogc:PropertyIsLike>';
 	break;
     case "multiple":
-	if (count($searchTextArray) > 1) {
+	if (mb_count($searchTextArray) > 1) {
 	    $fullTextFilter = "<ogc:And>";
 	} else {
 	    $fullTextFilter = "";
@@ -579,7 +579,7 @@ switch ($combineTextOption) {
 	    }
 	    $fullTextFilter .= '</ogc:PropertyIsLike>';
 	}
-	if (count($searchTextArray) > 1) {
+	if (mb_count($searchTextArray) > 1) {
 	    $fullTextFilter .= "</ogc:And>";
 	}
 	break;
@@ -807,7 +807,7 @@ switch($languageCode){
 
 //generate search filter file - if more categories are defined give
 //echo "<br> number of filter elements: ".count($classificationElements)."<br>";
-for($i=0; $i < count($classificationElements); $i++){
+for($i=0; $i < mb_count($classificationElements); $i++){
 	//echo "<br> filter for element: ".$classificationElements[$i]['name']."<br>";
 	//echo "<br> variable for element: ". (string)${$classificationElements[$i]['name']}."<br>";
 	if (isset(${$classificationElements[$i]['name']}) & ${$classificationElements[$i]['name']} !='' & ${$classificationElements[$i]['name']} != NULL) {
@@ -841,7 +841,7 @@ for($i=0; $i < count($classificationElements); $i++){
 			$queryArray = explode(',', ${$classificationElements[$i]['name']});
 
 			//loop for the subcategories
-			for($j=0; $j < count($queryArray); $j++){
+			for($j=0; $j < mb_count($queryArray); $j++){
 				//$e = new mb_exception('mod_callMetadata.php: queryArrayi: '.$queryArray[$j]);
 
 				if ($classificationElements[$i]['name'] != 'searchResources') {
@@ -851,7 +851,7 @@ for($i=0; $i < count($classificationElements); $i++){
 				}
 
 				//generate links to disable filters on a simple way
-				if (($classificationElements[$i]['name'] === 'searchText' || $classificationElements[$i]['name'] === 'searchResources') & count(explode(',',${$classificationElements[$i]['name']})) === 1) {
+				if (($classificationElements[$i]['name'] === 'searchText' || $classificationElements[$i]['name'] === 'searchResources') & mb_count(explode(',',${$classificationElements[$i]['name']})) === 1) {
 					//$queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j]->delLink = NULL;
 					$newSearchLink = delFromQuery($classificationElements[$i]['name'], $searchURL,$queryArray[$j],$queryArray,${$classificationElements[$i]['name']});
 					$newSearchLink = delTotalFromQuery('searchId',$newSearchLink);
@@ -904,7 +904,7 @@ foreach ($searchResourcesArray as $searchResource) {
 
 		$parsingMetadataStartTime = microtime_float();
 
-		for ($k = 1; $k <= count($metadataRecord) ; $k++) {
+		for ($k = 1; $k <= mb_count($metadataRecord) ; $k++) {
 			$fileIdentifier = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:fileIdentifier/gco:CharacterString');
 			$fileIdentifier = (string)$fileIdentifier[0];
 			//$e = new mb_exception("id: ".$k." - fileIdentifier: ".$fileIdentifier);
@@ -939,7 +939,7 @@ foreach ($searchResourcesArray as $searchResource) {
 					$parsedUrl = parse_url($code[0]);
 					if (($parsedUrl['scheme'] == 'http' || $parsedUrl['scheme'] == 'https') && strpos($parsedUrl['path'],'/') !== false) {
 						$explodedUrl = explode('/', $code[0]);
-						$datasetId = $explodedUrl[count($explodedUrl) - 1];
+						$datasetId = $explodedUrl[mb_count($explodedUrl) - 1];
 						$datasetIdCodeSpace = rtrim($code[0], $datasetId);	
 					} else {
 						if (($parsedUrl['scheme'] == 'http' || $parsedUrl['scheme'] == 'https') && strpos($code[0],'#') !== false) {
@@ -1072,7 +1072,7 @@ foreach ($searchResourcesArray as $searchResource) {
 		//echo "Search time: ".$usedSearchCswTime."<br>";
 		//echo "Parsing time: ".$usedParsingMetadataTime."<br>";
 	}
-	if (count($metadataRecord) == 0) {
+	if (mb_count($metadataRecord) == 0) {
 		mb_obj($resultObject->{$searchResource}->md)->nresults = 0;
 		mb_obj($resultObject->{$searchResource}->md)->p = $searchPages[$i];
 		mb_obj($resultObject->{$searchResource}->md)->rpp = $maxResults;
@@ -1096,7 +1096,7 @@ function delFromQuery($paramName,$queryString,$string,$queryArray,$queryList) {
 	global $dummySearchResources;
 	global $dummySearchPages;
 	//check if if count searchArray = 1
-	if (count($queryArray) == 1){
+	if (mb_count($queryArray) == 1){
 		//remove request parameter from url by regexpr or replace
 		$str2search = $paramName."=".$queryList;
 		if ($paramName == "searchText") {
@@ -1115,7 +1115,7 @@ function delFromQuery($paramName,$queryString,$string,$queryArray,$queryList) {
 	} else {
 	//there are more than one filter - reduce the filter
 		$objectList = "";
-		for($i=0; $i < count($queryArray); $i++){
+		for($i=0; $i < mb_count($queryArray); $i++){
 			if ($queryArray[$i] != $string){
 				$objectList .= $queryArray[$i].",";
 			}

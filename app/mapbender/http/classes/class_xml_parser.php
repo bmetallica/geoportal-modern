@@ -138,7 +138,7 @@ class MbXmlParser {
                 default :
                     if(is_object($val)) {
                         $tmp = self::parseRecursive($val, $key, $context, $path, $recursive);
-                    } else if(is_array($val) && count($val) >= 2) {
+                    } else if(is_array($val) && mb_count($val) >= 2) {
                         $tmp = self::getValue($path.$val[0], $context);
                         
                         switch($val[1]) {
@@ -237,7 +237,7 @@ class MbXmlParser {
     }
     
     private static function getCleanArray($array) {
-        if(count($array) === 1) {
+        if(mb_count($array) === 1) {
             return $array[0];
         }
         

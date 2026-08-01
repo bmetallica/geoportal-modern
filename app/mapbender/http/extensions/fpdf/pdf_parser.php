@@ -236,7 +236,7 @@ class pdf_parser {
         // get Line-Ending
         preg_match_all("/(\r\n|\n|\r)/", substr($data, 0, 100), $m); // check the first 100 bytes for linebreaks
 
-        $differentLineEndings = count(array_unique($m[0]));
+        $differentLineEndings = mb_count(array_unique($m[0]));
         if ($differentLineEndings > 1) {
             $lines = preg_split("/(\r\n|\n|\r)/", $data, -1, PREG_SPLIT_NO_EMPTY);
         } else {
@@ -246,7 +246,7 @@ class pdf_parser {
         $data = $differentLineEndings = $m = null;
         unset($data, $differentLineEndings, $m);
         
-        $linesCount = count($lines);
+        $linesCount = mb_count($lines);
         
         $start = 1;
         
@@ -254,7 +254,7 @@ class pdf_parser {
             $line = trim($lines[$i]);
             if ($line) {
                 $pieces = explode(" ", $line);
-                $c = count($pieces);
+                $c = mb_count($pieces);
                 switch($c) {
                     case 2:
                         $start = (int)$pieces[0];

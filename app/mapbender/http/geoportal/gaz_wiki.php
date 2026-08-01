@@ -51,7 +51,7 @@ $wikiXmlObject = new SimpleXMLElement($wikiXmlString);
 $e = new mb_notice("gaz_wiki: xml after parsing with php simplexml: ".$wikiXmlObject->asXML());
 //get the list of results 
 $lists = $wikiXmlObject->xpath('/api/query/search/p/@title');
-$e = new mb_notice("gaz_wiki: number of results: ".count($lists));
+$e = new mb_notice("gaz_wiki: number of results: ".mb_count($lists));
 //debug
 //while(list( , $node) = each($lists)) {
 //	$e = new mb_exception('/api/query/search/p/@title: '.$node);
@@ -62,7 +62,7 @@ $xml->encoding = CHARSET;
 $resultnode = $xml->createElement("result");
 $xml->appendChild($resultnode);
 
-if(count($lists)==0) {//no results returned
+if(mb_count($lists)==0) {//no results returned
 	$ready = $xml->createElement('ready');
 	$resultnode->appendChild($ready);
 	$tready = $xml->createTextNode("true");

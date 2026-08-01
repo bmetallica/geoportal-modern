@@ -1092,7 +1092,7 @@ class PDFLib implements Canvas
         $x = array_pop($points);
         $this->_pdf->moveto($x, $y);
 
-        while (count($points) > 1) {
+        while (mb_count($points) > 1) {
             $y = $this->y(array_pop($points));
             $x = array_pop($points);
             $this->_pdf->lineto($x, $y);

@@ -107,14 +107,14 @@ if ($_POST["mail"]) {
 		$toAddr = array();
 		$toName = array();	
 		$namesAndAddresses = explode(":::" , $_POST["owners"]);
-		for ($i=0; $i<count($namesAndAddresses)-1; $i++) {
+		for ($i=0; $i<mb_count($namesAndAddresses)-1; $i++) {
 			$nameAndAddress = explode(";;;", $namesAndAddresses[$i]);
 			$toAddr[$i] = $nameAndAddress[0]; 	
 			$toName[$i] = $nameAndAddress[1]; 	
 		}
 
 		$error = '';
-		for ($i=0; $i<count($toAddr); $i++) {
+		for ($i=0; $i<mb_count($toAddr); $i++) {
 			if (!$admin->sendEmail($_POST["replyto"], $_POST["from"], $toAddr[$i], $toName[$i], "[Mapbender] A user has suggested a WMS for deletion", $_POST["comment"], $error)) {
 				if ($error) {
 					$error_msg .= $error . " ";
@@ -271,11 +271,11 @@ else {
 	// display WMS List
 	$wms_id_own = $admin->getWmsByOwner(Mapbender::session()->get("mb_user_id"),true);
 	
-	if (count($wms_id_own)>0){
+	if (mb_count($wms_id_own)>0){
 		$v = array();
 		$t = array();
 		$sql = "Select * from wms WHERE wms_id IN (";
-		for($i=0; $i<count($wms_id_own); $i++){
+		for($i=0; $i<mb_count($wms_id_own); $i++){
 		 if($i>0){ $sql .= ",";}
 		 $sql .= "$".($i+1);
 		 array_push($v,$wms_id_own[$i]);
@@ -364,8 +364,8 @@ else {
 			}
 			echo "<br><br><b>Owner:</b><br><br>";
 			$owner = $admin->getOwnerByWms($wmsList);
-			if ($owner && count($owner)>0) {
-				for($i=0; $i<count($owner); $i++){
+			if ($owner && mb_count($owner)>0) {
+				for($i=0; $i<mb_count($owner); $i++){
 					echo "- ".$admin->getUserNameByUserId($owner[$i])."<br>";	
 				}
 			}
@@ -379,10 +379,10 @@ else {
 			
 			//now, any owner can delete, any non-owner can suggest deletions
 			//if a wms has no owner, anyone can delete
-	    		if($owner && in_array(Mapbender::session()->get("mb_user_id"), $owner) && count($owner) == 1) {
+	    		if($owner && in_array(Mapbender::session()->get("mb_user_id"), $owner) && mb_count($owner) == 1) {
 	    			echo "<input class='button_del' type='button' value='delete' onclick='validate()'>";
 	    		}
-	    		elseif ($owner && in_array(Mapbender::session()->get("mb_user_id"), $owner) && count($owner) > 1) {
+	    		elseif ($owner && in_array(Mapbender::session()->get("mb_user_id"), $owner) && mb_count($owner) > 1) {
 	    			
 	    			// delete suggestion button only appears when mailing is enabled in mapbender.conf
 	    			if ($use_php_mailing) {
@@ -392,7 +392,7 @@ else {
 	    				$owner_mail_addresses = array();
 	    				$email_str = '';
 	    				$j=0;
-	    				for ($i=0; $i<count($owner_ids); $i++) {
+	    				for ($i=0; $i<mb_count($owner_ids); $i++) {
 	    					$adr_tmp = $admin->getEmailByUserId($owner_ids[$i]);
 	    					if (!in_array($adr_tmp, $owner_mail_addresses) && $adr_tmp) {
 	    						$owner_mail_addresses[$j] = $adr_tmp;

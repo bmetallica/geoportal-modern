@@ -270,7 +270,7 @@ class OutputFormatter {
 			return $sString;
 		}
 		$sString = explode(';', $sString);
-		if(count($sString) < 2) {
+		if(mb_count($sString) < 2) {
 			return $sString[0];
 		}
 		$sLast = array_pop($sString);

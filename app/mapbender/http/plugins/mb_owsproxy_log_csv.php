@@ -175,7 +175,7 @@ if($_REQUEST['action'] == "getForm"){
     </fieldset>';
             
     $jsonOutput = array("form"=>$form,"error"=>"","message"=>"");
-    if(count($users) == 0 || count($services) == 0){
+    if(mb_count($users) == 0 || mb_count($services) == 0){
         $jsonOutput["message"] = "In der OwsProxy-Tabelle ist kein Datensatz vorhanden. Keine Abfrage ist möglich.";
     }
     header("ContentType: application/json");

@@ -157,7 +157,7 @@ class XmlBuilder
     {
         $qualified = substr($xpathChunk, 1);
         $help      = explode(self::DP, $qualified);
-        if (count($help) === 2) { // with prefix
+        if (mb_count($help) === 2) { // with prefix
             $node->setAttributeNS($this->namespaces[$help[0]], $qualified, $this->getString($value));
         } else {
             $node->setAttribute($qualified, $this->getString($value));

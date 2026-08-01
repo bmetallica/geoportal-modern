@@ -124,7 +124,7 @@ if ($command == "getWfsConf") {
 		$availableWfsConfIds = $user->getWfsConfByPermission();
 		
 		$wfsConfIdArray = array_intersect($wfsConfIdArray, $availableWfsConfIds);
-		if (count($wfsConfIdArray) === 0) {
+		if (mb_count($wfsConfIdArray) === 0) {
 			echo "no wfs conf available.";
 			die();
 		}

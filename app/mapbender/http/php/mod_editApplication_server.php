@@ -29,7 +29,7 @@ switch($queryObj->command){
 	// gets available WMCs
 	case 'update':
 		$elementArray = $queryObj->parameters->data;		
-		for ($i = 0; $i < count($elementArray); $i++) {
+		for ($i = 0; $i < mb_count($elementArray); $i++) {
 			$currentElement = $elementArray[$i];
 			$id = $currentElement->id;
 			$top = $currentElement->top;

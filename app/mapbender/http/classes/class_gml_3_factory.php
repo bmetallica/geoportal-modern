@@ -89,7 +89,7 @@ class Gml_3_Factory extends GmlFactory {
 
 			$dim = self::getDimensionFromNode($currentSibling);
 			$coordArray = explode(' ', trim($currentSibling->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlLine->addPoint($x, $y);
@@ -114,7 +114,7 @@ class Gml_3_Factory extends GmlFactory {
 			
 			$dim = self::getDimensionFromNode($coordsDom);
 			$coordArray = explode(' ', trim($coordsDom->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlPolygon->addPoint($x, $y);
@@ -132,7 +132,7 @@ class Gml_3_Factory extends GmlFactory {
 						
 					$dim = self::getDimensionFromNode($coordsDom);
 					$coordArray = explode(' ', trim($coordsDom->nodeValue));
-					for ($i = 0; $i < count($coordArray); $i += $dim) {
+					for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 						$x = $coordArray[$i];
 						$y = $coordArray[$i+1];
 						$gmlPolygon->addPointToRing($ringCount, $x, $y);
@@ -152,7 +152,7 @@ class Gml_3_Factory extends GmlFactory {
 		$simpleXMLNode->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 		
 		$allCoords = $simpleXMLNode->xpath("gml:lineStringMember/gml:LineString/gml:posList");
-		if (count($allCoords) === 0) {
+		if (mb_count($allCoords) === 0) {
 			$allCoords = $simpleXMLNode->xpath("gml:lineStringMembers/gml:LineString/gml:posList");
 		}
 			
@@ -165,7 +165,7 @@ class Gml_3_Factory extends GmlFactory {
 				
 			$dim = self::getDimensionFromNode($coordsDom);
 			$coordArray = explode(' ', trim($coordsDom->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlMultiLine->addPoint($x, $y, $cnt);
@@ -183,7 +183,7 @@ class Gml_3_Factory extends GmlFactory {
 		$simpleXMLNode->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 		
 		$allCoords = $simpleXMLNode->xpath("gml:pointMember/gml:Point/gml:pos");
-		if (count($allCoords) === 0) {
+		if (mb_count($allCoords) === 0) {
 			$allCoords = $simpleXMLNode->xpath("gml:pointMembers/gml:Point/gml:pos");
 		}
 			
@@ -193,7 +193,7 @@ class Gml_3_Factory extends GmlFactory {
 				
 			$dim = self::getDimensionFromNode($coordsDom);
 			$coordArray = explode(' ', trim($coordsDom->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlMultiPoint->addPoint($x, $y);
@@ -211,7 +211,7 @@ class Gml_3_Factory extends GmlFactory {
 		$simpleXMLNode->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 		
 		$allCoords = $simpleXMLNode->xpath("gml:curveMembers/gml:LineString/gml:posList");
-		if (count($allCoords) === 0) {
+		if (mb_count($allCoords) === 0) {
 			$allCoords = $simpleXMLNode->xpath("gml:curveMember/gml:LineString/gml:posList");
 		}
 			
@@ -224,7 +224,7 @@ class Gml_3_Factory extends GmlFactory {
 
 			$dim = self::getDimensionFromNode($coordsDom);
 			$coordArray = explode(' ', trim($coordsDom->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlMultiLine->addPoint($x, $y, $cnt);
@@ -242,7 +242,7 @@ class Gml_3_Factory extends GmlFactory {
 		$simpleXMLNode->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 
 		$allPolygons = $simpleXMLNode->xpath("gml:surfaceMember/gml:Polygon");
-		if (count($allPolygons) === 0) {
+		if (mb_count($allPolygons) === 0) {
 			$allPolygons = $simpleXMLNode->xpath("gml:surfaceMembers/gml:Polygon");
 		}
 		
@@ -257,7 +257,7 @@ class Gml_3_Factory extends GmlFactory {
 
 				$dim = self::getDimensionFromNode($coordsDom);
 				$coordArray = explode(' ', trim($coordsDom->nodeValue));
-				for ($i = 0; $i < count($coordArray); $i += $dim) {
+				for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 					$x = $coordArray[$i];
 					$y = $coordArray[$i+1];
 					$gmlMultiPolygon->addPoint($x, $y, $cnt);
@@ -277,7 +277,7 @@ class Gml_3_Factory extends GmlFactory {
 								
 							$dim = self::getDimensionFromNode($coordsDom);
 							$coordArray = explode(' ', trim($coordsDom->nodeValue));
-							for ($i = 0; $i < count($coordArray); $i += $dim) {
+							for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 								$x = $coordArray[$i];
 								$y = $coordArray[$i+1];
 								$gmlMultiPolygon->addPointToRing($cnt, $ringCount, $x, $y);

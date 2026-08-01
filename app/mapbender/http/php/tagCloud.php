@@ -194,7 +194,7 @@ while($row = db_fetch_array($res)){
 }
 //normalize the tag cloud with some max value for pixelsize or set them to linear scale!
 
-for($i=0; $i<count($tags); $i++){
+for($i=0; $i<mb_count($tags); $i++){
 	switch ($scale) {
 		case "linear":
 			$tags[$i]['weight'] = $maxFontSize-($i*$inc);
@@ -245,7 +245,7 @@ if ($outputFormat == 'json'){
 		'tags' => array()
 	);
 	//shuffle($tags); - only for html view - not for json!
-	for($i=0; $i<count($tags);$i++){
+	for($i=0; $i<mb_count($tags);$i++){
     		mb_obj($tagCloudJSON->tagCloud->tags[$i])->title = $tags[$i]['tagname'];
 		mb_obj($tagCloudJSON->tagCloud->tags[$i])->url = $tags[$i]['url'];
 		mb_obj($tagCloudJSON->tagCloud->tags[$i])->weight = $tags[$i]['weight'];

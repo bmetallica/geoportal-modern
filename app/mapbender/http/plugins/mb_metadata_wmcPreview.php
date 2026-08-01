@@ -28,7 +28,7 @@ switch ($ajaxResponse->getMethod()) {
 		//loop
 		$mapUrlsNew = array();
 		$problemUrls = array();
-		for($i=0; $i<count($mapUrls); $i++){
+		for($i=0; $i<mb_count($mapUrls); $i++){
 			if ($mapUrls[$i] != 'false') {
 				$mapUrlsNew[] = $mapUrls[$i];
 			} else {

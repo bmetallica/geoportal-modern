@@ -86,8 +86,8 @@ $own_layer_id_array = $admin->getLayerByWms($selected_wms);
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_topic) > 0){
-		for($i=0; $i<count($selected_topic); $i++){
+	if(mb_count($selected_topic) > 0){
+		for($i=0; $i<mb_count($selected_topic); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * FROM layer_md_topic_category WHERE fkey_layer_id = $1 and fkey_md_topic_category_id = $2";
 			$v = array($selected_layer,$selected_topic[$i]);
@@ -104,8 +104,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_topic)>0){
-		for($i=0; $i<count($remove_topic); $i++){
+	if(mb_count($remove_topic)>0){
+		for($i=0; $i<mb_count($remove_topic); $i++){
 			$sql_remove = "DELETE FROM layer_md_topic_category WHERE fkey_md_topic_category_id = $1 and fkey_layer_id = $2";
 			$v = array($remove_topic[$i],$selected_layer);
 			$t = array('i','s');
@@ -116,7 +116,7 @@ if($remove){
 
 
 if (!isset($selected_layer)) {
-	if (count($own_layer_id_array) > 0) {
+	if (mb_count($own_layer_id_array) > 0) {
 		$selected_layer = $own_layer_id_array[0];
 	}
 }
@@ -168,7 +168,7 @@ echo "<form name='form1' action='" . $self ."' method='post'>";
 /*insert wms in selectbox*************************************************************************/
 echo "<div class='text1'>WMS: </div>";
 echo "<select style='background:#ffffff' class='select1' name='selected_wms' onChange='submit()' size='10'>";
-for($i=0; $i<count($own_wms_id_array); $i++){
+for($i=0; $i<mb_count($own_wms_id_array); $i++){
 	echo "<option value='" . $own_wms_id_array[$i] . "' ";
 	if($selected_wms && $selected_wms == $own_wms_id_array[$i]){
 		echo "selected";
@@ -180,7 +180,7 @@ echo "</select>";
 /*insert wms in selectbox*************************************************************************/
 echo "<div class='text2'>Layer: </div>";
 echo "<select style='background:#ffffff' class='select2' name='selected_layer' onChange='submit()' size='10'>";
-for($i=0; $i<count($own_layer_id_array); $i++){
+for($i=0; $i<mb_count($own_layer_id_array); $i++){
 	echo "<option value='" . $own_layer_id_array[$i] . "' ";
 	if($selected_layer && $selected_layer == $own_layer_id_array[$i]){
 		echo "selected";
@@ -192,7 +192,7 @@ echo "</select>";
 /*insert all groups in selectbox*******************************************************************/
 echo "<div class='text3'>TOPICS:</div><br>";
 echo "<select style='background:#ffffff' class='select3' multiple='multiple' name='selected_topic[]' size='$fieldHeight' >";
-for($i=0; $i<count($topic_id); $i++){
+for($i=0; $i<mb_count($topic_id); $i++){
 	echo "<option value='" . $topic_id[$i]  . "'>" . $topic_name[$i]  . "</option>";
 }
 echo "</select>";
@@ -208,7 +208,7 @@ echo "<input type='hidden' name='remove'>";
 /*insert wms_topic_dependence and container_group_dependence in selectbox**************************************************/
 echo "<div class='text4'>SELECTED TOPICS:</div>";
 echo "<select style='background:#ffffff' class='select4' multiple='multiple' name='remove_topic[]' size='$fieldHeight' >";
-for ($i=0; $i < count($topic_id_layer); $i++) {
+for ($i=0; $i < mb_count($topic_id_layer); $i++) {
 	echo "<option value='" . $topic_id_layer[$i]  . "'>" . $topic_name_layer[$i]  . "</option>";
 }
 echo "</select>";

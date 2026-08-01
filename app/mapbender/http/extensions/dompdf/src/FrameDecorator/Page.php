@@ -363,7 +363,7 @@ class Page extends AbstractFrameDecorator
 
                 // Rule C
                 $block_parent = $frame->find_block_parent();
-                if (count($block_parent->get_line_boxes()) < $frame->get_style()->orphans) {
+                if (mb_count($block_parent->get_line_boxes()) < $frame->get_style()->orphans) {
                     Helpers::dompdf_debug("page-break", "orphans");
 
                     return false;

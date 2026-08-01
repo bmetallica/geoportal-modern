@@ -47,7 +47,7 @@ function getrgb($cor_x, $cor_y)
     return (int)  ((695.0 / 255) * $rgb);
 }
 
-for ($i = 0; $i < count($array); $i = $i + 3) {
+for ($i = 0; $i < mb_count($array); $i = $i + 3) {
     $array[$i + 2] = getrgb($array[$i], $array[$i + 1]);
 }
 

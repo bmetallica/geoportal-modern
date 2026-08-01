@@ -272,7 +272,7 @@ class JS extends Minify
             'toSource(',
             'toString(',
         );
-        $delimiters = array_fill(0, count($propertiesAndMethods), '/');
+        $delimiters = array_fill(0, mb_count($propertiesAndMethods), '/');
         $propertiesAndMethods = array_map('preg_quote', $propertiesAndMethods, $delimiters);
         $after = '(?=\s*([\.,;\)\}&\|+]|\/\/|$|\.('.implode('|', $propertiesAndMethods).')))';
         $this->registerPattern('/'.$before.'\K'.$pattern.$after.'/', $callback);
@@ -482,7 +482,7 @@ class JS extends Minify
     protected function getKeywordsForRegex(array $keywords, $delimiter = '/')
     {
         // escape keywords for use in regex
-        $delimiter = array_fill(0, count($keywords), $delimiter);
+        $delimiter = array_fill(0, mb_count($keywords), $delimiter);
         $escaped = array_map('preg_quote', $keywords, $delimiter);
 
         // add word boundaries

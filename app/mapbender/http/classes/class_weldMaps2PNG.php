@@ -46,7 +46,7 @@ class weldMaps2PNG{
 		$white = ImageColorAllocate($image,255,255,255); 
 		ImageFilledRectangle($image,0,0,$width,$height,$white); 
 
-		for($i=0; $i<count($url); $i++){
+		for($i=0; $i<mb_count($url); $i++){
 			$obj = new stripRequest($url[$i]);
 
 			$url[$i] = $obj->setPNG();

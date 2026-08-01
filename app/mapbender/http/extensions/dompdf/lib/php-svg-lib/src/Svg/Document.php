@@ -149,7 +149,7 @@ class Document extends AbstractTag
 
             if (isset($attributes['viewbox'])) {
                 $viewBox = preg_split('/[\s,]+/is', trim($attributes['viewbox']));
-                if (count($viewBox) == 4) {
+                if (mb_count($viewBox) == 4) {
                     $this->x = $viewBox[0];
                     $this->y = $viewBox[1];
 

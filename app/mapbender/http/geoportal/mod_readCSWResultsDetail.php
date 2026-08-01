@@ -277,9 +277,9 @@ if ($_REQUEST['mdtype']=='iso19139' && $_REQUEST['validate'] == 'true') {
 
 $j=0;
 
-for($a = 0; $a < count($md_ident); $a++) {
+for($a = 0; $a < mb_count($md_ident); $a++) {
 	$resultOfXpath = $openSearchDetailXML->xpath('/csw:GetRecordByIdResponse'.$md_ident[$a]['iso19139']);
-	for ($i = 0; $i < count($resultOfXpath); $i++) {
+	for ($i = 0; $i < mb_count($resultOfXpath); $i++) {
 		$md_ident[$a]['value'] = $md_ident[$a]['value'].",".$resultOfXpath[$i];
 	}
 	$md_ident[$a]['value'] = ltrim($md_ident[$a]['value'],',');
@@ -301,14 +301,14 @@ switch ($_REQUEST["mdtype"]) {
 	break;
 	case "inspire":
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();
 	break;
 	case "debug":
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();
@@ -323,7 +323,7 @@ switch ($_REQUEST["mdtype"]) {
 	break;
 	default:
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();

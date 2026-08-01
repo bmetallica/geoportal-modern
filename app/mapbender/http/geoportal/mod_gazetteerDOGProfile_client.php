@@ -205,7 +205,7 @@ function startGazetteer () {
 						else {
 							geomArrayHauskoordinaten = new GeometryArray();
 							geomArrayHauskoordinaten.importGeoJSON(geoObj);
-							if(geomArrayHauskoordinaten.count() > 0) {
+							if(geomArrayHauskoordinaten.mb_count() > 0) {
 								$("#gazetteerDOGHausnummer").html(showHausnummern(geomArrayHauskoordinaten));
 							}
 							else {
@@ -228,7 +228,7 @@ function startGazetteer () {
 						else {
 							geomArrayStrassen = new GeometryArray();
 							geomArrayStrassen.importGeoJSON(geoObj);
-							if(geomArrayStrassen.count() < 1) {
+							if(geomArrayStrassen.mb_count() < 1) {
 								alert(noResultMsg);
 								$("#gazetteerDOGStrasse").focus();
 								return;	
@@ -236,7 +236,7 @@ function startGazetteer () {
 							$("#gazetteerDOGStrasseField").empty();
 							$("#gazetteerDOGStrasseField").html(showResult(geomArrayStrassen));
 							//wenn nur ein Suchergebnis vorhanden, führe Zoom und startGazetteer direkt aus
-							if(geomArrayStrassen.count() == 1) {
+							if(geomArrayStrassen.mb_count() == 1) {
 								zoomToStrassen(gazetteerStep, 0);
 								gazetteerStep = "searchHauskoordinaten";
 								startGazetteer();
@@ -260,7 +260,7 @@ function startGazetteer () {
 						else {
 							geomArrayGemeinden = new GeometryArray();
 							geomArrayGemeinden.importGeoJSON(geoObj);
-							if(geomArrayGemeinden.count() < 1) {
+							if(geomArrayGemeinden.mb_count() < 1) {
 								alert(noResultMsg);
 								$("#gazetteerDOGOrtPlz").focus();
 								return;	
@@ -272,7 +272,7 @@ function startGazetteer () {
 								$("#gazetteerDOGOrtField").empty();
 								$("#gazetteerDOGOrtField").html(showResult(geomArrayGemeinden));
 								//wenn nur ein Suchergebnis vorhanden, führe Zoom und setStrassenField direkt aus
-								if(geomArrayGemeinden.count() == 1) {
+								if(geomArrayGemeinden.mb_count() == 1) {
 									zoomToGemeinden(gazetteerStep, 0);
 									setStrassenField();
 									//$("#gazetteerDOGStrasse").focus();
@@ -323,16 +323,16 @@ var sortHausnummernFunction = function (a, b) {
 function showResult(geomArray) {
 	var selectHtml = "";
 	var attributeNames = showAttributeName.split(",");
-	if (geomArray != null && geomArray.count() > 0) {
+	if (geomArray != null && geomArray.mb_count() > 0) {
 		if(gazetteerStep == "searchStrassen") {
 			selectHtml += "<select onchange=\"zoomToStrassen('"+gazetteerStep+"',this.value);startGazetteer();\" id='selectResult" + gazetteerStep + "'>";
 			
-			if(geomArray.count() > 1) {
-				selectHtml += "<option value=''>" + geomArray.count() + " Treffer:</option>";
+			if(geomArray.mb_count() > 1) {
+				selectHtml += "<option value=''>" + geomArray.mb_count() + " Treffer:</option>";
 			}
 
 			var optionArray = [];
-			for (var i = 0 ; i < geomArray.count(); i ++) {
+			for (var i = 0 ; i < geomArray.mb_count(); i ++) {
 				optionArray.push({
 					value: i,
 					title: geomArray.get(i).e.getElementValueByName(attributeNames[0])
@@ -349,12 +349,12 @@ function showResult(geomArray) {
 		}
 		else {
 			selectHtml += "<select onchange=\"zoomToGemeinden('"+gazetteerStep+"', this.value);setStrassenField();\" id='selectResult" + gazetteerStep + "'>";
-			if(geomArray.count() > 1) {
-				selectHtml += "<option value=''>" + geomArray.count() + " Treffer:</option>";
+			if(geomArray.mb_count() > 1) {
+				selectHtml += "<option value=''>" + geomArray.mb_count() + " Treffer:</option>";
 			}
 			
 			var optionArray = [];
-			for (var i = 0 ; i < geomArray.count(); i ++) {
+			for (var i = 0 ; i < geomArray.mb_count(); i ++) {
 				optionArray.push({
 					value: i,
 					title: geomArray.get(i).e.getElementValueByName(attributeNames[0]) +
@@ -382,10 +382,10 @@ function showResult(geomArray) {
 function showHausnummern(geomArray) {
 	var resultHtml = "";
 	var attributeNames = showAttributeName.split(",");
-	if (geomArray != null && geomArray.count() > 0) {
+	if (geomArray != null && geomArray.mb_count() > 0) {
 		var spanArray = [];
 
-		for (var i = 0 ; i < geomArray.count(); i ++) {
+		for (var i = 0 ; i < geomArray.mb_count(); i ++) {
 			var zusatz = geomArray.get(i).e.getElementValueByName(attributeNames[1])?geomArray.get(i).e.getElementValueByName(attributeNames[1]) : "";
 			var hsnrTitle = geomArray.get(i).e.getElementValueByName(attributeNames[0]) + zusatz;
 							
@@ -409,7 +409,7 @@ function showHausnummern(geomArray) {
 		resultHtml += "Hausnummern:<br>";
 		resultHtml += $("#selectResultsearchStrassen option:selected").html() + "<br>";
 		
-		if(geomArray.count() < 1) {
+		if(geomArray.mb_count() < 1) {
 			resultHtml += "Kein Ergebnis";
 		}
 			
@@ -427,7 +427,7 @@ function showHausnummern(geomArray) {
 
 function showResultPlz(geomArray) {
 	var attributeNames = showAttributeName.split(",");
-	if (geomArray != null && geomArray.count() == 1) {
+	if (geomArray != null && geomArray.mb_count() == 1) {
 		$("#gazetteerDOGOrtPlz").val(geomArray.get(0).e.getElementValueByName(attributeNames[0]));
 		mb_repaintScale(targetArray[0],geomArray.get(0).get(0).get(0).x,geomArray.get(0).get(0).get(0).y,"20000");
 		return true;
@@ -481,17 +481,17 @@ function setResult(event, index) {
 
 function newSearch() {
 	if(geomArrayGemeinden !== null) {
-		if(geomArrayGemeinden.count()>0) {
+		if(geomArrayGemeinden.mb_count()>0) {
  			geomArrayGemeinden.empty();
  		}
 	}
 	if(geomArrayStrassen !== null) {
-		if(geomArrayStrassen.count()>0) {
+		if(geomArrayStrassen.mb_count()>0) {
  			geomArrayStrassen.empty();
  		}
 	}
 	if(geomArrayHauskoordinaten !== null) {
- 		if(geomArrayHauskoordinaten.count()>0) {
+ 		if(geomArrayHauskoordinaten.mb_count()>0) {
  			geomArrayHauskoordinaten.empty();
  		}
 	}

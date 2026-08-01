@@ -985,7 +985,7 @@ if (isset ( $_REQUEST ["api"] ) && $_REQUEST ["api"] != "") {
 	$requestParams = explode ( "/", $restPath );
 	// array to store the request params from rest api - merge them afterward to get right request_uri!
 	$apiParamsArray = array ();
-	switch (count ( $requestParams )) {
+	switch (mb_count( $requestParams )) {
 		case "1" :
 			$_REQUEST ["wfsid"] = $requestParams [0];
 			// $apiParamsArray["wfsid"] = $requestParams[0];
@@ -1195,12 +1195,12 @@ if (isset ( $_REQUEST ["bbox"] ) & $_REQUEST ["bbox"] != "") {
 	// $pattern = '/^[-\d,]*$/';
 	$pattern = '/^[-+]?([0-9]*\.[0-9]+|[0-9]+)*$/';
 	$testMatchArray = explode ( ',', $testMatch );
-	if (count ( $testMatchArray ) != 4) {
+	if (mb_count( $testMatchArray ) != 4) {
 		echo 'Parameter <b>bbox</b> has a wrong amount of entries.<br/>';
 		$e = new mb_exception("php/mod_linkedDataProxy.php: Parameter bbox has a wrong amount of entries");
 		die ();
 	}
-	for($i = 0; $i < count ( $testMatchArray ); $i ++) {
+	for($i = 0; $i < mb_count( $testMatchArray ); $i ++) {
 		if (! preg_match ( $pattern, $testMatchArray [$i] )) {
 			echo 'Parameter <b>bbox</b> is not a valid coordinate value.<br/>';
 			$e = new mb_exception("php/mod_linkedDataProxy.php: Parameter bbox is not a valid coordinate value");
@@ -1307,7 +1307,7 @@ $returnObject = new stdClass ();
  * 
  */
 $sql = "SELECT * FROM (SELECT wfs_id, wfs_version, wfs_abstract, wfs_title, wfs_owsproxy, fkey_termsofuse_id, wfs_getcapabilities, providername, fees FROM wfs INNER JOIN wfs_termsofuse ON wfs_id = fkey_wfs_id) AS wfs_tou INNER JOIN termsofuse ON fkey_termsofuse_id = termsofuse_id WHERE isopen = 1";
-if (count($excludeWfsIds) >= 1) {
+if (mb_count($excludeWfsIds) >= 1) {
     $sql .= " AND wfs_id NOT IN (".implode(",", $excludeWfsIds).")";
 }
 $v = array ();
@@ -1327,12 +1327,12 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 	$returnObject->service = array ();
 	if ($restrictToOpenData == true) {
 	    $sql = "SELECT * FROM (SELECT wfs_id, wfs_version, wfs_abstract, wfs_title, wfs_owsproxy, fkey_termsofuse_id, wfs_getcapabilities, providername, fees FROM wfs INNER JOIN wfs_termsofuse ON wfs_id = fkey_wfs_id) AS wfs_tou INNER JOIN termsofuse ON fkey_termsofuse_id = termsofuse_id WHERE isopen = 1";
-	    if (count($excludeWfsIds) >= 1) {
+	    if (mb_count($excludeWfsIds) >= 1) {
 	        $sql .= " AND wfs_id NOT IN (".implode(",", $excludeWfsIds).")";
 	    }
 	} else {// all wfs - without open filter!
 	    $sql = "SELECT wfs_id, wfs_abstract, wfs_version, wfs_title, wfs_owsproxy, wfs_getcapabilities, providername, fees FROM wfs";
-	    if (count($excludeWfsIds) >= 1) {
+	    if (mb_count($excludeWfsIds) >= 1) {
 	        $sql .= " WHERE wfs_id NOT IN (".implode(",", $excludeWfsIds).")";
 	    }
 	}
@@ -2018,7 +2018,7 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 							$filter = null;
 						}
 						// add string filter if some one was given
-						if (isset ( $stringFilterArray ) && count ( $stringFilterArray ) > 0) {
+						if (isset ( $stringFilterArray ) && mb_count( $stringFilterArray ) > 0) {
 							// foreach - generate own filter - TODO
 							/*
 							 * <And>
@@ -2065,7 +2065,7 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 									}
 									$textFilterIndex ++;
 								}
-								if (count ( $textFilterArray ) > 1) { // bbox is set
+								if (mb_count( $textFilterArray ) > 1) { // bbox is set
 									$textFilter = '<fes:And>' . implode ( '', $textFilterArray ) . '</fes:And>';
 								} else {
 									$textFilter = implode ( '', $textFilterArray );
@@ -2750,7 +2750,7 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 						    $geoShape = "";
 						    foreach ($geojsonList->features[0]->geometry->coordinates as $lonLat){
 						        //$e = new mb_exception(json_encode($lonLat));
-						        if (count($lonLat) == 1) {
+						        if (mb_count($lonLat) == 1) {
 						            $geomType = "point";
 						        }
 						        foreach($lonLat as $point) {

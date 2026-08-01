@@ -24,8 +24,8 @@
 function makeCoordPairs($x_values, $y_values) {
         $arr_x = explode(",", $x_values);
 	$arr_y = explode(",", $y_values);
-	$x_elems = count($arr_x);
-	$y_elems = count($arr_y);
+	$x_elems = mb_count($arr_x);
+	$y_elems = mb_count($arr_y);
 
 	$the_return_arr = array();
 
@@ -45,8 +45,8 @@ function makeCoordPairs($x_values, $y_values) {
 function makeCoordPairsForFpdi($x_values, $y_values) {
         $arr_x = explode(",", $x_values);
 	$arr_y = explode(",", $y_values);
-	$x_elems = count($arr_x);
-	$y_elems = count($arr_y);
+	$x_elems = mb_count($arr_x);
+	$y_elems = mb_count($arr_y);
 
 	$the_return_arr = array();
 
@@ -188,7 +188,7 @@ function makePolyFromCoord($theFullCoordinatesArray) {
  * @author M. Jansen <jansen@terrestris.de>, 2006-05-26
  */
 function makeStrokePointPairs($thePointArray) {
-  $cnt = count($thePointArray);
+  $cnt = mb_count($thePointArray);
 	$theRetArray = array();
   for($i = 0; $i < $cnt; $i++) {
 	  if($i != $cnt - 1) {
@@ -227,7 +227,7 @@ function makeStrokePointPairs($thePointArray) {
  * @author M. Jansen <jansen@terrestris.de>, 2006-05-26
  */
 function isClosedPolygon($coord_arr) {
-  $nr_of = count($coord_arr);
+  $nr_of = mb_count($coord_arr);
 	if ($coord_arr[0]['pdf_x'] == $coord_arr[$nr_of-1]['pdf_x']
 	    && $coord_arr[0]['pdf_y'] == $coord_arr[$nr_of-1]['pdf_y']
 			&& $nr_of != 1) {
@@ -283,7 +283,7 @@ function addMeasuredItem($thePDF, $x_value_str, $y_value_str, $theConfArray = ar
 	else {
 		$isClosed = FALSE;
 	}
-	$nr_of_points = count($theFullArr);
+	$nr_of_points = mb_count($theFullArr);
 
 	// is fill option set?
 	// wenn der erste und letzte punkt nicht �bereinstimmen,
@@ -320,9 +320,9 @@ function addMeasuredItem($thePDF, $x_value_str, $y_value_str, $theConfArray = ar
 	    $thePDF->setStrokeColor($theConfArray['stroke_color']['r'], $theConfArray['stroke_color']['g'], $theConfArray['stroke_color']['b']);
 			$thePDF->setLineStyle($theConfArray['line_style']['width'], $theConfArray['line_style']['cap'], $theConfArray['line_style']['join'], $theConfArray['line_style']['dash']);
 			$theStrokePointPairs = makeStrokePointPairs($theFullArr);
-			for($i = 0; $i < count($theStrokePointPairs); $i++) {
+			for($i = 0; $i < mb_count($theStrokePointPairs); $i++) {
 			  $line = $theStrokePointPairs[$i];
-				if ($i != count($theStrokePointPairs) - 1
+				if ($i != mb_count($theStrokePointPairs) - 1
 				    || $isClosed) {
 			    $thePDF->line($line[0], $line[1], $line[2], $line[3]);
 
@@ -369,11 +369,11 @@ function convert2lines($the_text) {
         $word_fit = mb_substr($word, 0, $available_chars_per_line);
 	    $chars = preg_split('//', $word_fit, -1, PREG_SPLIT_NO_EMPTY);
 
-	    if(count($chars) + $chars_current_line + 1 < $available_chars_per_line && $total_number_of_lines < $maxlines) {
-		    $chars_current_line += count($chars) + 1;
+	    if(mb_count($chars) + $chars_current_line + 1 < $available_chars_per_line && $total_number_of_lines < $maxlines) {
+		    $chars_current_line += mb_count($chars) + 1;
 			$the_return_array[$total_number_of_lines]  .= " " . $word_fit;
 		} elseif($total_number_of_lines < $maxlines) {
-	      $chars_current_line = count($chars) + 1;
+	      $chars_current_line = mb_count($chars) + 1;
 		  $the_return_array[$total_number_of_lines + 1] = " " . $word_fit;
 		  $total_number_of_lines++;
 		}

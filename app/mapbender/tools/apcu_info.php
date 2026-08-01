@@ -20,7 +20,7 @@ $cacheObject = json_decode($cacheObjectJson);
 
 $memoryUsageMapbender = 0;
 
-$mapbenderCaches->variables = array();
+mb_obj($mapbenderCaches)->variables = array();
 
 foreach ($cacheObject->cache_list as $cacheEntry) {
     if ( startsWith($cacheEntry->info, "mapbender:") ) {
@@ -33,7 +33,7 @@ foreach ($cacheObject->cache_list as $cacheEntry) {
         $memoryUsageMapbender = $memoryUsageMapbender + $cacheEntry->mem_size;
     }
 }
-$mapbenderCaches->mem_usage = $memoryUsageMapbender / 1000000;
+mb_obj($mapbenderCaches)->mem_usage = $memoryUsageMapbender / 1000000;
 
 $apcInfoJson = json_encode($mapbenderCaches);
 

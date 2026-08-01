@@ -75,7 +75,7 @@ if ($gml_string) {
 	echo "Mapbender.events.afterInit.register(highlight_init);\n";
 	echo "function highlight_init() {\n";
 	echo "var mf = new Array(";
-	for ($i=0; $i<count($e_target); $i++) {
+	for ($i=0; $i<mb_count($e_target); $i++) {
 		if ($i>0) echo ", ";
 		echo "'".$e_target[$i]."'";
 	}

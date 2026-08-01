@@ -107,7 +107,7 @@ function getServiceUrl($mdServiceType, $mdServiceTypeVersion, $accessUrls) {
 				}
 			}
 		} else {
-			if ($accessUrls == "" || count($accessUrls) == 0) {
+			if ($accessUrls == "" || mb_count($accessUrls) == 0) {
 				return null;
 			} else {
 				return $accessUrls[0];
@@ -286,13 +286,13 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 			$metadataRecord = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
 			//$e = new mb_exception("number of records: ".count($metadataRecord));
 			//what is possible: keywords, categories?, spatial, ...
-			if (count($metadataRecord) < 1) {
+			if (mb_count($metadataRecord) < 1) {
 				$resultObj['message'] ='No coupled services found in csw catalogue!'; 
 				$resultObj['result'] = null;
 				echo json_encode($resultObj);
 				die(); 
 			}
-			for ($k = 1; $k <= count($metadataRecord) ; $k++) {
+			for ($k = 1; $k <= mb_count($metadataRecord) ; $k++) {
 				//TODO: check if class metadata can be used instead - read xml write xml - parse metadata from xml? Look for namespaces!
 				
 				$fileIdentifier = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:fileIdentifier/gco:CharacterString');
@@ -319,7 +319,7 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 				//try to match best
 				$mdAccessUrl = getServiceUrl($mdServiceType, $mdServiceTypeVersion, $accessUrl);
 				
-				if ($mdAccessUrl == '' || count($mdAccessUrl) == 0 || $mdAccessUrl == null) {
+				if ($mdAccessUrl == '' || mb_count($mdAccessUrl) == 0 || $mdAccessUrl == null) {
 					//search for another accessUrl - as defined in csw ap iso
 					$accessUrl = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/srv:SV_ServiceIdentification/srv:containsOperations/srv:SV_OperationMetadata/srv:connectPoint/gmd:CI_OnlineResource/gmd:linkage/gmd:URL');
 				}

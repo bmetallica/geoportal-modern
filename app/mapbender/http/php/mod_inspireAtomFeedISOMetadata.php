@@ -1645,7 +1645,7 @@ function validateInspireMetadata($iso19139Doc, $recordId) {
 	// $e = new mb_exception("mod_layerISOMetadata: postData: ".$postData['dataFile']);
 	// number of post fields:
 	// curl_setopt($ch,CURLOPT_POST,count($fields));
-	$validatorInterfaceObject->set ( 'httpPostFieldsNumber', count ( $postData ) );
+	$validatorInterfaceObject->set ( 'httpPostFieldsNumber', mb_count( $postData ) );
 	$validatorInterfaceObject->set ( 'curlSendCustomHeaders', false );
 	// $validatorInterfaceObject->set('httpPostData', $postData);
 	$validatorInterfaceObject->set ( 'httpPostData', $postData ); // give an array

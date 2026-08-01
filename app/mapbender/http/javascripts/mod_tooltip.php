@@ -234,7 +234,7 @@ function fireRequests(obj){
 					var geom = new GeometryArray();
 					if (js_code && geom.importGeoJSON(js_code)) {
 						if (typeof(currentRequest) === "object" && typeof(currentRequest.js_wfs_conf_id) !== "undefined") {
-							for (var i = 0; i < geom.count(); i++) {
+							for (var i = 0; i < geom.mb_count(); i++) {
 								geom.get(i).wfs_conf = parseInt(currentRequest.js_wfs_conf_id);
 							}
 						}
@@ -280,9 +280,9 @@ eventTooltipWfsRequestsFinished = new MapbenderEvent();
 
 eventTooltipWfsRequestsFinished.register(function(obj) {
 	var resultGeomArray = obj.geomArray;
-	if(resultGeomArray.count()>0){
+	if(resultGeomArray.mb_count()>0){
 		//generate and output result
-		if(resultGeomArray.count()>1)
+		if(resultGeomArray.mb_count()>1)
 			var html = createSimpleWfsResultHtml(resultGeomArray);
 		else
 			var html = createDetailedWfsResultHtml(resultGeomArray);
@@ -456,7 +456,7 @@ function createSimpleWfsResultHtml(_geomArray){
 	html += tooltip_styles;
 	html += "</style></head><body><table>\n";
 
-	for (var i = 0 ; i < _geomArray.count(); i ++) {
+	for (var i = 0 ; i < _geomArray.mb_count(); i ++) {
 		if (_geomArray.get(i).get(-1).isComplete()) {
 			html += "\t<tr class='list_"+(i%2?"uneven":"even")+"'>\n\t\t<td \n";
 			html += "\t\t\t onmouseover='parent.setResult(\"over\","+i+");' ";

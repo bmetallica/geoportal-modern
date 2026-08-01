@@ -370,7 +370,7 @@ XML;
 
 					if (($parsedUrl['scheme'] == 'http' || $parsedUrl['scheme'] == 'https') && strpos($parsedUrl['path'],'/') !== false) {
 						$explodedUrl = explode('/', $code[0]);
-						$this->datasetId = $explodedUrl[count($explodedUrl) - 1];
+						$this->datasetId = $explodedUrl[mb_count($explodedUrl) - 1];
 						$this->datasetIdCodeSpace = rtrim($code[0], $this->datasetId);	
 						//$e = new mb_exception("datasetId: ".$this->datasetId." - datasetIdCodeSpace: ".$this->datasetIdCodeSpace);
 					} else {
@@ -556,7 +556,7 @@ XML;
 			if ($iso19139Xml->xpath('//gmd:MD_Metadata/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_BoundingPolygon/gmd:polygon/gml:MultiSurface')) {
 				//count surfaceMembers
 				$this->polygonalExtentExterior = array();
-				$numberOfSurfaces = count($iso19139Xml->xpath('//gmd:MD_Metadata/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_BoundingPolygon/gmd:polygon/gml:MultiSurface/gml:surfaceMember'));
+				$numberOfSurfaces = mb_count($iso19139Xml->xpath('//gmd:MD_Metadata/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_BoundingPolygon/gmd:polygon/gml:MultiSurface/gml:surfaceMember'));
 				//$e = new mb_exception("class_iso19139.php: found multisurface element");
 				for ($k = 0; $k < $numberOfSurfaces; $k++) {
 					$this->polygonalExtentExterior[] = $this->parsePolygon($iso19139Xml, '//gmd:MD_Metadata/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_BoundingPolygon/gmd:polygon/gml:MultiSurface/gml:surfaceMember['. (string)($k + 1) .']/');
@@ -789,10 +789,10 @@ XML;
 		if ($iso19139Xml->xpath($pathToPolygon.'gml:Polygon/gml:exterior/gml:LinearRing/gml:posList')) {
 		//read posList
 			$exteriorRingPoints = $iso19139Xml->xpath($pathToPolygon.'gml:Polygon/gml:exterior/gml:LinearRing/gml:posList');
-			if (count($exteriorRingPoints) > 0) {
+			if (mb_count($exteriorRingPoints) > 0) {
 				//poslist is only space separated
 				$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-				for ($i = 0; $i <= count($exteriorRingPointsArray)/2-1; $i++) {
+				for ($i = 0; $i <= mb_count($exteriorRingPointsArray)/2-1; $i++) {
 					$polygonalExtentExterior[$i]['x'] = $exteriorRingPointsArray[2*$i];
 					$polygonalExtentExterior[$i]['y'] = $exteriorRingPointsArray[(2*$i)+1];
 				}
@@ -800,12 +800,12 @@ XML;
 		} else {
 			//try to read coordinates
 			$exteriorRingPoints = $iso19139Xml->xpath($pathToPolygon.'gml:Polygon/gml:exterior/gml:LinearRing/gml:coordinates');
-			if (count($exteriorRingPoints) > 0) {
+			if (mb_count($exteriorRingPoints) > 0) {
 				//two coordinates of one point are comma separated
 				//problematic= ", " or " ," have to be deleted before
 				$exteriorRingPoints[0] = str_replace(', ',',',str_replace(' ,',',',$exteriorRingPoints[0]));
 				$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-				for ($i = 0; $i <= count($exteriorRingPointsArray)-1;$i++) {
+				for ($i = 0; $i <= mb_count($exteriorRingPointsArray)-1;$i++) {
 					$coords = explode(",",$exteriorRingPointsArray[$i]);
 					$polygonalExtentExterior[$i]['x'] = $coords[0];
 					$polygonalExtentExterior[$i]['y'] = $coords[1];
@@ -936,11 +936,11 @@ XML;
 			$iso19139Xml->registerXPathNamespace("srv", "http://www.isotc211.org/2005/srv");
 			$iso19139Xml->registerXPathNamespace("xlink", "http://www.w3.org/1999/xlink");
 			include(dirname(__FILE__)."/../../conf/isoMetadata.conf");
-			for($a = 0; $a < count($iso19139Hash); $a++) {
+			for($a = 0; $a < mb_count($iso19139Hash); $a++) {
 				$resultOfXpath = $iso19139Xml->xpath("/".$iso19139Hash[$a]['iso19139']);#
 				//if array should not be handled as array - handle it as string!
 				if ($iso19139Hash[$a]['iso19139explode'] != "true") {
-					for ($i = 0; $i < count($resultOfXpath); $i++) {
+					for ($i = 0; $i < mb_count($resultOfXpath); $i++) {
 						$iso19139Hash[$a]['value'] = $iso19139Hash[$a]['value'].",".$resultOfXpath[$i];
 					}
 					$iso19139Hash[$a]['value'] = ltrim($iso19139Hash[$a]['value'],',');
@@ -1012,7 +1012,7 @@ XML;
 					$html .= '</ul>';
 					break;
 				case "accordion":
-					$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.4.custom.css" rel="Stylesheet" />';	
+					$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.5.custom.css" rel="Stylesheet" />';	
 					$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-1.4.2.min.js"></script>';
 					$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-ui-1.8.1.custom.min.js"></script>';
 					//define the javascript functions
@@ -1184,7 +1184,7 @@ XML;
 		
 			$bbox = explode(',',$iso19139Hash[12]['value']);
 
-			if (count($bbox) == 4) {
+			if (mb_count($bbox) == 4) {
 				$wgs84Bbox = $bbox[0].",".$bbox[2].",".$bbox[1].",".$bbox[3];
 				$getMapUrl = $this->getExtentGraphic(explode(",", $wgs84Bbox));
 				$html .= '<fieldset><legend>'._mb("Extent").'</legend>';
@@ -1558,18 +1558,18 @@ XML;
 			$e = new mb_notice("class_iso19139.php: parsing successfull!");
 			//<gml:Polygon srsName="EPSG:4326"><gml:exterior><gml:LinearRing><gml:posList srsDimension="2">
 			$posListArray = $iso19139Xml->xpath('/gml:Polygon/gml:exterior/gml:LinearRing/gml:posList');
-			if (count($posListArray) > 0) {
+			if (mb_count($posListArray) > 0) {
 				$e = new mb_notice("class_iso19139.php: found pos list!");
 				//read posList
 				$exteriorRingPoints = $posListArray;
-				if (count($exteriorRingPoints) > 0) {
+				if (mb_count($exteriorRingPoints) > 0) {
 					//poslist is only space separated
 					$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-					for ($i = 0; $i <= count($exteriorRingPointsArray)/2-1; $i++) {
+					for ($i = 0; $i <= mb_count($exteriorRingPointsArray)/2-1; $i++) {
 						$polygonalExtentExterior[$i]['x'] = $exteriorRingPointsArray[2*$i];
 						$polygonalExtentExterior[$i]['y'] = $exteriorRingPointsArray[(2*$i)+1];
 					}
-				$e = new mb_notice("class_iso19139.php: ". count($polygonalExtentExterior) . " point objects!");
+				$e = new mb_notice("class_iso19139.php: ". mb_count($polygonalExtentExterior) . " point objects!");
 				return $polygonalExtentExterior;
 				}
 			}
@@ -1635,7 +1635,7 @@ XML;
 						$e = new mb_notice("class_Iso19139: MultiSurface found!");
 						$this->polygonalExtentExterior = array();
 						//count surfaceMembers
-						$numberOfSurfaces = count($gml3->xpath('/gml:MultiSurface/gml:surfaceMember'));
+						$numberOfSurfaces = mb_count($gml3->xpath('/gml:MultiSurface/gml:surfaceMember'));
 						$e = new mb_notice("class_Iso19139: number of polygons: ".$numberOfSurfaces);
 						for ($k = 0; $k < $numberOfSurfaces; $k++) {
 							$this->polygonalExtentExterior[] = $this->parsePolygon($gml3, '//gml:MultiSurface/gml:surfaceMember/');
@@ -2039,7 +2039,7 @@ SQL;
 	
 	private function createWktBboxFromArray($bboxArray) { //-180 -90 180 90 
 		$postGisBbox = "";
-		if (count($bboxArray) != 4 || $bboxArray[0] == '') {
+		if (mb_count($bboxArray) != 4 || $bboxArray[0] == '') {
 			//create dummy bbox
 			$bboxArray = array(-180,-90,180,90);
 		}
@@ -2053,7 +2053,7 @@ SQL;
 			return null;
 		}
 		$postGisPolygon = "";
-		if (count($pointArray) > 1) { //multisurface
+		if (mb_count($pointArray) > 1) { //multisurface
 			$postGisPolygon = "SRID=4326;MULTIPOLYGON(((";
 			foreach ($pointArray as $polygon) {
 					foreach($polygon as $point) {
@@ -2065,7 +2065,7 @@ SQL;
 		} else {
 			//"SRID=4326;POLYGON((-140 -80,-140 80,170 80,170 -80,-140 -80))"
 			$postGisPolygon = "SRID=4326;POLYGON((";
-			if (count($pointArray) == 0) {
+			if (mb_count($pointArray) == 0) {
 				return null;
  			} else {
 				//only use first polygon entry
@@ -2289,8 +2289,8 @@ SQL;
 			$e = new mb_exception("otherKeywords: ".$test);
 		}
 		$e = new mb_exception("otherKeywords: ".$otherKeywords);*/
-		if (count($otherKeywords) > 0) {
-			if (count($otherKeywords) == 1) {
+		if (mb_count($otherKeywords) > 0) {
+			if (mb_count($otherKeywords) == 1) {
 				//$e = new mb_exception("Only one new keyword found: ".$otherKeywords[0]);
 				//keyword table
 				$sqlInsert .= "('".$otherKeywords[0]."')";

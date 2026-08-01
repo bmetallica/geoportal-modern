@@ -67,7 +67,7 @@ if (isset($_REQUEST["resourceIds"]) & $_REQUEST["resourceIds"] != "") {
 		die(); 		
  	}
 	$resourceIdsArray = explode(",",$testMatch);	
-	if (count($resourceIdsArray) > 3) {
+	if (mb_count($resourceIdsArray) > 3) {
 		$resultObj['success'] = false;
 		$resultObj['message'] = "Parameter <b>resourceIds</b> is not allowed to have more than 3 entries (cs integer list).";
 		echo json_encode($resultObj);
@@ -186,7 +186,7 @@ function monitorWMSResources($wmsIdList, $userId, $admin, $time, $timeLimit) {
 	$br = "\n";
 	$resultObj['success'] = false;
 	$resultObj['message'] = "Monitoring for wms resources could not be done!";
-	for ($k=0; $k<count($wmsIdList); $k++) {
+	for ($k=0; $k<mb_count($wmsIdList); $k++) {
 		//get relevant data out of registry
 		$sql = "SELECT wms_upload_url, wms_getcapabilities_doc, " . 
 			"wms_version, wms_getcapabilities, wms_getmap FROM wms " . 
@@ -278,7 +278,7 @@ function monitorWMSResources($wmsIdList, $userId, $admin, $time, $timeLimit) {
 	//$time = $time_array[$userId];	
 	//read sequencialy all user owned xml files from tmp and update the 
 	// records in the database 
-	for ($k = 0; $k < count($wmsIdList); $k++) {
+	for ($k = 0; $k < mb_count($wmsIdList); $k++) {
 		$monitorFile = TMPDIR."/"."wms_monitor_report_" . $time . "_" . 
 			$wmsIdList[$k] . "_".$userId.".xml";
 		$e = new mb_exception("mod_monitorCapabilities_main.php: look for following file: ".$monitorFile);

@@ -259,7 +259,7 @@ else{
 		if($search_keywords[$cnt] != '') { 
 			$array_search_keywords = explode(",", $search_keywords[$cnt]);
 			$all[$cnt] = false;
-			for ($p=0 ; $p<count($array_search_keywords);$p++){
+			for ($p=0 ; $p<mb_count($array_search_keywords);$p++){
 				$hit = preg_match("/".$queryString."/i",$array_search_keywords[$p]);
 				if ($hit >0){	
 					$all[$cnt] = true;
@@ -272,7 +272,7 @@ else{
 	$field_has_parent = false; 
 	$has_result = false; 
 
-	for($i=0; $i<count($table); $i++){
+	for($i=0; $i<mb_count($table); $i++){
 		/*
 		 * @security_patch sqli done
 		 */
@@ -297,8 +297,8 @@ else{
 		if ($all[$i] == false){
 			$array_search_columns = explode(",", $search_columns[$i]);
 
-			if (count($array_search_columns)>0){ 
-				$array_search_columns[count($array_search_columns)] =  $array_search_columns [0];
+			if (mb_count($array_search_columns)>0){ 
+				$array_search_columns[mb_count($array_search_columns)] =  $array_search_columns [0];
 				$array_search_columns [0] = "platzhalterxy";
 
 				for($j=0; $j<pg_num_fields($res); $j++){

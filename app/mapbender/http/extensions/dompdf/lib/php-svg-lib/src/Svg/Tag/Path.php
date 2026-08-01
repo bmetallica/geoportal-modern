@@ -2,7 +2,7 @@
 /**
  * @package php-svg-lib
  * @link    http://github.com/PhenX/php-svg-lib
- * @author  Fabien Ménager <fabien.menager@gmail.com>
+ * @author  Fabien Mnager <fabien.menager@gmail.com>
  * @license GNU LGPLv3+ http://www.gnu.org/copyleft/lesser.html
  */
 
@@ -42,7 +42,7 @@ class Path extends Shape
 
         $path = array();
         foreach ($commands as $c) {
-            if (count($c) == 3) {
+            if (mb_count($c) == 3) {
                 $arguments = array();
                 preg_match_all('/([-+]?((\d+\.\d+)|((\d+)|(\.\d+)))(?:e[-+]?\d+)?)/i', $c[2], $arguments, PREG_PATTERN_ORDER);
                 $item = $arguments[0];
@@ -51,12 +51,12 @@ class Path extends Shape
                 if (
                     isset(self::$commandLengths[$commandLower]) &&
                     ($commandLength = self::$commandLengths[$commandLower]) &&
-                    count($item) > $commandLength
+                    mb_count($item) > $commandLength
                 ) {
                     $repeatedCommand = isset(self::$repeatedCommands[$c[1]]) ? self::$repeatedCommands[$c[1]] : $c[1];
                     $command = $c[1];
 
-                    for ($k = 0, $klen = count($item); $k < $klen; $k += $commandLength) {
+                    for ($k = 0, $klen = mb_count($item); $k < $klen; $k += $commandLength) {
                         $_item = array_slice($item, $k, $k + $commandLength);
                         array_unshift($_item, $command);
                         $path[] = $_item;
@@ -407,7 +407,7 @@ class Path extends Shape
 
         $segsNorm = $this->arcToSegments($tx - $fx, $ty - $fy, $rx, $ry, $large, $sweep, $rot);
 
-        for ($i = 0, $len = count($segsNorm); $i < $len; $i++) {
+        for ($i = 0, $len = mb_count($segsNorm); $i < $len; $i++) {
             $segs[$i][0] = $segsNorm[$i][0] + $fx;
             $segs[$i][1] = $segsNorm[$i][1] + $fy;
             $segs[$i][2] = $segsNorm[$i][2] + $fx;

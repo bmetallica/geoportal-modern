@@ -148,7 +148,7 @@ if (isset($backgroundWms) && is_array($backgroundWms)) {
 	$v = array();
 	$t = array();
 	$sql = "SELECT layer_id FROM layer WHERE fkey_wms_id in ( ";
-	for($i=0; $i<count($backgroundWms);$i++){
+	for($i=0; $i<mb_count($backgroundWms);$i++){
 		if($i > 0){$sql .= ",";}
 		$sql .= "$".($i + 1);
 		array_push($v,$backgroundWms[$i]);
@@ -248,7 +248,7 @@ function createJsonFromWmc($wmcId, $crs){
 	//initialize layer
 	$layerCount = 0;
 	//for ($i=0; $i<count($layerArray); $i++) {
-	for ($i=count($layerArray)-1; $i>=0; $i--) {
+	for ($i=mb_count($layerArray)-1; $i>=0; $i--) {
 		$mbExtensions = $layerArray[$i]->Extension->children('http://www.mapbender.org/context');
 }
 
@@ -267,7 +267,7 @@ foreach ($myWmc->generalExtensionArray as $key => &$value) {
 }
 // create and numerically indexed array
 $kmls = array_values($myWmc->generalExtensionArray["KMLS"]);
-if (count($kmls) > 0) {
+if (mb_count($kmls) > 0) {
 	$row['wmc_has_local_data'] = 1;
 } else {
 	$row['wmc_has_local_data'] = 0;
@@ -334,7 +334,7 @@ $row['wmc'] = $wmcDocSession;
 	$wmcObject->backGroundLayer[1]->format = "image/jpeg";*/
 
 	if (isset($initBackGroundLayer)) {
-		$wmcObject->backGroundLayer = array();
+		mb_obj($wmcObject)->backGroundLayer = array();
 		foreach($initBackGroundLayer as $singleBackgroundLayer) {
 			$wmcObject->backGroundLayer[] = $singleBackgroundLayer;
 		}
@@ -366,7 +366,7 @@ $row['wmc'] = $wmcDocSession;
 	//initialize layer
 	$layerCount = 0;
 	//for ($i=0; $i<count($layerArray); $i++) {
-	for ($i=count($layerArray)-1; $i>=0; $i--) {
+	for ($i=mb_count($layerArray)-1; $i>=0; $i--) {
 		$mbExtensions = $layerArray[$i]->Extension->children('http://www.mapbender.org/context');
 		//$layer_array_queryable[$i]=$mbExtensions->querylayer;
 		/*if (($layer_array_queryable[$i]=='1') and ($xml->LayerList->Layer[$i]->attributes()->hidden=='0') and ($mb_extensions->layer_parent!='')){

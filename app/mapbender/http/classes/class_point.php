@@ -51,9 +51,9 @@ class Mapbender_point {
 		if (!isset($x) || !isset($y) || !isset($epsg)) {
 			$e = new mb_exception("Mapbender_point: constructor: some parameters are not set (set (x: ".$x.", y: ".$y.", z: ".$z.", epsg:".$epsg.")!");
 		}
-		$this->x = is_array($x)&&count($x)>0 ? $x[0] : $x;
-		$this->y = is_array($y)&&count($y)>0 ? $y[0] : $y;
-		$this->z = is_array($z)&&count($z)>0 ? $z[0] : $z;
+		$this->x = is_array($x)&&mb_count($x)>0 ? $x[0] : $x;
+		$this->y = is_array($y)&&mb_count($y)>0 ? $y[0] : $y;
+		$this->z = is_array($z)&&mb_count($z)>0 ? $z[0] : $z;
 		$this->epsg = $epsg;
 	}
 	

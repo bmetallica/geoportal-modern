@@ -29,7 +29,7 @@ $arguments = $argv;
 array_shift($arguments);
 foreach($arguments as $value) {
     $pieces = explode('=',$value);
-    if(count($pieces) >= 2) {
+    if(mb_count($pieces) >= 2) {
         $real_key = $pieces[0];
         array_shift($pieces);
         $real_value = implode('=', $pieces);

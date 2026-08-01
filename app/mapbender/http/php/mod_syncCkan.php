@@ -38,9 +38,9 @@ if (!$group) {
 	$ckan->base_url='http://'.SERVER_URL.'/api/';
 	
 	//create new one
-	$newGroup->name = CKAN_GROUP_NAME;
-	$newGroup->title = CKAN_GROUP_TITLE;
-	$newGroup->image_url = CKAN_GROUP_SYMBOL;
+	mb_obj($newGroup)->name = CKAN_GROUP_NAME;
+	mb_obj($newGroup)->title = CKAN_GROUP_TITLE;
+	mb_obj($newGroup)->image_url = CKAN_GROUP_SYMBOL;
 	//$newGroup->description = CKAN_GROUP_DESCRIPTION;
 	try {
 		$result = $ckan->action_group_create(json_encode($newGroup));
@@ -452,16 +452,16 @@ function package_delete($packageName,$apiVersion) {
 					for ($i=0;$i < mb_count($existingPackage->tags);$i++) {
 						$existingPackage->tags[$i] = $existingPackage->tags[$i]->name;
 					}
-					$package->point_of_contact = "dummy";
-					$package->content_type = "dummy";
-					$package->point_of_contact_free_address = "dummy";
-					$package->point_of_contact_email = "dummy@dummy.de";
-					$package->point_of_contact_url = "http://test.de";
-					$package->other_terms_of_use = "dummy";
+					mb_obj($package)->point_of_contact = "dummy";
+					mb_obj($package)->content_type = "dummy";
+					mb_obj($package)->point_of_contact_free_address = "dummy";
+					mb_obj($package)->point_of_contact_email = "dummy@dummy.de";
+					mb_obj($package)->point_of_contact_url = "http://test.de";
+					mb_obj($package)->other_terms_of_use = "dummy";
 					//$package->extras = null;
 					//update the name and status of package to delete:
-					$package->state = "deleted";
-					$package->name = $existingPackage->name."_".time();
+					mb_obj($package)->state = "deleted";
+					mb_obj($package)->name = $existingPackage->name."_".time();
 					//update it with api v2 ;-)
 					$ckan = new ckanApi(API_KEY,CKAN_SERVER_IP);
 					$ckan->base_url='http://'.SERVER_URL.'/api/2/';
@@ -487,16 +487,16 @@ function package_delete($packageName,$apiVersion) {
 
 					//create complete dummy object:
 					
-					$package->point_of_contact = "dummy";
-					$package->content_type = "dummy";
-					$package->point_of_contact_free_address = "dummy";
-					$package->point_of_contact_email = "dummy@dummy.de";
-					$package->point_of_contact_url = "http://test.de";
-					$package->other_terms_of_use = "dummy";
+					mb_obj($package)->point_of_contact = "dummy";
+					mb_obj($package)->content_type = "dummy";
+					mb_obj($package)->point_of_contact_free_address = "dummy";
+					mb_obj($package)->point_of_contact_email = "dummy@dummy.de";
+					mb_obj($package)->point_of_contact_url = "http://test.de";
+					mb_obj($package)->other_terms_of_use = "dummy";
 					//$package->extras = null;
 					//update the name and status of package to delete:
-					$package->state = "deleted";
-					$package->name = $existingPackage->name."_".time();
+					mb_obj($package)->state = "deleted";
+					mb_obj($package)->name = $existingPackage->name."_".time();
 					$ckan = new ckanApi(API_KEY,CKAN_SERVER_IP);
 					$ckan->base_url='http://'.SERVER_URL.'/api/1/';
 					try {

@@ -110,7 +110,7 @@ class Text extends AbstractFrameReflower
 
         // split the text into words
         $words = preg_split('/([\s-]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
-        $wc = count($words);
+        $wc = mb_count($words);
 
         // Determine the split point
         $width = 0;

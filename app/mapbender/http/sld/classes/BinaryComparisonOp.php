@@ -128,7 +128,7 @@ class BinaryComparisonOp
 		$temp .= $offset." <td>\n";
 		
 		$number = split("_", $id);
-		$number = $number[count($number)-1];
+		$number = $number[mb_count($number)-1];
 		$temp .= $offset."  <a class=\"edit\" href=\"?function=deleteoperation&id=".$this->parent."&number=".$number."\">";
 		$temp .= "<img src='./img/minus.gif' border='0'>&nbsp;l&ouml;schen</a>\n";
 		

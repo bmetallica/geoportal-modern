@@ -174,6 +174,8 @@ def main():
                         help="nur die Objekt-Autovivifikation umstellen")
     parser.add_argument("--counts", action="store_true",
                         help="nur count() auf zusammengesetzten Ausdruecken umstellen")
+    parser.add_argument("--counts-all", action="store_true",
+                        help="ALLE count()-Aufrufe auf mb_count() umstellen")
     args = parser.parse_args()
 
     if args.objects:
@@ -181,6 +183,9 @@ def main():
 
     if args.counts:
         return run_counts(args.root, args.apply, args.include_vendor_demos)
+
+    if args.counts_all:
+        return run_counts_all(args.root, args.apply, args.include_vendor_demos)
 
     root = Path(args.root)
     totals = {name: 0 for name, _ in FIXERS}
@@ -331,6 +336,67 @@ def run_counts(root, apply, include_vendor):
     verb = "geändert" if apply else "zu ändern"
     print(f"{len(changed)} Dateien {verb}, {total} Stellen")
     for path, n in sorted(changed, key=lambda x: -x[1])[:10]:
+        print(f"  {n:>4}  {path.relative_to(Path(root))}")
+    if not apply:
+        print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")
+    return 0
+
+
+# =============================================================================
+#  Zusatzschritt: ALLE count()-Aufrufe auf mb_count() umstellen
+#
+#  Begründung
+#  ----------
+#  count() auf null ist im Bestand die hartnäckigste Fehlerquelle. Bis PHP 7
+#  ergab count(null) den Wert 0 und count("Text") den Wert 1; der Code verlässt
+#  sich an vielen Stellen darauf, ohne dass man ihnen ansieht, ob der Wert auch
+#  null sein kann. Seit PHP 8 ist jeder dieser Fälle ein TypeError, der die
+#  gesamte Anfrage abbricht — und zwar nur bei bestimmten Daten (leeres
+#  Abfrageergebnis, nicht gesetzte Eigenschaft, fehlendes optionales Element).
+#  Solche Fehler tauchen im Betrieb einzeln und über Wochen verteilt auf.
+#
+#  Gezielte Suchen haben bereits 961 Stellen erfasst. Danach traten weitere auf
+#  (class_wmc.php beim Aufbau des Kartenrahmens), weil sich statisch nicht
+#  entscheiden lässt, ob eine gewöhnliche lokale Variable null sein kann.
+#
+#  Deshalb wird die Fehlerklasse hier vollständig geschlossen: mb_count() ist
+#  für Arrays und Countable-Objekte deckungsgleich mit count() — dieselbe
+#  Rückgabe, kein Verhaltensunterschied. Nur für null und Skalare bildet es das
+#  Verhalten von PHP 7 nach, statt abzubrechen.
+#
+#  Rückweg: die Ersetzung ist mechanisch umkehrbar
+#  (sed -i 's/\bmb_count(/count(/g').
+#
+#      scripts/php84-migrate.py app/mapbender --counts-all
+#      scripts/php84-migrate.py app/mapbender --counts-all --apply
+# =============================================================================
+
+COUNT_ANY = re.compile(r"(?<![\w>$])count\s*\(")
+
+
+def fix_all_counts(text):
+    return sub_outside_strings(COUNT_ANY, "mb_count(", text)
+
+
+def run_counts_all(root, apply, include_vendor):
+    total, changed = 0, []
+    for path in sorted(Path(root).rglob("*.php")):
+        if not include_vendor and SKIP.search("/" + str(path)):
+            continue
+        # Die Kompatibilitätsschicht selbst darf nicht umgeschrieben werden —
+        # mb_count() ruft intern count() auf.
+        if path.name == "php8-compat.php":
+            continue
+        original = path.read_text(encoding="utf-8", errors="ignore")
+        text, n = fix_all_counts(original)
+        if n:
+            total += n
+            changed.append((path, n))
+            if apply:
+                path.write_text(text, encoding="utf-8")
+    verb = "geändert" if apply else "zu ändern"
+    print(f"{len(changed)} Dateien {verb}, {total} Stellen")
+    for path, n in sorted(changed, key=lambda x: -x[1])[:8]:
         print(f"  {n:>4}  {path.relative_to(Path(root))}")
     if not apply:
         print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")

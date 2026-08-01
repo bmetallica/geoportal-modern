@@ -136,8 +136,8 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_group)>0){
-		for($i=0; $i<count($selected_group); $i++){
+	if(mb_count($selected_group)>0){
+		for($i=0; $i<mb_count($selected_group); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from mb_user_mb_group where fkey_mb_user_id = $1 and fkey_mb_group_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($selected_user,$selected_group[$i]);
@@ -154,8 +154,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_group)>0){
-		for($i=0; $i<count($remove_group); $i++){
+	if(mb_count($remove_group)>0){
+		for($i=0; $i<mb_count($remove_group); $i++){
 			$sql_remove = "DELETE FROM mb_user_mb_group WHERE fkey_mb_group_id = $1 and fkey_mb_user_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($remove_group[$i],$selected_user);
 			$t = array('i','i');

@@ -132,7 +132,7 @@ class Element {
 		$jsArray = array();
 		if ($this->mbMod != "") {
 			$moduleArray = explode(",", $this->mbMod);
-			for ($i = 0; $i < count($moduleArray); $i++) {
+			for ($i = 0; $i < mb_count($moduleArray); $i++) {
 				$currentFile = dirname(__FILE__) . "/../javascripts/" . trim($moduleArray[$i]);
 				if (file_exists($currentFile)) {
 					array_push($jsArray, $currentFile);

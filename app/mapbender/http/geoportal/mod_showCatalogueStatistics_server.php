@@ -94,7 +94,7 @@ SQL;*/
 			$resultObj = false;
 			$e = new mb_exception("no results!");
 		} else {
-			for ($j=0;$j<count($resultObj);$j++) {
+			for ($j=0;$j<mb_count($resultObj);$j++) {
 				$resultObj[$j]["value"] = ceil(($resultObj[$j]["value"] / $dataCount) * 100);
 			}
 		}
@@ -163,7 +163,7 @@ SQL;*/
 		$resultObj = false;
 		$e = new mb_exception("no results!");
 	} else {
-		for ($j=0;$j<count($resultObj);$j++) {
+		for ($j=0;$j<mb_count($resultObj);$j++) {
 			$resultObj[$j]["value"] = ceil(($resultObj[$j]["value"] / $dataCount) * 100);
 		}
 	}

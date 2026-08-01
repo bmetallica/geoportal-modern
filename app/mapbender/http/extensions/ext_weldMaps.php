@@ -44,7 +44,7 @@ class weldMaps{
       if($debug_file){
          $debug = fopen($debug_file,"a") ;
          fputs($debug, str_repeat("-",50) . chr(13). chr(10). date("d.m.y, H:i:s") . " Open debug-file: " . chr(13). chr(10));
-         for($i=0; $i<count($map_urls); $i++){
+         for($i=0; $i<mb_count($map_urls); $i++){
             fputs($debug, $i . " " . $map_urls[$i] . chr(13). chr(10));
             //print_r($map_urls);
          }
@@ -65,7 +65,7 @@ class weldMaps{
 		if(preg_match("/height=(\d*)/i", $map_urls[0], $matches)){
 			$this->map_height = round(intval($matches[1]) * intval($factor) * floatval($deformation));
 		}
-		for($i=0; $i<count($map_urls); $i++){         
+		for($i=0; $i<mb_count($map_urls); $i++){         
       	$my_urls[$i] = $this->changeResolution($map_urls[$i], $factor);
          if($debug_file){
             $debug = fopen($debug_file,"a") ;
@@ -78,7 +78,7 @@ class weldMaps{
 		$white = ImageColorAllocate($image,255,255,255); 
 		ImageFilledRectangle($image,0,0,$this->map_width,$this->map_height,$white); 
 
-		for($i = 0; $i<count($my_urls); $i++){
+		for($i = 0; $i<mb_count($my_urls); $i++){
     		$im = $this->loadpng($my_urls[$i]);
 	      	imagecopy($image, $im, 0, 0, 0, 0, $this->map_width, $this->map_height); 
 		}
@@ -95,7 +95,7 @@ class weldMaps{
       ImageString($im, 1, 5, 5, "Fehler beim �ffnen von: ", $tc);
       $chunk = chunk_split(urldecode($imgname), 60, "###");
       $array_chunk = explode("###", $chunk);
-      for($i=0; $i<count($array_chunk); $i++){
+      for($i=0; $i<mb_count($array_chunk); $i++){
          ImageString($im, 1, 5, 20+($i*10), $array_chunk[$i] , $tc);
       } 
    }

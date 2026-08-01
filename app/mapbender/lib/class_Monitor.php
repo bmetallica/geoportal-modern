@@ -214,12 +214,12 @@ class Monitor {
 									case "1.0.0":
 										//get # of features from counting features
 										$numberOfFeatures = $featureCollectionXml->xpath('//wfs:FeatureCollection/gml:featureMember');
-										$numberOfFeatures = count($numberOfFeatures);
+										$numberOfFeatures = mb_count($numberOfFeatures);
 										break;
 									case "1.1.0":
 										//get # of features from counting features
 										$numberOfFeatures = $featureCollectionXml->xpath('//wfs:FeatureCollection/gml:featureMember');
-										$numberOfFeatures = count($numberOfFeatures);
+										$numberOfFeatures = mb_count($numberOfFeatures);
 										break;
 									//for wfs 2.0 - don't count features
 									default:

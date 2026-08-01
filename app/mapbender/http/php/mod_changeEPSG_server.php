@@ -34,7 +34,7 @@ switch ($ajaxResponse->getMethod()) {
 		$epsgArray = $ajaxResponse->getParameter("srs");
 		$newSrs = $ajaxResponse->getParameter("newSrs");
 
-		for($i=0; $i < count($epsgArray); $i++){
+		for($i=0; $i < mb_count($epsgArray); $i++){
 			// check if parameters are valid geometries to 
 			// avoid SQL injections
 			$currentEpsg = $epsgArray[$i];

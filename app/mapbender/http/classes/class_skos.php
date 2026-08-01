@@ -126,7 +126,7 @@ class Skos {
         $result = array();
         $result[] = $this->conceptScheme->identifier;
         $identifiersFromConceptArray = $this->identifiersToArray($this->conceptScheme->conceptArray);
-        if (is_array($identifiersFromConceptArray) && count($identifiersFromConceptArray) > 0) {
+        if (is_array($identifiersFromConceptArray) && mb_count($identifiersFromConceptArray) > 0) {
             foreach ($identifiersFromConceptArray as $identifier) {
                 $result[] = $identifier;
             }

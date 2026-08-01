@@ -134,6 +134,15 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = _env_bool("DJANGO_COOKIE_SECURE", False)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
+# Django setzt seit 4.0 von sich aus "Cross-Origin-Opener-Policy: same-origin".
+# Browser werten den Header nur auf gesicherten Ursprüngen aus und melden ihn
+# sonst als Fehler in der Konsole ("the URL's origin was untrustworthy") — auf
+# jeder einzelnen Seite. Bei reinem HTTP-Betrieb wird er deshalb weggelassen;
+# bei HTTPS bleibt er aktiv.
+SECURE_CROSS_ORIGIN_OPENER_POLICY = (
+    "same-origin" if HTTP_OR_SSL.startswith("https") else None
+)
+
 if not DEBUG:
     DEFAULT_LOGGING["handlers"]["console"]["filters"] = []
 

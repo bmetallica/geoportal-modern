@@ -375,14 +375,14 @@ $ownguis = $admin->getGuisByOwner(Mapbender::session()->get("mb_user_id"),true);
 $permguis = $admin->getGuisByPermission(Mapbender::session()->get("mb_user_id"),true);
 $wms_id_own = $admin->getWmsByOwnGuis($ownguis);
 
-if (count($wms_id_own)>0 AND count($ownguis)>0 AND count($permguis)>0){
+if (mb_count($wms_id_own)>0 AND mb_count($ownguis)>0 AND mb_count($permguis)>0){
 	$v = array();
 	$t = array();
 	$c = 1;
 	$sql = "SELECT wms.wms_id, wms.wms_title, wms.wms_getcapabilities, wms.wms_upload_url, wms.wms_auth_type, "; 
  	$sql .= "wms.wms_username, wms.wms_password, layer.layer_id  FROM wms, layer "; 
 	$sql .= "WHERE wms_id IN(";
-	for($i=0; $i<count($wms_id_own); $i++){
+	for($i=0; $i<mb_count($wms_id_own); $i++){
 		if($wms_id_own[$i] != ''){
 			if($i>0){ $sql .= ",";}
 			$sql .= "$".$c;
@@ -516,7 +516,7 @@ if(isset($myURL) && $myURL != ''){
 	if (defined("NOTIFY_ON_UPDATE") &&  NOTIFY_ON_UPDATE == true) {
 		//collect change information
 		$layerChangeInformation = "";
-		for ($j=0; $j<count($changedLayerArray); $j++) {
+		for ($j=0; $j<mb_count($changedLayerArray); $j++) {
 			if ($changedLayerArray[$j]["oldLayerName"] != $changedLayerArray[$j]["newLayerName"]) {
 				$e = new mb_notice("Old layer name: ".$changedLayerArray[$j]["oldLayerName"]." - changed to: ".$changedLayerArray[$j]["newLayerName"]);
 				$layerChangeInformation .= _mb("Old layer name: ")."'".$changedLayerArray[$j]["oldLayerName"]."'"._mb(" - changed to: ")."'".$changedLayerArray[$j]["newLayerName"]."'"."\n";	
@@ -527,17 +527,17 @@ if(isset($myURL) && $myURL != ''){
 		//get information for subscribers
 		$subscribers_ids = $admin->getSubscribersByWms($myWMS);
 		//if some person exists which is interested in changing of wms information ;-)
-		if (($owner_ids && count($owner_ids)>0) || ($subscribers_ids && count($subscribers_ids)>0)) {
+		if (($owner_ids && mb_count($owner_ids)>0) || ($subscribers_ids && mb_count($subscribers_ids)>0)) {
 			$notification_mail_addresses = array();
 			$j=0;
-			for ($i=0; $i<count($owner_ids); $i++) {
+			for ($i=0; $i<mb_count($owner_ids); $i++) {
 				$adr_tmp = $admin->getEmailByUserId($owner_ids[$i]);
 				if (!in_array($adr_tmp, $notification_mail_addresses) && $adr_tmp) {
 					$notification_mail_addresses[$j] = $adr_tmp;
 					$j++;
 				} 
 			}
-			for ($i=0; $i<count($subscribers_ids); $i++) {
+			for ($i=0; $i<mb_count($subscribers_ids); $i++) {
 				$adr_tmp = $admin->getEmailByUserId($subscribers_ids[$i]);
 				if (!in_array($adr_tmp, $notification_mail_addresses) && $adr_tmp) {
 					$notification_mail_addresses[$j] = $adr_tmp;
@@ -566,7 +566,7 @@ if(isset($myURL) && $myURL != ''){
 			}
 			$error_msg = "";
 $e = new mb_exception("replyto: ". $replyto. " - from: ".$from);
-			for ($i=0; $i<count($notification_mail_addresses); $i++) {
+			for ($i=0; $i<mb_count($notification_mail_addresses); $i++) {
 				if (!$admin->sendEmail($replyto, $from, $notification_mail_addresses[$i], $notification_mail_addresses[$i], _mb("Update of an observed WMS"), utf8_decode($body), $error)) {
 					if ($error){
 						$error_msg .= $error . " ";

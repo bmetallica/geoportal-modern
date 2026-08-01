@@ -44,7 +44,7 @@ class stripRequest{
 		$exists = false;
 		$a = explode("?",$this->url);
 		$patterns = explode("&", $a[1]);
-		for($i=0; $i<count($patterns); $i++){
+		for($i=0; $i<mb_count($patterns); $i++){
 			$tmp = explode("=", $patterns[$i]);
 			if(mb_strtoupper($tmp[0]) == mb_strtoupper($key)){
 				$replacement = mb_strtoupper($key) . "=" . $value;
@@ -66,7 +66,7 @@ class stripRequest{
 		$exists = false;
 		$a = explode("?",$this->url);
 		$patterns = explode("&", $a[1]);
-		for($i=0; $i<count($patterns); $i++){
+		for($i=0; $i<mb_count($patterns); $i++){
 			$tmp = explode("=", $patterns[$i]);
 			if(mb_strtoupper($tmp[0]) == mb_strtoupper($key)){
 				$exists = true;
@@ -140,7 +140,7 @@ class stripRequest{
 	function remove($key){
 		$a = explode("?",$this->url);
 		$patterns = explode("&", $a[1]);
-		for($i=0; $i<count($patterns); $i++){
+		for($i=0; $i<mb_count($patterns); $i++){
 			$tmp = explode("=", $patterns[$i]);
 			if(mb_strtoupper($tmp[0]) == mb_strtoupper($key)){
 				$replacement = "";
@@ -155,12 +155,12 @@ class stripRequest{
 		$a = explode("?",$this->url);
 		$patterns = explode("&", $a[1]);
 		$a[0].= "?";
-		for($i=0; $i<count($patterns); $i++){
+		for($i=0; $i<mb_count($patterns); $i++){
 			$tmp = explode("=", $patterns[$i]);
 			if(in_array(mb_strtoupper($tmp[0]),$this->encodeParams)){
 				$val = explode(",", $tmp[1]);
 				$a[0] .= $tmp[0]."=";
-				for($ii=0; $ii<count($val); $ii++){
+				for($ii=0; $ii<mb_count($val); $ii++){
 					if($ii>0){$a[0].=",";}
 					if($encode){
 						$a[0].= urlencode($val[$ii]);
@@ -168,13 +168,13 @@ class stripRequest{
 						$a[0].= $val[$ii];
 					}
 				}
-				if ($i < (count($patterns)-1)) {
+				if ($i < (mb_count($patterns)-1)) {
 					$a[0] .= "&";
 				}
 			}
 			else{
 				$a[0] .= $tmp[0] . "=" .$tmp[1];
-				if ($i < (count($patterns)-1)) {
+				if ($i < (mb_count($patterns)-1)) {
 					$a[0] .= "&";
 				}
 			}

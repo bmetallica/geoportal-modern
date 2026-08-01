@@ -2525,13 +2525,13 @@ EOT;
                                     continue;
                                 }
 
-                                if (count($bits2) > 2) {
+                                if (mb_count($bits2) > 2) {
                                     $dtmp[$bits2[0]] = array();
-                                    for ($i = 1; $i < count($bits2); $i++) {
+                                    for ($i = 1; $i < mb_count($bits2); $i++) {
                                         $dtmp[$bits2[0]][] = $bits2[$i];
                                     }
                                 } else {
-                                    if (count($bits2) == 2) {
+                                    if (mb_count($bits2) == 2) {
                                         $dtmp[$bits2[0]] = $bits2[1];
                                     }
                                 }
@@ -2571,13 +2571,13 @@ EOT;
                                     continue;
                                 }
 
-                                if (count($bits2) > 2) {
+                                if (mb_count($bits2) > 2) {
                                     $dtmp[$bits2[0]] = array();
-                                    for ($i = 1; $i < count($bits2); $i++) {
+                                    for ($i = 1; $i < mb_count($bits2); $i++) {
                                         $dtmp[$bits2[0]][] = $bits2[$i];
                                     }
                                 } else {
-                                    if (count($bits2) == 2) {
+                                    if (mb_count($bits2) == 2) {
                                         $dtmp[$bits2[0]] = $bits2[1];
                                     }
                                 }
@@ -4152,7 +4152,7 @@ EOT;
 
         // need to adjust for the number of spaces in this text
         $words = explode(' ', $text);
-        $nspaces = count($words) - 1;
+        $nspaces = mb_count($words) - 1;
         $w += $wa * $nspaces;
         $a = deg2rad((float)$angle);
 
@@ -4381,7 +4381,7 @@ EOT;
 
             // add additional char spacing
             if ($char_spacing != 0) {
-                $w += $char_spacing * $space_scale * (count($unicode) + $n_spaces);
+                $w += $char_spacing * $space_scale * (mb_count($unicode) + $n_spaces);
             }
 
         } else {

@@ -705,7 +705,15 @@ $(document).on("click", "#geoportal-empty-search-button", function(){
 function checkForNews (){
         const currentDate = new Date();
         const currentTimestamp = currentDate.getTime();
-        url = "https://" + location.hostname + "/mediawiki/api.php?action=query&prop=revisions&rvlimit=1&rvprop=timestamp&rvdir=older&titles=Meldungen&format=json";
+        // Die Adresse wurde fest mit "https://" und ohne Port gebaut. Auf einer
+        // Installation, die ueber http oder ueber einen abweichenden Port
+        // laeuft, zeigte sie damit ins Leere; der Browser brach den Aufruf mit
+        // einem CORS-Fehler ab, und auf jeder Portalseite stand ein Fehler in
+        // der Konsole.
+        //
+        // location.origin enthaelt Schema, Host und Port der laufenden Seite —
+        // die Anfrage bleibt dadurch immer gleichursprünglich.
+        url = location.origin + "/mediawiki/api.php?action=query&prop=revisions&rvlimit=1&rvprop=timestamp&rvdir=older&titles=Meldungen&format=json";
         fetch(url)
         .then(function(response){return response.json();})
         .then(function(response) {

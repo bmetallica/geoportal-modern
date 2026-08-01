@@ -168,7 +168,7 @@ class name extends Table {
 
     /** @var nameRecord[] $records */
     $records       = $this->data["records"];
-    $count_records = count($records);
+    $count_records = mb_count($records);
 
     $this->data["count"]        = $count_records;
     $this->data["stringOffset"] = 6 + $count_records * 12; // 6 => uint16 * 3, 12 => sizeof self::$record_format

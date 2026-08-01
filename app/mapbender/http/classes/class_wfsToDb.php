@@ -438,7 +438,7 @@ class WfsToDb {
 		$t = array("i");
 		$sql = "DELETE FROM wfs_featuretype WHERE fkey_wfs_id = $1";
 			$sql_in = "";
-			for ($i = 0; $i < count($featureTypeNameArray); $i++) {
+			for ($i = 0; $i < mb_count($featureTypeNameArray); $i++) {
 					if ($i > 0) {
 					$sql_in .= ", ";
 			}
@@ -456,7 +456,7 @@ class WfsToDb {
 			db_rollback();
 			return false;
 		}
-		$e = new mb_notice("class_wfsToDb.php: Number of featuretypes not to delete: ".count($featureTypeNameArray));
+		$e = new mb_notice("class_wfsToDb.php: Number of featuretypes not to delete: ".mb_count($featureTypeNameArray));
 		
 		//if WFS has storedQueries, check them for insert and update
 		if(mb_count($aWfs->storedQueriesArray) > 0) {
@@ -489,7 +489,7 @@ class WfsToDb {
 				$t = array("i");
 				$sql = "DELETE FROM wfs_conf WHERE fkey_wfs_id = $1";
 				$sql_in = "";
-				for ($i = 0; $i < count($storedQueryIdArray); $i++) {
+				for ($i = 0; $i < mb_count($storedQueryIdArray); $i++) {
 					if ($i > 0) {
 						$sql_in .= ", ";
 					}
@@ -506,7 +506,7 @@ class WfsToDb {
 					db_rollback();
 					return false;
 				}
-				$e = new mb_notice("class_wfsToDb.php: Number of stored queries not to delete: ".count($storedQueryIdArray));
+				$e = new mb_notice("class_wfsToDb.php: Number of stored queries not to delete: ".mb_count($storedQueryIdArray));
 			}
 		}			
 		db_commit();
@@ -607,7 +607,7 @@ class WfsToDb {
 	        $ftNamepace = db_fetch_array($res_check);
 	        //$e = new mb_exception("Found namespace: $".$ftNamepace['namespace']."$");
 	        //if (count($ftNamepace) > 0 && $ftNamepace['namespace'] != "") {
-	        if (count($ftNamepace) > 0 && $ftNamepace != false) {
+	        if (mb_count($ftNamepace) > 0 && $ftNamepace != false) {
 	           //$e = new mb_exception("Count ftNamespace: ".count($ftNamepace));
 	           $e = new mb_notice("Namespace ".$aWfsFeatureTypeNamespace->name." already exists for featuretype ".$aWfsFeatureTypeId." - will not be added twice!");
 	           // TODO: check why namespace maybe redefined in case of some inspire wfs???
@@ -1465,7 +1465,7 @@ class WfsToDb {
 		$sql = "DELETE FROM wfs_element WHERE fkey_featuretype_id = $1";
 
 		$sql_in = "";
-		for ($i = 0; $i < count($featureTypeElementNameArray); $i++) {
+		for ($i = 0; $i < mb_count($featureTypeElementNameArray); $i++) {
 			if ($i > 0) {
 				$sql_in .= ", ";
 			}
@@ -1521,8 +1521,8 @@ class WfsToDb {
 				$attr = "featuretype_{$cat}_category_id";
 				$k = $aWfsFeatureType->$attr;
 			
-				if($aWfsFeatureType->$attr && count($k) > 0) {
-					for ($j = 0; $j < count($k); $j++) {
+				if($aWfsFeatureType->$attr && mb_count($k) > 0) {
+					for ($j = 0; $j < mb_count($k); $j++) {
 						if ($k[$j] != "") { 
 							$sql = "INSERT INTO wfs_featuretype_{$cat}_category (fkey_featuretype_id, fkey_{$cat}_category_id) VALUES ($1, $2)";
 							$v = array($aWfsFeatureType->id, $k[$j]);
@@ -1593,7 +1593,7 @@ SQL;
 		
 			$k = $aWfsFeatureType->featuretype_keyword;
 
-			for($j=0; $j<count($k); $j++){
+			for($j=0; $j<mb_count($k); $j++){
 				$keyword_id = "";
 			
 				while ($keyword_id == "") {

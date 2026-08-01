@@ -284,18 +284,18 @@ $this->frequencyMap = array(
         $ckanPackageJson = $ckanConnector->file;
 //$e = new mb_exception("remote ckan package: ".$ckanPackageJson);
         $ckanPackageRemote = json_decode($ckanPackageJson);
-	$ckanPackage->title = "Demo: ".$ckanPackageRemote->result->title;
+	mb_obj($ckanPackage)->title = "Demo: ".$ckanPackageRemote->result->title;
 //use identical name and value!
-	$ckanPackage->id = $ckanPackageRemote->result->id;	
-$ckanPackage->name = $ckanPackageRemote->result->id;
+	mb_obj($ckanPackage)->id = $ckanPackageRemote->result->id;	
+mb_obj($ckanPackage)->name = $ckanPackageRemote->result->id;
 //."_external_id";
-$ckanPackage->owner_org = $orga_ident;	
-$ckanPackage->notes = "notes...";
+mb_obj($ckanPackage)->owner_org = $orga_ident;	
+mb_obj($ckanPackage)->notes = "notes...";
 
 mb_obj($ckanPackage->groups[0])->name = "transparenzgesetz";
-$ckanPackage->state = "active";
-$ckanPackage->type = "dataset";
-$ckanPackage->license_id = "odc-odbl";
+mb_obj($ckanPackage)->state = "active";
+mb_obj($ckanPackage)->type = "dataset";
+mb_obj($ckanPackage)->license_id = "odc-odbl";
 	//pull filter
 	if (isset($central_filter) && $central_filter !== "") {
 		$central_filterArray = explode(":",$central_filter);
@@ -327,7 +327,7 @@ $ckanPackage->license_id = "odc-odbl";
 	/*$resourcesArray[0]->url = "http://www.geoportal.rlp.de";
 	$resourcesArray[0]->format = "PDF";*/
 
-	$ckanPackage->resources = $resourcesArray;
+	mb_obj($ckanPackage)->resources = $resourcesArray;
 
 	//$e = new mb_exception("ckan json object test: ".json_encode($ckanPackage));
         $returnArray = [];
@@ -362,7 +362,7 @@ $ckanPackage->license_id = "odc-odbl";
 			$metadataRecord = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
 			//$e = new mb_exception("number of records: ".count($metadataRecord));
 			//what is possible: keywords, categories?, spatial, ...
-			for ($k = 1; $k <= count($metadataRecord) ; $k++) {
+			for ($k = 1; $k <= mb_count($metadataRecord) ; $k++) {
 				$fileIdentifier = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:fileIdentifier/gco:CharacterString');
 				$fileIdentifier = (string)$fileIdentifier[0];
 				$mdDateStamp = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:dateStamp/gco:Date');
@@ -516,8 +516,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 //$result = $ckan->action_organization_list_for_user();
 		//new for ckan 2.7.X
 		//$orgaQuery->id = $organization["ckan_api_key"];
-		$orgaQuery->permission = "create_dataset";
-		$orgaQuery->include_dataset_count = true;
+		mb_obj($orgaQuery)->permission = "create_dataset";
+		mb_obj($orgaQuery)->include_dataset_count = true;
 		$result = $ckan->action_organization_list_for_user(json_encode($orgaQuery));
                 foreach($result->result as $orga) {
                     if ($orga->id == $organization["ckan_uuid"]) {
@@ -530,11 +530,11 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			
                         //TODO: define standard category filter in ckan.conf!
                         //$queryObject->fq = STANDARD_CKAN_FILTER." AND owner_org:".$organization["ckan_uuid"];
-			$queryObject->fq = $catalogue->central_ckan_filter." AND owner_org:".$organization["ckan_uuid"];
+			mb_obj($queryObject)->fq = $catalogue->central_ckan_filter." AND owner_org:".$organization["ckan_uuid"];
 			//$queryObject->fq = "transparency_category_de_rp:spatial_data AND owner_org:".$organization["ckan_uuid"];
-                        $queryObject->facet = "true";
+                        mb_obj($queryObject)->facet = "true";
 			//$e = new mb_exception("test");
-			$queryObject->rows = "1"; //TODO: maybe an problem somewhen
+			mb_obj($queryObject)->rows = "1"; //TODO: maybe an problem somewhen
 			//first count number of packages
 			$listOfFilteredDataCount = $ckan->action_package_search(json_encode($queryObject));
 			$numberOfPackagesPerPage = 200;
@@ -544,12 +544,12 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			} else {
 				$numberOfPages = 1;
 			}
-			$queryObject->rows = (string)$numberOfPackagesPerPage;
+			mb_obj($queryObject)->rows = (string)$numberOfPackagesPerPage;
 			//$e = new mb_exception("number of packages: ".$numberOfPackages);
 			$listOfFilteredDataArray = [];
 			for ($nP = 1; $nP <= $numberOfPages ; $nP++) {
 				//$e = new mb_exception("page: ".$nP);
-				$queryObject->start = ($nP - 1) * $numberOfPackagesPerPage;
+				mb_obj($queryObject)->start = ($nP - 1) * $numberOfPackagesPerPage;
 				$listOfFilteredDataArray[] = $ckan->action_package_search(json_encode($queryObject));
 			}
  			$countCkanMetadataArray = 0;
@@ -584,7 +584,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			//TODO: - exchange with ckan reader!!!!!
 			//$externalCkanMetadataArray = $this->getCswRecordList((integer)$catalogue->catalogue_id, $catalogue->organisation_filter, 'nonGeographicDataset');
 			$externalCkanMetadataArray = $this->getRemoteCkanRecordList($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->orga_filter,$syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->central_filter,$syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->filter,$syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->ckan_api_url,$syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->ckan_api_version);
-			$countMetadataArray = count($externalCkanMetadataArray);
+			$countMetadataArray = mb_count($externalCkanMetadataArray);
                         if ($countMetadataArray == 0) {
                         } else {
                             $numberRemoteCkanMetadata = 0;
@@ -659,8 +659,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 	//
 	*/
 	if (mb_count($syncListResultRemoteCkan->external_ckan) >= 1) {
-	    $syncList->result = $syncListResultRemoteCkan;
-            $syncList->success = true;
+	    mb_obj($syncList)->result = $syncListResultRemoteCkan;
+            mb_obj($syncList)->success = true;
 	}
         return json_encode($syncList);    
     }
@@ -693,8 +693,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 $ckan->api_version = $this->ckanApiVersion;
 		//new for ckan 2.7.X
 		//$orgaQuery->id = $organization["ckan_api_key"];
-		$orgaQuery->permission = "create_dataset";
-		$orgaQuery->include_dataset_count = true;
+		mb_obj($orgaQuery)->permission = "create_dataset";
+		mb_obj($orgaQuery)->include_dataset_count = true;
 		$result = $ckan->action_organization_list_for_user(json_encode($orgaQuery));
 		//$e = new mb_exception("orga list: ". json_encode($result));
                 //$result = $ckan->action_organization_list_for_user();
@@ -709,10 +709,10 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			
                         //TODO: define standard category filter in ckan.conf!
                         //$queryObject->fq = STANDARD_CKAN_FILTER." AND owner_org:".$organization["ckan_uuid"];
-			$queryObject->fq = $catalogue->ckan_filter." AND owner_org:".$organization["ckan_uuid"];
+			mb_obj($queryObject)->fq = $catalogue->ckan_filter." AND owner_org:".$organization["ckan_uuid"];
 			//$queryObject->fq = "transparency_category_de_rp:spatial_data AND owner_org:".$organization["ckan_uuid"];
-                       $queryObject->facet = "true";
-			$queryObject->rows = "1"; //TODO: maybe an problem somewhen
+                       mb_obj($queryObject)->facet = "true";
+			mb_obj($queryObject)->rows = "1"; //TODO: maybe an problem somewhen
 			//first count number of packages
 			$listOfFilteredDataCount = $ckan->action_package_search(json_encode($queryObject));
 			$numberOfPackagesPerPage = 200;
@@ -722,12 +722,12 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			} else {
 				$numberOfPages = 1;
 			}
-			$queryObject->rows = (string)$numberOfPackagesPerPage;
+			mb_obj($queryObject)->rows = (string)$numberOfPackagesPerPage;
 			//$e = new mb_exception("number of packages: ".$numberOfPackages);
 			$listOfFilteredDataArray = [];
 			for ($nP = 1; $nP <= $numberOfPages ; $nP++) {
 				//$e = new mb_exception("page: ".$nP);
-				$queryObject->start = ($nP - 1) * $numberOfPackagesPerPage;
+				mb_obj($queryObject)->start = ($nP - 1) * $numberOfPackagesPerPage;
 				$listOfFilteredDataArray[] = $ckan->action_package_search(json_encode($queryObject));
 			}
 			$countCkanMetadataArray = 0;
@@ -762,7 +762,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                         //only use metadata for which real licenses are defined !!!!!! - what should be done with the other metadata?- DO a left join!!!
 			//get list of distributed metadata sets with their relevant arributes from csw search!!!!!
 			$cswMetadataArray = $this->getCswRecordList((integer)$catalogue->catalogue_id, $catalogue->organisation_filter, 'nonGeographicDataset');
-			$countMetadataArray = count($cswMetadataArray);
+			$countMetadataArray = mb_count($cswMetadataArray);
                         if ($countMetadataArray == 0) {
                         } else {
                             $numberCswMetadata = 0;
@@ -837,8 +837,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 	//
 	*/
 	if (mb_count($syncListResultCsw->external_csw) >= 1) {
-	    $syncList->result = $syncListResultCsw;
-            $syncList->success = true;
+	    mb_obj($syncList)->result = $syncListResultCsw;
+            mb_obj($syncList)->success = true;
 	}
         return json_encode($syncList);    
     }
@@ -846,9 +846,9 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
     public function getSyncListJson($departmentsArray, $listAllMetadataInJson = false) {
         $syncList = new stdClass(); //should handle the returned json object
 	$syncListResult = new stdClass();
-	$syncList->help = "helptext";
-	$syncList->success = false;
-        $syncList->function = "getSyncListJson";
+	mb_obj($syncList)->help = "helptext";
+	mb_obj($syncList)->success = false;
+        mb_obj($syncList)->function = "getSyncListJson";
         $numberGeoportalOrga = 0;
         foreach ($departmentsArray as $organization) {
             mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->name = $organization["name"];
@@ -865,8 +865,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 $ckan->api_version = $this->ckanApiVersion;
 		//new for ckan 2.7.X
 		//$orgaQuery->id = $organization["ckan_api_key"];
-		$orgaQuery->permission = "create_dataset";
-		$orgaQuery->include_dataset_count = true;
+		mb_obj($orgaQuery)->permission = "create_dataset";
+		mb_obj($orgaQuery)->include_dataset_count = true;
 		$result = $ckan->action_organization_list_for_user(json_encode($orgaQuery));
 		//$e = new mb_exception("orga list: ". json_encode($result));
                 // $result = $ckan->action_organization_list_for_user();
@@ -878,11 +878,11 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                         //http://localhost:5000/api/3/action/package_search?fq=transparency_category_de_rp:spatial_data
                         //with org: http://localhost:5000/api/3/action/package_search?fq=transparency_category_de_rp:spatial_data%20AND%20owner_org:81476cf5-6c52-4e99-8b9f-6150d63fcb32
                         //TODO: define standard category filter in ckan.conf for spatial data!
-                        $queryObject->fq = STANDARD_CKAN_FILTER." AND owner_org:".$organization["ckan_uuid"];
+                        mb_obj($queryObject)->fq = STANDARD_CKAN_FILTER." AND owner_org:".$organization["ckan_uuid"];
 			//
 			//$queryObject->fq = "transparency_category_de_rp:spatial_data AND owner_org:".$organization["ckan_uuid"];
-                        $queryObject->facet = "true";
-			$queryObject->rows = "1"; //TODO: maybe an problem somewhen
+                        mb_obj($queryObject)->facet = "true";
+			mb_obj($queryObject)->rows = "1"; //TODO: maybe an problem somewhen
 			//first count number of packages
 			$listOfFilteredDataCount = $ckan->action_package_search(json_encode($queryObject));
 			$numberOfPackagesPerPage = 200;
@@ -892,12 +892,12 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			} else {
 				$numberOfPages = 1;
 			}
-			$queryObject->rows = (string)$numberOfPackagesPerPage;
+			mb_obj($queryObject)->rows = (string)$numberOfPackagesPerPage;
 			//$e = new mb_exception("number of packages: ".$numberOfPackages);
 			$listOfFilteredDataArray = [];
 			for ($nP = 1; $nP <= $numberOfPages ; $nP++) {
 				//$e = new mb_exception("page: ".$nP);
-				$queryObject->start = ($nP - 1) * $numberOfPackagesPerPage;
+				mb_obj($queryObject)->start = ($nP - 1) * $numberOfPackagesPerPage;
 				$listOfFilteredDataArray[] = $ckan->action_package_search(json_encode($queryObject));
 			}
 			$countCkanMetadataArray = 0;
@@ -1044,8 +1044,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
             $numberGeoportalOrga++;
         }
 	if (mb_count($syncListResult->geoportal_organization) >= 1) {
-	    $syncList->result = $syncListResult;
-            $syncList->success = true;
+	    mb_obj($syncList)->result = $syncListResult;
+            mb_obj($syncList)->success = true;
 	}
         return json_encode($syncList);    
     }
@@ -1152,14 +1152,14 @@ SQL;
                             foreach ($datasetMetadata->resources->coupledResources->featuretypeIds as $featuretypeId) {
                                $featuretypeArrayMetadata[] = $featuretypeId;
                             }
-			                $resourceJson->id = $datasetMetadata->id; //find by id and name name:http://docs.ckan.org/en/latest/api/
+			                mb_obj($resourceJson)->id = $datasetMetadata->id; //find by id and name name:http://docs.ckan.org/en/latest/api/
 		                    break;
 		                case "portalucsw":
 			                //override uuid with lowercase representation of uuid - problem of portalu implementation
-			                $resourceJson->id = strtolower($datasetMetadata->id);
+			                mb_obj($resourceJson)->id = strtolower($datasetMetadata->id);
                             break;
                         default:
-			                $resourceJson->id = $datasetMetadata->id;
+			                mb_obj($resourceJson)->id = $datasetMetadata->id;
 			                break;
 		            }
                     $result = $ckan->action_package_show(json_encode($resourceJson));
@@ -1279,26 +1279,26 @@ SQL;
 	    $originalMetadataUrl = $this->mapbenderUrl."/php/mod_exportIso19139.php?url=".urlencode($cswClient->operationUrl."?REQUEST=GetRecordById&VERSION=2.0.2&SERVICE=CSW&id=".$fileIdentifier);
 		//TODO
         //write json object
-		$ckanPackage->title = $metadataTitle;
-        $ckanPackage->notes = $metadataAbstract;
-        $ckanPackage->name = strtolower($fileIdentifier);
-		$ckanPackage->author = $orgaTitle;
-		$ckanPackage->author_email = $orgaEmail;
-		$ckanPackage->owner_org = $ckan_orga_ident;
-		$ckanPackage->state = "active";
-		$ckanPackage->private = false;
+		mb_obj($ckanPackage)->title = $metadataTitle;
+        mb_obj($ckanPackage)->notes = $metadataAbstract;
+        mb_obj($ckanPackage)->name = strtolower($fileIdentifier);
+		mb_obj($ckanPackage)->author = $orgaTitle;
+		mb_obj($ckanPackage)->author_email = $orgaEmail;
+		mb_obj($ckanPackage)->owner_org = $ckan_orga_ident;
+		mb_obj($ckanPackage)->state = "active";
+		mb_obj($ckanPackage)->private = false;
 		//TODO - define one central category from dcat-ap for environmental data
-		$ckanPackage->dcat_ap_eu_data_category = "ENVI";
+		mb_obj($ckanPackage)->dcat_ap_eu_data_category = "ENVI";
         //convert bbox - if available to geojson
 		//TODO - use key of ckan category from conf!
 		$ckanCategoryFilter = explode(":",$ckanCategoryFilter);
 		$ckanPackage->{$ckanCategoryFilter[0]} = $ckanCategoryFilter[1];
 		//$ckanPackage->type = "ckan-govdata-full-1-1";
-		$ckanPackage->type = "dataset";
-		$ckanPackage->tags = [];
+		mb_obj($ckanPackage)->type = "dataset";
+		mb_obj($ckanPackage)->tags = [];
 		$keywords = array_unique($keywords);
 		$keywordIndex = 0;
-	    for ($i=0; $i < count($keywords); $i++) {
+	    for ($i=0; $i < mb_count($keywords); $i++) {
 	        if ($keywords[$i] !== "" && isset($keywords[$i]) && strpos($keywords[$i], " ") === false && strpos($keywords[$i], "(") === false) {
                 mb_obj($ckanPackage->tags[$keywordIndex])->name = (string)$keywords[$i];
 				$keywordIndex++;
@@ -1333,15 +1333,15 @@ SQL;
 		$viewArray[0]['resource_id'] = $fileIdentifier."_iso19139";
 
 		//build whole json structure
-		$viewJson->resource_id = $fileIdentifier."_iso19139";
-		$viewJson->title = "Metadaten HTML";
-		$viewJson->description = "Metadaten HTML";
-		$viewJson->view_type = "webpage_view";
+		mb_obj($viewJson)->resource_id = $fileIdentifier."_iso19139";
+		mb_obj($viewJson)->title = "Metadaten HTML";
+		mb_obj($viewJson)->description = "Metadaten HTML";
+		mb_obj($viewJson)->view_type = "webpage_view";
 
 		$viewArray[0]['json'] = json_encode($viewJson);
 
 		//$ckanPackage->resources = array_unique($resourcesArray);
-		$ckanPackage->resources = $resourcesArray;
+		mb_obj($ckanPackage)->resources = $resourcesArray;
 	}
 
     $returnArray = [];
@@ -1417,53 +1417,53 @@ SQL;
     	//title
     	$metadataId = $row['metadata_id'];
     	$metadataUuid = $row['uuid'];
-    	$ckanPackage->title = $row['title'];
-    	$ckanPackage->notes = $row['abstract'];
+    	mb_obj($ckanPackage)->title = $row['title'];
+    	mb_obj($ckanPackage)->notes = $row['abstract'];
     	//build groups
     	//$ckanPackage->groups = ""; //[{"name":"opendatagesetz"},{"name":"transparenzgesetz"}]
     	mb_obj($ckanPackage->groups[0])->name = "transparenzgesetz";
             if ($row['isopen'] == 1) {
     	    mb_obj($ckanPackage->groups[1])->name = "opendata";
-    	    $ckanPackage->isopen = true;
+    	    mb_obj($ckanPackage)->isopen = true;
             } else {
-    	    $ckanPackage->isopen = false;
+    	    mb_obj($ckanPackage)->isopen = false;
     	}
-    	$ckanPackage->name = $row['uuid'];
-    	$ckanPackage->owner_org = $orgaId;
-    	$ckanPackage->maintainer = $respPartyName;
-    	$ckanPackage->dataresponsibleauthorities = $respPartyName;
-    	$ckanPackage->maintainer_email = str_replace("(at)", "@", $respPartyEmail);
-    	$ckanPackage->private = false;
+    	mb_obj($ckanPackage)->name = $row['uuid'];
+    	mb_obj($ckanPackage)->owner_org = $orgaId;
+    	mb_obj($ckanPackage)->maintainer = $respPartyName;
+    	mb_obj($ckanPackage)->dataresponsibleauthorities = $respPartyName;
+    	mb_obj($ckanPackage)->maintainer_email = str_replace("(at)", "@", $respPartyEmail);
+    	mb_obj($ckanPackage)->private = false;
     	//$ckanPackage->id = $row['uuid'];
-    	$ckanPackage->author = $orgaTitle;
-    	$ckanPackage->author_email = str_replace("(at)", "@", $orgaEmail);
-    	$ckanPackage->state = "active";
+    	mb_obj($ckanPackage)->author = $orgaTitle;
+    	mb_obj($ckanPackage)->author_email = str_replace("(at)", "@", $orgaEmail);
+    	mb_obj($ckanPackage)->state = "active";
     	if (isset($row['name']) && $row['name'] !== '') {
-    		$ckanPackage->license_id = $row['name'];
+    		mb_obj($ckanPackage)->license_id = $row['name'];
     		//$ckanPackage->license_id = "odc_odbl";
-    		$ckanPackage->license_title = $row['description'];
-    		$ckanPackage->license_url = $row['descriptionlink'];
+    		mb_obj($ckanPackage)->license_title = $row['description'];
+    		mb_obj($ckanPackage)->license_url = $row['descriptionlink'];
     	} else {
-    		$ckanPackage->license_id = 'notspecified';
-    		$ckanPackage->license_title = "Keine definierte Lizenz";
+    		mb_obj($ckanPackage)->license_id = 'notspecified';
+    		mb_obj($ckanPackage)->license_title = "Keine definierte Lizenz";
     	}
     	if ($resourceType == 'metadata') {
-    		$ckanPackage->spatial = $row['geojson'];
+    		mb_obj($ckanPackage)->spatial = $row['geojson'];
     	} else {	
-    		$ckanPackage->spatial = '{"type":"Polygon","coordinates":[[[6.05975,48.934399999999997],[6.05975,50.947499999999998],[8.51291,50.947499999999998],[8.51291,48.934399999999997],[6.05975,48.934399999999997]]]}';
+    		mb_obj($ckanPackage)->spatial = '{"type":"Polygon","coordinates":[[[6.05975,48.934399999999997],[6.05975,50.947499999999998],[8.51291,50.947499999999998],[8.51291,48.934399999999997],[6.05975,48.934399999999997]]]}';
     	}
         //$ckanPackage->url = "";
     	//special categories for rlp
     	//$ckanPackage->govdata_categories = [];
-    	$ckanPackage->transparency_category_de_rp = "spatial_data";
-        $ckanPackage->registerobject_type = "Par_7_1_9";
+    	mb_obj($ckanPackage)->transparency_category_de_rp = "spatial_data";
+        mb_obj($ckanPackage)->registerobject_type = "Par_7_1_9";
 //$e = new mb_exception("update_frequency from db: ".$row['update_frequency']." - frequency for dcat: ".$this->frequencyMap[$row['update_frequency']]);
     	if ($resourceType == 'metadata') {
     		if (array_key_exists($row['update_frequency'],$this->frequencyMap)) {
-    			$ckanPackage->frequency = $this->frequencyMap[$row['update_frequency']];
+    			mb_obj($ckanPackage)->frequency = $this->frequencyMap[$row['update_frequency']];
     		}
     	}
-    	$ckanPackage->type = "geodata";
+    	mb_obj($ckanPackage)->type = "geodata";
     	//build resources:
     	$resourcesArray = [];
     	//initialize views - things for which a preview should be available 
@@ -1490,10 +1490,10 @@ SQL;
     	$viewArray[$indexViewArray]['view_type'] = "webpage_view";
     	$viewArray[$indexViewArray]['resource_id'] = $metadataUuid."_iso19139";
     	//build whole json structure
-    	$viewJson->resource_id = $metadataUuid."_iso19139";
-    	$viewJson->title = "Metadaten HTML";
-    	$viewJson->description = "Metadaten HTML - GeoPortal.rlp Metadaten Plugin";
-    	$viewJson->view_type = "webpage_view";
+    	mb_obj($viewJson)->resource_id = $metadataUuid."_iso19139";
+    	mb_obj($viewJson)->title = "Metadaten HTML";
+    	mb_obj($viewJson)->description = "Metadaten HTML - GeoPortal.rlp Metadaten Plugin";
+    	mb_obj($viewJson)->view_type = "webpage_view";
     	$viewArray[$indexViewArray]['json'] = json_encode($viewJson);
     	$indexViewArray++;
     	if (mb_count($layerArray) > 0) {
@@ -1514,11 +1514,11 @@ SQL;
     	            $viewArray[$indexViewArray]['view_type'] = "webpage_view";
     	            $viewArray[$indexViewArray]['resource_id'] = $row['uuid']."_geoportalrlp_mobile";
     	            //build whole json structure
-    	            $viewJson->resource_id = $row['uuid']."_geoportalrlp_mobile";
+    	            mb_obj($viewJson)->resource_id = $row['uuid']."_geoportalrlp_mobile";
     	            //$viewJson->id = $row['uuid']."_geoportalrlp_mobile_view";
-    	            $viewJson->title = "Integrierte Kartenanzeige";
-    	            $viewJson->description = "GeoPortal.rlp Plugin zur Anzeige von Geodaten";
-    	            $viewJson->view_type = "webpage_view";
+    	            mb_obj($viewJson)->title = "Integrierte Kartenanzeige";
+    	            mb_obj($viewJson)->description = "GeoPortal.rlp Plugin zur Anzeige von Geodaten";
+    	            mb_obj($viewJson)->view_type = "webpage_view";
     	            $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
     	            $indexViewArray++;
     	            //generate "Kartenviewer extern" resource
@@ -1560,11 +1560,11 @@ SQL;
                     $indexResourceArray++;
                     //views to generate
                     //build whole json structure
-                    $viewJson->resource_id = $option->serviceUuid;
+                    mb_obj($viewJson)->resource_id = $option->serviceUuid;
                     //$viewJson->id = $option->serviceUuid."_view";
-                    $viewJson->title = "INSPIRE ATOM Feed Viewer";
-                    $viewJson->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
-                    $viewJson->view_type = "webpage_view";
+                    mb_obj($viewJson)->title = "INSPIRE ATOM Feed Viewer";
+                    mb_obj($viewJson)->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
+                    mb_obj($viewJson)->view_type = "webpage_view";
                     $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
                     $indexViewArray++;
                     break;
@@ -1578,11 +1578,11 @@ SQL;
                     $indexResourceArray++;
                     //views to generate
                     //build whole json structure
-                    $viewJson->resource_id = $option->serviceUuid;
+                    mb_obj($viewJson)->resource_id = $option->serviceUuid;
                     //$viewJson->id = $option->serviceUuid."_view";
-                    $viewJson->title = "Download (INSPIRE)";
-                    $viewJson->description = "Integrierter INSPIRE ATOM Feed Viewer dataurl - GeoPortal.rlp Plugin";
-                    $viewJson->view_type = "webpage_view";
+                    mb_obj($viewJson)->title = "Download (INSPIRE)";
+                    mb_obj($viewJson)->description = "Integrierter INSPIRE ATOM Feed Viewer dataurl - GeoPortal.rlp Plugin";
+                    mb_obj($viewJson)->view_type = "webpage_view";
                     $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
                     $indexViewArray++;
                     break;
@@ -1596,11 +1596,11 @@ SQL;
                     $indexResourceArray++;
                     //views to generate
                     //build whole json structure
-                    $viewJson->resource_id = $option->serviceUuid;
+                    mb_obj($viewJson)->resource_id = $option->serviceUuid;
                     //$viewJson->id = $option->serviceUuid."_view";
-                    $viewJson->title = "INSPIRE ATOM Feed Viewer";
-                    $viewJson->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
-                    $viewJson->view_type = "webpage_view";
+                    mb_obj($viewJson)->title = "INSPIRE ATOM Feed Viewer";
+                    mb_obj($viewJson)->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
+                    mb_obj($viewJson)->view_type = "webpage_view";
                     $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
                     $indexViewArray++;
         		    //*******************************************************************************************************
@@ -1637,11 +1637,11 @@ SQL;
     		            $indexResourceArray++;
     		            //views to generate
     		            //build whole json structure
-    		            $viewJson->resource_id = $option->serviceUuid."_lod_wfs_api";
+    		            mb_obj($viewJson)->resource_id = $option->serviceUuid."_lod_wfs_api";
     		            //$viewJson->id = $option->serviceUuid."_view";
-    		            $viewJson->title = "Linked Open Data Zugriff (HTML)";
-    		            $viewJson->description = "Integrierter LinkedOpenData Client - GeoPortal.rlp OGC API Features Proxy";
-    		            $viewJson->view_type = "webpage_view";
+    		            mb_obj($viewJson)->title = "Linked Open Data Zugriff (HTML)";
+    		            mb_obj($viewJson)->description = "Integrierter LinkedOpenData Client - GeoPortal.rlp OGC API Features Proxy";
+    		            mb_obj($viewJson)->view_type = "webpage_view";
     		            $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
     		            $indexViewArray++;
 		            }
@@ -1656,11 +1656,11 @@ SQL;
                     $indexResourceArray++;
                     //views to generate
                     //build whole json structure
-                    $viewJson->resource_id = $metadataObject->uuid."_downloadlink";
+                    mb_obj($viewJson)->resource_id = $metadataObject->uuid."_downloadlink";
                     //$viewJson->id = $metadataObject->uuid."_downloadlink"."_view";
-                    $viewJson->title = "INSPIRE ATOM Feed Viewer";
-                    $viewJson->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
-                    $viewJson->view_type = "webpage_view";
+                    mb_obj($viewJson)->title = "INSPIRE ATOM Feed Viewer";
+                    mb_obj($viewJson)->description = "Integrierter INSPIRE ATOM Feed Viewer - GeoPortal.rlp Plugin";
+                    mb_obj($viewJson)->view_type = "webpage_view";
                     $viewArray[$indexViewArray]['json'] = json_encode($viewJson);
                     $indexViewArray++;
                     break;
@@ -1672,7 +1672,7 @@ SQL;
         foreach($featuretypeArray as $featuretypeId) {
         
         }
-        $ckanPackage->resources = $resourcesArray;
+        mb_obj($ckanPackage)->resources = $resourcesArray;
         //arrays
         //$ckanPackage->tags = [];
         //$ckanPackage->govdata_categories[] = "geo";
@@ -1713,9 +1713,9 @@ SQL;
                 $e = new mb_notice("classes/class_syncCkan.php: Topic id not found in mapping hash!");
             }
         }
-        if (count($categories) > 0) {
+        if (mb_count($categories) > 0) {
             $categories = array_unique($categories);
-            for ($i=0; $i < count($categories); $i++){
+            for ($i=0; $i < mb_count($categories); $i++){
                 if ($categories[$i] !== "GOVE" && $categories[$i] !== null) {
                     //$ckanPackage->govdata_categories[] = $categories[$i];
 		            $ckanPackage->dcat_ap_eu_data_category[] = $categories[$i];

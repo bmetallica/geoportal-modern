@@ -32,7 +32,7 @@ while($row = db_fetch_array($res)){
 }
 
 echo "var mb_key_elements = new Array(";
-for($i=0; $i < count($elements); $i++){
+for($i=0; $i < mb_count($elements); $i++){
     if($i > 0){
         echo ",";
     }
@@ -40,7 +40,7 @@ for($i=0; $i < count($elements); $i++){
 }
 echo ");";
 echo "var mb_key_ids = new Array(";
-for($i=0; $i < count($ids); $i++){
+for($i=0; $i < mb_count($ids); $i++){
     if($i > 0){ echo ",";}
     echo "'".$ids[$i]."'";
 }

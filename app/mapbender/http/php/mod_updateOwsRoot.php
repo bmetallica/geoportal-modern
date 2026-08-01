@@ -21,7 +21,7 @@ require_once(dirname(__FILE__) . "/../classes/class_universal_wfs_factory.php");
 //give back every result as json
 header('Content-Type: application/json; charset=utf-8');
 
-$resultObject->success = false;
+mb_obj($resultObject)->success = false;
 //check if invoked from localhost
 $whitelist = array(
     '127.0.0.1',
@@ -242,7 +242,7 @@ $time_end = microtime(true);
 //dividing with 60 will give the execution time in minutes otherwise seconds
 $execution_time = ($time_end - $time_start);
 
-$resultObject->success = true;
+mb_obj($resultObject)->success = true;
 
 switch ($serviceType) {
     case "WMS":
@@ -263,7 +263,7 @@ switch ($serviceType) {
 }
 mb_obj($resultObject->result)->service_type = $serviceType;
 mb_obj($resultObject->result)->duration_time = $execution_time;
-$resultObject->message = "Service with id " . $serviceId . " updated!";
+mb_obj($resultObject)->message = "Service with id " . $serviceId . " updated!";
 mb_obj($resultObject->result)->scheduler_conf = $schedulerConf;
 echo json_encode($resultObject);
 ?>

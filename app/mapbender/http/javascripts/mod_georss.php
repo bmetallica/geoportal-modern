@@ -26,7 +26,7 @@ var georssTargetArray = [];
 //for old versions:
 //$e_target = explode(",",$e_target);
 
-for ($i = 0; $i < count($e_target); $i++) {
+for ($i = 0; $i < mb_count($e_target); $i++) {
 	echo "georssTargetArray.push('".$e_target[$i]."');";
 	#echo "georssTargetArray.push('mapframe1');";
 	#echo "georssTargetArray.push('mapframe1');";
@@ -100,7 +100,7 @@ function loadGeoRSS(url){
 	           		setMapRequest(georssTargetArray[0]);
 					
 					//Add geometries to usemap and georssHighlighter
-					for( var i=0;i<geoms.count();i++){
+					for( var i=0;i<geoms.mb_count();i++){
 						georssHighlighter.add(geoms.get(i),"red");
 						georssUsemap.add(geoms.get(i), geoms.get(i).e.getElementValueByName("title"),null,null,showGeorssTooltip);
 					}

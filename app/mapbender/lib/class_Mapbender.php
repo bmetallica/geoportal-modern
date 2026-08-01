@@ -35,7 +35,7 @@ require_once(dirname(__FILE__)."/class_Singleton.php");
 
 	public static function parseGuiRequestParameter($parameter) {
 		if (is_array($parameter)) {	
-			if (count($parameter) == 1) {
+			if (mb_count($parameter) == 1) {
 				return $parameter[0];
 			} else {
 				$e = new mb_exception("php/mb_validateSession.php: REQUEST parameter is an array with length > 1!");

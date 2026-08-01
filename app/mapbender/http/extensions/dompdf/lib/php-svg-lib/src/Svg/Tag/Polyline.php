@@ -2,7 +2,7 @@
 /**
  * @package php-svg-lib
  * @link    http://github.com/PhenX/php-svg-lib
- * @author  Fabien Ménager <fabien.menager@gmail.com>
+ * @author  Fabien Mnager <fabien.menager@gmail.com>
  * @license GNU LGPLv3+ http://www.gnu.org/copyleft/lesser.html
  */
 
@@ -16,7 +16,7 @@ class Polyline extends Shape
         preg_match_all('/([\-]*[0-9\.]+)/', $attributes['points'], $tmp);
 
         $points = $tmp[0];
-        $count = count($points);
+        $count = mb_count($points);
 
         $surface = $this->document->getSurface();
         list($x, $y) = $points;

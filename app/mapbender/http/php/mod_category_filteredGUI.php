@@ -116,8 +116,8 @@ $admin = new administration();
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_gui)>0){
-		for($i=0; $i<count($selected_gui); $i++){
+	if(mb_count($selected_gui)>0){
+		for($i=0; $i<mb_count($selected_gui); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from gui_gui_category where fkey_gui_category_id = $1 and fkey_gui_id = $2";
 			$v = array($selected_category,$selected_gui[$i]);
@@ -134,8 +134,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_gui)>0){
-		for($i=0; $i<count($remove_gui); $i++){
+	if(mb_count($remove_gui)>0){
+		for($i=0; $i<mb_count($remove_gui); $i++){
 			$sql_remove = "DELETE FROM gui_gui_category WHERE fkey_gui_id = $1 and fkey_gui_category_id = $2";
 			$v = array($remove_gui[$i],$selected_category);
 			$t = array('s','i');
@@ -146,7 +146,7 @@ if($remove){
 
 /*get owner guis  *******************************************************************************/
 $guisByOwner = $admin->getGuisByOwner($logged_user_id,false);
-for ($i = 0; $i < count($guisByOwner); $i++) {
+for ($i = 0; $i < mb_count($guisByOwner); $i++) {
 	$gui_id[$cnt_gui] = $guisByOwner[$i];
 	$gui_name[$cnt_gui] = $guisByOwner[$i];
 	$cnt_gui++;
@@ -171,14 +171,14 @@ $guiCategories = $admin->getGuiCategories();
 * get owner gui for selected category
 *
 */	
-if (count($category_id) == 0 AND count($gui_id) == 0){ die("There is no gui or category available for this user");}
+if (mb_count($category_id) == 0 AND mb_count($gui_id) == 0){ die("There is no gui or category available for this user");}
 
 
 if(!$selected_category){$selectedCategory = $category_id[0];}
 if($selected_category){$selectedCategory = $selected_category;}
 $getGuisByOwnerBySelectedGuiCategory = $admin->getGuisByOwnerByGuiCategory($logged_user_id,$selectedCategory);
 
-$cnt_gui_category = count($getGuisByOwnerBySelectedGuiCategory);
+$cnt_gui_category = mb_count($getGuisByOwnerBySelectedGuiCategory);
 $gui_category_id = $getGuisByOwnerBySelectedGuiCategory;
 
 

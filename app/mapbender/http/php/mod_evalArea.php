@@ -29,9 +29,9 @@ $posX = explode (",", $x);
 $posY = explode (",", $y);
 
 echo "{";
-if(SYS_DBTYPE=='pgsql' && count($posX) > 3){
+if(SYS_DBTYPE=='pgsql' && mb_count($posX) > 3){
   $sql = "SELECT area2d(GeometryFromText('MULTIPOLYGON(((";
-  for($i=0; $i<count($posX); $i++){
+  for($i=0; $i<mb_count($posX); $i++){
 	if($i>0){$sql .= ",";}
 	$sql .= $posX[$i] . " " . $posY[$i];
   }

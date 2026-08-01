@@ -99,7 +99,7 @@ class gml2 {
 		// segments of the featzreCollection
 		$gmlFeatureMembers = $gmlDoc->xpath("//gml:featureMember");
 		
-		if(count($gmlFeatureMembers)>0){
+		if(mb_count($gmlFeatureMembers)>0){
 			$cnt=0;
 			foreach ($gmlFeatureMembers as $gmlFeatureMember) {
 				$featureMember_dom = dom_import_simplexml($gmlFeatureMember);
@@ -148,7 +148,7 @@ class gml2 {
 
 		$gmlBboxes = $gmlDoc->xpath("//gml:Box");	//<gml:Box srsName="http://www.opengis.net/gml/srs/epsg.xml#4326">
 		
-		if(count($gmlBboxes)>0){
+		if(mb_count($gmlBboxes)>0){
 			$bbox_str = $gmlBboxes[0]['srsName'];			
 			$pos_raute = strpos($bbox_str, '#');
 			$epsg = substr($bbox_str, $pos_raute+1);
@@ -313,7 +313,7 @@ class gml2 {
 					else if (!$coordinates && trim($element['value'])) {
 						$coords = str_replace(",,","",str_replace(" ",",",trim($element['value'])));
 						$tmp_array = explode(",", $coords);
-						if (count($tmp_array > 1)) {
+						if (mb_count($tmp_array > 1)) {
 							$this->geometry[$this->member][$cnt_geom] =  $coords;
 							$coordinates = true;
 						   // XXX: Increment counter to get all geometries of a feature member, 
@@ -370,7 +370,7 @@ class gml2 {
 	function getXfromMemberAsString($memberCount,$geomCount){
 		$t = explode(",",$this->geometry[$memberCount][$geomCount]);
 		$x = array();
-		for($i=0; $i<(count($t)-1); $i=$i+2){
+		for($i=0; $i<(mb_count($t)-1); $i=$i+2){
 			array_push($x,$t[$i]);
 		}
 		return implode(",",$x);
@@ -382,7 +382,7 @@ class gml2 {
 	function getYfromMemberAsString($memberCount,$geomCount){
 		$t = explode(",",$this->geometry[$memberCount][$geomCount]);
 		$y = array();
-		for($i=1; $i<=(count($t)-1); $i=$i+2){
+		for($i=1; $i<=(mb_count($t)-1); $i=$i+2){
 			array_push($y,$t[$i]);
 		}
 		return implode(",",$y);
@@ -450,7 +450,7 @@ class gml2 {
 			$x_array = explode(",", $this->getXfromMemberAsString($i, $j));
 			$y_array = explode(",", $this->getYfromMemberAsString($i, $j));
 			
-			for ($k=0; $k<count($x_array); $k++) {
+			for ($k=0; $k<mb_count($x_array); $k++) {
 				$js .= "q.get(-1).addPointByCoordinates(parseFloat(".$x_array[$k]."), parseFloat(".$y_array[$k]."));\n";
 				//$js .= "alert(parseFloat(".$x_array[$k]."), parseFloat(".$y_array[$k]."));";
 			}

@@ -98,7 +98,7 @@ class AdobeFontMetrics {
       $hmtx  = $font->getData("hmtx");
       $names = $font->getData("post", "names");
 
-      $this->startSection("CharMetrics", count($hmtx));
+      $this->startSection("CharMetrics", mb_count($hmtx));
 
       if ($encoding) {
         foreach ($map_data as $code => $value) {
@@ -143,7 +143,7 @@ class AdobeFontMetrics {
 
       if (!$encoding && is_array($tree)) {
         $this->startSection("KernData");
-        $this->startSection("KernPairs", count($tree, COUNT_RECURSIVE) - count($tree));
+        $this->startSection("KernPairs", mb_count($tree, COUNT_RECURSIVE) - mb_count($tree));
 
         foreach ($tree as $left => $values) {
           if (!is_array($values)) {

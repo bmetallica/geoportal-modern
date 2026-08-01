@@ -196,7 +196,7 @@ if (isset($row['bounding_polygon']) && $row['bounding_polygon'] != '') {
 			$e = new mb_notice("php/mod_dataISOMetadata.php: MultiSurface found!");
 			$gml3->addAttribute('gml:gml:id', '_' . md5($gml3->asXML()));
 			//count surfaceMembers
-			$numberOfSurfaces = count($gml3->xpath('//gml:MultiSurface/gml:surfaceMember'));
+			$numberOfSurfaces = mb_count($gml3->xpath('//gml:MultiSurface/gml:surfaceMember'));
 			$e = new mb_notice("php/mod_dataISOMetadata.php: number of polygons: " . $numberOfSurfaces);
 			for ($k = 0; $k < $numberOfSurfaces; $k++) {
 				$polygon = $gml3->xpath('//gml:MultiSurface/gml:surfaceMember[' . (int)($k + 1) . ']/gml:Polygon');
@@ -461,7 +461,7 @@ function generateDescriptiveKeywords($iso19139, $descriptiveKeywordsArray, $keyw
                 $MD_Keywords->appendChild($keyword);
             }
             //add dummy keyword, cause it is needed for validation!!!!
-            if (count($descriptiveKeywordsArray) == 0) {
+            if (mb_count($descriptiveKeywordsArray) == 0) {
                 $keyword = $iso19139->createElement("gmd:keyword");
                 $keyword_cs = $iso19139->createElement("gco:CharacterString");
                 $keywordText = $iso19139->createTextNode("DummyKeyword");

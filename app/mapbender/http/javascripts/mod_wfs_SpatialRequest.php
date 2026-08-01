@@ -347,7 +347,7 @@ function mod_wfs_SpatialRequest_dialog(){
 }
 
 function mb_setwfsrequest(target){
-	if(geomArray.count()>0){
+	if(geomArray.mb_count()>0){
  		geomArray.empty();
  	}
 	
@@ -424,7 +424,7 @@ function mb_setwfsrequest(target){
 				}
 				filter += "</ogc:PropertyName><gml:Polygon srsName=\""+srs+"\">";
 				filter += "<gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>";
-				for(var k=0; k<requestGeom.count(); k++){
+				for(var k=0; k<requestGeom.mb_count(); k++){
 					if(k>0)	filter += " ";
 					filter += requestGeom.get(k).x+","+requestGeom.get(k).y;
 				}
@@ -440,7 +440,7 @@ function mb_setwfsrequest(target){
 				}
 				filter += "</ogc:PropertyName><gml:Polygon srsName='"+srs+"'>";
 				filter += "<gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>";
-				for(var k=0; k<requestGeom.count(); k++){
+				for(var k=0; k<requestGeom.mb_count(); k++){
 					if(k>0)	filter += " ";
 					filter += requestGeom.get(k).x+","+requestGeom.get(k).y;
 				}
@@ -573,7 +573,7 @@ function mb_get_geom(filter, index, typename, js_wfs_conf_id, db_wfs_conf_id) {
 		function(json,status){
 			var geom = new GeometryArray();
 			if (geom.importGeoJSON(json)) {
-				for (var i = 0; i < geom.count(); i++) {
+				for (var i = 0; i < geom.mb_count(); i++) {
 					geom.get(i).wfs_conf = parseInt(js_wfs_conf_id);
 				}
 			}
@@ -586,7 +586,7 @@ function checkIfAllAjaxCallsFinished (geom, wfsConfId) {
 	numberOfFinishedAjaxCalls++;
 	if (typeof(geom) == 'object'){
 		var mapIndex = getMapObjIndexByName(mod_wfs_spatialRequest_target);
-		if (geom.count() === 0) {
+		if (geom.mb_count() === 0) {
 			var e = new Mb_exception("Result set is empty.");
 		}
 		else {
@@ -647,7 +647,7 @@ function getListTitle (geom) {
 
 function appendGeometryArrayToDigitize(geom){
 	var mapIndex = getMapObjIndexByName(mod_wfs_spatialRequest_target);
-	if (!geom || geom.count() === 0) {
+	if (!geom || geom.mb_count() === 0) {
 		return;
 	}
 	var proceed = true;
@@ -712,14 +712,14 @@ function appendGeometryToDigitize(i){
 
 function createListOfGeometries(){
 	var listOfGeom = "<table>\n";
-	if (geomArray.count() > 0) {
+	if (geomArray.mb_count() > 0) {
 		if(buttonWfs_toDigitize_on==1){
 			listOfGeom += "<tr><td style='color:black;font-size:12px;'>edit all</td>\n";
 			listOfGeom += "<td><img title='edit all' src='"+buttonWfs_toDigitize_src+"'  style='cursor:pointer' onclick='appendGeometryArrayToDigitize(geomArray);'></img>";
 			listOfGeom += "</td>\n</tr>\n";
 			listOfGeom += "<tr>\n<td>&nbsp;</td>\n</tr>\n";
 		}
-		for (var i = 0 ; i < geomArray.count(); i ++) {
+		for (var i = 0 ; i < geomArray.mb_count(); i ++) {
 			if (geomArray.get(i).get(-1).isComplete()) {
 				listOfGeom += "\t<tr>\n\t\t<td style = 'color:blue;font-size:12px;cursor:pointer;'\n";
 				listOfGeom += "\t\t\t onmouseover='mb_wfs_perform(\"over\",geomArray.get("+i+"), resultHighlightColour);' ";

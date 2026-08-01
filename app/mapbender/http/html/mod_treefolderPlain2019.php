@@ -144,7 +144,7 @@ while($row = db_fetch_array($res)){
 	array_push($str, $right);
 
 	//finish all nodes that have no further childs
-	while(count($rights) > 0 && $rights[count($rights)-1]<$row['lft']){
+	while(mb_count($rights) > 0 && $rights[mb_count($rights)-1]<$row['lft']){
 		array_pop($rights);
 		array_pop($path);
 	}
@@ -159,7 +159,7 @@ while($row = db_fetch_array($res)){
 	}
 }
 //if we have a configured structure output it
-if(count($str)>0){
+if(mb_count($str)>0){
 	//order js array elements
 	array_multisort($nr, $str);
 

@@ -98,13 +98,13 @@ echo "<form name='form1' action='" . $self ."' method='post'>";
 echo "<table cellpadding='0' cellspacing='0' border='0'>";
 echo "<tr>";
 echo "<td>";
-if (count($ownguis)>0){
+if (mb_count($ownguis)>0){
 	echo"GUI";
 	echo"<br>";
 	$v = array();
 	$t = array();
 	$sql = "SELECT * FROM gui WHERE gui_id IN ("; 
-	for($i=0; $i<count($ownguis); $i++){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".($i+1);
 		array_push($v,$ownguis[$i]);
@@ -121,7 +121,7 @@ if (count($ownguis)>0){
 		echo ">".$row["gui_name"]."</option>";
 	} 
 	$arrayGUIs = Mapbender::session()->get("mb_user_id");
-	echo count($arrayGUIs);
+	echo mb_count($arrayGUIs);
 	echo "</select><br><br>";
 	echo "</td>";
 	echo "<td>";

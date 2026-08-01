@@ -107,7 +107,7 @@ class QueryHandler{
 	 * @return string[] an associative array with request parameters keys (tolowercase) and values (tolower)
 	 */
 	function setRequestParams($keys){
-       		for($i=0; $i<count($keys); $i++){
+       		for($i=0; $i<mb_count($keys); $i++){
            		//SZ, 30.11.2007, writing REQUEST parameter values into local variable
           	 	//as key will be modified
           		$reqValue = $this->req[$keys[$i]];
@@ -162,7 +162,7 @@ class QueryHandler{
 	 */
 	 function setParam($param,$value){
 		$mykeys = array_keys($this->reqParams);
-		for($i=0; $i<count($mykeys);$i++){
+		for($i=0; $i<mb_count($mykeys);$i++){
 			if(strtolower($mykeys[$i]) == strtolower($param)){
 				$this->reqParams[$mykeys[$i]] = $value;
 				$n = new mb_notice("QueryHandler: setParam: ".serialize($this->reqParams));
@@ -177,7 +177,7 @@ class QueryHandler{
 	  function getQueryString(){
 		$mykeys = array_keys($this->reqParams);
 		$cnt = 0;
-		for($i=0; $i<count($mykeys);$i++){
+		for($i=0; $i<mb_count($mykeys);$i++){
 			if($this->isValidParam($mykeys[$i])){	
 				if($cnt > 0){ 
 					$qstring .= "&"; 
@@ -198,7 +198,7 @@ class QueryHandler{
 		$postQueryArray = array();
 		$mykeys = array_keys($this->reqParams);
 		$cnt = 0;
-		for($i=0; $i<count($mykeys);$i++){
+		for($i=0; $i<mb_count($mykeys);$i++){
 		    if($this->isValidParam($mykeys[$i])){	
 		        $postQueryArray[$mykeys[$i]] = $this->reqParams[$mykeys[$i]];
 		    }

@@ -112,7 +112,7 @@ if ($checkboxes > 0 || isset($_POST['wmslist'])){
 			//here work some mod_rewrite rule ;-)
 			//metadataUrlPlaceholder
 			//$metadataUrl = "http://www.geoportal.rlp.de/layer/";
-			for ($i=0; $i<count($wms_array); $i++) {
+			for ($i=0; $i<mb_count($wms_array); $i++) {
 			// get layer id
 	       		$sql = "select layer_id from layer where fkey_wms_id= $1 and layer_pos = 0";
 	       		$v = array($wms_array[$i]);

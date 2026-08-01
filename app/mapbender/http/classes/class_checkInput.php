@@ -29,14 +29,14 @@ class checkInput{
 		if(is_array($t) == false){
 			$t = array($t);
 		}
-		if(count($v) != count($t)){
+		if(mb_count($v) != mb_count($t)){
 			$e = new mb_exception("array params and array types have a different count  in ".$_SERVER['SCRIPT_FILENAME'].": Sql: ".$q);
 		}
 		if(PREPAREDSTATEMENTS == true && SYS_DBTYPE == "pgsql"){
 			$this->v = $v;
 		}
 		else{
-			for($i=0; $i<count($v); $i++){
+			for($i=0; $i<mb_count($v); $i++){
 				if($t[$i] == 's'){
 					$v[$i] = db_escape_string($v[$i]);
 				}

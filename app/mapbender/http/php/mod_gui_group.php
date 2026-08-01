@@ -78,8 +78,8 @@ $exists = false;
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_group)>0){
-		for($i=0; $i<count($selected_group); $i++){
+	if(mb_count($selected_group)>0){
+		for($i=0; $i<mb_count($selected_group); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from gui_mb_group where fkey_gui_id = $1 and fkey_mb_group_id = $2";
 			$v = array($selected_gui,$selected_group[$i]);
@@ -96,8 +96,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_group)>0){
-		for($i=0; $i<count($remove_group); $i++){
+	if(mb_count($remove_group)>0){
+		for($i=0; $i<mb_count($remove_group); $i++){
 			$sql_remove = "DELETE FROM gui_mb_group WHERE fkey_mb_group_id = $1 and fkey_gui_id = $2";
 			$v = array($remove_group[$i],$selected_gui);
 			$t = array('i','s');

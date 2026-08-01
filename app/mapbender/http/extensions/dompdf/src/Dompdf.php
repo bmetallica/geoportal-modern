@@ -600,7 +600,7 @@ class Dompdf
                         //Check if the css file is for an accepted media type
                         //media not given then always valid
                         $formedialist = preg_split("/[\s\n,]/", $tag->getAttribute("media"), -1, PREG_SPLIT_NO_EMPTY);
-                        if (count($formedialist) > 0) {
+                        if (mb_count($formedialist) > 0) {
                             $accept = false;
                             foreach ($formedialist as $type) {
                                 if (in_array(mb_strtolower(trim($type)), $acceptedmedia)) {

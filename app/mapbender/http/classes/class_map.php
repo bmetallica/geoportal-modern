@@ -413,7 +413,7 @@ class Map {
 			$wgs84Index = null;
 
 			// check if SRS matches WMC SRS
-			for ($i = 0; $i < count($bboxArray); $i++) {
+			for ($i = 0; $i < mb_count($bboxArray); $i++) {
 				$c = $bboxArray[$i];
 				if ($c->epsg !== $srs) {
 					if ($c->epsg === "EPSG:4326") {
@@ -448,10 +448,10 @@ class Map {
 	 * @return
 	 */
 	public function mergeWmsArray ($wmsArray) {
-	    $e = new mb_notice('classes/class_map.php: mergeWmsArray: ' . json_encode(count($wmsArray)));
+	    $e = new mb_notice('classes/class_map.php: mergeWmsArray: ' . json_encode(mb_count($wmsArray)));
 		if (func_num_args() > 1
 			&& is_array($wmsArray)
-			&& count($wmsArray) > 0) {
+			&& mb_count($wmsArray) > 0) {
 			$options = func_get_arg(1);
 
 			if ($options["zoom"]) {
@@ -469,7 +469,7 @@ class Map {
 			if (isset($options["visible"])) {
 				if ($options["visible"]) {
 					// set all layers of WMS to visible
-					for ($i = 0; $i < count($wmsArray); $i++) {
+					for ($i = 0; $i < mb_count($wmsArray); $i++) {
 						$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 						// using option show is dependent to option visible = true
@@ -487,7 +487,7 @@ class Map {
 				}
 				else {
 					// set all layers of WMS to visible
-					for ($i = 0; $i < count($wmsArray); $i++) {
+					for ($i = 0; $i < mb_count($wmsArray); $i++) {
 						$numLayers = mb_count($wmsArray[$i]->objLayer);
 						for ($j = 0; $j < $numLayers; $j++) {
 							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 0;
@@ -510,7 +510,7 @@ class Map {
 				$val = $options["querylayer"] ? 1 : 0;
 
 				// set all queryable layers of WMS to querylayer
-				for ($i = 0; $i < count($wmsArray); $i++) {
+				for ($i = 0; $i < mb_count($wmsArray); $i++) {
 					$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 					for ($j = 0; $j < $numLayers; $j++) {
@@ -525,7 +525,7 @@ class Map {
 			if ($options["show"] && is_numeric($options["show"]) && !isset($options["visible"])) {
 				$e = new mb_exception("show");
 				// set all layers of WMS to visible
-				for ($i = 0; $i < count($wmsArray); $i++) {
+				for ($i = 0; $i < mb_count($wmsArray); $i++) {
 					$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 					// do not display if layer count is too big
@@ -926,7 +926,7 @@ class Map {
 				$epsg = $row["gui_wms_epsg"];
 				$layer_epsg = $wmsArray[0]->objLayer[0]->layer_epsg;
 				$j = 0;
-				for ($i = 0; $i < count($layer_epsg); $i++) {
+				for ($i = 0; $i < mb_count($layer_epsg); $i++) {
 					if ($layer_epsg[$i]["epsg"] === $epsg) {
 						$j = $i;
 						break;

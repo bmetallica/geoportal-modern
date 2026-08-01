@@ -9,17 +9,17 @@ class CustomCategory {
 	
  	public function readFromDb($idFilter = false, $languageCode = "en", $showHidden = false, $outputFormat = "assocArray", $originIdFilter = false) {
  		$sql = "SELECT custom_category_id AS id, custom_category_key AS key, custom_category_code_".$languageCode." AS name, custom_category_description_".$languageCode." as description, custom_category_parent_key AS parent_key FROM custom_category";
- 		if ($showHidden == false || (is_array($originIdFilter) && count($originIdFilter) > 0) || $idFilter != false) {
+ 		if ($showHidden == false || (is_array($originIdFilter) && mb_count($originIdFilter) > 0) || $idFilter != false) {
  			//some where clause is needed
  			//build array with where conditions
  			$whereArray = array();
  			if ($showHidden == false) {
  				$whereArray[] = "custom_category_hidden is null";
  			}
- 			if (is_array($originIdFilter) && count($originIdFilter) > 0) {
+ 			if (is_array($originIdFilter) && mb_count($originIdFilter) > 0) {
  				$whereArray[] = "fkey_custom_category_origin_id IN (".implode($originIdFilter, ',').")";
  			}
- 			if (is_array($oidFilter) && count($idFilter) > 0) {
+ 			if (is_array($oidFilter) && mb_count($idFilter) > 0) {
  				$whereArray[] = "custom_category_id IN (".implode($idFilter, ',').")";
  			}
  		}
@@ -75,7 +75,7 @@ class CustomCategory {
 	 * Function to filter a multidimensional array by value - see php doc
 	 */
 	public function filter_by_value ($array, $index, $value){
-		if(is_array($array) && count($array)>0) {
+		if(is_array($array) && mb_count($array)>0) {
 			foreach(array_keys($array) as $key){
 				$temp[$key] = $array[$key][$index];
 				if ($temp[$key] == $value){

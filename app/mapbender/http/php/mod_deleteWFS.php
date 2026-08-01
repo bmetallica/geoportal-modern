@@ -201,12 +201,12 @@ while($row1 = db_fetch_array($res_wfs)){
 	$str_wfs_conf="";
 	$str_wfs_gui="";
 
-	for ($i = 0; $i < count($unique_wfs_conf); $i++) {
+	for ($i = 0; $i < mb_count($unique_wfs_conf); $i++) {
     		$str_wfs_conf.=",".$unique_wfs_conf[$i];
 	}
 	$str_wfs_conf=ltrim($str_wfs_conf, ",");
 
-	for ($i = 0; $i < count($unique_wfs_gui); $i++) {
+	for ($i = 0; $i < mb_count($unique_wfs_gui); $i++) {
     		$str_wfs_gui.=",".$unique_wfs_gui[$i];
 	}
 	$str_wfs_gui=ltrim($str_wfs_gui, ",");

@@ -177,15 +177,15 @@ class Table extends AbstractFrameReflower
 
             // Case 2
             if ($absolute_used > 0 && $percent_used == 0) {
-                if (count($auto) > 0) {
-                    $increment = ($width - $auto_min - $absolute_used) / count($auto);
+                if (mb_count($auto) > 0) {
+                    $increment = ($width - $auto_min - $absolute_used) / mb_count($auto);
                 }
 
                 // Use the absolutely specified width or the increment
                 foreach (array_keys($columns) as $i) {
-                    if ($columns[$i]["absolute"] > 0 && count($auto)) {
+                    if ($columns[$i]["absolute"] > 0 && mb_count($auto)) {
                         $cellmap->set_column_width($i, $columns[$i]["min-width"]);
-                    } else if (count($auto)) {
+                    } else if (mb_count($auto)) {
                         $cellmap->set_column_width($i, $columns[$i]["min-width"] + $increment);
                     } else {
                         // All absolute columns
@@ -205,7 +205,7 @@ class Table extends AbstractFrameReflower
 
                 // Scale percent values if the total percentage is > 100, or if all
                 // values are specified as percentages.
-                if ($percent_used > 100 || count($auto) == 0) {
+                if ($percent_used > 100 || mb_count($auto) == 0) {
                     $scale = 100 / $percent_used;
                 } else {
                     $scale = 1;
@@ -232,8 +232,8 @@ class Table extends AbstractFrameReflower
 
                 // This works because $used_width includes the min-width of each
                 // unassigned column
-                if (count($auto) > 0) {
-                    $increment = ($width - $used_width) / count($auto);
+                if (mb_count($auto) > 0) {
+                    $increment = ($width - $used_width) / mb_count($auto);
 
                     foreach ($auto as $i) {
                         $cellmap->set_column_width($i, $columns[$i]["min-width"] + $increment);
@@ -256,7 +256,7 @@ class Table extends AbstractFrameReflower
 
                 // Scale percent values if the total percentage is > 100 or there
                 // are no auto values to take up slack
-                if ($percent_used > 100 || count($auto) == 0) {
+                if ($percent_used > 100 || mb_count($auto) == 0) {
                     $scale = 100 / $percent_used;
                 } else {
                     $scale = 1;
@@ -278,8 +278,8 @@ class Table extends AbstractFrameReflower
                     $used_width += $w;
                 }
 
-                if (count($auto) > 0) {
-                    $increment = ($width - $used_width) / count($auto);
+                if (mb_count($auto) > 0) {
+                    $increment = ($width - $used_width) / mb_count($auto);
 
                     foreach ($auto as $i) {
                         $cellmap->set_column_width($i, $columns[$i]["min-width"] + $increment);

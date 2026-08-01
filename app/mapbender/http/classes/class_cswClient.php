@@ -406,7 +406,7 @@ class cswClient {
 					case "getrecordbyid":
 						//try to handle metadata - count the returned records
 						$metadataRecord = $cswResponseObject->xpath('/csw:GetRecordByIdResponse/gmd:MD_Metadata');
-						if (is_array($metadataRecord) && count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
+						if (is_array($metadataRecord) && mb_count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
 							//$err = new mb_exception(count($metadataRecord));
 							//$err = new mb_exception($metadataRecord[0]->asXml());
 							//$err = new mb_exception("class_cswClient.php: More or less than one metadata returned for a getrecordby id response!");
@@ -424,7 +424,7 @@ class cswClient {
 					case "getrecords":
 						$metadataRecord = $cswResponseObject->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
 						//$e = new mb_exception(json_encode($metadataRecord));
-						if (is_array($metadataRecord) && count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
+						if (is_array($metadataRecord) && mb_count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
 							$this->operationResult = "No result for counting metadata records via csw query!";
 							return false;
 						} else {
@@ -437,7 +437,7 @@ class cswClient {
 						//$e = new mb_exception('count hits');
 						$metadataRecord = $cswResponseObject->xpath('/csw:GetRecordsResponse/csw:SearchResults/@numberOfRecordsMatched');
 						//$e = new mb_exception(json_encode($metadataRecord));
-						if (is_array($metadataRecord) && count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
+						if (is_array($metadataRecord) && mb_count($metadataRecord) <> 1 || !is_array($metadataRecord)) {
 							$this->operationResult = "No result for counting metadata records via csw query!";
 							return false;
 						} else {
@@ -450,7 +450,7 @@ class cswClient {
 						$metadataRecord = $cswResponseObject->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
 						//$e = new mb_exception(json_encode($metadataRecord));
 //$e = new mb_exception("classes/class_cswClient.php: type of metadataRecord: ".gettype($metadataRecord));
-						if (is_array($metadataRecord) && count($metadataRecord) < 1 || !is_array($metadataRecord)) {
+						if (is_array($metadataRecord) && mb_count($metadataRecord) < 1 || !is_array($metadataRecord)) {
 //$e = new mb_exception("classes/class_cswClient.php: no array found!");
 							$this->operationResult = "No result for getrecordsresolvecoupling for metadata records via csw query!";
 							$this->operationSuccessful = false;
@@ -464,7 +464,7 @@ class cswClient {
 						break;
 					case "getrecordspaging":
 						$metadataRecord = $cswResponseObject->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
-						if (is_array($metadataRecord) && count($metadataRecord) < 1 || !is_array($metadataRecord)) {
+						if (is_array($metadataRecord) && mb_count($metadataRecord) < 1 || !is_array($metadataRecord)) {
 							$this->operationResult = "No result for getrecordspaging for metadata records via csw query!";
 							$this->operationSuccessful = false;
 							return false;

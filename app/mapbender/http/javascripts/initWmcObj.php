@@ -194,7 +194,19 @@ Look in wmc xml ****************************************************************
 /*
 ************************************************************************************
 */
-$wmcGetApi = WmcFactory::createFromXml($wmc->toXml());
+// WmcFactory erbt von der abstrakten OwsFactory, deren createFromXml() und
+// createFromDb() als Instanzmethoden deklariert sind — createFromUrl() der
+// Basisklasse ruft sie ueber $this auf. Ein statischer Aufruf war bis PHP 7
+// eine Verwarnung, seit PHP 8 ein fataler Fehler
+// ("Non-static method ... cannot be called statically"), der den gesamten
+// Kartenrahmen unbrauchbar macht.
+//
+// Die Deklaration static zu machen, waere hier falsch: PHP laesst das fuer
+// eine geerbte Instanzmethode nicht zu, und die Geschwisterklassen
+// WmsFactory/WfsFactory werden ueberall als Instanz benutzt. Richtig ist
+// deshalb der Aufruf ueber eine Instanz.
+$wmcFactory = new WmcFactory();
+$wmcGetApi = $wmcFactory->createFromXml($wmc->toXml());
 //$e = new mb_exception("javascripts/initWmcObj.php: write initial wmc obj to {TMPDIR}/class_wmc0.json");//
 //json_encode($wmcGetApi);//: ".json_encode($wmcGetApi));
 /*if($h = fopen(TMPDIR . "/tmp_wmc0.json","w")){
@@ -239,7 +251,7 @@ $noneDefaultWmc = $getApi->getNoneDefaultWmc();
 if (is_numeric($noneDefaultWmc)) {
     //some noneDefaultWmc is set - this has presedence for standard wmc!
     try {
-        $wmcGetApi = WmcFactory::createFromDb($noneDefaultWmc);
+        $wmcGetApi = (new WmcFactory())->createFromDb($noneDefaultWmc);
         // update urls from wmc with urls from database if id is given
         //$e = new mb_exception("javascripts/initWmcObj.php: wmc->updateUrlsFromDb");
         $updatedWMC = $wmcGetApi->updateUrlsFromDb();
@@ -262,7 +274,7 @@ if (is_numeric($noneDefaultWmc)) {
     	foreach ($inputWmcArray as $input) {
     	// Just make it work for a single Wmc
     		try {
-    			$wmcGetApi = WmcFactory::createFromDb($input["id"]);
+    			$wmcGetApi = (new WmcFactory())->createFromDb($input["id"]);
     			// update urls from wmc with urls from database if id is given
     			//$e = new mb_exception("javascripts/initWmcObj.php: wmc->updateUrlsFromDb");
     			$updatedWMC = $wmcGetApi->updateUrlsFromDb();
@@ -596,7 +608,7 @@ if ($zoomToExtent == 'true') {
 	$maxx = false;
 	$maxy = false;
 }
-if(is_array($inputGeojsonArray) && count($inputGeojsonArray) > 0 && !empty($inputGeojsonArray[0])){
+if(is_array($inputGeojsonArray) && mb_count($inputGeojsonArray) > 0 && !empty($inputGeojsonArray[0])){
 	//create objects
 	$kmls = new stdClass();
 	unset($wmcGetApi->generalExtensionArray['kmls']);
@@ -829,10 +841,10 @@ if (true) {
 	        /*$appMetadataRemote = new connector(MAPBENDER_PATH."/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$metadataFileIdentifier);
             $applicationMetadata = new Iso19139();
             $applicationMetadata->createMapbenderMetadataFromXML($appMetadataRemote->file);*/
-            $applicationMetadata->fileIdentifier = $applicationMetadataResult->uuid;
-            $applicationMetadata->title = $applicationMetadataResult->title;
-            $applicationMetadata->abstract = $applicationMetadataResult->abstract;
-            $applicationMetadata->organization = array();
+            mb_obj($applicationMetadata)->fileIdentifier = $applicationMetadataResult->uuid;
+            mb_obj($applicationMetadata)->title = $applicationMetadataResult->title;
+            mb_obj($applicationMetadata)->abstract = $applicationMetadataResult->abstract;
+            mb_obj($applicationMetadata)->organization = array();
 	        $applicationMetadata->organization['logo_path'] = $group->logo_path;
 	        $applicationMetadata->organization['title'] = $group->title;
 	        $applicationMetadata->organization['name'] = $group->name;
@@ -841,7 +853,7 @@ if (true) {
             $applicationMetadata->organization['city'] = $group->city;
             $applicationMetadata->organization['telephone'] = $group->voicetelephone;
 	        $applicationMetadata->organization['email'] = $group->email;
-	        $applicationMetadata->metadataUrl = MAPBENDER_PATH."/php/mod_iso19139ToHtml.php?url=".urlencode(MAPBENDER_PATH."/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$applicationMetadata->fileIdentifier);
+	        mb_obj($applicationMetadata)->metadataUrl = MAPBENDER_PATH."/php/mod_iso19139ToHtml.php?url=".urlencode(MAPBENDER_PATH."/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$applicationMetadata->fileIdentifier);
 	        $applicationMetadataJson = json_encode($applicationMetadata);
 	        //$e = new mb_exception(json_encode($applicationMetadata));
 	        //$jsonFile = new connector("http://localhost/mb_trunk/geoportal/testpolygon.json"); 
@@ -989,7 +1001,7 @@ $languageCode = 'de';
 $hostName = $_SERVER['HTTP_HOST'];
 $tou = "";
 $classTou = new tou();
-$countWMS = count($validWMS);
+$countWMS = mb_count($validWMS);
 for ($i = 0; $i < $countWMS; $i++) {
 	$WMS = $validWMS[$countWMS - ($i+1)];
 	// check if tou has already been read - if not show them in the message
@@ -1124,7 +1136,7 @@ $zoom = $getApi->getZoom();
 if(is_array($zoom)) {
     $e = new mb_notice("javascripts/initWmcObj.php: check ZOOM API: ".implode(',', $zoom));
 }
-if (count($zoom) == 3) {
+if (mb_count($zoom) == 3) {
     //add zoom[2] to x and y and set bbox
     //calculate new extent from scale -  
     //
@@ -1144,9 +1156,9 @@ if (count($zoom) == 3) {
     $wmcGetApi->mainMap->setExtent($bbox);
     //render point at middle position 
 }
-if (count($zoom) == 4 || count($zoom) == 5) {
+if (mb_count($zoom) == 4 || mb_count($zoom) == 5) {
 	$e = new mb_notice("javascripts/initWmcObject.php: found EXTENT");
-	if (count($zoom) == 5) {
+	if (mb_count($zoom) == 5) {
 		$bbox = new Mapbender_bbox(
 			$zoom[0],
 			$zoom[1],

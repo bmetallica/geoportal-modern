@@ -96,7 +96,7 @@ function validate(wert){
 <?php
 $admin = new administration();
 $ownguis = $admin->getGuisByOwner(Mapbender::session()->get("mb_user_id"),true);
-echo count($ownguis)."<br>";
+echo mb_count($ownguis)."<br>";
 echo "<form name='form1' action='" . $self ."' method='post'>";
 echo "<table cellpadding='0' cellspacing='0' border='0'>";
 echo "<tr>";
@@ -104,14 +104,14 @@ echo "<td>";
 echo"GUI";
 echo"<br>";
 $gui_id =array();
-if (count($ownguis)>0){
-	for($i=0; $i<count($ownguis); $i++){
+if (mb_count($ownguis)>0){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		$gui_id[$i]=$ownguis[$i];
 	}
 }
 
   echo"<select size='8' name='guiList' style='width:200px' onClick='submit()'>";
-	for ($i=0; $i<count($ownguis);$i++){
+	for ($i=0; $i<mb_count($ownguis);$i++){
    		echo "<option value='".$gui_id[$i]."' ";
 	   if($guiList && $guiList == $gui_id[$i]){
 	      echo "selected";

@@ -153,7 +153,7 @@ function db_prep_query($qstring, $params, $types){
 	$ci = new checkInput($qstring,$params,$types);
 	$params = $ci->v; 
 	if(PREPAREDSTATEMENTS == false){
-		for ($i=0; $i<count($params); $i++){
+		for ($i=0; $i<mb_count($params); $i++){
 			$needle = "$".strval($i+1);
 			$tmp = '';
 			if($params[$i] !== NULL){

@@ -240,12 +240,12 @@ SQL;
 	public function getWfsConfFromDB ($idArray) {
 		
 		// if a user has access to some WFS confs...
-		if (count($idArray) > 0) {
+		if (mb_count($idArray) > 0) {
 
 			// get WFS conf data from DB
 			$rowArray = self::getWfsConfFromDbByArray($idArray);
 			
-			for ($i=0; $i < count($rowArray); $i++) {
+			for ($i=0; $i < mb_count($rowArray); $i++) {
 	
 				// WFS conf data				
 				$currentRow = array("g_label" => $rowArray[$i]["g_label"], 

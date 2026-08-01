@@ -1337,7 +1337,7 @@ if ($forceCache && $cache->isActive && $cache->cachedVariableExists("mapbender:"
             }
             $categoryString = trim($categoryString, ",");
             $categoryArray = array_unique(explode(",", $categoryString));
-            if (count($categoryArray) == 0) {
+            if (mb_count($categoryArray) == 0) {
                 $categoryArray = array("geography_geology_spatialdata");
             } 
             mb_obj($package[$j])->information_category = (array)$categoryArray;

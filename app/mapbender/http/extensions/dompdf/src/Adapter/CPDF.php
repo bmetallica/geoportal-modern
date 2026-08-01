@@ -791,11 +791,11 @@ class CPDF implements Canvas
         $this->_set_stroke_color($color);
 
         // Adjust y values
-        for ($i = 1; $i < count($points); $i += 2) {
+        for ($i = 1; $i < mb_count($points); $i += 2) {
             $points[$i] = $this->y($points[$i]);
         }
 
-        $this->_pdf->polygon($points, count($points) / 2, $fill);
+        $this->_pdf->polygon($points, mb_count($points) / 2, $fill);
 
         $this->_set_fill_transparency("Normal", $this->_current_opacity);
         $this->_set_line_transparency("Normal", $this->_current_opacity);

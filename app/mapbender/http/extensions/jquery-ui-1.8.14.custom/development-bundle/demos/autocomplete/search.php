@@ -575,7 +575,7 @@ function array_to_json( $array ){
         return false;
     }
 
-    $associative = count( array_diff( array_keys($array), array_keys( array_keys( $array )) ));
+    $associative = mb_count( array_diff( array_keys($array), array_keys( array_keys( $array )) ));
     if( $associative ){
 
         $construct = array();
@@ -632,7 +632,7 @@ foreach ($items as $key=>$value) {
 	if (strpos(strtolower($key), $q) !== false) {
 		array_push($result, array("id"=>$value, "label"=>$key, "value" => strip_tags($key)));
 	}
-	if (count($result) > 11)
+	if (mb_count($result) > 11)
 		break;
 }
 echo array_to_json($result);

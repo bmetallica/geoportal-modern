@@ -106,7 +106,7 @@ class Layer_load_count {
 			$res = db_query($sql);
 		}
 		//increment load counts
-		if (count($layerIdArray) > 0) {
+		if (mb_count($layerIdArray) > 0) {
 			$sql = "UPDATE layer_load_count SET load_count = load_count+1 WHERE fkey_layer_id in (".implode(',',$layerIdArray).")";
 			$res = db_query($sql);
 			if (!$res) {

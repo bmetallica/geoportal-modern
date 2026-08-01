@@ -32,7 +32,7 @@ $mywms = $n->getWmsByOwnGuis($myguis);
 $v = array();
 $t = array();
 $sql = "SELECT * FROM wms WHERE wms_id IN(";
-for($i=0; $i<count($mywms); $i++){
+for($i=0; $i<mb_count($mywms); $i++){
 	if($i>0){$sql .= ",";}
 	$sql .= "$".strval($i+1);
 	array_push($v, $mywms[$i]);

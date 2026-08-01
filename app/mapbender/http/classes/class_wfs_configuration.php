@@ -216,7 +216,7 @@ class WfsConfiguration {
 
 			$idArray = array_intersect(array($this->id), $allowedWfsConfIds);
 
-			if (count($idArray) === 1) {
+			if (mb_count($idArray) === 1) {
 				return true;
 			}
 		}

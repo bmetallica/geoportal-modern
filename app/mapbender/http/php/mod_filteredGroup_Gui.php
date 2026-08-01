@@ -87,8 +87,8 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_gui)>0){
-		for($i=0; $i<count($selected_gui); $i++){
+	if(mb_count($selected_gui)>0){
+		for($i=0; $i<mb_count($selected_gui); $i++){
 			$exists = false;
 			if($selected_group == NULL || $selected_group == '' || $selected_group < 0){
 				$selected_group == "NULL";
@@ -108,8 +108,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_gui)>0){
-		for($i=0; $i<count($remove_gui); $i++){
+	if(mb_count($remove_gui)>0){
+		for($i=0; $i<mb_count($remove_gui); $i++){
 			$sql_remove = "DELETE FROM gui_mb_group WHERE fkey_gui_id = $1 and fkey_mb_group_id = $2";
 			$v = array($remove_gui[$i],$selected_group);
 			$t = array('s','i');

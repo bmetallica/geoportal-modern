@@ -98,7 +98,7 @@ function lzw_decompress($compressed) {
  	}
 	$w = (string)unichr($compressed[0]);
         $result = $w;
-	for ($i=1; $i < count($compressed); $i++) {
+	for ($i=1; $i < mb_count($compressed); $i++) {
             $entry = "";
             $k = $compressed[$i];
             if (isset($dictionary[$k])) { //whats with null?

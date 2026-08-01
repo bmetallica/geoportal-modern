@@ -31,7 +31,7 @@ class GeoRssFactory extends RssFactory {
 					$coordinateString = trim($childNode->nodeValue);
 					$coordinateArray = explode(" ", $coordinateString);
 					
-					if (count($coordinateArray) === 4) {
+					if (mb_count($coordinateArray) === 4) {
 						$bbox = new Mapbender_bbox(
 							floatval($coordinateArray[0]),
 							floatval($coordinateArray[1]),

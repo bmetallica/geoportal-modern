@@ -58,7 +58,7 @@
 	 */
  	private static function describe($value) {
  		if (is_array($value)) {
- 			return "array(" . count($value) . ")";
+ 			return "array(" . mb_count($value) . ")";
  		}
  		if (is_object($value)) {
  			return "object(" . get_class($value) . ")";

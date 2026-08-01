@@ -163,14 +163,14 @@ echo "<form name='form1' action='" . $self."' method='post'>";
 echo "<table cellpadding='0' cellspacing='0' border='0'>";
 echo "<tr>";
 echo "<td>";
-if (count($ownguis)>0){
+if (mb_count($ownguis)>0){
 	echo"GUI";
 	echo"<br/>";
 	 
 	$sql = "SELECT * FROM gui WHERE gui_id IN (";
 	$v = $ownguis;
 	$t = array();
-	for ($i = 1; $i <= count($ownguis); $i++){
+	for ($i = 1; $i <= mb_count($ownguis); $i++){
 		if ($i > 1) { 
 			$sql .= ",";
 		}
@@ -193,7 +193,7 @@ if (count($ownguis)>0){
 	}
 	
 	$arrayGUIs=$_SESSION["mb_user_guis"];
-	echo count($arrayGUIs);
+	echo mb_count($arrayGUIs);
 	echo "</select><br/><br/>";
 	
 	echo "</td>";
@@ -230,7 +230,7 @@ if (count($ownguis)>0){
 	$sql .= "cat.cat_id = gui_cat.fkey_cat_id WHERE gui_cat.fkey_gui_id IN(";
 	$v = $arrayGUIs;
 	$t = array();
-	for ($i = 1; $i <= count($arrayGUIs); $i++){
+	for ($i = 1; $i <= mb_count($arrayGUIs); $i++){
 		if ($i > 1) {
 			$sql .= ",";
 		}

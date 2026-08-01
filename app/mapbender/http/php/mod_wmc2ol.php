@@ -117,7 +117,7 @@ function getLayerNames($wmsId){
 	while($row = db_fetch_array($res)){
 		$layerNames[$row["layer_id"]] = $row["layer_name"];
 	}
-	if (count($layerNames) > 0) {
+	if (mb_count($layerNames) > 0) {
 		return $layerNames;
 	} else {
 		return false;
@@ -244,7 +244,7 @@ function createOlFromWMC_id($wmc_id, $pointRadius, $fillColor){
 	//$html.="var logo = \"<a href = 'http://www.geoportal.rlp.de' target='_blank'><img src='../img/logo_geoportal_neu.png' height='20' width='120' alt='Geoportal Logo'/></a><br><a href = 'mod_getWmcDisclaimer.php?&id=".$wmcId."&languageCode=de&hostName=".$hostName."' target='_blank'>"._mb('Terms of use')."</a>\";\n";
 	//check for some queryable layer in web map context document
 	$someLayerQueryable=false;
-	for ($i=0; $i<count($layer_array); $i++) {
+	for ($i=0; $i<mb_count($layer_array); $i++) {
 		$html.="var layer".$i.";\n";
 		$mb_extensions=$xml->LayerList->Layer[$i]->Extension->children('http://www.mapbender.org/context');
 		$layer_array_queryable[$i]=$mb_extensions->querylayer;
@@ -370,10 +370,10 @@ function createOlFromWMC_id($wmc_id, $pointRadius, $fillColor){
 	//define the javascript variable bounds	
 	$html.="	var bounds = new OpenLayers.Bounds(".$minx.",".$miny.",".$maxx.",".$maxy.");\n";
 	//if some layer defined, create base layer -> first layer in the wmc document
-	if (count($layer_array) != 0){
+	if (mb_count($layer_array) != 0){
 		//get layer id for the base layer - this should be the first layer which is not hidden - in the wmc this should be visible (active)!!
 		//first get this id:
-		for ($i=0; $i<count($layer_array); $i++) {
+		for ($i=0; $i<mb_count($layer_array); $i++) {
 			if ($xml->LayerList->Layer[$i]->attributes()->hidden=='0'){ 
 				$firstLayerId = $i;
 				break;
@@ -476,7 +476,7 @@ function createOlFromWMC_id($wmc_id, $pointRadius, $fillColor){
 	//$e = new mb_exception("has geojson: " . json_encode($hasGeojson));
 	//create the overlay layers for which the user guest has permissions
 	$startLayerId = $firstLayerId+1;
-	for ($i=$startLayerId; $i<count($layer_array); $i++) {
+	for ($i=$startLayerId; $i<mb_count($layer_array); $i++) {
 		$extensions=$xml->LayerList->Layer[$i]->Extension->children('http://www.mapbender.org/context');
 		$wms_id=$extensions->wms_id;
 		$layer_id=dom_import_simplexml($extensions->layer_id)->nodeValue;
@@ -605,7 +605,7 @@ function createOlFromWMC_id($wmc_id, $pointRadius, $fillColor){
 	if ($someLayerQueryable && $_REQUEST['withDigitize'] != '1'){
 		$html.="	map.events.register('click', map, function (e) {\n";
 		//loop for all layers
-		for ($i=0; $i<count($layer_array); $i++){
+		for ($i=0; $i<mb_count($layer_array); $i++){
 			if ($layer_array_queryable[$i]=='1'){
 				$html.="	var url".$i." =  layer".$i.".getFullRequestString({\n";
 				$html.="	 REQUEST: \"GetFeatureInfo\",\n";

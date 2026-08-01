@@ -133,8 +133,8 @@ $exists = false;
 
 /*handle remove, update and insert**************************************************************************************/
 if($insert){
-	if(count($selected_user)>0){
-		for($i=0; $i<count($selected_user); $i++){
+	if(mb_count($selected_user)>0){
+		for($i=0; $i<mb_count($selected_user); $i++){
 			$exists = false;
 			$sql = "SELECT * from mb_user_mb_group where fkey_mb_group_id = $1 and fkey_mb_user_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($selected_group,$selected_user[$i]);
@@ -152,8 +152,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_user)>0){
-		for($i=0; $i<count($remove_user); $i++){
+	if(mb_count($remove_user)>0){
+		for($i=0; $i<mb_count($remove_user); $i++){
 			$sql_remove = "DELETE FROM mb_user_mb_group WHERE ";
 			$sql_remove .= "fkey_mb_user_id = $1 and fkey_mb_group_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($remove_user[$i],$selected_group);

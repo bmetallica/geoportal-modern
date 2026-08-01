@@ -223,7 +223,7 @@ class Color
             // alpha transparency
             // FIXME: not currently using transparency
             $alpha = 1.0;
-            if (count($triplet) == 4) {
+            if (mb_count($triplet) == 4) {
                 $alpha = (float)(trim(array_pop($triplet)));
                 // bad value, set to fully opaque
                 if ($alpha > 1.0 || $alpha < 0.0) {
@@ -231,7 +231,7 @@ class Color
                 }
             }
 
-            if (count($triplet) != 3) {
+            if (mb_count($triplet) != 3) {
                 return null;
             }
 
@@ -260,7 +260,7 @@ class Color
 
             $values = explode(",", mb_substr($color, $i + 1, $j - $i - 1));
 
-            if (count($values) != 4) {
+            if (mb_count($values) != 4) {
                 return null;
             }
 

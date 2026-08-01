@@ -70,11 +70,11 @@ $t = array('s');
 $res = db_prep_query($sql,$v,$t);
 }
 ###
-if(count($ownguis)>0){
+if(mb_count($ownguis)>0){
 	$v = array();
 	$t = array();
 	$sql = "SELECT * from gui WHERE gui.gui_id IN(";
-	for($i=0; $i<count($ownguis); $i++){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".($i+1);
 		array_push($v,$ownguis[$i]);

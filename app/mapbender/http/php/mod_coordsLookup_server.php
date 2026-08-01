@@ -79,13 +79,13 @@ switch ($ajaxResponse->getMethod()) {
 		$oldEPSG = preg_replace("/EPSG:/","", $fromSrs);
 		$newEPSG = preg_replace("/EPSG:/","", $toSrs);
 		
-		if (!is_null($bbox) && is_array($bbox) && count($bbox) === 4) {
+		if (!is_null($bbox) && is_array($bbox) && mb_count($bbox) === 4) {
 
 			$response = array(
 				"newSrs" => $toSrs,
 				"points" => array()
 			);
-			for ($i = 0; $i < count($bbox); $i+=2) {
+			for ($i = 0; $i < mb_count($bbox); $i+=2) {
 				$pt = transform(
 					floatval($bbox[$i]), 
 					floatval($bbox[$i+1]), 

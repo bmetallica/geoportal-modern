@@ -228,7 +228,7 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 		 */
 		$placemarkTagArray = $doc->getElementsByTagName("Placemark");
 
-		if (count($placemarkTagArray) > 0) {
+		if (mb_count($placemarkTagArray) > 0) {
 			$id = 0;
 
 			foreach ($placemarkTagArray as $node) {
@@ -237,7 +237,7 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 				/*
 				 * For a placemark, the geometryArray should only contain 1 geometry!
 				 */
-				for ($i=0; $i < count($geometryArray); $i++) {
+				for ($i=0; $i < mb_count($geometryArray); $i++) {
 				    $currentPlacemark = new KMLPlacemark($geometryArray[$i]);
 
 					$currentPlacemark->setProperty("Mapbender:kml", true);
@@ -465,7 +465,7 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 				$geometryArray = $this->getGeometryArrayFromPlacemarkOrMultigeometryNode($child);
 				$multigeometry = new KMLMultiGeometry();
 
-				for ($i=0; $i < count($geometryArray); $i++) {
+				for ($i=0; $i < mb_count($geometryArray); $i++) {
 					$multigeometry->append($geometryArray[$i]);
 				}
 				array_push($geometryArray, $multigeometry);

@@ -46,7 +46,7 @@ function getServices(){
 	$services['title'] = array();
 	$adm = new administration();
 	$serviceList = $adm->getWfsByOwner(Mapbender::session()->get("mb_user_id"));
-	if(count($serviceList) == 0){
+	if(mb_count($serviceList) == 0){
 		return false;	
 	}
 	$sql = "SELECT * FROM wfs WHERE wfs_id IN(".join(",",$serviceList).") ORDER BY wfs_title";

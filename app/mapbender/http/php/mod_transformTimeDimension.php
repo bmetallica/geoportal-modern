@@ -82,7 +82,7 @@ if (isset($_REQUEST["extent"]) & $_REQUEST["extent"] != "") {
 	} elseif (strpos($testMatch,'/') !== false) {
 		//found interval with duration
 		//extract values
-		if (count(explode('/',$testMatch)) !== 3 ) {
+		if (mb_count(explode('/',$testMatch)) !== 3 ) {
 			abort("The value for the extent parameter is not a valid iso8601 time duration string."); 
 	
 		} else {
@@ -115,7 +115,7 @@ if (isset($_REQUEST["extent"]) & $_REQUEST["extent"] != "") {
 //returns a value, if one special element is found or returns the smallest interval 
 //from the ordered array elements in which element lies in
 function quicksearch($element, $searchArray) {
-	$numberOfValues = count($searchArray);
+	$numberOfValues = mb_count($searchArray);
 	if ($numberOfValues == 2) {
 		return $searchArray;
 	}
@@ -124,19 +124,19 @@ function quicksearch($element, $searchArray) {
 			return $element;
 		} else {
 			if ($element >= $searchArray[ceil($numberOfValues / 2) - 1]) {
-				$numberOfValues = count($searchArray);
+				$numberOfValues = mb_count($searchArray);
 				if ($numberOfValues == 2) {
 					return $searchArrayNew;
 				}
 				$searchArrayNew = quicksearch($element, array_slice($searchArray, ceil($numberOfValues / 2) - 1));
 			} else {
-				$numberOfValues = count($searchArray);
+				$numberOfValues = mb_count($searchArray);
 				if ($numberOfValues == 2) {
 					return $searchArray;
 				}
 				$searchArrayNew = quicksearch($element, array_slice($searchArray, 0, ceil($numberOfValues / 2)));
 			}
-			$numberOfValues = count($searchArrayNew);			
+			$numberOfValues = mb_count($searchArrayNew);			
 			if ($numberOfValues == 2) {
 				return $searchArrayNew;
 			}
@@ -147,7 +147,7 @@ function quicksearch($element, $searchArray) {
 
 function getNearestValue($userValue, $discreteValues) {
 	$discreteDateTimes = array();
-	$numberOfValues = count($discreteValues);
+	$numberOfValues = mb_count($discreteValues);
 	$userValueDateTime = new DateTime($userValue);
 
 	//transform discrete strings to time
@@ -161,7 +161,7 @@ function getNearestValue($userValue, $discreteValues) {
 			return ($discreteDateTimes[$numberOfValues-1]);
 		} else {
 			$result = quicksearch($userValueDateTime, $discreteDateTimes);
-			if (is_array($result) && count($result) == 2) {
+			if (is_array($result) && mb_count($result) == 2) {
 				//test the length of the interval
 				$diffTime1 = abs(interval2Seconds($result[0]->diff($userValueDateTime)));
 				$diffTime2 = abs(interval2Seconds($result[1]->diff($userValueDateTime)));
@@ -188,7 +188,7 @@ function interval2Seconds($duration) {
 }
 
 //Variable for result object
-$result->data = array();
+mb_obj($result)->data = array();
 //define default timezone:
 date_default_timezone_set('UTC');
 //what do we need further for timeline:
@@ -325,7 +325,7 @@ if ($operation == 'snapToGrid') {
 			mb_obj($result->result)->message = "All done";
 			break;
 		case "discreteValues":
-			if (count(explode(',',$extent)) > $maxEntries) {
+			if (mb_count(explode(',',$extent)) > $maxEntries) {
 				$extentArray = explode(',',$extent);
 				if ($userValue !== false || $default !== false) {
 					if ($userValue !== false) {
@@ -352,7 +352,7 @@ if ($operation == 'snapToGrid') {
 				}
 			} else {
 				$extentArray = explode(',',$extent);
-				for ($i=0; $i < count($extentArray); $i++) {
+				for ($i=0; $i < mb_count($extentArray); $i++) {
 					mb_obj($result->data[$i])->id = $i;
 					mb_obj($result->data[$i])->content = $extentArray[$i];
 					mb_obj($result->data[$i])->start = $extentArray[$i];

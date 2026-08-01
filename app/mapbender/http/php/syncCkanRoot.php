@@ -18,7 +18,7 @@ $outputFormat = "json";
 $compareTimestamps = false;
 $listAllMetadataInJson = true;
 //initiate resultObject to give back as json
-$resultObject->success = false;
+mb_obj($resultObject)->success = false;
 //$operation = "";
 //fix
 if (isset($_REQUEST["syncDepartment"]) && $_REQUEST["syncDepartment"] !== "" && $_REQUEST["syncDepartment"] !== null) {

@@ -36,7 +36,7 @@ if($mywms == false){
 }
 $mylayer = array();
 
-for($i = 0; $i < count($mywms); $i++){
+for($i = 0; $i < mb_count($mywms); $i++){
 	$mylayer = array_merge($mylayer,$n->getLayerByWms($mywms[$i]));
 }
 
@@ -48,7 +48,7 @@ if(preg_match("/\*/",$_REQUEST["search"])){
 	$search = trim(preg_replace("/\*/i","", $_REQUEST["search"]));
 }
 
-if (count($mywms) > 0) {
+if (mb_count($mywms) > 0) {
 	$v = array();   
 	$t = array();   
 
@@ -59,7 +59,7 @@ if (count($mywms) > 0) {
 		"LEFT JOIN layer_epsg e ON layer.layer_id = e.fkey_layer_id " . 
 		"AND e.epsg = '$srs' " . 
 		"WHERE layer.layer_pos = 0 AND wms.wms_id IN ("; 
-	for($i=0; $i<count($mywms); $i++){
+	for($i=0; $i<mb_count($mywms); $i++){
 		if ($i > 0) {$sql_wms .= ",";}
 		$sql_wms .= "$".($i+1);
 		array_push($v, $mywms[$i]);
@@ -72,7 +72,7 @@ if (count($mywms) > 0) {
 	}
 	else{
 		$wmsColumnArray = mbw_split(",", $searchColumnsWms);
-		for($j = 0; $j < count($wmsColumnArray); $j++) {
+		for($j = 0; $j < mb_count($wmsColumnArray); $j++) {
 			if ($j > 0) {
 				$sql_wms .= " OR ";
 			}
@@ -99,7 +99,7 @@ if (count($mywms) > 0) {
 	}
 }
 
-if (count($mylayer) > 0) {
+if (mb_count($mylayer) > 0) {
 	$v = array();   
 	$t = array();   
 	$sql_layer = "SELECT DISTINCT l.layer_id, l.fkey_wms_id, l.layer_title, " . 
@@ -113,7 +113,7 @@ if (count($mylayer) > 0) {
 		"AND e.epsg = '$srs' " . 
 		"WHERE l.layer_id IN (";
 
-	for($i = 0; $i < count($mylayer); $i++){
+	for($i = 0; $i < mb_count($mylayer); $i++){
 		if ($i > 0) {$sql_layer .= ",";}
 		$sql_layer .= "$".($i+1);
 		array_push($v, $mylayer[$i]);
@@ -128,7 +128,7 @@ if (count($mylayer) > 0) {
 	}
 	else{
 		$layerColumnArray = mbw_split(",", $searchColumnsLayer);
-		for($k = 0; $k < count($layerColumnArray); $k++) {
+		for($k = 0; $k < mb_count($layerColumnArray); $k++) {
 			if ($k > 0) {
 				$sql_layer .= " OR ";
 			}

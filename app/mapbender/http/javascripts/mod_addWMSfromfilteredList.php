@@ -217,11 +217,11 @@ while($row = db_fetch_array($res_user_group)){
 
 # Thekla, please recheck
 /*get group name  ********************************************************************************************/								 
-if(count($group_id) > 0){
+if(mb_count($group_id) > 0){
 	$v = array();
 	$t = array();
 	$sql_group = "SELECT mb_group_id, mb_group_name, mb_group_description FROM mb_group WHERE mb_group_id IN (";	
-	for($i=0; $i < count($group_id); $i++){
+	for($i=0; $i < mb_count($group_id); $i++){
 		if($i>0){ $sql_group .= ",";}
 		$sql_group .= "$".strval($i + 1);
 		array_push($v,$group_id[$i]);
@@ -245,7 +245,7 @@ $sql_gui = "SELECT * FROM gui WHERE gui_id IN (";
 $v = $arrayGuis;
 $t = array();
 
-for ($i = 1; $i <= count($arrayGuis); $i++){
+for ($i = 1; $i <= mb_count($arrayGuis); $i++){
 	if ($i > 1) { 
 		$sql_gui .= ",";
 	}
@@ -269,7 +269,7 @@ $res_gui = db_prep_query($sql_gui, $v, $t);
 $sql_gui_wms = "SELECT DISTINCT fkey_wms_id, fkey_gui_id FROM gui_wms WHERE fkey_gui_id IN (";
 $v = $arrayGuis;
 $t = array();
-for ($i = 1; $i <= count($arrayGuis); $i++){
+for ($i = 1; $i <= mb_count($arrayGuis); $i++){
 	if ($i > 1) { 
 		$sql_gui_wms .= ",";
 	}
@@ -290,7 +290,7 @@ while($row = db_fetch_array($res_gui_wms)){
 $sql_wms = "SELECT DISTINCT wms_title, wms_abstract, wms_getcapabilities, wms_version FROM wms WHERE wms_id IN (";
 $v = $fkey_wms_id;
 $t = array();
-for ($i = 1; $i <= count($fkey_wms_id); $i++){
+for ($i = 1; $i <= mb_count($fkey_wms_id); $i++){
 	if ($i > 1) { 
 		$sql_wms .= ",";
 	}
@@ -348,11 +348,11 @@ if (!empty($show_group_wms)){
   /*get gui goup   ********************************************************************************************/			
 
 	/*get group gui WMS  ********************************************************************************************/
-	if(count($group_gui_id)>0)	{								 
+	if(mb_count($group_gui_id)>0)	{								 
 		$sql_fkey_group_gui_wms = "SELECT DISTINCT fkey_wms_id, fkey_gui_id FROM gui_wms WHERE fkey_gui_id IN (";
 		$v = $group_gui_id;
 		$t = array();
-		for ($i = 1; $i <= count($group_gui_id); $i++){
+		for ($i = 1; $i <= mb_count($group_gui_id); $i++){
 			if ($i > 1) { 
 				$sql_fkey_group_gui_wms .= ",";
 			}
@@ -372,11 +372,11 @@ if (!empty($show_group_wms)){
 		//get group gui WMS		
 
 		//group - get allocated wms-Abstract and wms-Capabilities from allocated gui 								 
-		if(count($fkey_group_gui_wms_id)>0){
+		if(mb_count($fkey_group_gui_wms_id)>0){
 			$sql_group_gui_wms = "SELECT DISTINCT wms_title, wms_abstract, wms_getcapabilities, wms_version FROM wms WHERE wms_id IN (";
 			$v = $fkey_group_gui_wms_id;
 			$t = array();
-			for ($i = 1; $i <= count($fkey_group_gui_wms_id); $i++){
+			for ($i = 1; $i <= mb_count($fkey_group_gui_wms_id); $i++){
 				if ($i > 1) { 
 					$sql_group_gui_wms .= ",";
 				}
@@ -463,11 +463,11 @@ if (!empty($show_gui_wms)){
 	/*get group gui WMS  ********************************************************************************************/		
 
 	//gui - get allocated wms-Abstract and wms-Capabilities from allocated gui								 
-	if(count($fkey_show_gui_wms_id)>0){
+	if(mb_count($fkey_show_gui_wms_id)>0){
 		$sql_show_gui_wms = "SELECT DISTINCT wms_title, wms_abstract, wms_getcapabilities, wms_id, wms_version FROM wms WHERE wms_id IN (";
 		$v = $fkey_show_gui_wms_id;
 		$t = array();
-		for ($i = 1; $i <= count($fkey_show_gui_wms_id); $i++){
+		for ($i = 1; $i <= mb_count($fkey_show_gui_wms_id); $i++){
 			if ($i > 1) { 
 				$sql_show_gui_wms .= ",";
 			}
@@ -557,11 +557,11 @@ if (!empty($show_gui_configured_wms)){
 	/*get group gui WMS  ********************************************************************************************/		
 
 	//gui - get allocated wms-Abstract and wms-Capabilities from allocated gui								 
-	if(count($fkey_show_gui_wms_id)>0){
+	if(mb_count($fkey_show_gui_wms_id)>0){
 		$sql_show_gui_wms = "SELECT DISTINCT wms_title, wms_abstract, wms_getcapabilities, wms_id, wms_version FROM wms WHERE wms_id IN (";
 		$v = $fkey_show_gui_wms_id;
 		$t = array();
-		for ($i = 1; $i <= count($fkey_show_gui_wms_id); $i++){
+		for ($i = 1; $i <= mb_count($fkey_show_gui_wms_id); $i++){
 			if ($i > 1) { 
 				$sql_show_gui_wms .= ",";
 			}

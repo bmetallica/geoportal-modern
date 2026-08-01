@@ -45,12 +45,12 @@ class UniversalGmlFactory extends GmlFactory {
 		$simpleXml->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 		
 		$nodeArray = $simpleXml->xpath("//gml:posList");
-		if (count($nodeArray) > 0 ) {
+		if (mb_count($nodeArray) > 0 ) {
 			return "3";
 		}
 
 		$nodeArray = $simpleXml->xpath("//gml:pos");
-		if (count($nodeArray) > 0 ) {
+		if (mb_count($nodeArray) > 0 ) {
 			return "3";
 		}
 

@@ -461,7 +461,7 @@ while ($row_metadata = db_fetch_array($res_metadata)) {
 	$k++;
 }
 $k = 0;
-if (is_array($metadataUrl) && count($metadataUrl) > 0) {
+if (is_array($metadataUrl) && mb_count($metadataUrl) > 0) {
 #$e = new mb_exception(gettype($metadataUrl)." - count - ".count($metadataUrl)." url[0]: ".$metadataUrl[0]);
 #$e = new mb_exception($version);
 #$e = new mb_exception($service);
@@ -596,11 +596,11 @@ e>
 		$parsedUrl = parse_url($singleDatasetId);
 		if (($parsedUrl['scheme'] == 'http' || $parsedUrl['scheme'] == 'https') && strpos($parsedUrl['path'],'/') !== false) {
 			$explodedUrl = explode('/', $singleDatasetId);
-			$codeText = $explodedUrl[count($explodedUrl) - 1];
+			$codeText = $explodedUrl[mb_count($explodedUrl) - 1];
 			$namespaceText = rtrim($singleDatasetId, $codeText);	
 		} else {
 			//check old way with # as separator
-			if (strpos($singleDatasetId, '#') !== false && count(explode('#', $singleDatasetId) == 2) ) {
+			if (strpos($singleDatasetId, '#') !== false && mb_count(explode('#', $singleDatasetId) == 2) ) {
 				$codeText = explode('#', $singleDatasetId)[1];
 				$namespaceText = explode('#', $singleDatasetId)[0];
 			} else {

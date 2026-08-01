@@ -118,7 +118,7 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 			$metadataRecord = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata');
 			//$e = new mb_exception("number of records: ".count($metadataRecord));
 			//what is possible: keywords, categories?, spatial, ...
-			for ($k = 1; $k <= count($metadataRecord) ; $k++) {
+			for ($k = 1; $k <= mb_count($metadataRecord) ; $k++) {
 				$fileIdentifier = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:fileIdentifier/gco:CharacterString');
 				$fileIdentifier = (string)$fileIdentifier[0];
 				//service date

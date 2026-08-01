@@ -629,7 +629,7 @@ var PrintPDF = function (options) {
 
                 if(typeof GlobalPrintableGeometries != "undefined"){
 
-                    for(var idx = 0; idx < GlobalPrintableGeometries.count(); idx++ ) {
+                    for(var idx = 0; idx < GlobalPrintableGeometries.mb_count(); idx++ ) {
                         feature = GlobalPrintableGeometries.get(idx);
                         realpos = feature.get(0).get(0);
                         path =  feature.e.getElementValueByName("Mapbender:icon");

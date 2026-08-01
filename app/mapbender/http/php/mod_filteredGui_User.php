@@ -141,8 +141,8 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_user)>0){
-		for($i=0; $i<count($selected_user); $i++){
+	if(mb_count($selected_user)>0){
+		for($i=0; $i<mb_count($selected_user); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from gui_mb_user where fkey_gui_id = $1 and fkey_mb_user_id = $2";
 			$v = array($selected_gui,$selected_user[$i]);
@@ -159,8 +159,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_user)>0){
-		for($i=0; $i<count($remove_user); $i++){
+	if(mb_count($remove_user)>0){
+		for($i=0; $i<mb_count($remove_user); $i++){
 			$sql_remove = "DELETE FROM gui_mb_user WHERE fkey_mb_user_id = $1 and fkey_gui_id = $2";
 			$v = array($remove_user[$i],$selected_gui);
 			$t = array('i','s');
@@ -176,7 +176,7 @@ $v = array();
 $t = array();
 $sql_gui = "SELECT * FROM gui WHERE gui_id IN (";
 
-for($i=0; $i<count($arrayGuis); $i++){
+for($i=0; $i<mb_count($arrayGuis); $i++){
 	if($i>0){ $sql_gui .= ",";}
 	$sql_gui .= "$".($i+1);
 	array_push($v,$arrayGuis[$i]);

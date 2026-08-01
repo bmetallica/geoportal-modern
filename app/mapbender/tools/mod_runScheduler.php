@@ -66,7 +66,7 @@ while ($row = db_fetch_array($res)) {
         }
     }
 }
-for ($i=0; $i<count($wmsToUpdate); $i++) {
+for ($i=0; $i<mb_count($wmsToUpdate); $i++) {
     //create new wms object
 	echo "\nTry to call wms ".$wmsToUpdate[$i]['wms_id']."\n";
 	//call update via http!
@@ -96,10 +96,10 @@ for ($i=0; $i<count($wmsToUpdate); $i++) {
 	    $admin = new administration();
 		//get all users which have the wms integrated in their guis!
 		$ownerIds = $admin->getOwnerByWms($wmsToUpdate[$i]['wms_id']);
-		if ($ownerIds && count($ownerIds) > 0) {
+		if ($ownerIds && mb_count($ownerIds) > 0) {
 			$ownerMailAddresses = array();
 			$j=0;
-			for ($k=0; $k<count($ownerIds); $k++) {
+			for ($k=0; $k<mb_count($ownerIds); $k++) {
 				$adrTmp = $admin->getEmailByUserId($ownerIds[$k]);
 				if (!in_array($adrTmp, $ownerMailAddresses) && $adrTmp) {
 					$ownerMailAddresses[$j] = $adrTmp;
@@ -114,7 +114,7 @@ for ($i=0; $i<count($wmsToUpdate); $i++) {
 			    } else {
 			        $body = "WMS '" . $admin->getWmsTitleByWmsId($wmsToUpdate[$i]['wms_id']) . "' could not be updated by the scheduler. \n\nYou have to check the configuration of this WMS.";
 			    }
-    				for ($m=0; $m<count($ownerMailAddresses); $m++) {
+    				for ($m=0; $m<mb_count($ownerMailAddresses); $m++) {
 					    echo $ownerMailAddresses[$m]."\n";
     				    if (!$admin->sendEmail($from, $from, $ownerMailAddresses[$m], $ownerMailAddresses[$m], "[Mapbender Update Scheduler] One of your WMS has been updated", $body, $mail_error_message)) {
     					    echo "Notification could not be send!\n";

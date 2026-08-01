@@ -267,7 +267,7 @@ switch ($_REQUEST['method']) {
 			//node attributes feed level
 			$capLinkArray = DOMNodeListObjectValuesToArray($capabilitiesLink);
 			//for each titled entry element
-			for ($i=0; $i<=(count($titleArray)-1); $i++) {			
+			for ($i=0; $i<=(mb_count($titleArray)-1); $i++) {			
 				$feature = new Feature;
 				$uuid = new Uuid;
 				$feature->fid = $uuid;		
@@ -387,7 +387,7 @@ switch ($_REQUEST['method']) {
 			//new feature collection
 			$featureCollection = new FeatureCollection;
 			//$e = new mb_exception("dataset feeds entries: ".count($titleArray));
-			for ($i=0; $i<=(count($titleArray)-1); $i++) {
+			for ($i=0; $i<=(mb_count($titleArray)-1); $i++) {
 				$feature = new Feature;
 				$uuid = new Uuid;
 				$feature->fid = $uuid;

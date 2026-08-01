@@ -183,11 +183,11 @@ $admin = new administration();
 $ownguis = $admin->getGuisByOwner(Mapbender::session()->get("mb_user_id"),true);
 
 echo "<form name='form1' action='" . $self ."' method='post'>";
-if(count($ownguis)>0){
+if(mb_count($ownguis)>0){
 	$sql = "SELECT * FROM gui WHERE gui_id IN (";
 	$v = array();
 	$t = array();
-	for($i=0; $i<count($ownguis); $i++){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".($i+1);
 		array_push($v,$ownguis[$i]);

@@ -1275,8 +1275,8 @@ function getListTitle(geom){
 
 function createListOfGeometries(){
 	var listOfGeom = "<table style='background-color:#EEEEEE;'>\n";
-	if (geomArray != null && geomArray.count() > 0) {
-		for (var i = 0 ; i < geomArray.count(); i ++) {
+	if (geomArray != null && geomArray.mb_count() > 0) {
+		for (var i = 0 ; i < geomArray.mb_count(); i ++) {
 			if (geomArray.get(i).get(-1).isComplete()) {
 				listOfGeom += "\t<tr>\n\t\t ";
 				var resultElObj = getListTitle(geomArray.get(i));
@@ -1318,7 +1318,7 @@ function displayPopup(geom){
 	return;
 
 	var contentHtml = "<?php echo _mb("No result"); ?>";
-	if (geomArray != null && geomArray.count() > 0){
+	if (geomArray != null && geomArray.mb_count() > 0){
 		contentHtml = createListOfGeometries();
 	}
 

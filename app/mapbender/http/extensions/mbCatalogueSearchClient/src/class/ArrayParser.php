@@ -4,11 +4,11 @@ namespace Geoportal\Suche;
 
 class ArrayParser {
 
-    public function count($path, $array) {
+    public function mb_count($path, $array) {
         $element = $this->get($path, $array);
 
         if(is_array($element)) {
-            return count($element);
+            return mb_count($element);
         } else if(is_string($element)) {
             return strlen($element);
         }
@@ -96,9 +96,9 @@ class ArrayParser {
     private function recursiveGet($keys, $array) {
         $key = array_shift($keys);
 
-        if(count($keys) === 0 && isset($array[$key])) {
+        if(mb_count($keys) === 0 && isset($array[$key])) {
             return $array[$key];
-        } else if(count($keys) >= 1 && isset($array[$key])) {
+        } else if(mb_count($keys) >= 1 && isset($array[$key])) {
             return $this->recursiveGet($keys, $array[$key]);
         }
 
@@ -107,9 +107,9 @@ class ArrayParser {
 
     private function recursiveSet($path, $value, &$array) {
         $key = array_shift($path);
-        if(count($path) == 0) {
+        if(mb_count($path) == 0) {
             $array[$key] = $value;
-        } else if(count($path) > 0) {
+        } else if(mb_count($path) > 0) {
             if(!isset($array[$key])) {
                 $array[$key] = null;
             }
@@ -120,9 +120,9 @@ class ArrayParser {
     private function recursiveDelete($path, &$array) {
         $key = array_shift($path);
 
-        if(isset($array[$key]) && count($path) == 0) {
+        if(isset($array[$key]) && mb_count($path) == 0) {
             unset($array[$key]);
-        } else if(isset($array[$key]) && count($path) > 0) {
+        } else if(isset($array[$key]) && mb_count($path) > 0) {
             $this->recursiveDelete($path, $array[$key]);
         }
     }

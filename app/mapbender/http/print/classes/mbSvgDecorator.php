@@ -36,7 +36,7 @@ class mbSvgDecorator extends mbTemplatePdfDecorator
         global $yAxisOrientation;
         $yAxisOrientation = 1;
         $doc = new \DOMDocument();
-        if ($this->hasValue("svg_extent") && count(explode(',', $this->getValue("svg_extent"))) === 4 &&
+        if ($this->hasValue("svg_extent") && mb_count(explode(',', $this->getValue("svg_extent"))) === 4 &&
             $this->hasValue($this->svgParam) && @$doc->loadXML($this->getValue($this->svgParam))) {
             $e = new mb_notice("mbSvgDecorator: svg: " . $this->getValue($this->svgParam));
         } else {

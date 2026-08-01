@@ -28,7 +28,7 @@ $ownwfs = $admin->getWfsByWfsOwner($_SESSION["mb_user_id"]);
  {  
      $str = '';  
      if(is_array($array)) {  
-         if(count($array)) {  
+         if(mb_count($array)) {  
              foreach($array as $v) {  
                  $str .= $pre.$v.$pad.$sep;  
              }  
@@ -168,7 +168,7 @@ echo "<form  method=\"post\" action=\"".$_SERVER["SCRIPT_NAME"]."\">
             <td>Show detailed Usage</td>
         </tr>";
 
-for($i=0; $i<count($ownwfs); $i++){
+for($i=0; $i<mb_count($ownwfs); $i++){
 	#read out current values in db
 	if($admin->getWFSOWSstring($ownwfs[$i]) == false){ $status_proxy = 0 ;} else {$status_proxy = 1;};
 	if($admin->getWfsLogTag($ownwfs[$i]) == 1){$status_log=1;} else {$status_log=0;};

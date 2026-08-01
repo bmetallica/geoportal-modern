@@ -273,9 +273,9 @@ abstract class WfsFactory extends OwsFactory {
 				$res_metadata = db_prep_query($sql_metadata, $v, $t);
 				$cnt_metadata = 0;
 				while(db_fetch_row($res_metadata)){
-					$metadataURL->href = db_result($res_metadata, $cnt_metadata, "link");
-					$metadataURL->type = db_result($res_metadata, $cnt_metadata, "linktype");
-					$metadataURL->format = db_result($res_metadata, $cnt_metadata, "md_format");
+					mb_obj($metadataURL)->href = db_result($res_metadata, $cnt_metadata, "link");
+					mb_obj($metadataURL)->type = db_result($res_metadata, $cnt_metadata, "linktype");
+					mb_obj($metadataURL)->format = db_result($res_metadata, $cnt_metadata, "md_format");
 					$this->featureTypeArray[$fe_cnt]->addMetadataUrl($metadataURL);
 					$cnt_metadata++;
 				}

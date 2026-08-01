@@ -171,7 +171,7 @@ switch ($ajaxResponse->getMethod()) {
 		// load the merged WMC
 		$jsArray = $currentWmc->toJavaScript();
 
-		if (is_array($jsArray) && count($jsArray) > 0) {
+		if (is_array($jsArray) && mb_count($jsArray) > 0) {
 			$resultObj["javascript"] = $jsArray;
 			$ajaxResponse->setResult($resultObj); 
 			$ajaxResponse->setSuccess(true);
@@ -202,7 +202,7 @@ switch ($ajaxResponse->getMethod()) {
 		// load the merged WMC
 		$jsArray = $currentWmc->toJavaScript();
 
-		if (is_array($jsArray) && count($jsArray) > 0) {
+		if (is_array($jsArray) && mb_count($jsArray) > 0) {
 			$resultObj["javascript"] = $jsArray;
 			$ajaxResponse->setResult($resultObj); 
 			$ajaxResponse->setSuccess(true);

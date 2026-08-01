@@ -190,7 +190,7 @@ class GetApi {
 
         // check if each layer has at least an id, if not, delete
 		$i = 0;
-		while ($i < count($input)) {
+		while ($i < mb_count($input)) {
 			if (!is_array($input[$i]) || !isset($input[$i]["id"]) || !is_numeric($input[$i]["id"])) {
 				array_splice($input, $i, 1);
 				continue;
@@ -268,7 +268,7 @@ class GetApi {
 				}
 			}
 			else {
-				for ($i = 0; $i < count($input); $i++) {
+				for ($i = 0; $i < mb_count($input); $i++) {
 					// assume LAYER[]=12&LAYER[]=13
 					if (is_numeric($input[$i])) {
 						$id = $input[$i];
@@ -291,7 +291,7 @@ class GetApi {
 		}
 		// check if each layer has at least an id, if not, delete
 		$i = 0;
-		while ($i < count($input)) {
+		while ($i < mb_count($input)) {
 			if (!is_array($input[$i]) || !isset($input[$i]["id"]) || !is_numeric($input[$i]["id"])) {
 				array_splice($input, $i, 1);
 				continue;
@@ -323,7 +323,7 @@ class GetApi {
 				}
 			}
 			else {
-				for ($i = 0; $i < count($input); $i++) {
+				for ($i = 0; $i < mb_count($input); $i++) {
 					// assume FEATURETYPE[]=12&FEATURETYPE[]=13
 					if (is_numeric($input[$i])) {
 						$id = $input[$i];
@@ -345,7 +345,7 @@ class GetApi {
 		}
 		// check if each featuretype has at least an id, if not, delete
 		$i = 0;
-		while ($i < count($input)) {
+		while ($i < mb_count($input)) {
 			if (!is_array($input[$i]) || !isset($input[$i]["id"]) || !is_numeric($input[$i]["id"])) {
 				array_splice($input, $i, 1);
 				continue;
@@ -359,7 +359,7 @@ class GetApi {
 	private function normalizeZoomInput($input){
 		$inputArray = explode(",", $input);
 		$input = array();
-		switch (count($inputArray)) {
+		switch (mb_count($inputArray)) {
 			case 3:
 				if (is_numeric($inputArray[0]) && is_numeric($inputArray[1]) && is_numeric($inputArray[2])) {
 					return $inputArray;

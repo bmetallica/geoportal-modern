@@ -139,7 +139,7 @@ if (isset($_REQUEST['update_content']) && $_REQUEST['update_content'] == true) {
                 #Get all keywords depending on the given layer after user modification
                 $keywords  = explode(",",$val);
                 #delete all blanks from the keywords list
-                for ($j = 0; $j < count($keywords); $j++) {
+                for ($j = 0; $j < mb_count($keywords); $j++) {
                     $word = $keywords[$j];
                     $word = trim($word);
                     $keywords[$j] = $word;
@@ -193,7 +193,7 @@ if (isset($_REQUEST['update_content']) && $_REQUEST['update_content'] == true) {
                     else
                     {
                         #echo "1d: Keyword ist in User Liste: Keyword: ", $keyword, ";<br>";
-                        for($i = 0; $i < count($keywords); $i++)
+                        for($i = 0; $i < mb_count($keywords); $i++)
                         {
                             #Delete keyword from the user data list, because the data
                             #have not to be updated within the database
@@ -205,7 +205,7 @@ if (isset($_REQUEST['update_content']) && $_REQUEST['update_content'] == true) {
                     }
                 }
                 #Inserting keyword, that are not existing in the database
-                for($i = 0; $i < count($keywords); $i++)
+                for($i = 0; $i < mb_count($keywords); $i++)
                 {
                     #echo "2: Alle Eintr�ge des Keyword arrays: Keyword: ", $keywords[$i], "; Index: ", $i, ";<br>";
                     if($keywords[$i] != null)

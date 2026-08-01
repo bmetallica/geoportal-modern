@@ -68,6 +68,12 @@ step "Verteile die von GeoPortal.rlp bereitgestellten PHP-Helfer"
 if [ "${SKIP_DB_BOOTSTRAP:-0}" != "1" ]; then
     step "Pruefe/initialisiere Datenbank"
     /opt/geoportal/scripts/bootstrap-db.sh || fail "Datenbank-Bootstrap fehlgeschlagen"
+
+    # Ohne einen zugeordneten Dienst bricht Mapbender beim Aufbau des
+    # Kartenrahmens ab — es leitet den Kartenausschnitt aus dem ersten Dienst
+    # der Oberflaeche ab.
+    step "Startdienste fuer die Karten-Oberflaechen"
+    /opt/geoportal/scripts/register-initial-services.sh || warn "Startdienste konnten nicht registriert werden"
 fi
 
 # -----------------------------------------------------------------------------

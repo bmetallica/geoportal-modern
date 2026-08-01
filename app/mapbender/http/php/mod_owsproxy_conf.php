@@ -28,7 +28,7 @@ $ownwms = $admin->getWmsByWmsOwner($_SESSION["mb_user_id"]);
  {  
      $str = '';  
      if(is_array($array)) {  
-         if(count($array)) {  
+         if(mb_count($array)) {  
              foreach($array as $v) {  
                  $str .= $pre.$v.$pad.$sep;  
              }  
@@ -248,7 +248,7 @@ if (defined("SPATIAL_SECURITY") && SPATIAL_SECURITY == true) {
         </tr>";
 }        
 //read out infos from database
-for($i=0; $i<count($ownwms); $i++){
+for($i=0; $i<mb_count($ownwms); $i++){
 	if($admin->getWMSOWSstring($ownwms[$i]) == false){ $status_proxy = 0 ;} else {$status_proxy = 1;};
 	//check for exchange urls conf
 	if($admin->getWmsExchangeUrlTag($ownwms[$i]) == false){ $status_exchange_urls = 0 ;} else {$status_exchange_urls = 1;};

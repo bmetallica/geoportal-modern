@@ -45,9 +45,9 @@ include '../include/dyn_php.php';
 $projections = explode(',',$projections);
 $projectionsValue =  array();
 $projectionsName = array();
-for ($i=0; $i < count($projections); $i++){
+for ($i=0; $i < mb_count($projections); $i++){
 	$projectionList = explode(';',$projections[$i]);
-	if (count($projectionList) > 1) {
+	if (mb_count($projectionList) > 1) {
 		$projectionsValue[$i] = $projectionList[0];
 		$projectionsName[$i] = _mb($projectionList[1]);
 	} else {
@@ -326,7 +326,7 @@ var ChangeEpsg = function () {
 	};
 	// initialization
 	<?php
-		for ($i=0; $i < count($projections); $i++){
+		for ($i=0; $i < mb_count($projections); $i++){
 			echo "\$changeEpsg.append('<option value=\"".$projectionsValue[$i]."\">".$projectionsName[$i]."</option>');\n";
 		}
 	?>

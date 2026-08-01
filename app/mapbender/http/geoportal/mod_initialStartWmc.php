@@ -136,7 +136,7 @@ if ($outputFormat == 'html'){
 	echo "<html>";
 	echo "<title>Mapbender Initial WMC</title>";
 	echo "<body>";
-		for($i=0; $i<count($initialWmc);$i++){
+		for($i=0; $i<mb_count($initialWmc);$i++){
 			echo "<b>ID: </b>".$initialWmc[$i]['id']."<br>";
 				echo "<b>Titel: </b>".$initialWmc[$i]['title']."<br>";
 				echo "<b>Zusammenfassung: </b>".$initialWmc[$i]['abstract']."<br>";
@@ -152,7 +152,7 @@ if ($outputFormat == 'html'){
 if ($outputFormat == 'json'){
 	$wmcJSON = new stdClass;
 	$wmcJSON->initialWmcDocs = array();
-	for($i=0; $i<count($initialWmc);$i++){
+	for($i=0; $i<mb_count($initialWmc);$i++){
     		mb_obj($wmcJSON->initialWmcDocs[$i])->id = $initialWmc[$i]['id'];
 		mb_obj($wmcJSON->initialWmcDocs[$i])->title = $initialWmc[$i]['title'];
 		mb_obj($wmcJSON->initialWmcDocs[$i])->abstract = $initialWmc[$i]['abstract'];

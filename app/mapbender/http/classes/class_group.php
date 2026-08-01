@@ -437,7 +437,7 @@ class Group implements RPCObject {
 			$xpathContact->registerNamespace("gmd", "http://www.isotc211.org/2005/gmd");
 
 
-			for($a = 0; $a < count($mappingHash); $a++) {
+			for($a = 0; $a < mb_count($mappingHash); $a++) {
 				if (isset($this->{$mappingHash[$a]['groupAttribute']}) && $this->{$mappingHash[$a]['groupAttribute']} !== "" && $mappingHash[$a]['iso19139Path'] !== false) {
 					$xpathContact->query($mappingHash[$a]['iso19139Path'])->item(0)->nodeValue = $this->{$mappingHash[$a]['groupAttribute']};
 				} else {
@@ -475,7 +475,7 @@ class Group implements RPCObject {
 			//title
 			//id
 			//approval_status
-			for($a = 0; $a < count($mappingHash); $a++) {
+			for($a = 0; $a < mb_count($mappingHash); $a++) {
 				if (isset($this->{$mappingHash[$a]['groupAttribute']}) && $this->{$mappingHash[$a]['groupAttribute']} !== "" && $mappingHash[$a]['ckanName'] !== false) {
 					if ($mappingHash[$a]['ckanName'] == 'name') {
 						$jsonOutput->{$mappingHash[$a]['ckanName']} = $this->specialCharsToSlug(str_replace('-','_',str_replace(' ','_',strtolower($this->{$mappingHash[$a]['groupAttribute']}))));

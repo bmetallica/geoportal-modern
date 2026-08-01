@@ -56,7 +56,7 @@ class GMLMultiPolygon extends GmlGeometry {
 			$currentExteriorRing = $this->polygonArray[$i];
 			
 			$ptArray = array();
-			for ($j = 0; $j < count($currentExteriorRing); $j++) {
+			for ($j = 0; $j < mb_count($currentExteriorRing); $j++) {
 				$point = $currentExteriorRing[$j];
 				$ptArray[] = $point["x"] . "," . $point["y"];
 			}
@@ -70,7 +70,7 @@ class GMLMultiPolygon extends GmlGeometry {
 					$currentInteriorRing = $this->innerRingArray[$i][$j];
 					$str .= "<gml:innerBoundaryIs><gml:LinearRing><gml:coordinates>";
 					$ptArray = array();
-					for ($k = 0; $k < count($currentInteriorRing); $k++) {
+					for ($k = 0; $k < mb_count($currentInteriorRing); $k++) {
 						$point = $currentInteriorRing[$k];
 						$ptArray[] = $point["x"] . "," . $point["y"];
 					}
@@ -95,7 +95,7 @@ class GMLMultiPolygon extends GmlGeometry {
 			$currentExteriorRing = $this->polygonArray[$i];
 			
 			$ptArray = array();
-			for ($j = 0; $j < count($currentExteriorRing); $j++) {
+			for ($j = 0; $j < mb_count($currentExteriorRing); $j++) {
 				$point = $currentExteriorRing[$j];
 				$ptArray[] = "<gml:pos>" . $point["x"] . " " . $point["y"] . "</gml:pos>";
 			}
@@ -109,7 +109,7 @@ class GMLMultiPolygon extends GmlGeometry {
 					$currentInteriorRing = $this->innerRingArray[$i][$j];
 					$str .= "<gml:interior><gml:LinearRing>";
 					$ptArray = array();
-					for ($k = 0; $k < count($currentInteriorRing); $k++) {
+					for ($k = 0; $k < mb_count($currentInteriorRing); $k++) {
 						$point = $currentInteriorRing[$k];
 						$ptArray[] = "<gml:pos>" . $point["x"] . " " . $point["y"] . "</gml:pos>";
 					}

@@ -92,7 +92,7 @@ class gml3 {
 		//$gmlBounding = $gmlDoc->xpath("//gml:boundedBy/gml:Box/gml:coordinates");
 		$gmlFeatureMembers = $gmlDoc->xpath("//wfs:member");
 
-		if (count($gmlFeatureMembers) > 0) {
+		if (mb_count($gmlFeatureMembers) > 0) {
 		$cnt=0;				 
 		foreach ($gmlFeatureMembers as $gmlFeatureMember) {
 				$featureMember_dom = dom_import_simplexml($gmlFeatureMember);
@@ -152,7 +152,7 @@ class gml3 {
 		// segments of the featzreCollection
 		$gmlFeatureMembers = $gmlDoc->xpath("//wfs:member");
 		
-		if(count($gmlFeatureMembers)>0){
+		if(mb_count($gmlFeatureMembers)>0){
 			$cnt=0;
 			foreach ($gmlFeatureMembers as $gmlFeatureMember) {
 				$featureMember_dom = dom_import_simplexml($gmlFeatureMember);
@@ -296,7 +296,7 @@ class gml3 {
 					else if (!$coordinates && trim($element['value'])) {
 						$coords = str_replace(",,","",str_replace(" ",",",trim($element['value'])));
 						$tmp_array = explode(",", $coords);
-						if (count($tmp_array > 1)) {
+						if (mb_count($tmp_array > 1)) {
 							$this->geometry[$this->member][$cnt_geom] =  $coords;
 							$coordinates = true;
 						   // XXX: Increment counter to get all geometries of a feature member, 
@@ -353,7 +353,7 @@ class gml3 {
 	function getXfromMemberAsString($memberCount,$geomCount){
 		$t = explode(",",$this->geometry[$memberCount][$geomCount]);
 		$x = array();
-		for($i=0; $i<(count($t)-1); $i=$i+2){
+		for($i=0; $i<(mb_count($t)-1); $i=$i+2){
 			array_push($x,$t[$i]);
 		}
 		return implode(",",$x);
@@ -365,7 +365,7 @@ class gml3 {
 	function getYfromMemberAsString($memberCount,$geomCount){
 		$t = explode(",",$this->geometry[$memberCount][$geomCount]);
 		$y = array();
-		for($i=1; $i<=(count($t)-1); $i=$i+2){
+		for($i=1; $i<=(mb_count($t)-1); $i=$i+2){
 			array_push($y,$t[$i]);
 		}
 		return implode(",",$y);
@@ -433,7 +433,7 @@ class gml3 {
 			$x_array = explode(",", $this->getXfromMemberAsString($i, $j));
 			$y_array = explode(",", $this->getYfromMemberAsString($i, $j));
 			
-			for ($k=0; $k<count($x_array); $k++) {
+			for ($k=0; $k<mb_count($x_array); $k++) {
 				$js .= "q.get(-1).addPointByCoordinates(parseFloat(".$x_array[$k]."), parseFloat(".$y_array[$k]."));\n";
 				//$js .= "alert(parseFloat(".$x_array[$k]."), parseFloat(".$y_array[$k]."));";
 			}
@@ -672,7 +672,7 @@ class GMLLine {
 
 			$dim = self::getDimensionFromNode($currentSibling);
 			$coordArray = explode(' ', trim($currentSibling->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$gmlLine->addPoint($x, $y);
@@ -777,7 +777,7 @@ class GMLPolygon {
 			
 			$dim = self::getDimensionFromNode($coordsDom);
 			$coordArray = explode(' ', trim($coordsDom->nodeValue));
-			for ($i = 0; $i < count($coordArray); $i += $dim) {
+			for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 				$x = $coordArray[$i];
 				$y = $coordArray[$i+1];
 				$this->addPoint($x, $y);
@@ -795,7 +795,7 @@ class GMLPolygon {
 						
 					$dim = self::getDimensionFromNode($coordsDom);
 					$coordArray = explode(' ', trim($coordsDom->nodeValue));
-					for ($i = 0; $i < count($coordArray); $i += $dim) {
+					for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 						$x = $coordArray[$i];
 						$y = $coordArray[$i+1];
 						$this->addPointToRing($ringCount, $x, $y);
@@ -996,7 +996,7 @@ class GMLMultiPolygon {
 		$simpleXMLNode->registerXPathNamespace('gml', 'http://www.opengis.net/gml');
 
 		$allPolygons = $simpleXMLNode->xpath("gml:surfaceMember/gml:Polygon");
-		if (count($allPolygons) === 0) {
+		if (mb_count($allPolygons) === 0) {
 			$allPolygons = $simpleXMLNode->xpath("gml:surfaceMembers/gml:Polygon");
 		}
 		
@@ -1011,7 +1011,7 @@ class GMLMultiPolygon {
 					
 				$dim = self::getDimensionFromNode($coordsDom);
 				$coordArray = explode(' ', trim($coordsDom->nodeValue));
-				for ($i = 0; $i < count($coordArray); $i += $dim) {
+				for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 					$x = $coordArray[$i];
 					$y = $coordArray[$i+1];
 					$this->addPoint($x, $y, $cnt);
@@ -1031,7 +1031,7 @@ class GMLMultiPolygon {
 								
 							$dim = self::getDimensionFromNode($coordsDom);
 							$coordArray = explode(' ', trim($coordsDom->nodeValue));
-							for ($i = 0; $i < count($coordArray); $i += $dim) {
+							for ($i = 0; $i < mb_count($coordArray); $i += $dim) {
 								$x = $coordArray[$i];
 								$y = $coordArray[$i+1];
 								$this->addPointToRing($cnt, $ringCount, $x, $y);

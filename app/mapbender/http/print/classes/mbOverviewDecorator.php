@@ -53,7 +53,7 @@ class mbOverviewDecorator extends mbTemplatePdfDecorator
         //problem with false in some map_urls see http/plugins/mb_metadata_wmcPreview.php
         //exchange array_urls with array_urls without false entries - it depends on the scale hints - if not visible the map_url is false!
         $newArray_urls = array();
-        for ($i = 0; $i < count($array_urls); $i++) {
+        for ($i = 0; $i < mb_count($array_urls); $i++) {
             if ($array_urls[$i] != 'false') {
                 $newArray_urls[] = $array_urls[$i];
             }
@@ -67,7 +67,7 @@ class mbOverviewDecorator extends mbTemplatePdfDecorator
         if ($this->angle != 0) {
             if (class_exists('weldOverview2PNG_rotate')) {
                 $rotatedExtent = $this->rotatePoints(explode(",", $this->pdf->getMapExtent()), intval($this->angle));
-                for ($i == 0; $i < count($rotatedExtent); $i++)
+                for ($i == 0; $i < mb_count($rotatedExtent); $i++)
                     $e = new mb_notice("mbOverviewDecorator: rotated extent: " . implode("|", $rotatedExtent[$i]));
                 $i = new weldOverview2PNG_rotate($overview_url, $myURL->url, $this->filename, $rotatedExtent);
             } else {

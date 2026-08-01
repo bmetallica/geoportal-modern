@@ -195,7 +195,7 @@ class OwsContext {
 	        
 	        
 	    }
-	    if (count($features > 1)) {
+	    if (mb_count($features > 1)) {
 	        $owsContextJsonObject->features = $features;  
 	    }
 	    return (json_encode($owsContextJsonObject));
@@ -533,7 +533,7 @@ class OwsContext {
 		 */
 		$layerIdArray = array_filter($WMCDoc->xpath("/wmc:ViewContext/wmc:LayerList/wmc:Layer/wmc:Extension/mapbender:layer_id"));
 		//$e = new mb_exception("layer_ids: ".json_encode($layerIdArray, false));
-		if (count($layerIdArray) > 0) {
+		if (mb_count($layerIdArray) > 0) {
 		    $c = 1;
 		    $v = array();
 		    $t = array();
@@ -541,7 +541,7 @@ class OwsContext {
     		$sql = "select * from (select layer_info.*, ows_relation_metadata.fkey_metadata_id ";
     		$sql .= "from (select layer.fkey_wms_id as wms_id, layer_id, last_status, availability from ";
     		$sql .= "layer left outer join mb_wms_availability on layer.fkey_wms_id = mb_wms_availability.fkey_wms_id where layer_searchable = 1 and layer_id in (";
-    		for($i=0; $i<count($layerIdArray); $i++){
+    		for($i=0; $i<mb_count($layerIdArray); $i++){
     		    if($i>0){ $sql .= ",";}
     		    $sql .= "$".$c;
     		    array_push($v,$layerIdArray[$i]);
@@ -571,7 +571,7 @@ class OwsContext {
     		//$e = new mb_exception(json_encode($layerInfoArray));
 		}
 		//get relevant urls from database 
-		$e = new mb_notice("classes/class_owsContext.php: number of all layers found in WMC: ".count($layerList));
+		$e = new mb_notice("classes/class_owsContext.php: number of all layers found in WMC: ".mb_count($layerList));
 		$path = "/";
 		$pathArray = array();
 		//initialize serviceId - most top layers
@@ -782,7 +782,7 @@ class OwsContext {
 		$oldOrderArray = range(1, $serviceId, 1);
 		$newOrderArray = range($serviceId, 1, -1);
 		foreach ($this->resource as $resource) {  
-		    for ($l = 0; $l < count($oldOrderArray); $l++) {
+		    for ($l = 0; $l < mb_count($oldOrderArray); $l++) {
 		        $search = '/^\/' . (string)$oldOrderArray[$l] . '\//';
 		        $replace = '/' . (string)$newOrderArray[$l] . '/';
 		        $strSearch = '/' . (string)$oldOrderArray[$l] . '/';

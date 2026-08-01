@@ -176,7 +176,7 @@ $array_urls = explode("___", $urls);
 //problem with false in some map_urls see http/plugins/mb_metadata_wmcPreview.php
 //exchange array_urls with array_urls without false entries - it depends on the scale hints - if not visible the map_url is false!
 $newArray_urls = array();
-for ($i=0; $i<count($array_urls); $i++) {
+for ($i=0; $i<mb_count($array_urls); $i++) {
 	if ($array_urls[$i] != 'false') {
 		$newArray_urls[] = $array_urls[$i];
 	}
@@ -193,7 +193,7 @@ $map_width = round($myURL->get("width"));
 $map_height = round($myURL->get("height"));
 $map_extent = $myURL->get("BBOX");
 if($factor>1){
-	for($i=0; $i<count($array_urls); $i++){
+	for($i=0; $i<mb_count($array_urls); $i++){
 		$m = new stripRequest($array_urls[$i]);
 		$m->set('width',(intval($m->get('width'))*4));
 		$m->set('height',(intval($m->get('height'))*4));
@@ -415,7 +415,7 @@ if($unlink == true){
 if ($_REQUEST["mypermanentImage"]){
 	$array_permanentImage = explode("___", $_REQUEST["mypermanentImage"]);
 	
-	if(count($array_permanentImage)>0){
+	if(mb_count($array_permanentImage)>0){
 		$permanentImage = $array_permanentImage[0] ;
 		if($permanentImage=='false'){
 			$permanentImage=''; 
@@ -797,7 +797,7 @@ if ($legend == true && $_REQUEST["mylegend"]=='true'){
 	$sum_legend_height = 0;
 
 
-	for($i=0; $i<count($my_wms_id); $i++){
+	for($i=0; $i<mb_count($my_wms_id); $i++){
 		if ($my_wms_id[$i] != '0'){  //wms_id not 0
 			$layer = explode(",",$my_layers[$i]);
 			$my_legendurls = explode(",",$my_legend[$i]);
@@ -810,12 +810,12 @@ if ($legend == true && $_REQUEST["mylegend"]=='true'){
 			
 			//Layer
 			$l = 0;		#l temporary parameter to count the layer /Hilfvariable zum durchz�hlen der angezeigten Layer
-			for($j=0; $j<count($my_legendurls); $j++){
+			for($j=0; $j<mb_count($my_legendurls); $j++){
 				// url with grouped layers------------------
 				$temp_url = explode('*',$my_legendurls[$j]);
 				$temp_layers = explode('*',$layer[$j]);
 	
-				for ($q=0; $q <count($temp_url);$q++){  
+				for ($q=0; $q <mb_count($temp_url);$q++){  
 					if($temp_url[$q] == '1' ){			// Layertitle for the parent of grouped layers	 
 						// add this to the height of the legend /addiere dies zur Gesamth�he Legende		
 						$layer_y_position = $pdf->ezText($temp_layers[$q], 11, array('spacing'=>1.2));

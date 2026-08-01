@@ -369,10 +369,10 @@ class GD implements Canvas
         $c = $this->_allocate_color($color);
 
         // Convert the style array if required
-        if (is_array($style) && count($style) > 0) {
+        if (is_array($style) && mb_count($style) > 0) {
             $gd_style = array();
 
-            if (count($style) == 1) {
+            if (mb_count($style) == 1) {
                 for ($i = 0; $i < $style[0] * $this->_aa_factor; $i++) {
                     $gd_style[] = $c;
                 }
@@ -454,7 +454,7 @@ class GD implements Canvas
         $c = $this->_allocate_color($color);
 
         // Convert the style array if required
-        if (is_array($style) && count($style) > 0) {
+        if (is_array($style) && mb_count($style) > 0) {
             $gd_style = array();
 
             foreach ($style as $length) {
@@ -629,7 +629,7 @@ class GD implements Canvas
         $c = $this->_allocate_color($color);
 
         // Convert the style array if required
-        if (is_array($style) && count($style) > 0 && !$fill) {
+        if (is_array($style) && mb_count($style) > 0 && !$fill) {
             $gd_style = array();
 
             foreach ($style as $length) {
@@ -647,9 +647,9 @@ class GD implements Canvas
         imagesetthickness($this->get_image(), $width);
 
         if ($fill) {
-            imagefilledpolygon($this->get_image(), $points, count($points) / 2, $c);
+            imagefilledpolygon($this->get_image(), $points, mb_count($points) / 2, $c);
         } else {
-            imagepolygon($this->get_image(), $points, count($points) / 2, $c);
+            imagepolygon($this->get_image(), $points, mb_count($points) / 2, $c);
         }
     }
 
@@ -678,7 +678,7 @@ class GD implements Canvas
         $c = $this->_allocate_color($color);
 
         // Convert the style array if required
-        if (is_array($style) && count($style) > 0 && !$fill) {
+        if (is_array($style) && mb_count($style) > 0 && !$fill) {
             $gd_style = array();
 
             foreach ($style as $length) {

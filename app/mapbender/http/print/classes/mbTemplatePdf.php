@@ -234,10 +234,10 @@ class mbTemplatePdf extends mbPdf
             new mb_notice("print featureinfo: pattern: ". "/" . preg_quote($host, '/') . ".*&LAYERS=[^&]*" . preg_quote($wmsLayer, '/') . "/");
 
             $wmsUrls = preg_grep("/" . preg_quote($host, '/') . ".*&LAYERS=[^&]*" . preg_quote($wmsLayer, '/') . "/", $mapUrls);
-            if (count($wmsUrls) > 1) {
+            if (mb_count($wmsUrls) > 1) {
                 new mb_exception("print featureinfo: Found more than one fitting layer for feature info request.");
                 continue;
-            } else if (count($wmsUrls) < 1) {
+            } else if (mb_count($wmsUrls) < 1) {
                 new mb_exception("print featureinfo: Found no fitting layer for feature info request.");
                 continue;
             }

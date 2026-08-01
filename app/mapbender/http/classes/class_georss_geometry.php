@@ -70,7 +70,7 @@ class geoRSS {
 		// elements of rss document
 		$rssItems = $rssDoc->xpath("//item");
 		
-		if(count($rssItems)>0){
+		if(mb_count($rssItems)>0){
 			foreach($rssItems as $item){
 				$rssItem_dom = dom_import_simplexml($item);
 				
@@ -276,7 +276,7 @@ class geoRSSPolygon extends GMLPolygon{
 			$betterPolygon = preg_replace('/\s+/', ' ',$georssPolygon);
 			$coordArray = explode(' ',$betterPolygon);
 		}
-		$countCoordPairs = count($coordArray) / 2;
+		$countCoordPairs = mb_count($coordArray) / 2;
 		//Parse to double, cause -.2334 is not a valid json number ;-)
 		for ($j=0; $j<=($countCoordPairs-1); $j++) {
 			$this->addPoint((string)(double)$coordArray[$j*2 + 1], (string)(double)$coordArray[$j*2]);

@@ -3,7 +3,7 @@
 require_once(dirname(__FILE__)."/../../../conf/mobilemap.conf");
 $js = "";
 $js .= $constants;
-for ($i = 0; $i < count($layer); $i++) {
+for ($i = 0; $i < mb_count($layer); $i++) {
 	$js .= $layer[$i];
 }
 //headers - javascript

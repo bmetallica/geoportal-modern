@@ -136,7 +136,7 @@ class Rule extends FeatureTypeStyle
 			$temp .= $offset."   </td>\n";
 			
 			$number = split("_", $id);
-			$number = $number[count($number)-1];
+			$number = $number[mb_count($number)-1];
 			
 			$temp .= $offset."   <td>\n";
 			$temp .= $offset."    &nbsp;\n";

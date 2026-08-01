@@ -63,9 +63,9 @@ $projectionsValue =  array();
 $projectionsName = array();
 $projectionsPlaceholderX = array();
 $projectionsPlaceholderY = array();
-for ($i=0; $i < count($projections); $i++){
+for ($i=0; $i < mb_count($projections); $i++){
 	$projectionList = explode(';',$projections[$i]);
-	if (count($projectionList) > 1) {
+	if (mb_count($projectionList) > 1) {
 		$projectionsValue[$i] = $projectionList[0];
 		$projectionsName[$i] = _mb($projectionList[1]);
 		$projectionsPlaceholderX[$i] = $projectionList[2];
@@ -153,7 +153,7 @@ var CoordsLookup = function() {
 	this.initForm = function() {
 //		Fill projection select with options
         <?php
-                for ($i=0; $i < count($projections); $i++){
+                for ($i=0; $i < mb_count($projections); $i++){
                     if ($i === ($projections_default -1)){
                         echo "$(this.projectionSelect).append('<option value=\"".$projectionsValue[$projections_default -1]."\"selected=selected>".$projectionsName[$projections_default -1]."</option>');\n";
                         echo "$(this.coordXInput).attr({'placeholder':'$projectionsPlaceholderX[$i]'});";

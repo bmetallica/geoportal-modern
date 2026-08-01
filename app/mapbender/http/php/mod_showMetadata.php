@@ -865,7 +865,7 @@ switch ($layout) {
 		$html .= '</ul>';
 		break;
 	case "accordion":
-		$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.4.custom.css" rel="Stylesheet" />';	
+		$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.5.custom.css" rel="Stylesheet" />';	
 		$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-1.4.2.min.js"></script>';
 		$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-ui-1.8.1.custom.min.js"></script>';
 		//define the javascript functions
@@ -1115,7 +1115,7 @@ if ($resource == 'wms' or $resource == 'layer'){
 }
 $epsgString = '';
 if (($resource == 'wms') || ($resource == 'layer')) {
-	for ($j = 0; $j < count($contentBboxes); $j++) {
+	for ($j = 0; $j < mb_count($contentBboxes); $j++) {
 		$epsgString .= $contentBboxes[$j]['epsg']." ";
 		if ($contentBboxes[$j]['epsg'] == 'EPSG:4326') {
 			$wgs84Bbox = $contentBboxes[$j]['minx'].",".$contentBboxes[$j]['miny'].",".$contentBboxes[$j]['maxx'].",".$contentBboxes[$j]['maxy'];
@@ -1127,7 +1127,7 @@ $html .= $t_a.$translation['crs'].$t_b.$epsgString.$t_c;
 }
 
 if (($resource == 'featuretype') ) {
-    for ($j = 0; $j < count($contentBboxes); $j++) {
+    for ($j = 0; $j < mb_count($contentBboxes); $j++) {
         $epsgString .= $contentBboxes[$j]['epsg']." ";
     }
 

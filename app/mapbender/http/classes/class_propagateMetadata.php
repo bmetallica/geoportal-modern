@@ -78,7 +78,7 @@ class propagateMetadata {
 					break;
 				case "delete":
 					$metadataIds = $resourceUuids;
-					$e = new mb_exception("classes/class_propagateMetadata.php: count of array to delete: ".count($metadataIds));
+					$e = new mb_exception("classes/class_propagateMetadata.php: count of array to delete: ".mb_count($metadataIds));
 					foreach ($metadataIds as $id) {
 						
 						$e = new mb_exception("classes/class_propagateMetadata.php: try to delete metadata for ".$resourceType." - ".$id);

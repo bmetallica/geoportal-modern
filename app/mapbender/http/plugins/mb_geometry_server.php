@@ -33,10 +33,10 @@ function extractPolygonArray($domXpath, $path) {
 		//read posList
 		$exteriorRingPoints = $domXpath->query($path.'/gml:Polygon/gml:exterior/gml:LinearRing/gml:posList');
 		$exteriorRingPoints = DOMNodeListObjectValuesToArray($exteriorRingPoints);
-		if (count($exteriorRingPoints) > 0) {
+		if (mb_count($exteriorRingPoints) > 0) {
 			//poslist is only space separated
 			$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-			for ($i = 0; $i <= count($exteriorRingPointsArray)/2-1; $i++) {
+			for ($i = 0; $i <= mb_count($exteriorRingPointsArray)/2-1; $i++) {
 				$polygonalExtentExterior[$i]['x'] = $exteriorRingPointsArray[2*$i];
 				$polygonalExtentExterior[$i]['y'] = $exteriorRingPointsArray[(2*$i)+1];
 			}
@@ -45,12 +45,12 @@ function extractPolygonArray($domXpath, $path) {
 		//try to read coordinates
 		$exteriorRingPoints = $domXpath->query($path.'/gml:Polygon/gml:exterior/gml:LinearRing/gml:coordinates');
 		$exteriorRingPoints = DOMNodeListObjectValuesToArray($exteriorRingPoints);
-		if (count($exteriorRingPoints) > 0) {
+		if (mb_count($exteriorRingPoints) > 0) {
 			//two coordinates of one point are comma separated
 			//problematic= ", " or " ," have to be deleted before
 			$exteriorRingPoints[0] = str_replace(', ',',',str_replace(' ,',',',$exteriorRingPoints[0]));
 			$exteriorRingPointsArray = explode(' ',$exteriorRingPoints[0]);
-			for ($i = 0; $i <= count($exteriorRingPointsArray)-1;$i++) {
+			for ($i = 0; $i <= mb_count($exteriorRingPointsArray)-1;$i++) {
 				$coords = explode(",",$exteriorRingPointsArray[$i]);
 				$polygonalExtentExterior[$i]['x'] = $coords[0];
 				$polygonalExtentExterior[$i]['y'] = $coords[1];
@@ -91,7 +91,7 @@ function gml2wkt($gml) {
 			$crsArray = DOMNodeListObjectValuesToArray($crs);
 			$crsId = end(explode(":",$crsArray[0]));
 			//count surfaceMembers
-			$numberOfSurfaces = count(DOMNodeListObjectValuesToArray($xpath->query('/gml:MultiSurface/gml:surfaceMember')));
+			$numberOfSurfaces = mb_count(DOMNodeListObjectValuesToArray($xpath->query('/gml:MultiSurface/gml:surfaceMember')));
 			for ($k = 0; $k < $numberOfSurfaces; $k++) {
 				$polygonalExtentExterior[] = extractPolygonArray($xpath, '/gml:MultiSurface/gml:surfaceMember['. (string)($k + 1) .']');
 			}

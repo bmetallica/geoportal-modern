@@ -58,7 +58,7 @@ class weldMaps2PNG{
 		ImageFilledRectangle($image,0,0,$width,$height,$white);
 
 		// iterate over each request
-		for($i=0; $i<count($url); $i++){
+		for($i=0; $i<mb_count($url); $i++){
 			$obj = new stripRequest($url[$i]);
 //            $url[$i] = $obj->setPNG();
 			$url[$i] = $obj->encodeGET();

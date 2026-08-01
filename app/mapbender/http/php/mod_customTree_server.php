@@ -178,7 +178,7 @@ switch($queryObj->command){
 			$res = db_prep_query($sql, $v, $t);
 			
 			$rowArray = array();
-			for ($i = 0; $i < count($elementArray); $i++) {
+			for ($i = 0; $i < mb_count($elementArray); $i++) {
 		
 				$currentElement = $elementArray[$i];
 	

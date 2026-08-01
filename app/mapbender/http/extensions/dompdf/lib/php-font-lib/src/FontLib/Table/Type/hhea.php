@@ -37,7 +37,7 @@ class hhea extends Table {
 
   function _encode() {
     $font                              = $this->getFont();
-    $this->data["numOfLongHorMetrics"] = count($font->getSubset());
+    $this->data["numOfLongHorMetrics"] = mb_count($font->getSubset());
 
     return parent::_encode();
   }

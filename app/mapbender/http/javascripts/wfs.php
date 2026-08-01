@@ -31,7 +31,7 @@ function mod_usemap(wfs_name) {
 	myImg.width = mb_mapObj[ind].width;
 	myImg.height = mb_mapObj[ind].height;
 
-	for (var i = 0 ; i < mb_wfs_fetch.count() ; i ++) {
+	for (var i = 0 ; i < mb_wfs_fetch.mb_count() ; i ++) {
 		if (mb_wfs_fetch.get(i).wfs_conf == wfs_name || wfs_name == "") {
 		
 			if (mb_wfs_fetch.get(i).geomType == geomType.polygon) {
@@ -53,12 +53,12 @@ function mod_usemap_circle(ind){
 	var coord = "";
 	
 	var title = "";
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.count(); i++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.mb_count(); i++) {
 		if (i>0) title += "&#10;";
 		title += mb_wfs_fetch.get(ind).e.getName(i) + ": " + mb_wfs_fetch.get(ind).e.getValue(i);
 	}
 
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).count() ; i ++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).mb_count() ; i ++) {
 		var p = mb_wfs_fetch.getPoint(ind, i, 0);
 		var pos = realToMap(mb_wfs_targets[0],p);
 		coord += pos.x + ", " + pos.y;
@@ -104,15 +104,15 @@ function mod_usemap_line_calculate (aGeometry, j, orientation, cnt) {
 function mod_usemap_line(ind){
 	var str = "";
 	var title = "";
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.count(); i++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.mb_count(); i++) {
 		if (i>0) title += "&#10;";
 		title += mb_wfs_fetch.get(ind).e.getName(i) + ": " + mb_wfs_fetch.get(ind).e.getValue(i);
 	}
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).count() ; i ++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).mb_count() ; i ++) {
 		var coord = "";
 		var cnt = 0;
 
-		for (var j = 0 ; j < mb_wfs_fetch.getGeometry(ind,i).count() - 1  ; j ++) {
+		for (var j = 0 ; j < mb_wfs_fetch.getGeometry(ind,i).mb_count() - 1  ; j ++) {
 			var result = mod_usemap_line_calculate(mb_wfs_fetch.getGeometry(ind,i), j, 1, cnt);
 			if (result != "") {
 				coord += result;
@@ -120,7 +120,7 @@ function mod_usemap_line(ind){
 			}
 		}
 		
-		for (var j = (mb_wfs_fetch.getGeometry(ind,i).count() - 1) ; j > 0 ; j--) {
+		for (var j = (mb_wfs_fetch.getGeometry(ind,i).mb_count() - 1) ; j > 0 ; j--) {
 			var result = mod_usemap_line_calculate(mb_wfs_fetch.getGeometry(ind,i), j, -1, cnt);
 			if (result != "") {
 				coord += result;
@@ -153,16 +153,16 @@ function mod_usemap_polygon(ind){
 	var str = "";
 	var coord = "";
 	var title = "";
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.count(); i++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).e.mb_count(); i++) {
 		if (i>0) title += "&#10;";
 		title += mb_wfs_fetch.get(ind).e.getName(i) + ": " + mb_wfs_fetch.get(ind).e.getValue(i);
 	}
 
-	for (var i = 0 ; i < mb_wfs_fetch.get(ind).count() ; i ++) {
+	for (var i = 0 ; i < mb_wfs_fetch.get(ind).mb_count() ; i ++) {
 		var pos = realToMap(mb_wfs_targets[0],mb_wfs_fetch.getPoint(ind, i, 0));
 		coord += pos.x + ", " + pos.y;
 		
-		for (var j = 1 ; j < mb_wfs_fetch.getGeometry(ind,i).count() ; j ++) {
+		for (var j = 1 ; j < mb_wfs_fetch.getGeometry(ind,i).mb_count() ; j ++) {
 			pos = realToMap(mb_wfs_targets[0],mb_wfs_fetch.getPoint(ind, i, j));
 			coord += ", " + pos.x + ", " + pos.y;
 		}
@@ -256,7 +256,7 @@ function mb_wfs_listMember(geomArray){
 	mb_wfs_fetch.union(geomArray);
 	var wfs_conf = get_complete_wfs_conf();
 	var str = "<table>";
-	for(var i=0; i<mb_wfs_fetch.count(); i++){
+	for(var i=0; i<mb_wfs_fetch.mb_count(); i++){
 		var t = wfs_conf[mb_wfs_fetch.get(i).wfs_conf];
 		for(var j=0; j<t['element'].length; j++){
 			if(t['element'][j]['f_show'] > 0){
@@ -415,7 +415,7 @@ function get_wfs_str(myconf, d, m, type, fid) {
 	//
 	if (type == "save") {
 		str += '<wfs:Insert><'+ myconf['featuretype_name']+'>';
-		for(var i=0; i<d.get(m).e.count(); i++){
+		for(var i=0; i<d.get(m).e.mb_count(); i++){
 			if(d.get(m).e.getValue(i) != "" && d.get(m).e.getName(i) != "fid"){
 				var tmp = d.get(m).e.getName(i);
 				str += '<' + tmp  + '><![CDATA[' + d.get(m).e.getValue(i) + ']]></' + tmp  + '>';
@@ -437,7 +437,7 @@ function get_wfs_str(myconf, d, m, type, fid) {
 		if(d.get(m).geomType == geomType.line){
 			str += '<gml:MultiLineString srsName="' + myconf['featuretype_srs'] + '">';
 			str += '<gml:lineStringMember><gml:LineString><gml:coordinates>';
-			for(var k=0; k<d.getGeometry(m,0).count(); k++){
+			for(var k=0; k<d.getGeometry(m,0).mb_count(); k++){
 				if(k>0)	str += " ";
 				str += d.getPoint(m,0,k).x + "," + d.getPoint(m,0,k).y;
 			}
@@ -446,10 +446,10 @@ function get_wfs_str(myconf, d, m, type, fid) {
 		}
 		if(d.get(m).geomType == geomType.polygon){
 			str += '<gml:MultiPolygon srsName="' + myconf['featuretype_srs'] + '">';
-			for (var k = 0; k < d.get(m).count(); k++) {
+			for (var k = 0; k < d.get(m).mb_count(); k++) {
 				str += '<gml:polygonMember><gml:Polygon><gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>';
 	
-				for(var l = 0; l < d.getGeometry(m, k).count(); l++){
+				for(var l = 0; l < d.getGeometry(m, k).mb_count(); l++){
 					if (l > 0) {
 						str += " ";
 					}	
@@ -459,9 +459,9 @@ function get_wfs_str(myconf, d, m, type, fid) {
 				str += '</gml:coordinates></gml:LinearRing></gml:outerBoundaryIs>';
 				
 				if (d.getGeometry(m, k).innerRings) {
-					for(var ii = 0; ii < d.getGeometry(m, k).innerRings.count(); ii++){
+					for(var ii = 0; ii < d.getGeometry(m, k).innerRings.mb_count(); ii++){
 						str += '<gml:innerBoundaryIs><gml:LinearRing><gml:coordinates>';
-						for(var l = 0; l < d.getGeometry(m, k).innerRings.get(ii).count(); l++){
+						for(var l = 0; l < d.getGeometry(m, k).innerRings.get(ii).mb_count(); l++){
 							if (l > 0) {
 								str += " ";
 							}	
@@ -482,7 +482,7 @@ function get_wfs_str(myconf, d, m, type, fid) {
 	//
 	else if (type == "update") {
 		str += '<wfs:Update typeName="'+ myconf['featuretype_name']+'">';
-		for(var i=0; i<d.get(m).e.count(); i++){
+		for(var i=0; i<d.get(m).e.mb_count(); i++){
 			if(d.get(m).e.getValue(i) != "" && d.get(m).e.getName(i) != "fid"){
 				str += '<wfs:Property>';
 				str += '<wfs:Name>'+d.get(m).e.getName(i)+'</wfs:Name>';
@@ -511,7 +511,7 @@ function get_wfs_str(myconf, d, m, type, fid) {
 		if(d.get(m).geomType == geomType.line){
 			str += '<gml:MultiLineString srsName="' + myconf['featuretype_srs'] + '">';
 			str += '<gml:lineStringMember><gml:LineString><gml:coordinates>';
-			for(var k=0; k<d.getGeometry(m,0).count(); k++){
+			for(var k=0; k<d.getGeometry(m,0).mb_count(); k++){
 				if(k>0)	str += " ";
 				str += d.getPoint(m,0,k).x + "," + d.getPoint(m,0,k).y;
 			}
@@ -520,17 +520,17 @@ function get_wfs_str(myconf, d, m, type, fid) {
 		}
 		if(d.get(m).geomType == geomType.polygon){
 			str += '<gml:MultiPolygon srsName="' + myconf['featuretype_srs'] + '">';
-			for (var l = 0; l < d.get(m).count(); l++) {
+			for (var l = 0; l < d.get(m).mb_count(); l++) {
 				str += '<gml:polygonMember><gml:Polygon><gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>';
-				for(var k=0; k<d.getGeometry(m,l).count(); k++){
+				for(var k=0; k<d.getGeometry(m,l).mb_count(); k++){
 					if(k>0)	str += " ";
 					str += d.getPoint(m,l,k).x + "," + d.getPoint(m,l,k).y;
 				}
 				str += '</gml:coordinates></gml:LinearRing></gml:outerBoundaryIs>';
 				if (d.getGeometry(m, l).innerRings) {
-					for(var ii = 0; ii < d.getGeometry(m, l).innerRings.count(); ii++){
+					for(var ii = 0; ii < d.getGeometry(m, l).innerRings.mb_count(); ii++){
 						str += '<gml:innerBoundaryIs><gml:LinearRing><gml:coordinates>';
-						for(var p = 0; p < d.getGeometry(m, l).innerRings.get(ii).count(); p++){
+						for(var p = 0; p < d.getGeometry(m, l).innerRings.get(ii).mb_count(); p++){
 							if (p > 0) {
 								str += " ";
 							}	

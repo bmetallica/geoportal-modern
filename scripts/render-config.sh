@@ -118,6 +118,24 @@ sed -i "s/%%ANONYMOUSUSER%%/${MB_GUEST_USER_ID}/g"          "$MBCONF"
 sed -i "s/%%ANONYMOUSGROUP%%/${MB_GUEST_GROUP_ID}/g"        "$MBCONF"
 sed -i "s/%%REGISTRATINGGROUP%%/${MB_SUBADMIN_GROUP_ID}/g"  "$MBCONF"
 
+# --- 5b. Betriebsart: Django-Portal ------------------------------------------
+# DJANGO_PORTAL steuert, wohin Mapbender nach Anmeldung, Kontoaktivierung und
+# Fehlversuchen weiterleitet.
+#
+#   false  -> /portal/success.html, /portal/failed.html
+#             Das sind Seiten der reinen Mapbender-Installation. In dieser
+#             Zusammenstellung liefert Django die Portalseiten; die Adressen
+#             existieren nicht und der Nutzer landet nach erfolgreicher
+#             Anmeldung auf der 404-Seite ("Etwas ist schiefgelaufen").
+#
+#   true   -> /?status=success bzw. ?status=fail|fail3|notactive
+#             Die Startseite von Django wertet diese Angabe aus und zeigt die
+#             passende Meldung.
+#
+# In der Vorlage steht false, und install.bash hat den Wert nie angepasst —
+# der Fehler bestand also bereits in der Altinstallation.
+sed -i "s#define(\"DJANGO_PORTAL\", *false);#define(\"DJANGO_PORTAL\", ${DJANGO_PORTAL:-true});#g" "$MBCONF"
+
 # --- 6. Standard-GUI (install.bash Zeile 579) --------------------------------
 sed -i "s#define(\"PUBLIC_USER_DEFAULT_GUI\", \"Geoportal-RLP\");#define(\"PUBLIC_USER_DEFAULT_GUI\", \"${DEFAULT_GUI}\");#g" "$MBCONF"
 

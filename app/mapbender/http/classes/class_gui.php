@@ -277,7 +277,7 @@ class gui implements RPCObject{
 			}
 
 			$this->elementArray = array();
-			for ($i = 0; $i < count($elementArray); $i++) {
+			for ($i = 0; $i < mb_count($elementArray); $i++) {
 				$currentElement = new Element();
 				$currentElement->select($elementArray[$i], $this->id);
 				array_push($this->elementArray, $currentElement);
@@ -386,7 +386,7 @@ class gui implements RPCObject{
 		array_push($t, array());
 
 		// execute all SQLs
-		for ($i = 0; $i < count($sql); $i++) {
+		for ($i = 0; $i < mb_count($sql); $i++) {
 			$res = db_prep_query($sql[$i], $v[$i], $t[$i]);
 			// if an SQL fails, send a ROLLBACK and return false
 			if (!$res) {
@@ -496,7 +496,7 @@ class gui implements RPCObject{
 			array_push($t, array());
 
 			// execute all SQLs
-			for ($i = 0; $i < count($sql); $i++) {
+			for ($i = 0; $i < mb_count($sql); $i++) {
 				$res = db_prep_query($sql[$i], $v[$i], $t[$i]);
 				// if an SQL fails, send a ROLLBACK and return false
 				if (!$res) {
@@ -531,7 +531,7 @@ class gui implements RPCObject{
 						  "style='position:absolute;left:800px'>" .
 						  "<input type='hidden' name='data'></form>";
 
-		if (count($bodyStringArray) == 3) {
+		if (mb_count($bodyStringArray) == 3) {
 			$elementString = $bodyStringArray[0] . 
 				$bodyStringArray[1] .
 				$elementString . 

@@ -39,8 +39,8 @@
         {
             $setData = array_slice($data, 0, $size);
             
-            if (count($setData) < $size) {
-                $setData = array_merge($setData, array_fill(0,$size-count($setData),0));
+            if (mb_count($setData) < $size) {
+                $setData = array_merge($setData, array_fill(0,$size-mb_count($setData),0));
             }
         
             if(!QRinput::check($mode, $size, $setData)) {
@@ -467,7 +467,7 @@
         }
         
         //----------------------------------------------------------------------
-        public function estimateBitsModeKanji($size)
+        public static function estimateBitsModeKanji($size)
         {
             return (int)(($size / 2) * 13);
         }

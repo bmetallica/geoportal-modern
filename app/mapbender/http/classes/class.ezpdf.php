@@ -100,7 +100,7 @@ function __construct($paper='a4',$orientation='portrait'){
 				break;
 		}
 	} else {
-		if (count($paper)>2) {
+		if (mb_count($paper)>2) {
 			// then an array was sent it to set the size
 			$size = $paper;
 		}
@@ -503,7 +503,7 @@ function ezPrvtTableDrawLines($pos,$gap,$x0,$x1,$y0,$y1,$y2,$col,$inner,$outer,$
   $x1=0;
   $this->setStrokeColor($col[0],$col[1],$col[2]);
   $cnt=0;
-  $n = count($pos);
+  $n = mb_count($pos);
   foreach($pos as $x){
     $cnt++;
     if ($cnt==1 || $cnt==$n){
@@ -763,7 +763,7 @@ function ezTable(&$data,$cols='',$title='',$options=''){
     // if needed width is negative then add it equally to each column, else get more tricky
     if ($presentWidth<$neededWidth){
       foreach($cols0 as $colName=>$w){
-        $cols0[$colName]+= ($neededWidth-$presentWidth)/count($cols0);
+        $cols0[$colName]+= ($neededWidth-$presentWidth)/mb_count($cols0);
       }
     } else {
     

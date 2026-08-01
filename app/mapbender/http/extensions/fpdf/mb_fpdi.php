@@ -431,7 +431,7 @@ class mb_fpdi extends FPDI {
     //   . 0..np-1: Line style of each line. Item is 0 (not line) or like for SetLineStyle
     // - fill_color: Fill color. Array with components (red, green, blue)
     function Polygon($p, $style = '', $line_style = null, $fill_color = null) {
-        $np = count($p) / 2;
+        $np = mb_count($p) / 2;
         if (!(false === strpos($style, 'F')) && $fill_color) {
             #list($r, $g, $b) = $fill_color;
             

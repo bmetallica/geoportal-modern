@@ -67,7 +67,7 @@ while(db_fetch_row($res_gui_wms)){
 $v = array();
 $t = array();
 $sql_layer_wms = "SELECT  layer_id FROM layer WHERE fkey_wms_id IN (";
-for($i=0; $i<count($fkey_wms_id_1); $i++){
+for($i=0; $i<mb_count($fkey_wms_id_1); $i++){
 	if($i>0){ $sql_layer_wms .= ",";}
 	$sql_layer_wms .= "$".($i+1);
 	array_push($v,$fkey_wms_id_1[$i]);
@@ -88,7 +88,7 @@ while($row = db_fetch_array($res_layer_wms)){
 $v = array();
 $t = array();
 $sql_epsg_wms = "SELECT DISTINCT wms_srs FROM wms_srs WHERE fkey_wms_id IN (";
-for($i=0; $i<count($fkey_wms_id_1); $i++){
+for($i=0; $i<mb_count($fkey_wms_id_1); $i++){
 	if($i>0){ $sql_epsg_wms .= ",";}
 	$sql_epsg_wms .= "$".($i+1);
 	array_push($v,$fkey_wms_id_1[$i]);
@@ -117,7 +117,7 @@ if(isset($_REQUEST["srs"])){
 	echo "<script type='text/javascript'>";
 	echo "var newExtent = new Array();";
 	
-	for($i=0; $i < count($arraymapObj); $i++){
+	for($i=0; $i < mb_count($arraymapObj); $i++){
 		$temp = mb_split(",",$arraymapObj[$i]);
 		/*
 		 * @security_patch sqli done

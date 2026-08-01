@@ -156,7 +156,7 @@ if (mb_count($userIdArray) === 0) {
 // invocation *************************************************************************************
 
 $user_id_all = $userIdArray;
-echo $br ."Count of registrating users: " . count($user_id_all) . $br;
+echo $br ."Count of registrating users: " . mb_count($user_id_all) . $br;
 //$e = new mb_exception("mod_monitorCapabilities_main.php: count of group members: ".count($user_id_all));
 //delete all temporary files (.xml and .png) from last monitoring
 array_map('unlink', glob(dirname(__FILE__)."/tmp/*.xml"));
@@ -171,7 +171,7 @@ foreach ($serviceTypes as $serviceType) {
 
 $time_array = [];
 
-for ($iz = 0; $iz < count($user_id_all); $iz++) {
+for ($iz = 0; $iz < mb_count($user_id_all); $iz++) {
     //$e = new mb_exception("/tools/mod_monitorCapabilities_main.php: - initialize monitoring for userid: ".$user_id_all[$iz]);
     //foreach ($serviceTypes as $serviceType) {
 	$userid = $user_id_all[$iz];
@@ -207,7 +207,7 @@ for ($iz = 0; $iz < count($user_id_all); $iz++) {
 	//wait 2 seconds to give enough time between to different users the time can differ also for one user!
 	sleep(1);
 	$time = $time_array[$userid];
-	for ($k=0; $k<count($service_id_own); $k++) {
+	for ($k=0; $k<mb_count($service_id_own); $k++) {
 		//get relevant data out of registry
 		switch ($serviceType) {
 			case "WMS":
@@ -392,7 +392,7 @@ for ($iz = 0; $iz < count($user_id_all); $iz++) {
 		}
 	}
 	echo "Monitoring start cycle for user: ".$userid." has ended. " . 
-		"(Altogether: " . count($service_id_own) . " ".$serviceType." monitorings started).$br";
+		"(Altogether: " . mb_count($service_id_own) . " ".$serviceType." monitorings started).$br";
 
     //}
 }
@@ -403,7 +403,7 @@ echo "please wait " . TIME_LIMIT . " seconds for the monitoring to finish...$br"
 sleep(TIME_LIMIT);
 
 //when time limit has ended: begin to collect results for every registrating user
-for ($iz = 0; $iz < count($user_id_all); $iz++) {
+for ($iz = 0; $iz < mb_count($user_id_all); $iz++) {
     //logit("/tools/mod_monitorCapabilities.php - collect info from xml for user: ".$user_id_all[$iz]);
     //$e = new mb_exception("/tools/mod_monitorCapabilities.php - collect info from xml for user: ".$user_id_all[$iz]);
     //loop for serviceType - reinitialize all things from earlier serviceType
@@ -427,7 +427,7 @@ for ($iz = 0; $iz < count($user_id_all); $iz++) {
 			$tagsToReturn = array("status", "comment", "getcapdiff", "getcapbegin", "getcapend", "feature_content");
 			break;
 	}
-	for ($k = 0; $k < count($service_id_own); $k++) {
+	for ($k = 0; $k < mb_count($service_id_own); $k++) {
 		$monitorFile = dirname(__FILE__)."/tmp/".strtolower($serviceType)."_monitor_report_" . $time . "_" . 
 			$service_id_own[$k] . "_".$userid.".xml";
 		
@@ -512,7 +512,7 @@ for ($iz = 0; $iz < count($user_id_all); $iz++) {
 	$body = "";
 	echo "\nmonitoring info in db for user: ".$userid."\n";
 	//loop for single monitor requests that has problems
-	for ($i=0; $i < count($problemOWS); $i++) {
+	for ($i=0; $i < mb_count($problemOWS); $i++) {
 		switch ($serviceType) {
 			case "WMS":
 				$body .= $br . $admin->getWmsTitleByWmsId($problemOWS[$i]) . 

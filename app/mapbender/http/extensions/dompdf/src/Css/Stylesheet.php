@@ -1452,7 +1452,7 @@ class Stylesheet
         $url = array_shift($arr);
         $accept = false;
 
-        if (count($arr) > 0) {
+        if (mb_count($arr) > 0) {
             $acceptedmedia = self::$ACCEPTED_GENERIC_MEDIA_TYPES;
             $acceptedmedia[] = $this->_dompdf->getOptions()->getDefaultMediaType();
 
@@ -1667,7 +1667,7 @@ class Stylesheet
                 //if ($DEBUGCSS) { if (strpos($selector,'p') !== false) print '!!!p!!!#'; }
 
                 //FIXME: tag the selector with a hash of the media query to separate it from non-conditional styles (?), xpath comments are probably not what we want to do here
-                if (count($media_queries) > 0) {
+                if (mb_count($media_queries) > 0) {
                     $style->set_media_queries($media_queries);
                 }
                 $this->add_style($selector, $style);

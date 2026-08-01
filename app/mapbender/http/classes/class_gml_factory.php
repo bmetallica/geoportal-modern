@@ -133,7 +133,7 @@ abstract class GmlFactory {
 						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentPolygon = $currentGeometry->coordinates[$i];
 							$isLatLonSrs = $geometry->isLatLonSrs($srs);
-							for ($j = 0; $j < count($currentPolygon); $j++) {
+							for ($j = 0; $j < mb_count($currentPolygon); $j++) {
 								$currentRing = $currentPolygon[$j];
 								
 								foreach ($currentRing as $coords) {
@@ -255,7 +255,7 @@ abstract class GmlFactory {
 			//
 			// WFS getFeature results with gml:featureMember
 			$gmlFeatureMembers = $gmlDoc->xpath("//gml:featureMember");
-			if (count($gmlFeatureMembers) > 0) {
+			if (mb_count($gmlFeatureMembers) > 0) {
 				foreach ($gmlFeatureMembers as $gmlFeatureMember) {
 					$gmlfeatureMember_dom = dom_import_simplexml($gmlFeatureMember);
 					$feature = new Feature();
@@ -270,7 +270,7 @@ abstract class GmlFactory {
 				// segments of the featureCollection
 				$gmlFeatureMembers = $gmlDoc->xpath("//" . $featureType->name);
 	
-				if (count($gmlFeatureMembers) > 0) {
+				if (mb_count($gmlFeatureMembers) > 0) {
 					foreach ($gmlFeatureMembers as $gmlFeatureMember) {
 						$gmlfeatureMember_dom = dom_import_simplexml($gmlFeatureMember);
 						$feature = new Feature();

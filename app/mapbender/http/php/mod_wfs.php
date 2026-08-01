@@ -106,7 +106,7 @@ if(isset($_REQUEST['id']) && $_REQUEST['id']!=""){
 	$con = db_connect($DBSERVER,$OWNER,$PW);
 	db_select_db($DB,$con);
 	
-	for($i=0; $i<count($wfs); $i++){	
+	for($i=0; $i<mb_count($wfs); $i++){	
 		
 		/* wfs_conf */
 		$sql = "SELECT * FROM wfs_conf ";

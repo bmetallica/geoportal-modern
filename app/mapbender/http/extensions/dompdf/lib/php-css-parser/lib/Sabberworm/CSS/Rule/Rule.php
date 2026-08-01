@@ -57,12 +57,12 @@ class Rule implements Renderable, Commentable {
 	 */
 	public function setValues($aSpaceSeparatedValues) {
 		$oSpaceSeparatedList = null;
-		if (count($aSpaceSeparatedValues) > 1) {
+		if (mb_count($aSpaceSeparatedValues) > 1) {
 			$oSpaceSeparatedList = new RuleValueList(' ', $this->iLineNo);
 		}
 		foreach ($aSpaceSeparatedValues as $aCommaSeparatedValues) {
 			$oCommaSeparatedList = null;
-			if (count($aCommaSeparatedValues) > 1) {
+			if (mb_count($aCommaSeparatedValues) > 1) {
 				$oCommaSeparatedList = new RuleValueList(',', $this->iLineNo);
 			}
 			foreach ($aCommaSeparatedValues as $mValue) {

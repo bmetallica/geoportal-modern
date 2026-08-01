@@ -262,7 +262,7 @@ class wmc {
 	 * 								mapped into the extension part of the WMC
 	 */
 	public function createFromJs($mapObject, $generalTitle, $extensionData, $id=null) {
-		if (count($mapObject) > 2) {
+		if (mb_count($mapObject) > 2) {
 			$e = new mb_exception("Save WMC only works for two concurrent map frames (overview plus main) at the moment.");
 		}
 		// set extension data
@@ -294,7 +294,7 @@ class wmc {
         	}
 
 		// create the map objects
-		for ($i = 0; $i < count($mapObject); $i++) {
+		for ($i = 0; $i < mb_count($mapObject); $i++) {
 			$currentMap = new Map();
 			$currentMap->createFromJs($mapObject[$i]);
 
@@ -356,7 +356,7 @@ class wmc {
 		$t = array();
 		$wmcIdList = "";
 
-		for ($i = 0; $i < count($wmcIdArray); $i++) {
+		for ($i = 0; $i < mb_count($wmcIdArray); $i++) {
 			if ($i > 0) {
 				$wmcIdList .= ",";
 			}
@@ -442,7 +442,7 @@ class wmc {
 		$wmsArray = $this->mainMap->getWmsArray();
 		$resultObj = array();
 		$usedIds = array();
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			if (in_array($wmsArray[$i]->wms_id, $usedIds)) {
 				continue;
 			}
@@ -460,7 +460,7 @@ class wmc {
 		$wmsArray = $this->getAllWms();
 		$resultObj = array();
 
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			if (is_numeric($wmsArray[$i]["id"]) && $wmsArray[$i]["id"] !== 0) {
 				continue;
 			}
@@ -500,7 +500,7 @@ class wmc {
 			$wmsIdArray[] = $wms['id'];
 		}
 		$wmsIdString = rtrim(',',$wmsIdString);
-		if (count($wmsArray) > 0) {
+		if (mb_count($wmsArray) > 0) {
 			$sql = "SELECT COUNT(wms_id), wms_id FROM wms WHERE wms_id IN (".implode(',', $wmsIdArray).") GROUP BY wms_id";
 			$res = db_query($sql);
 			$notExistingLookupArray = array();
@@ -508,7 +508,7 @@ class wmc {
 				$notExistingLookupArray[$row['wms_id']] = intval($row['count']);
 			}
 		}
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			if ($notExistingLookupArray[$wmsArray[$i]["id"]] === 0) {
 				$resultObj[]= array(
 					"title" => $wmsArray[$i]["title"],
@@ -524,7 +524,7 @@ class wmc {
 		$wmsArray = $this->getValidWms();
 		$resultObj = array();
 
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			$currentWmsId = intval($wmsArray[$i]["id"]);
 
 			if ($user->isWmsAccessible($currentWmsId)) {
@@ -557,7 +557,7 @@ class wmc {
 	public function getUnavailableWms ($user) {
 		$wmsArray = $this->getWmsWithPermission($user);
 		$resultObj = array();
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			$currentWmsId = $wmsArray[$i]["id"];
 			$sql = "SELECT last_status FROM mb_wms_availability WHERE fkey_wms_id = $1";
 			$v = array($currentWmsId);
@@ -651,7 +651,7 @@ class wmc {
 		$layerIdList = $WMCDoc->xpath($query_mbLayerId);
 		//for styles / legend
 		//$layerLegendUrlList = $WMCDoc->xpath($query_mbLayerLegend);
-		$e = new mb_notice(count($layerIdList));
+		$e = new mb_notice(mb_count($layerIdList));
 		//Select current layer and wms information with one SQL select query!
 		$v = array();
 		$t = array();
@@ -1064,7 +1064,7 @@ class wmc {
 	    if ($parentId == '') {
 	        $newParentId = 0;
 	    } else {
-	        if (count($childs) > 0) {
+	        if (mb_count($childs) > 0) {
 	            $newParentId++;
 	        }
 	    }
@@ -1120,11 +1120,11 @@ class wmc {
 		$WMCDoc->registerXPathNamespace("xlink","http://www.w3.org/1999/xlink");
 		//pull out List of layer objects
 		$layerIdList = $WMCDoc->xpath($query_mbLayerId);
-		$e = new mb_notice(count($layerIdList));
+		$e = new mb_notice(mb_count($layerIdList));
 		//remove layers without permisssion
 		$checkLayerPermission = true;
 		//check for accessible layers with ids
-		if ($checkLayerPermission && gettype($layerIdList) == "array" && count($layerIdList) > 0) {
+		if ($checkLayerPermission && gettype($layerIdList) == "array" && mb_count($layerIdList) > 0) {
 			$allowedLayerArray = $currentUser->getAccessableLayers($layerIdList);
 		}
 		if (gettype($allowedLayerArray) == "array" && mb_count($allowedLayerArray) > 0) {
@@ -1611,7 +1611,7 @@ SQL;
 
 		// check if WMS IDs exist
 		$wmsArray = $this->mainMap->getWmsArray();
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			$currentWms = $wmsArray[$i];
 			if (!is_numeric($currentWms[$currentId])) {
 				array_push($layerWithoutWmsIdArray, $currentId);
@@ -1619,7 +1619,7 @@ SQL;
 		}
 
 		// check if layer IDs exist TODO: no layerIdArray given!
-		for ($i = 0; $i < count($layerIdArray); $i++) {
+		for ($i = 0; $i < mb_count($layerIdArray); $i++) {
 			$currentId = $layerIdArray[$i];
 			if (!is_numeric($this->wmc_layer_id[$currentId])) {
 				array_push($layerWithoutLayerIdArray, $currentId);
@@ -1699,7 +1699,7 @@ SQL;
 			$e = new mb_notice("class_wmc.php: Updated load_count of layers in wmc!");
 			return true;
 		}*/
-		if (is_array($layerIdArray) && count($layerIdArray) > 0) {
+		if (is_array($layerIdArray) && mb_count($layerIdArray) > 0) {
 			$monitor = new Layer_load_count();
 			$monitor->incrementMultiLayers($layerIdArray);
 			return true;
@@ -1729,9 +1729,9 @@ SQL;
 
 		$wmcJsArray = array();
 		$e = new mb_notice("class_wmc.php: iterate over wms array");
-		$e = new mb_notice("class_wmc.php: count of wms array: ".count($wmsArray));
+		$e = new mb_notice("class_wmc.php: count of wms array: ".mb_count($wmsArray));
 
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			$currentWms = $wmsArray[$i];
 			//$e = new mb_exception("class_wmc.php: createJsObjFromWMS number: ".$i);
 			$wmcJsArray[] = $currentWms->createJsObjFromWMS_();
@@ -1747,7 +1747,7 @@ SQL;
 		$featuretypeConfs = array();
 		$featuretypeConfArray = is_string($wfsConfIds) ?
 			explode(",", $wfsConfIds) : array();
-		for ($i = 0; $i < count($featuretypeConfArray); $i++) {
+		for ($i = 0; $i < mb_count($featuretypeConfArray); $i++) {
  			$wfsconf = new WfsConf();
 			$featuretypeConf = $wfsconf->getWfsConfFromDb($featuretypeConfArray[$i]);
 			array_push($featuretypeConfs,$featuretypeConf);
@@ -1764,8 +1764,8 @@ SQL;
 		if (!is_null($this->overviewMap)) {
 			$ovIndices = array();
 			$ovWmsArray = $this->overviewMap->getWmsArray();
-			for ($i = 0; $i < count($ovWmsArray); $i++) {
-				for ($j = 0; $j < count($wmsArray); $j++) {
+			for ($i = 0; $i < mb_count($ovWmsArray); $i++) {
+				for ($j = 0; $j < mb_count($wmsArray); $j++) {
 					if ($ovWmsArray[$i]->equals($wmsArray[$j]) && in_array($j, $wmsIndexArray)) {
 						$ovIndices[]= $i;
 						break;
@@ -1825,8 +1825,8 @@ SQL;
 		if ($this->overviewMap !== null) {
 			$ovWmsArray = $this->overviewMap->getWmsArray();
 			$overviewWmsIndex = 0;
-			for ($i = 0; $i < count($ovWmsArray); $i++) {
-				for ($j = 0; $j < count($wmsArray); $j++) {
+			for ($i = 0; $i < mb_count($ovWmsArray); $i++) {
+				for ($j = 0; $j < mb_count($wmsArray); $j++) {
 					if ($ovWmsArray[$i]->equals($wmsArray[$j]) && !in_array($j, $skipWmsArray)) {
 						$overviewWmsIndex = $j;
 						$wmsIndexOverview = $i;
@@ -1837,13 +1837,13 @@ SQL;
 		}
 		// for all wms...
 		$layerIdArray = array();
-		for ($i = 0; $i < count($wmsArray); $i++) {
+		for ($i = 0; $i < mb_count($wmsArray); $i++) {
 			if (in_array($i, $skipWmsArray)) {
 				continue;
 			}
 			//get all layer_uid from mapObject!
 			$layer = $wmsArray[$i]->objLayer;
-			for ($j = 0; $j < count($layer); $j++) {
+			for ($j = 0; $j < mb_count($layer); $j++) {
 				$layerIdArray[] = (integer)$layer[$j]->layer_uid;
 			}
 			array_push($wmcJsArray, $wmsArray[$i]->createJsObjFromWMS_());
@@ -2517,11 +2517,11 @@ SQL;
 		}
 		// set WMS data
 		$layerlistCompleteArray = array_merge($layerlistArray["main"], $layerlistArray["overview"]);
-		for ($i = 0; $i < count($layerlistCompleteArray); $i++) {
+		for ($i = 0; $i < mb_count($layerlistCompleteArray); $i++) {
 			$this->setLayerData($layerlistCompleteArray[$i]);
 		}
 		$wmsArr = $this->mainMap->getWmsArray();
-		for ($i = 0; $i < count($wmsArr); $i++) {
+		for ($i = 0; $i < mb_count($wmsArr); $i++) {
 			$wmsArr[$i]->updateAllOwsProxyUrls();
 		}
 		return true;
@@ -2576,7 +2576,7 @@ SQL;
 		//
 		$wmsIndex = null;
 		// find last WMS with the same online resource
-		for ($i = count($wmsArray) - 1; $i >= 0; $i--) {
+		for ($i = mb_count($wmsArray) - 1; $i >= 0; $i--) {
 			if (isset($currentLayer["url"]) &&
 				$currentLayer["url"] == $wmsArray[$i]->wms_getmap) {
 				$wmsIndex = $i;
@@ -2593,7 +2593,7 @@ SQL;
     		// If yes, this is a new WMS. If not, append this layer
     		// to the existing WMS.
 			$matchingWmsLayerArray = $this->wmsArray[$wmsIndex]->objLayer;
-			for ($i = 0; $i < count($matchingWmsLayerArray); $i++) {
+			for ($i = 0; $i < mb_count($matchingWmsLayerArray); $i++) {
 				if ($matchingWmsLayerArray[$i]->layer_name == $currentLayer["name"]) {
 				    // by re-setting the index to null, a new WMS will be
 				    // added below.
@@ -2646,7 +2646,7 @@ SQL;
 			// add WMS
 			array_push($wmsArray, $wms);
 			// the index of the WMS we just added
-			$wmsIndex = count($wmsArray) - 1;
+			$wmsIndex = mb_count($wmsArray) - 1;
 		}
 		// add layer to existing WMS ...
 		$currentWms = $wmsArray[$wmsIndex];
@@ -2734,7 +2734,7 @@ SQL;
 				$mainMaxYArray = $this->generalExtensionArray["MAXY"];
 			}
 
-			for ($i=0; $i < count($mainEpsgArray); $i++) {
+			for ($i=0; $i < mb_count($mainEpsgArray); $i++) {
 				$box = new Mapbender_bbox(
 					floatval($mainMinXArray[$i]), floatval($mainMinYArray[$i]),
 					floatval($mainMaxXArray[$i]), floatval($mainMaxYArray[$i]),

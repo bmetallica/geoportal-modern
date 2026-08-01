@@ -572,7 +572,7 @@ $res = db_prep_query($sql, $v, $t);
 	
 	while(db_fetch_row($res)){
 		if(db_result($res, $cnt, "level1") == 1 && db_result($res, $cnt, "offspring") >= 0 ){
-			if(count($parent) > 0){unset($parent);}
+			if(mb_count($parent) > 0){unset($parent);}
 			$level =  db_result($res, $cnt, "level1");
 			$parent[$level+1] = db_result($res, $cnt, "id");
 			

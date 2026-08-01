@@ -44,7 +44,7 @@ class weldMaps2PNG_rotate extends weldMaps2PNG{
         $neededHeight = round(abs(sin(deg2rad($angle))*$width)+abs(cos(deg2rad($angle))*$height));
 
         //modify requests
-        for($i=0; $i<count($url); $i++){
+        for($i=0; $i<mb_count($url); $i++){
             $obj = new stripRequest($url[$i]);
             $obj->set("width", $neededWidth);
             $obj->set("height", $neededHeight);

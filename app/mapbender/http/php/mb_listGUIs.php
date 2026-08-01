@@ -18,7 +18,7 @@
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 
 function mb_listGUIs($arrayGUIs){
-	if(count($arrayGUIs) === 0) {
+	if(mb_count($arrayGUIs) === 0) {
 		echo "<h1>Error</h1>";
 		echo "<p>There are no GUIs available for this user.</p>";
 		printf("<p><a href=\"../php/mod_logout.php?%s\"><img src=\"../img/button_gray/logout_off.png\" onmouseover=\"this.src='../img/button_gray/logout_over.png'\" onmouseout=\"this.src='../img/button_gray/logout_off.png'\" title=\"Logout\"></a></p>",SID);
@@ -35,7 +35,7 @@ function mb_listGUIs($arrayGUIs){
 	$sql .= "LEFT JOIN gui_category gc ON (ggc.fkey_gui_category_id = gc.category_id) ";
 	$sql .= "WHERE gui_id IN (";
 
-	for($i = 0; $i < count($arrayGUIs); $i++) {
+	for($i = 0; $i < mb_count($arrayGUIs); $i++) {
 		if($i > 0) {
 			$sql .= ",";
 		}

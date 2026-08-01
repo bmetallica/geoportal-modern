@@ -152,7 +152,7 @@ if (isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] == "on") {
 			$mapbenderProtocol = "http://";
 }
 
-$countWMS = count($validWMS);
+$countWMS = mb_count($validWMS);
 for ($i = 0; $i < $countWMS; $i++) {
 	$WMS = $validWMS[$countWMS - ($i+1)];
 	echo $resourceSymbol." <a href='".$mapbenderBaseUrl.$_SERVER['SCRIPT_NAME']."/../mod_showMetadata.php?resource=wms&layout=tabs&id=".$WMS['id']."&languageCode=".$languageCode."'>".$WMS['title']."</a><br>";

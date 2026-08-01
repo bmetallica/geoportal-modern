@@ -246,6 +246,9 @@ step "PHP-Helfer verteilen"
 if [ "$SKIP_BOOTSTRAP" != "1" ]; then
     step "Datenbank aufsetzen"
     /opt/geoportal/scripts/bootstrap-db.sh || fail "Datenbank-Bootstrap fehlgeschlagen"
+
+    step "Startdienste fuer die Karten-Oberflaechen"
+    /opt/geoportal/scripts/register-initial-services.sh || warn "Startdienste konnten nicht registriert werden"
 fi
 
 # -----------------------------------------------------------------------------

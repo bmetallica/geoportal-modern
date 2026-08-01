@@ -844,17 +844,17 @@ class FirePHP {
     
     $parts = explode("\n",chunk_split($msg, 5000, "\n"));
 
-    for( $i=0 ; $i<count($parts) ; $i++) {
+    for( $i=0 ; $i<mb_count($parts) ; $i++) {
         
         $part = $parts[$i];
         if ($part) {
             
-            if(count($parts)>2) {
+            if(mb_count($parts)>2) {
               // Message needs to be split into multiple parts
               $this->setHeader('X-Wf-1-'.$structure_index.'-'.'1-'.$this->messageIndex,
                                (($i==0)?strlen($msg):'')
                                . '|' . $part . '|'
-                               . (($i<count($parts)-2)?'\\':''));
+                               . (($i<mb_count($parts)-2)?'\\':''));
             } else {
               $this->setHeader('X-Wf-1-'.$structure_index.'-'.'1-'.$this->messageIndex,
                                strlen($part) . '|' . $part . '|');
@@ -1439,7 +1439,7 @@ class FirePHP {
               */
 
               // treat as a JSON object
-              if (is_array($var) && count($var) && (array_keys($var) !== range(0, sizeof($var) - 1))) {
+              if (is_array($var) && mb_count($var) && (array_keys($var) !== range(0, sizeof($var) - 1))) {
                   
                   $this->json_objectStack[] = $var;
 

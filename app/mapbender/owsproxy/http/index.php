@@ -232,7 +232,7 @@ if (defined("OWSPROXY_BIND_IP") && OWSPROXY_BIND_IP == true) {
 }
 $e = new mb_notice("user id for authorization test: " . getUserFromSession());
 //
-if (count($_REQUEST) > 0) {
+if (mb_count($_REQUEST) > 0) {
     foreach ($_REQUEST as $key => $value) {
         if (strtoupper($key) === "SERVICE") {
             $found = true;
@@ -621,8 +621,8 @@ function throwImage($e)
     ImageFilledRectangle($image, 0, 0, $width, $height, $transparent);
     imagecolortransparent($image, $transparent);
     $text_color = ImageColorAllocate($image, 233, 14, 91);
-    if (count($e) > 1) {
-        for ($i = 0; $i < count($e); $i++) {
+    if (mb_count($e) > 1) {
+        for ($i = 0; $i < mb_count($e); $i++) {
             $imageString = $e[$i];
             ImageString($image, 3, 5, $i * 20, $imageString, $text_color);
         }
@@ -681,7 +681,7 @@ function completeURL($url)
 {
     global $reqParams;
     $mykeys = array_keys($reqParams);
-    for ($i = 0; $i < count($mykeys); $i++) {
+    for ($i = 0; $i < mb_count($mykeys); $i++) {
         if ($i > 0) {
             $url .= "&";
         }
@@ -907,7 +907,7 @@ function matchUrls($content)
 	}
 	$pattern = "/[\"|\'](https*:\/\/[^\"|^\']*)[\"|\']/";
 	preg_match_all ( $pattern, $content, $matches );
-	for($i = 0; $i < count ( $matches [1] ); $i ++) {
+	for($i = 0; $i < mb_count( $matches [1] ); $i ++) {
 		$req = $matches [1] [$i];
 		$notice = new mb_notice ( "owsproxy found URL " . $i . ": " . $req );
 		// only register and exchange urls, that should not be excluded!
@@ -1153,7 +1153,7 @@ function checkWmsPermission($wmsOws, $userId)
         $service["wms_spatial_security"] = $row["wms_spatial_security"];
     }
 
-    if (!$row || count($mywms) == 0) {
+    if (!$row || mb_count($mywms) == 0) {
         throwE(array("No wms data available."));
         die();
     }
@@ -1179,7 +1179,7 @@ function checkWfsPermission($wfsOws, $features, $userId)
     $myconfs = $n->getWfsConfByPermission($userId);
     if ($features !== false) {
 	//check if we know the features requested
-	if (count($features) == 0) {
+	if (mb_count($features) == 0) {
 	        throwE(array("No wfs_feature data available."));
         	die();
     	}	
@@ -1426,7 +1426,7 @@ function getDocumentContent($log_id, $url, $header = false, $auth = false, $mask
             }
             header("Content-Type: text/plain");
             echo "Mb2OWSPROXY - unable to load external request - for further information please see logfile";
-        } else if (count($exception) > 0) {
+        } else if (mb_count($exception) > 0) {
             if ($log_id != null && is_integer($log_id)) {
                 $n->updateWmsLog(0, $content, $reqParams["exceptions"], $log_id);
             }
@@ -1524,7 +1524,7 @@ function getDocumentContent($log_id, $url, $header = false, $auth = false, $mask
             }
             header("Content-Type: text/plain");
             echo "Mb2OWSPROXY - unable to load external request - for further information please see logfile";
-        } else if (count($exception) > 0) {
+        } else if (mb_count($exception) > 0) {
             if ($log_id != null) {
                 $n->updateWmsFiLog($content, "application/xml", $log_id);
             }
@@ -1586,12 +1586,12 @@ function getDocumentContent($log_id, $url, $header = false, $auth = false, $mask
                         case "1.0.0":
                             //get # of features from counting features
                             $numberOfFeatures = $featureCollectionXml->xpath('//wfs:FeatureCollection/gml:featureMember');
-                            $numberOfFeatures = count($numberOfFeatures);
+                            $numberOfFeatures = mb_count($numberOfFeatures);
                             break;
                         case "1.1.0":
                             //get # of features from counting features
                             $numberOfFeatures = $featureCollectionXml->xpath('//wfs:FeatureCollection/gml:featureMember');
-                            $numberOfFeatures = count($numberOfFeatures);
+                            $numberOfFeatures = mb_count($numberOfFeatures);
                             break;
                             //for wfs 2.0 - don't count features
                         default:

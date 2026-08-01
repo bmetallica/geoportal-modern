@@ -58,7 +58,7 @@ else if ($command == "getGUIs") {
 
 	$t = array("s");
 	
-	for ($i = 0; $i < count($guiIdArray); $i++) {
+	for ($i = 0; $i < mb_count($guiIdArray); $i++) {
 		if ($i > 0) { 
 			$sql .= ",";
 		}
@@ -84,7 +84,7 @@ else if ($command == "getAllWMS") {
 	$v = array(Mapbender::session()->get("mb_lang"));
 	$t = array("s");
 	
-	for ($i = 0; $i < count($guiIdArray); $i++) {
+	for ($i = 0; $i < mb_count($guiIdArray); $i++) {
 		if ($i > 0) {
 			$sql .= ",";
 		}

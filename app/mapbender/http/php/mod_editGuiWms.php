@@ -467,8 +467,8 @@ $admin = new administration();
 $ownguis = $admin->getGuisByOwner(Mapbender :: session()->get("mb_user_id"), true);
 
 $gui_id = array ();
-if (count($ownguis) > 0) {
-	for ($i = 0; $i < count($ownguis); $i++) {
+if (mb_count($ownguis) > 0) {
+	for ($i = 0; $i < mb_count($ownguis); $i++) {
 		$gui_id[$i] = $ownguis[$i];
 	}
 }
@@ -476,7 +476,7 @@ if (count($ownguis) > 0) {
 echo "<select size='8' name='guiList' onchange='document.form1.wmsList.selectedIndex = -1;submit()'>";
 $selected_gui_id = "";
 
-for ($i = 0; $i < count($ownguis); $i++) {
+for ($i = 0; $i < mb_count($ownguis); $i++) {
 	echo "<option value='" . $gui_id[$i] . "' ";
 	if ($guiList && $guiList == $gui_id[$i]) {
 		echo "selected";
@@ -711,7 +711,7 @@ if (isset ($wmsList)) {
 		echo "<tr>";
 		echo "<td>EPSG: </td><td>";
 		echo "<select class='mySelect'  name='this_gui_wms_epsg'>";
-		for ($i = 0; $i < count($epsg); $i++) {
+		for ($i = 0; $i < mb_count($epsg); $i++) {
 			echo "<option value='" . $epsg[$i] . "' ";
 			if ($epsg[$i] == $gui_wms_epsg[0]) {
 				echo "selected";
@@ -726,7 +726,7 @@ if (isset ($wmsList)) {
 	echo "<tr>";
 	echo "<td>Mapformat: </td><td>";
 	echo "<select class='mySelect'  name='this_gui_wms_mapformat'>";
-	for ($i = 0; $i < count($data_format); $i++) {
+	for ($i = 0; $i < mb_count($data_format); $i++) {
 		if ($data_type[$i] == 'map') {
 			echo "<option value='" . $data_format[$i] . "' ";
 			if ($data_format[$i] == $gui_wms_mapformat[0]) {
@@ -742,7 +742,7 @@ if (isset ($wmsList)) {
 	echo "<td>Infoformat: </td><td>";
 	echo "<select class='mySelect'  name='this_gui_wms_featureinfoformat'>";
 	echo "<option value='text/html'>text/html</option>";
-	for ($i = 0; $i < count($data_format); $i++) {
+	for ($i = 0; $i < mb_count($data_format); $i++) {
 		if ($data_type[$i] == 'featureinfo') {
 			echo "<option value='" . $data_format[$i] . "' ";
 			if ($data_format[$i] == $gui_wms_featureinfoformat[0]) {
@@ -758,7 +758,7 @@ if (isset ($wmsList)) {
 	echo "<tr>";
 	echo "<td>Exceptionformat: </td><td>";
 	echo "<select class='mySelect' name='this_gui_wms_exceptionformat'>";
-	for ($i = 0; $i < count($data_format); $i++) {
+	for ($i = 0; $i < mb_count($data_format); $i++) {
 		if ($data_type[$i] == 'exception') {
 			echo "<option value='" . $data_format[$i] . "' ";
 			if ($data_format[$i] == $gui_wms_exceptionformat[0]) {
@@ -860,7 +860,7 @@ if (isset ($wmsList)) {
 	echo "<input type='button' class='button_on_off' value='on' onclick='setLayer(\"querylayer\",true)'></nobr>";
 	echo "</td><td></td><td></td><td></td></tr>";
 
-	for ($i = 0; $i < count($layer_id); $i++) {
+	for ($i = 0; $i < mb_count($layer_id); $i++) {
 		#layer_styles
 		$sql_styles = "SELECT * FROM layer_style WHERE  fkey_layer_id = $1";
 		$v = array (
@@ -926,11 +926,11 @@ if (isset ($wmsList)) {
 		echo "<td>\n";
 		echo "<select class='select_short' name='L_" . $layer_id[$i] . "___gui_layer_style'>\n";
 		echo "<option value=''";
-		if (count($style) == 0) {
+		if (mb_count($style) == 0) {
 			echo "selected";
 		}
 		echo ">---</option>\n";
-		for ($j = 0; $j < count($style); $j++) {
+		for ($j = 0; $j < mb_count($style); $j++) {
 			echo "<option value='" . $style[$j] . "'";
 			if ($style[$j] == $gui_layer_style[$i]) {
 				echo "selected";
@@ -940,7 +940,7 @@ if (isset ($wmsList)) {
 		echo "</select></td>\n";
 		/**/
 		echo "<td><select class='select_short' name='L_" . $layer_id[$i] . "___gui_layer_priority'>";
-		for ($j = 0; $j < count($gui_layer_priority); $j++) {
+		for ($j = 0; $j < mb_count($gui_layer_priority); $j++) {
 			echo "<option value='" . $j . "'";
 			if ($j == $gui_layer_priority[$i]) {
 				echo "selected";

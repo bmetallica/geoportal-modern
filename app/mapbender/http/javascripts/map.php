@@ -113,7 +113,7 @@ $libFileArray = array(
 	"backwards_compatibility_to_2.6.js"
 );
 
-for ($i = 0; $i < count($libFileArray); $i++) {
+for ($i = 0; $i < mb_count($libFileArray); $i++) {
 	$currentFile = $libPath . $libFileArray[$i];
 	if (file_exists($currentFile)) {
 		/*
@@ -144,7 +144,7 @@ while($row = db_fetch_array($res)){
 	}
 }
 
-for ($moduleIndex = 0; $moduleIndex < count($moduleArray); $moduleIndex++) {
+for ($moduleIndex = 0; $moduleIndex < mb_count($moduleArray); $moduleIndex++) {
 	if (trim($moduleArray[$moduleIndex]) !== "") {
 		$fileFound = false;
 		$pathArray = explode(",", MODULE_SEARCH_PATHS);
@@ -252,7 +252,7 @@ while ($row_js = db_fetch_array($mb_res)) {
 				"\treturn this.each(function () {\n\n";
 
 			$jsArray = explode(",", $jsFileString);
-			for ($i = 0; $i < count($jsArray); $i++) {
+			for ($i = 0; $i < mb_count($jsArray); $i++) {
 				$currentFile = trim($jsArray[$i]);
 
 				if (!file_exists($currentFile)) {
@@ -278,7 +278,7 @@ while ($row_js = db_fetch_array($mb_res)) {
 		}
 		else {
 			$jsArray = explode(",", $jsFileString);
-			for ($i = 0; $i < count($jsArray); $i++) {
+			for ($i = 0; $i < mb_count($jsArray); $i++) {
 				$currentFile = trim($jsArray[$i]);
 
 				if (!file_exists($currentFile)) {

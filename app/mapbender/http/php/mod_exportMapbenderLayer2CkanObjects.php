@@ -46,7 +46,7 @@ while ($row = db_fetch_array($result)) {
 		$categories = explode(",",str_replace("{","",str_replace("}","",str_replace("}{",",",$row['category']))));
 		//exchange ids with ckan categories from ckan.conf
 		$numberOfCategories = 0;
-		for ($i=0; $i < count($categories); $i++){
+		for ($i=0; $i < mb_count($categories); $i++){
 			if (array_key_exists($categories[$i],$topicCkanCategoryMap)) {
 				//check if categories should be exploded
 				$newCategories = explode(",",$topicCkanCategoryMap[$categories[$i]]);
@@ -117,9 +117,9 @@ function buildCkanPackage ($mbArray) {
 		$wrapperUrl = "http://".$_SERVER['HTTP_HOST']."/portal/karten.html";
 	}
 	//example package and mapping
-	$package->maintainer = $mbArray['group_title']; //mb_group.mb_group_name
-	$package->point_of_contact = $mbArray['group_title'];//"Andreas Becker"; //mb_user.mb_user_name - owner
-	$package->point_of_contact_free_address = $mbArray['group_address']."\r\n". $mbArray['group_postcode']." ".$mbArray['group_city']."\r\n".$mbArray['group_telephone'];//"Ferdinand-Sauerbruch-Straße 15"; //mb_group.mb_group_address
+	mb_obj($package)->maintainer = $mbArray['group_title']; //mb_group.mb_group_name
+	mb_obj($package)->point_of_contact = $mbArray['group_title'];//"Andreas Becker"; //mb_user.mb_user_name - owner
+	mb_obj($package)->point_of_contact_free_address = $mbArray['group_address']."\r\n". $mbArray['group_postcode']." ".$mbArray['group_city']."\r\n".$mbArray['group_telephone'];//"Ferdinand-Sauerbruch-Straße 15"; //mb_group.mb_group_address
 	//generate timestamp of last change
 	//$e = new mb_exception("mod_exportMapbenderLayer2CkanObjects.php: group timestamp:".$mbArray['group_timestamp']);
 	//$e = new mb_exception("mod_exportMapbenderLayer2CkanObjects.php: service timestamp:".date("Y-m-d H:i:s",strtotime($mbArray['service_timestamp'])));
@@ -131,15 +131,15 @@ function buildCkanPackage ($mbArray) {
 	);
 	$maxDate = max($timestamps);
 	//
-	$package->timestamp = $maxDate;
-	$package->point_of_contact_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
-	$package->maintainer_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
-	$package->license = $mbArray['tou_licence_title'];//"Datenlizenz Deutschland – Namensnennung – nicht kommerziell"; // termsofuse.description
-	$package->author = $mbArray['mb_user_id'];//""; //mb_group.mb_group_name
-	$package->url = 'http://www.geoportal.rlp.de';//""; //mb_group.mb_group_name
-	$package->download_url = $mapbenderUrl."/php/wms.php?layer_id=".$mbArray['resource_id']."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";//$mbArray['mb_user_id'];//"http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //
-	$package->version = "";//$mbArray['mb_user_id'];//""; //		
-	$package->groups = array();
+	mb_obj($package)->timestamp = $maxDate;
+	mb_obj($package)->point_of_contact_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
+	mb_obj($package)->maintainer_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
+	mb_obj($package)->license = $mbArray['tou_licence_title'];//"Datenlizenz Deutschland – Namensnennung – nicht kommerziell"; // termsofuse.description
+	mb_obj($package)->author = $mbArray['mb_user_id'];//""; //mb_group.mb_group_name
+	mb_obj($package)->url = 'http://www.geoportal.rlp.de';//""; //mb_group.mb_group_name
+	mb_obj($package)->download_url = $mapbenderUrl."/php/wms.php?layer_id=".$mbArray['resource_id']."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";//$mbArray['mb_user_id'];//"http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //
+	mb_obj($package)->version = "";//$mbArray['mb_user_id'];//""; //		
+	mb_obj($package)->groups = array();
 	//for v1/v2 - only $package->groups[0] = "gdi-rp"; //constant
 	//$package->groups[0] = CKAN_GROUP_NAME;
 	//for v3:
@@ -156,38 +156,38 @@ function buildCkanPackage ($mbArray) {
 		}
 	}
 	if ($mbArray['resource_keywords'] && $mbArray['resource_keywords'] != '') {
-		$package->tags = array();
+		mb_obj($package)->tags = array();
 		$keywordArray = explode(',',$mbArray['resource_keywords']);
-		for ($i=0; $i < count($keywordArray); $i++){
+		for ($i=0; $i < mb_count($keywordArray); $i++){
 			mb_obj($package->tags[$i])->name = $keywordArray[$i];
 		}
 	}
-	$package->name = $mbArray['name'];// $datasetName; //layer.uuid
-	$package->notes = $mbArray['notes'];//"Die (Digitale) Topographische Karte 1:100 000 ermöglicht aufgrund der abgebildeten Fläche die Darstellung großräumige Gebiete."; //wms.wms_abstract || layer.layer_abstract
-	$package->title = $mbArray['title'];//"Topographische Karte Rheinland-Pfalz 1:100.000"; //wms.wms_title || layer.layer_title - OK
+	mb_obj($package)->name = $mbArray['name'];// $datasetName; //layer.uuid
+	mb_obj($package)->notes = $mbArray['notes'];//"Die (Digitale) Topographische Karte 1:100 000 ermöglicht aufgrund der abgebildeten Fläche die Darstellung großräumige Gebiete."; //wms.wms_abstract || layer.layer_abstract
+	mb_obj($package)->title = $mbArray['title'];//"Topographische Karte Rheinland-Pfalz 1:100.000"; //wms.wms_title || layer.layer_title - OK
 	//TODO: really needed?
 	//not needed, if licence is available in ckan instance!
-	$package->other_terms_of_use = "Keine Angaben";//$mbArray['mb_user_id'];// "test tou"; //null or ""
+	mb_obj($package)->other_terms_of_use = "Keine Angaben";//$mbArray['mb_user_id'];// "test tou"; //null or ""
 	
 	//TODO: problem date format
-	$package->temporal_coverage_to = substr($mbArray['temporal_coverage_to'],0,10);// "2012-01-01"; // last update ? wms.wms_timestamp - OK
+	mb_obj($package)->temporal_coverage_to = substr($mbArray['temporal_coverage_to'],0,10);// "2012-01-01"; // last update ? wms.wms_timestamp - OK
 
 	if ($mbArray['temporal_coverage_from']) {
-		$package->temporal_coverage_from = substr($mbArray['temporal_coverage_from'],0,10);// "2011-01-01"; // last update ? wms.wms_timestamp_create - OK
+		mb_obj($package)->temporal_coverage_from = substr($mbArray['temporal_coverage_from'],0,10);// "2011-01-01"; // last update ? wms.wms_timestamp_create - OK
 	} else {
-		$package->temporal_coverage_from = "2000-01-01";
+		mb_obj($package)->temporal_coverage_from = "2000-01-01";
 	}	
 	//$package->temporal_coverage_to = "2012-01-01"; // last update ? wms.wms_timestamp - OK
 	//$package->temporal_coverage_from = "2011-01-01"; // last update ? wms.wms_timestamp_create - OK
 
-	$package->content_type = $mbArray['resource_type'];// "testcontenttype"; //constant: Service
+	mb_obj($package)->content_type = $mbArray['resource_type'];// "testcontenttype"; //constant: Service
 	if ($mbArray['isopen'] == 1) {
-		$package->isopen = true;//true; //termsofuse.isopen - OK
-		$package->is_free_of_charge = true;
+		mb_obj($package)->isopen = true;//true; //termsofuse.isopen - OK
+		mb_obj($package)->is_free_of_charge = true;
 	} else {
-		$package->isopen = false;
+		mb_obj($package)->isopen = false;
 	}
-	$package->resources = array();
+	mb_obj($package)->resources = array();
 
 	mb_obj($package->resources[0])->description = "Anzeige im GeoPortal.rlp";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
 	mb_obj($package->resources[0])->format = "Kartenviewer"; //constant
@@ -229,8 +229,8 @@ function buildCkanPackage ($mbArray) {
 	//new for solving schema problems with govdata 2015-10-02
 	//********************************************
 	//$package->extras->terms_of_use->license_url = $mbArray['tou_licence_url']; //TODO - test why ogdp rlp don't like extras
-	$package->maintainer_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
-	$package->url = $wrapperUrl."?LAYER[zoom]=1&LAYER[id]=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
+	mb_obj($package)->maintainer_email = str_replace("(at)", "@", $mbArray['group_email']);//"poststelle@lvermgeo.rlp"; //mb_group.mb_group_email
+	mb_obj($package)->url = $wrapperUrl."?LAYER[zoom]=1&LAYER[id]=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
 	//$package->extras->dates[0]->date = date("Y-m-d",strtotime($mbArray['service_timestamp']))."T00:00:00";//example from Hamburg: "dates": "[{\"date\": \"2014-09-01T00:00:00\", \"role\": \"veroeffentlicht\"}]"
 	//$package->extras->dates[0]->role = "veroeffentlicht";//TODO - test why ogdp rlp don't like extras
 	//********************************************
@@ -296,7 +296,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 		}
 		$index = 0;
 		//push information directly into $groupOwnerArray at indizes from 
-		for ($i=0; $i < count($listOwnerIdsKeys); $i++){
+		for ($i=0; $i < mb_count($listOwnerIdsKeys); $i++){
 			//find index of user with special id in array $metadataContactOwnerArray['user_id']
 			$index = findIndexInMultiDimArray($metadataContactOwnerArray, $listOwnerIds[$listOwnerIdsKeys[$i]], 'mb_user_id'); 
 			$groupOwnerArray[2][$listOwnerIdsKeys[$i]] = $metadataContactOwnerArray[$index]['user_id']; //user_id - 2
@@ -339,7 +339,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 		}
 		$index = 0;
 		//push information directly into $groupOwnerArray at indizes from 
-		for ($i=0; $i < count($listGroupIdsKeys); $i++){
+		for ($i=0; $i < mb_count($listGroupIdsKeys); $i++){
 			//find index of user with special id in array $metadataContactGroupArray['user_id']
 			$index = findIndexInMultiDimArray($metadataContactGroupArray, $listGroupIds[$listGroupIdsKeys[$i]], 'mb_group_id');
 			$groupOwnerArray[2][$listGroupIdsKeys[$i]] = $metadataContactGroupArray[$index]['mb_group_id']; //user_id - 2

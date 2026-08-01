@@ -391,7 +391,7 @@ function answerOpenSearchRequest () {
 			//redirect to downloadlink
 			//parse dataset atom feed and count links - maybe one or multiple!!!!
 			$links = getDatasetFeedLinks($datasetFeed);
-			$numberOfTiles = count($links);
+			$numberOfTiles = mb_count($links);
 			//$e = new mb_exception("mod_inspireDownloadFeed.php: numberOfTiles: ".$numberOfTiles);
 			if ($numberOfTiles > 1) {
 				//redirect to dataset atom feed 
@@ -819,7 +819,7 @@ SQL;
 	}
 	$e = new mb_exception("mapbenderMetadata id: " . $mapbenderMetadata[0]->id);
 	
-	$countRessource = count($mapbenderMetadata); //count of coupled featuretypes, layers or dataurls or both!
+	$countRessource = mb_count($mapbenderMetadata); //count of coupled featuretypes, layers or dataurls or both!
 	//echo "<error>".count($mapbenderMetadata)."</error>";
 	//die();
 	//$e = new mb_exception("mod_inspireDownloadFeed: uuid ".$recordId);
@@ -1288,7 +1288,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 		$feedLink = $feedDoc->createElement("link");
 		if ($admin->getWFSOWSstring($mapbenderMetadata[$m]->wfs_id) == false) {
 			//$wfsGetCapabilitiesUrl = $mapbenderMetadata[$m]->wfs_getcapabilities;
-			if (count($mapbenderMetadata) == 1) {
+			if (mb_count($mapbenderMetadata) == 1) {
 //$e = new mb_exception(count($mapbenderMetadata));
 				$wfsGetCapabilitiesUrl = $mapbenderPath."php/wfs.php?INSPIRE=1&FEATURETYPE_ID=".$mapbenderMetadata[$m]->featuretype_id;
 			} else {
@@ -1471,7 +1471,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 				//$e = new mb_exception("number of bbox records: " . count($bboxWms));
 				$newBboxWms = array();
 				$arrayKeysWgsBox = array_keys($lonLatBboxWms2);
-				for ($k = 0; $k < count($arrayKeysWgsBox); $k++) {
+				for ($k = 0; $k < mb_count($arrayKeysWgsBox); $k++) {
 				    $newBboxWms[] = $bboxWms[$arrayKeysWgsBox[$k]];
 				}
 				$bboxWms = $newBboxWms;
@@ -1600,7 +1600,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 					//delete entries from original bbox where latlon could not be calculated
 					$newBboxWfs = array();
 				    $arrayKeysWgsBox = array_keys($lonLatBboxWfs2);
-				    for ($k = 0; $k < count($arrayKeysWgsBox); $k++) {
+				    for ($k = 0; $k < mb_count($arrayKeysWgsBox); $k++) {
 				        $newBboxWfs[$mapbenderMetadata[$i]->featuretype_name][] = $bboxWfs[$mapbenderMetadata[$i]->featuretype_name][$arrayKeysWgsBox[$k]];
 				    }
 				    $bboxWfs[$mapbenderMetadata[$i]->featuretype_name] = $newBboxWfs[$mapbenderMetadata[$i]->featuretype_name];
@@ -1637,7 +1637,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 					$getFeatureLink[] = $gFLink;
 				}*/
 				//echo count($bboxWfs[$mapbenderMetadata[$i]->featuretype_name]);
-				for ($l = 0; $l < count($bboxWfs[$mapbenderMetadata[$i]->featuretype_name]); $l++) {
+				for ($l = 0; $l < mb_count($bboxWfs[$mapbenderMetadata[$i]->featuretype_name]); $l++) {
 
 					//generate bbox Filter:
 					//<ogc:Filter xmlns:ogc="http://www.opengis.net/ogc"><ogc:BBOX><gml:Box xmlns:gml="http://www.opengis.net/gml" srsName="EPSG:3785"><gml:coordinates decimal="." cs="," ts=" ">-8033496.4863128,5677373.0653376 -7988551.5136872,5718801.9346624</gml:coordinates></gml:Box></ogc:BBOX></ogc:Filter>
@@ -1692,7 +1692,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 			} //end for each featuretype
 			
 		} else { //type SERVICE was set - generate one entry for each coupled resource - they are distinguished by names, titles, ids, bbox, type of download! 
-			$numberOfEntries = count($mapbenderMetadata);
+			$numberOfEntries = mb_count($mapbenderMetadata);
 		}
 	}
 	$e = new mb_notice("Count of bboxes: ".$numberOfEntries);

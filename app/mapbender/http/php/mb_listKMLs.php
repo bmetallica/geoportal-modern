@@ -52,12 +52,12 @@ function mb_listKMLs($kmlIdArray, $form_target){
 	$display = "<h2 style='font-family: Arial, Helvetica, sans-serif; color: #808080;background-color: White;'><font align='left' color='#000000'>load KML from list</font></h2>";
 	$display .= "<table width='90%' style='font-family: Arial, Helvetica, sans-serif;font-size : 12px;color: #808080;' border='1' cellpadding='3' rules='rows'><tr style='background-color:#F0F0F0;' width='80px'><td ><b>KML name</b></td><td><b>last update</b></td><td colspan=5></td></tr>";
 
-	if (count($kmlIdArray) > 0) {
+	if (mb_count($kmlIdArray) > 0) {
 		$v = array();
 		$t = array();
 
 		$kmlIdList = "";
-		for ($i = 0; $i < count($kmlIdArray); $i++){
+		for ($i = 0; $i < mb_count($kmlIdArray); $i++){
 			if ($i > 0){ 
 				$kmlIdList .= ",";
 			}

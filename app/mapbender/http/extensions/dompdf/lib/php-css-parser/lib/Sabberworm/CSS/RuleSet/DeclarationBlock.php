@@ -470,7 +470,7 @@ class DeclarationBlock extends RuleSet {
 				}
 			}
 			// All four dimensions must be present
-			if (count($aFoldable) == 4) {
+			if (mb_count($aFoldable) == 4) {
 				$aValues = array();
 				foreach ($aPositions as $sPosition) {
 					$oRule = $aRules[sprintf($sExpanded, $sPosition)];

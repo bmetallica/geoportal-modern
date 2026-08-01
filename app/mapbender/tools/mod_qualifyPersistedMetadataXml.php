@@ -115,7 +115,7 @@ if ($handle = opendir($metadataDir)) {
 				    $metadataXml = addKeywords($metadataXml, $keywordsArray, $inspireCatArray);
 							logMessages("Keywords will be injected without test before - debug mode!");
 				} else {
-					if (count($keywordsArray) > 0 && mb_count($metadataObject->keywords) > 0) {
+					if (mb_count($keywordsArray) > 0 && mb_count($metadataObject->keywords) > 0) {
 					    $metadataXml = addKeywords($metadataXml, $keywordsArray, $inspireCatArray);
 								logMessages("Keywords will be injected!");
 					} else {
@@ -380,7 +380,7 @@ function addKeywords($metadataXml, $keywordsArray, $inspireCategoriesArray=false
 			//TODO - if this is empty - create a new entry
 			//if (!empty($arrayResourceConstraintsNodeList)) {	
 //logMessages("Count of existing descriptiveKeywordsNodeList: ".count($descriptiveKeywordsNodeList));
-			if (count($descriptiveKeywordsNodeList) > 0) {
+			if (mb_count($descriptiveKeywordsNodeList) > 0) {
 				//$e = new mb_exception("list is not empty!");
 				//load xml from constraint generator
 				$keywordDomObject = new DOMDocument();

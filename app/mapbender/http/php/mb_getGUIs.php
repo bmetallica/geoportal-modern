@@ -37,7 +37,7 @@ function mb_getGUIs($mb_user_id, $onlyOwn = false){
 				$t = array();
 				$sql_g = "SELECT DISTINCT gui.gui_id FROM gui JOIN gui_mb_group ";     
 				$sql_g .= " ON gui.gui_id = gui_mb_group.fkey_gui_id WHERE( gui_mb_group.fkey_mb_group_id IN (";  
-				for($i=0; $i<count($mb_user_groups);$i++){
+				for($i=0; $i<mb_count($mb_user_groups);$i++){
 					if($i > 0){$sql_g .= ",";}
 					$sql_g .= "$".($i + 1);
 					array_push($v,$mb_user_groups[$i]);

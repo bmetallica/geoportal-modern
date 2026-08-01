@@ -106,10 +106,10 @@ class Mapbender_bbox {
 	 * Computes a new bounding box, bbox1 UNION bbox2
 	 */
 	static function union ($bboxArray) {
-		if (count($bboxArray) == 1) {
+		if (mb_count($bboxArray) == 1) {
 			return array_pop($bboxArray);
 		}
-		elseif (count($bboxArray) >= 2) {
+		elseif (mb_count($bboxArray) >= 2) {
 			
 			$bbox1 = array_pop($bboxArray);
 			$bbox2 = Mapbender_bbox::union($bboxArray);

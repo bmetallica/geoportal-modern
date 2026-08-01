@@ -34,7 +34,7 @@ define("MB_RESOLUTION", 28.35);
 		$layerList = implode(",", $layerArray);
 	        //Styles
 		$styleList='';
-		for($i=0; $i<count($layerArray);$i++){
+		for($i=0; $i<mb_count($layerArray);$i++){
 			$styleList .= ',';								}
 		$styleList=substr($styleList,1);
 		// srs (layer_epsg: epsg)
@@ -56,7 +56,7 @@ define("MB_RESOLUTION", 28.35);
 		}
 	
 		// get a bbox in a preferably non WGS84 epsg to use the scalehints
-		for ($i=0; $i < count($bboxArray); $i++) {
+		for ($i=0; $i < mb_count($bboxArray); $i++) {
 			$bbox = $bboxArray[$i];		//read out the object	
 			if ($bboxArray[$i]->epsg != "EPSG:4326") {
 				break; //it ends if some none epsg:4326 bbox was found -maybe this behavior can be exchanged TODO

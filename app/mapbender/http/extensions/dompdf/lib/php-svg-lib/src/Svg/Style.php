@@ -175,7 +175,7 @@ class Style
 
         $parts = preg_split('/[^,]\s+/', $color, 2);
 
-        if (count($parts) == 2) {
+        if (mb_count($parts) == 2) {
             $color = $parts[1];
         }
         else {
@@ -293,7 +293,7 @@ class Style
 
         $triplet = preg_split("/\\s*,\\s*/", trim(substr($color, $i + 1, $j - $i - 1)));
 
-        if (count($triplet) != 3) {
+        if (mb_count($triplet) != 3) {
             return null;
         }
 

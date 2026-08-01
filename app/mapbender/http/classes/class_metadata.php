@@ -490,7 +490,7 @@ class searchMetadata
 		$j = 0; //count identical wfs_id => double featuretype
 		$l = 0; //index featuretype and or modul per wfs
 		$m = 0; //index modul per featuretype
-		for ($i = 0; $i < count($wfsMatrix); $i++) {
+		for ($i = 0; $i < mb_count($wfsMatrix); $i++) {
 			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->id = $wfsMatrix[$i]['wfs_id'];
 			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->title = $wfsMatrix[$i]['wfs_title'];
 			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->abstract = $wfsMatrix[$i]['wfs_abstract'];
@@ -613,7 +613,7 @@ class searchMetadata
 		#array_multisort($wfsMatrix['wfs_id'], SORT_ASC,$wfsMatrix['featuretype_id'], SORT_ASC,$wfsMatrix['wfs_conf_id'], SORT_ASC); //have some problems - the database version is more stable
 		$wmcMatrix = $this->flipDiagonally($wmcMatrix);
 		//read out first server entry - maybe this a little bit timeconsuming TODO
-		for ($i = 0; $i < count($wmcMatrix); $i++) {
+		for ($i = 0; $i < mb_count($wmcMatrix); $i++) {
 			mb_obj($this->wmcJSON->wmc->srv[$i])->id = $wmcMatrix[$i]['wmc_id'];
 			mb_obj($this->wmcJSON->wmc->srv[$i])->title = $wmcMatrix[$i]['wmc_title'];
 			mb_obj($this->wmcJSON->wmc->srv[$i])->abstract = $wmcMatrix[$i]['wmc_abstract'];
@@ -656,7 +656,7 @@ class searchMetadata
 		$allCoupledLayers = array();
 		$allCoupledFeaturetypes = array();
 		//read out first server entry - maybe this a little bit timeconsuming TODO
-		for ($i = 0; $i < count($datasetMatrix); $i++) {
+		for ($i = 0; $i < mb_count($datasetMatrix); $i++) {
 			mb_obj($this->datasetJSON->dataset->srv[$i])->id = $datasetMatrix[$i]['dataset_id'];
 			mb_obj($this->datasetJSON->dataset->srv[$i])->title = $datasetMatrix[$i]['title'];
 			mb_obj($this->datasetJSON->dataset->srv[$i])->uuid = $datasetMatrix[$i]['fileidentifier'];
@@ -717,8 +717,8 @@ class searchMetadata
 			$downloadOptionsArray = array();
 			$uniqueAllCoupledLayers = array_unique($allCoupledLayers);
 			$uniqueAllCoupledFeaturetypes = array_unique($allCoupledFeaturetypes);
-			$countUniqueLayers = count($uniqueAllCoupledLayers);
-			$countUniqueFeaturetypes = count($uniqueAllCoupledFeaturetypes);
+			$countUniqueLayers = mb_count($uniqueAllCoupledLayers);
+			$countUniqueFeaturetypes = mb_count($uniqueAllCoupledFeaturetypes);
 			if ($countUniqueLayers >= 1) {
 				//Ticket 6655: Changed order of Datasetsearch subservices
 				//als Argument für OrderBy wurde in dem Aufruf 'intern' gesetzt, damit die Layer nach layer_title und wms_id sortiert werden. Dafür wurde oben eine switch - Anweisung um 'intern' erweitert (Zeile 317)
@@ -782,7 +782,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			
 			
 			//insert objects into dataset result list
-			for ($i = 0; $i < count($datasetMatrix); $i++) {
+			for ($i = 0; $i < mb_count($datasetMatrix); $i++) {
 			//Ticket 6655: Changed order of Datasetsearch subservices
 			//Some lines were deleted due to this change -> In case of issues compare this against rlp branch	
 				$featuretypeCount = 0;
@@ -825,7 +825,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$sorted_id_map = array_flip($sorted_id_list);
 		$coupled_layers_srv = json_decode($coupled_layers->internalResult)->wms->srv;
 	
-		for ($i = 0; $i < count($matrix); $i++) {
+		for ($i = 0; $i < mb_count($matrix); $i++) {
 			$layers = $this->datasetJSON->dataset->srv[$i]->coupledResources->layer;
 			$sorted_layers = array();
 	
@@ -870,7 +870,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		#array_multisort($wfsMatrix['wfs_id'], SORT_ASC,$wfsMatrix['featuretype_id'], SORT_ASC,$wfsMatrix['wfs_conf_id'], SORT_ASC); //have some problems - the database version is more stable
 		$applicationMatrix = $this->flipDiagonally($applicationMatrix);
 		//read out first server entry - maybe this a little bit timeconsuming TODO
-		for ($i = 0; $i < count($applicationMatrix); $i++) {
+		for ($i = 0; $i < mb_count($applicationMatrix); $i++) {
 			mb_obj($this->applicationJSON->application->srv[$i])->id = $applicationMatrix[$i]['dataset_id'];
 			mb_obj($this->applicationJSON->application->srv[$i])->title = $applicationMatrix[$i]['title'];
 			mb_obj($this->applicationJSON->application->srv[$i])->uuid = $applicationMatrix[$i]['fileidentifier'];
@@ -942,7 +942,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$admin = new administration();
 		$this->accessableLayers = $admin->getLayersByPermission($this->userId);
 		if ($n != 0) {
-			for ($i = 0; $i < count($wmsMatrix); $i++) {
+			for ($i = 0; $i < mb_count($wmsMatrix); $i++) {
 				$layerID = $wmsMatrix[$i]['layer_id'];
 				if (!in_array($layerID, $layerIdArray) or !in_array($rootLayerId, $layerIdArray) or $this->internalProcessCoupledWMS) {
 					$wmsID = $wmsMatrix[$i]['wms_id']; //get first wms id - in the next loop - dont get second, but some else!
@@ -1385,9 +1385,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$whereStr = "";
 		$whereCondArray = array();
 		$isTextSearch = "false";
-		$e = new mb_notice("Number of used searchstrings: " . count($searchStringArray));
+		$e = new mb_notice("Number of used searchstrings: " . mb_count($searchStringArray));
 		if ($this->searchText != NULL && trim($this->searchText) != '*') {
-			for ($i = 0; $i < count($searchStringArray); $i++) {
+			for ($i = 0; $i < mb_count($searchStringArray); $i++) {
 				$isTextSearch = "true";
 				if ($i > 0) {
 					$whereStr .= " AND ";
@@ -1434,7 +1434,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					$spatialFilter = ' intersects(';
 				}
 				//define spatial filter
-				if (count(explode(',', $this->searchBbox)) == 4) {   //if searchBbox has 4 entries
+				if (mb_count(explode(',', $this->searchBbox)) == 4) {   //if searchBbox has 4 entries
 					$spatialFilterCoords = explode(',', $this->searchBbox); //read out searchBbox
 					//definition of the spatial filter
 					$spatialFilter .= 'the_geom,GeomFromText(\'POLYGON((' . $spatialFilterCoords[0]; //minx
@@ -1453,7 +1453,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			} else {
 				$spatialFilter = ' the_geom && ';
 				//define spatial filter
-				if (count(explode(',', $this->searchBbox)) == 4) {   //if searchBbox has 4 entries
+				if (mb_count(explode(',', $this->searchBbox)) == 4) {   //if searchBbox has 4 entries
 					$spatialFilterCoords = explode(',', $this->searchBbox); //read out searchBbox
 					//definition of the spatial filter
 					$spatialFilter .= 'GeomFromText(\'POLYGON((' . $spatialFilterCoords[0]; //minx
@@ -1504,7 +1504,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		if ($this->isoCategories != NULL) {
 			$isoArray = explode(',', $this->isoCategories);
 			$topicCond = "(";
-			for ($i = 0; $i < count($isoArray); $i++) {
+			for ($i = 0; $i < mb_count($isoArray); $i++) {
 				if ($i == 0) {
 					$topicCond .= "(md_topic_cats LIKE '%{" . $isoArray[$i] . "}%') ";
 				} else {
@@ -1520,7 +1520,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 
 			$inspireArray = explode(',', $this->inspireThemes);
 			$inspireCond = "(";
-			for ($i = 0; $i < count($inspireArray); $i++) {
+			for ($i = 0; $i < mb_count($inspireArray); $i++) {
 				if ($i == 0) {
 					$inspireCond .= "(md_inspire_cats LIKE '%{" . $inspireArray[$i] . "}%') ";
 				} else {
@@ -1536,7 +1536,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 
 			$customArray = explode(',', $this->customCategories);
 			$customCond = "(";
-			for ($i = 0; $i < count($customArray); $i++) {
+			for ($i = 0; $i < mb_count($customArray); $i++) {
 				if ($i == 0) {
 					$customCond .= "(md_custom_cats LIKE '%{" . $customArray[$i] . "}%') ";
 				} else {
@@ -1595,7 +1595,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		}
 
 		// Creating the WHERE clause, based on a array
-		if (count($whereCondArray) > 0) {
+		if (mb_count($whereCondArray) > 0) {
 			$txt_whereCond = "";
 			for ($index = 0; $index < sizeof($whereCondArray); $index++) {
 				$array_element = $whereCondArray[$index];
@@ -1699,9 +1699,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				$resKeyword = db_prep_query($sqlKeyword, $v, $t);
 				$keywordCounts = db_fetch_all($resKeyword);
 
-				if (count($keywordCounts) > 0) {
+				if (mb_count($keywordCounts) > 0) {
 					$this->maxWeight = $keywordCounts[0]['count'];
-					for ($j = 0; $j < count($keywordCounts); $j++) {
+					for ($j = 0; $j < mb_count($keywordCounts); $j++) {
 						if ($this->scale == 'linear') {
 							//order in a linear scale desc
 							$keywordCounts[$j]['count'] = $this->maxFontSize - ($j * $this->inc);
@@ -1711,7 +1711,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 						}
 					}
 					shuffle($keywordCounts);
-					for ($j = 0; $j < count($keywordCounts); $j++) {
+					for ($j = 0; $j < mb_count($keywordCounts); $j++) {
 						mb_obj($this->keyJSON->tagCloud->tags[$j])->title = $keywordCounts[$j]['keyword'];
 						mb_obj($this->keyJSON->tagCloud->tags[$j])->weight = $keywordCounts[$j]['count'];
 						$paramValue = $this->getValueForParam('searchText', $this->searchURL);
@@ -1789,9 +1789,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 						//if none found: $categoryCounts=false
 						if ($categoryCounts) {
 							//write results in json object
-							if (count($categoryCounts) > 0) {
+							if (mb_count($categoryCounts) > 0) {
 								mb_obj($this->catJSON->searchMD->category[$i])->subcat = array();
-								for ($j = 0; $j < count($categoryCounts); $j++) {
+								for ($j = 0; $j < mb_count($categoryCounts); $j++) {
 									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->id = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_id"];
 									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->title = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_code_" . $this->languageCode];
 									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->count = $categoryCounts[$j]['count'];
@@ -1853,9 +1853,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					//if none found: $categoryCounts=false
 					if ($categoryCounts) {
 						//write results in json object
-						if (count($categoryCounts) > 0) {
+						if (mb_count($categoryCounts) > 0) {
 							mb_obj($this->catJSON->searchMD->category[$i])->subcat = array();
-							for ($j = 0; $j < count($categoryCounts); $j++) {
+							for ($j = 0; $j < mb_count($categoryCounts); $j++) {
 								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->id = $categoryCounts[$j]["id"];
 								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->title = $categoryCounts[$j]["title"];
 								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->count = $categoryCounts[$j]['count'];
@@ -2053,7 +2053,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$asstr = array();
 		if ($this->searchText != "false") {
 			$asstr = explode(",", $this->searchText);
-			for ($i = 0; $i < count($asstr); $i++) {
+			for ($i = 0; $i < mb_count($asstr); $i++) {
 				$asstr[$i] = ltrim($asstr[$i]);
 				$asstr[$i] = rtrim($asstr[$i]);
 			}
@@ -2062,7 +2062,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		}
 		//check for single wildcard search
 		$e = new mb_notice('class_metadata.php: searchText: ' . $this->searchText);
-		if ((count($asstr) == 1) && (($asstr[0] == '*') || ($asstr[0] === 'false'))) {
+		if ((mb_count($asstr) == 1) && (($asstr[0] == '*') || ($asstr[0] === 'false'))) {
 			$asstr[0] = '%';
 		}
 		$e = new mb_notice('class_metadata.php: asstr[0]: ' . $asstr[0]);
@@ -2087,7 +2087,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 	*/
 	private function filter_by_value($array, $index, $value)
 	{
-		if (is_array($array) && count($array) > 0) {
+		if (is_array($array) && mb_count($array) > 0) {
 			foreach (array_keys($array) as $key) {
 				$temp[$key] = $array[$key][$index];
 				if ($temp[$key] == $value) {
@@ -2135,7 +2135,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$childLayers = $this->filter_by_value($subLayers, 'layer_parent', $rootLayerPos); //the root layer position in the sublayer array was located before. In this step, all layers will be pulled out of sublayer, where root layer position is parent object
 		$countsublayer = 0;
 		//if child exists create a new layer array for these 
-		if (count($childLayers) != 0) {
+		if (mb_count($childLayers) != 0) {
 			$servObject->layer = array();
 		}
 		foreach ($childLayers as $child) {
@@ -2246,7 +2246,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 	private function delFromQuery($paramName, $queryString, $string, $queryArray, $queryList)
 	{
 		//check if if count searchArray = 1
-		if (count($queryArray) == 1) {
+		if (mb_count($queryArray) == 1) {
 			//remove request parameter from url by regexpr or replace
 			$str2search = $paramName . "=" . $queryList;
 			if ($paramName == "searchText") {
@@ -2259,7 +2259,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		} else {
 			//there are more than one filter - reduce the filter  
 			$objectList = "";
-			for ($i = 0; $i < count($queryArray); $i++) {
+			for ($i = 0; $i < mb_count($queryArray); $i++) {
 				if ($queryArray[$i] != $string) {
 					$objectList .= $queryArray[$i] . ",";
 				}

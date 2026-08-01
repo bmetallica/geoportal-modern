@@ -2,7 +2,7 @@
 require_once(dirname(__FILE__) . "/../core/globalSettings.php");
 require_once(dirname(__FILE__) . "/../http/classes/class_user.php");
 
-$resultObject->success = false;
+mb_obj($resultObject)->success = false;
 
 header("Content-type: application/json");
 
@@ -31,12 +31,12 @@ if (!in_array(Mapbender::session()->get("mb_user_id"), array(1, 5299))) {
     $userInfo = $user->getFields();
     if (empty($userInfo['name']) && empty($userInfo['email'])) {
         mb_obj($resultObject->error)->message = "No user found for this ID!";
-        $resultObject->success = false;
+        mb_obj($resultObject)->success = false;
         echo json_encode($resultObject);
         die();
     } else {
-        $resultObject->result = $userInfo;
-        $resultObject->success = true;
+        mb_obj($resultObject)->result = $userInfo;
+        mb_obj($resultObject)->success = true;
         echo json_encode($resultObject);
         die();
     }

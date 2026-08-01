@@ -532,7 +532,7 @@ class PHPMailer
         $connection = ($this->smtp->Connected()); 
 
         // Retry while there is no connection
-        while($index < count($hosts) && $connection == false)
+        while($index < mb_count($hosts) && $connection == false)
         {
             if(strstr($hosts[$index], ":"))
                 list($host, $port) = explode(":", $hosts[$index]);
@@ -620,9 +620,9 @@ class PHPMailer
     function AddrAppend($type, $addr) {
         $addr_str = $type . ": ";
         $addr_str .= $this->AddrFormat($addr[0]);
-        if(count($addr) > 1)
+        if(mb_count($addr) > 1)
         {
-            for($i = 1; $i < count($addr); $i++)
+            for($i = 1; $i < mb_count($addr); $i++)
                 $addr_str .= ", " . $this->AddrFormat($addr[$i]);
         }
         $addr_str .= $this->LE;
@@ -663,11 +663,11 @@ class PHPMailer
 
         $line = explode($this->LE, $message);
         $message = "";
-        for ($i=0 ;$i < count($line); $i++)
+        for ($i=0 ;$i < mb_count($line); $i++)
         {
           $line_part = explode(" ", $line[$i]);
           $buf = "";
-          for ($e = 0; $e<count($line_part); $e++)
+          for ($e = 0; $e<mb_count($line_part); $e++)
           {
               $word = $line_part[$e];
               if ($qp_mode and (strlen($word) > $length))

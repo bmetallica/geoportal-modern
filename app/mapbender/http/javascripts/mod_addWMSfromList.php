@@ -110,7 +110,7 @@ $arrayGuis=mb_getGUIs($logged_user_id);
 $sql_gui = "SELECT * FROM gui WHERE gui_id IN (";
 $v = $arrayGuis;
 $t = array();
-for ($i = 1; $i <= count($arrayGuis); $i++){
+for ($i = 1; $i <= mb_count($arrayGuis); $i++){
 	if ($i > 1) { 
 		$sql_gui .= ",";
 	}
@@ -131,7 +131,7 @@ while($row = db_fetch_array($res_gui)){
 $sql_gui_wms = "SELECT DISTINCT fkey_wms_id FROM gui_wms WHERE fkey_gui_id IN (";
 $v = $arrayGuis;
 $t = array();
-for ($i = 1; $i <= count($arrayGuis); $i++){
+for ($i = 1; $i <= mb_count($arrayGuis); $i++){
 	if ($i > 1) { 
 		$sql_gui_wms .= ",";
 	}
@@ -152,7 +152,7 @@ while($row = db_fetch_array($res_gui_wms)){
 $sql_wms = "SELECT DISTINCT wms_id, wms_title, wms_abstract, wms_getcapabilities,wms_version FROM wms WHERE wms_id IN (";
 $v = $fkey_wms_id;
 $t = array();
-for ($i = 1; $i <= count($fkey_wms_id); $i++){
+for ($i = 1; $i <= mb_count($fkey_wms_id); $i++){
 	if ($i > 1) { 
 		$sql_wms .= ",";
 	}

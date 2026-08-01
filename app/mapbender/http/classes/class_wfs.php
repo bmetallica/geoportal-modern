@@ -111,7 +111,7 @@ abstract class Wfs extends Ows {
 	    $v = array();
 	    $t = array();
 	    $sql = "select element_name, featuretype_name, fkey_wfs_id from wfs_element inner join wfs_featuretype on wfs_element.fkey_featuretype_id = wfs_featuretype.featuretype_id where element_id IN (";
-	    for($i=0; $i<count($ftElementIds); $i++){
+	    for($i=0; $i<mb_count($ftElementIds); $i++){
 	        if($i>0){ $sql .= ",";}
 	        $sql .= "$".strval($i+1);
 	        array_push($v, $ftElementIds[$i]);
@@ -711,7 +711,7 @@ $bboxFilter = '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:BBOX>
         	            $result[$featureTypeElementName][] = (string)$value[0];
         	        }
     	        }
-    	        $e = new mb_notice("classes/class_wfs.php: " . count($result) . " found values.");
+    	        $e = new mb_notice("classes/class_wfs.php: " . mb_count($result) . " found values.");
     	        return $result;
     	    }
 	    }

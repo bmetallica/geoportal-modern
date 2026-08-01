@@ -87,7 +87,7 @@ for ($iz = 0; $iz < mb_count($user_id_all); $iz++) {
 	$mailhead="";
 	$body="";
 	//read results from mb_monitor
-	for ($iz2=0; $iz2<count($wms_id_all);$iz2++){
+	for ($iz2=0; $iz2<mb_count($wms_id_all);$iz2++){
 		$wmsid = $wms_id_all[$iz2];
 		$sql = "SELECT status, status_comment, to_timestamp(timestamp_end) " . 
 			"AS timestamp_end FROM mb_monitor WHERE fkey_wms_id = $1 " . 

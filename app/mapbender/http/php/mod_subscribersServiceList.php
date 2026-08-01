@@ -89,7 +89,7 @@ while(db_fetch_row($res)){
 }
 $status = array();
 $upload_id = array();
-for ($i=0; $i<count($wms); $i++) {
+for ($i=0; $i<mb_count($wms); $i++) {
 	$wms_id[$wms[$i]] = $wms[$i];
         // get layer id
         $sql = "select layer_id from layer where fkey_wms_id= $1 and layer_pos=0";
@@ -225,7 +225,7 @@ while(db_fetch_row($res)){
 }
 $status = array();
 $upload_id = array();
-for ($i=0; $i<count($wfs); $i++) {
+for ($i=0; $i<mb_count($wfs); $i++) {
 	//$e = new mb_exception("wfs: ".$wfs[$i]);
 	//$str.= "<br>"."wfs: ".$wfs[$i]."<br>";
 	$wfs_id[$wfs[$i]] = $wfs[$i];

@@ -1066,7 +1066,7 @@ class User implements RPCObject{
 			$t = array();
 			$sql_g = "SELECT gui.gui_id FROM gui JOIN gui_mb_group ";
 			$sql_g .= " ON gui.gui_id = gui_mb_group.fkey_gui_id WHERE gui_mb_group.fkey_mb_group_id IN (";
-			for($i=0; $i<count($mb_user_groups);$i++){
+			for($i=0; $i<mb_count($mb_user_groups);$i++){
 				if($i > 0){$sql_g .= ",";}
 				$sql_g .= "$".strval($i+1);
 				array_push($v,$mb_user_groups[$i]);
@@ -1129,11 +1129,11 @@ class User implements RPCObject{
 	public function getWfsByPermission () {
 		$wfsArray = array();
 		$appArray = $this->getApplicationsByPermission();
-		if (is_array($appArray) && count($appArray) > 0) {
+		if (is_array($appArray) && mb_count($appArray) > 0) {
 			$v = array();
 			$t = array();
 			$sql = "SELECT DISTINCT fkey_wfs_id FROM gui_wfs WHERE fkey_gui_id IN (";
-			for ($i = 0; $i < count($appArray); $i++) {
+			for ($i = 0; $i < mb_count($appArray); $i++) {
 				if($i > 0) {
 					$sql .= ",";
 				}
@@ -1174,7 +1174,7 @@ class User implements RPCObject{
 	 */
 	public function areFeaturetypesAccessible ($typenames, $wfsId) {
 		$array_guis = $this->getApplicationsByPermission();
-		if (count($array_guis) == 0) {
+		if (mb_count($array_guis) == 0) {
 			return false;
 		}
 		$v = array();
@@ -1186,7 +1186,7 @@ class User implements RPCObject{
 		$sql .= "AND featuretype_name IN (";
 		$c = 2;
 		$featuretypeArray = explode(",", $typenames);
-		$numberOfFeaturetypes = count($featuretypeArray);
+		$numberOfFeaturetypes = mb_count($featuretypeArray);
 		//test for string or array?
 		for ($i = 0; $i < $numberOfFeaturetypes; $i++) {
 			if ($i > 0) {
@@ -1198,7 +1198,7 @@ class User implements RPCObject{
 			array_push($t, 's');
 		}
 		$sql .= ") AND featuretype_id IN (SELECT fkey_featuretype_id FROM wfs_conf WHERE wfs_conf_id IN (SELECT fkey_wfs_conf_id FROM gui_wfs_conf WHERE fkey_gui_id IN (";
-		for ($i = 0; $i < count($array_guis); $i++) {
+		for ($i = 0; $i < mb_count($array_guis); $i++) {
 			if ($i > 0) {
 				$sql .= ",";
 			}
@@ -1220,13 +1220,13 @@ class User implements RPCObject{
 		$res = db_prep_query($sql,$v,$t);
 		//check if number of results is equal to number of requested typenames
 		$row = db_fetch_all($res);
-		if (count($row) == 1 && $row[0]['featuretype_id'] == null) {
+		if (mb_count($row) == 1 && $row[0]['featuretype_id'] == null) {
 			//
 			new mb_exception("classes/class_user.php: No wfs_conf found for the requested featuretype - access not allowed if security proxy is activated!");
 			return false;
 		}
 		//$e = new mb_exception("featuretype_id[0]: '".$row[0]['featuretype_id']."' - ".count($row));
-		if (count($row) !== $numberOfFeaturetypes) {
+		if (mb_count($row) !== $numberOfFeaturetypes) {
 			new mb_exception("classes/class_user.php: Number of requested featuretypes are not equal to found wfs_confs!");
 			return false;
 		} else {
@@ -1261,13 +1261,13 @@ class User implements RPCObject{
 
 //	 	2.
 		$ownWFSconfs = array();
-		if(count($guisByPer)>0){
+		if(mb_count($guisByPer)>0){
 			$v = array();
 			$t = array();
 			$sql = "SELECT wfs_conf.wfs_conf_id  FROM gui_wfs_conf, wfs_conf " .
 					"where wfs_conf.wfs_conf_id = gui_wfs_conf.fkey_wfs_conf_id " .
 					"and gui_wfs_conf.fkey_gui_id IN(";
-			for($i=0; $i<count($guisByPer); $i++){
+			for($i=0; $i<mb_count($guisByPer); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".strval($i+1);
 
@@ -1336,7 +1336,7 @@ class User implements RPCObject{
 		$t = array();
 		$sql = "SELECT * FROM gui_layer WHERE fkey_gui_id IN (";
 		$c = 1;
-		for ($i = 0; $i < count($array_guis); $i++) {
+		for ($i = 0; $i < mb_count($array_guis); $i++) {
 			if ($i > 0) {
 				$sql .= ",";
 			}
@@ -1354,7 +1354,7 @@ class User implements RPCObject{
 	}
 
 	public function getAccessableLayers ($layerIdArray) {
-		if (gettype($layerIdArray) !== "array" || (gettype($layerIdArray) == "array" && count($layerIdArray) == 0) ) {
+		if (gettype($layerIdArray) !== "array" || (gettype($layerIdArray) == "array" && mb_count($layerIdArray) == 0) ) {
 			return array(0);
 		}
 		$array_guis = $this->getApplicationsByPermission();
@@ -1362,7 +1362,7 @@ class User implements RPCObject{
 		$t = array();
 		$sql = "SELECT DISTINCT fkey_layer_id FROM gui_layer WHERE fkey_gui_id IN (";
 		$c = 1;
-		for ($i = 0; $i < count($array_guis); $i++) {
+		for ($i = 0; $i < mb_count($array_guis); $i++) {
 			if ($i > 0) {
 				$sql .= ",";
 			}
@@ -1401,7 +1401,7 @@ class User implements RPCObject{
 		$t = array();
 		$sql = "SELECT * FROM gui_wms WHERE fkey_gui_id IN (";
 		$c = 1;
-		for ($i = 0; $i < count($array_guis); $i++) {
+		for ($i = 0; $i < mb_count($array_guis); $i++) {
 			if ($i > 0) {
 				$sql .= ",";
 			}

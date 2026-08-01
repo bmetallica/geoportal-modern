@@ -121,7 +121,7 @@ class Parser {
 				if(!$bIsRoot) {
 					throw new UnexpectedTokenException('@charset may only occur in root document', '', 'custom', $this->iLineNo);
 				}
-				if(count($oList->getContents()) > 0) {
+				if(mb_count($oList->getContents()) > 0) {
 					throw new UnexpectedTokenException('@charset must be the first parseable token in a document', '', 'custom', $this->iLineNo);
 				}
 				$this->setCharset($oAtRule->getCharset()->getString());
@@ -377,7 +377,7 @@ class Parser {
 		$this->consumeWhiteSpace();
 		//Build a list of delimiters and parsed values
 		while (!($this->comes('}') || $this->comes(';') || $this->comes('!') || $this->comes(')') || $this->comes('\\'))) {
-			if (count($aStack) > 0) {
+			if (mb_count($aStack) > 0) {
 				$bFoundDelimiter = false;
 				foreach ($aListDelimiters as $sDelimiter) {
 					if ($this->comes($sDelimiter)) {
@@ -397,13 +397,13 @@ class Parser {
 		}
 		//Convert the list to list objects
 		foreach ($aListDelimiters as $sDelimiter) {
-			if (count($aStack) === 1) {
+			if (mb_count($aStack) === 1) {
 				return $aStack[0];
 			}
 			$iStartPosition = null;
 			while (($iStartPosition = array_search($sDelimiter, $aStack, true)) !== false) {
 				$iLength = 2; //Number of elements to be joined
-				for ($i = $iStartPosition + 2; $i < count($aStack); $i+=2, ++$iLength) {
+				for ($i = $iStartPosition + 2; $i < mb_count($aStack); $i+=2, ++$iLength) {
 					if ($sDelimiter !== $aStack[$i]) {
 						break;
 					}

@@ -53,7 +53,7 @@ class Page extends AbstractFrameReflower
         $page_styles = $style->get_stylesheet()->get_page_styles();
 
         // http://www.w3.org/TR/CSS21/page.html#page-selectors
-        if (count($page_styles) > 1) {
+        if (mb_count($page_styles) > 1) {
             $odd = $page_number % 2 == 1;
             $first = $page_number == 1;
 

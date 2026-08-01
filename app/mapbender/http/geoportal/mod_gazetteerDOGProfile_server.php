@@ -105,7 +105,7 @@ function startSearch($command) {
 	$searchConditions = explode("|", $searchString);
 	$propertyConditions = "";
 	
-	for ($i = 0; $i < count($searchConditions);$i++) {
+	for ($i = 0; $i < mb_count($searchConditions);$i++) {
 		$conditionParams = explode("=",$searchConditions[$i]);
 		if($command == "searchHauskoordinaten" || $command == "searchPlz") {
 			$propertyConditions .= '<PropertyIsEqualTo>
@@ -120,7 +120,7 @@ function startSearch($command) {
             					</PropertyIsLike>';
 		}
 	}
-	if(count($searchConditions) > 1) {
+	if(mb_count($searchConditions) > 1) {
 		$propertyConditionsString = "<And>" . $propertyConditions . "</And>";
 	}
 	else {

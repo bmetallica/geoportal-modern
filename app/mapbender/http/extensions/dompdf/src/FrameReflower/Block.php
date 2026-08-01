@@ -237,7 +237,7 @@ class Block extends AbstractFrameReflower
     {
         $height = 0;
         $lines = $this->_frame->get_line_boxes();
-        if (count($lines) > 0) {
+        if (mb_count($lines) > 0) {
             $last_line = end($lines);
             $content_box = $this->_frame->get_content_box();
             $height = $last_line->y + $last_line->h - $content_box["y"];
@@ -582,7 +582,7 @@ class Block extends AbstractFrameReflower
                 //FIXME: The 0.8 ratio applied to the height is arbitrary (used to accommodate descenders?)
                 if($isInlineBlock) {
                     $lineFrames = $line->get_frames();
-                    if (count($lineFrames) == 1) {
+                    if (mb_count($lineFrames) == 1) {
                         continue;
                     }
                     $frameBox = $frame->get_frame()->get_border_box();

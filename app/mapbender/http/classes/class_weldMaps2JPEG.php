@@ -33,7 +33,7 @@ class weldMaps2JPEG{
 			$e = new mb_exception("weldMaps2JPEG: no maprequests delivered");
 		}
 		$url = explode("___", $urls);
-		for($i=0; $i<count($url); $i++){
+		for($i=0; $i<mb_count($url); $i++){
                 	if ($url[$i] != false) {
 				$obj1 = new stripRequest($url[$i]);
 		  	break;
@@ -87,7 +87,7 @@ class weldMaps2JPEG{
 		$image = imagecreatetruecolor($width, $height);
 		$white = ImageColorAllocate($image,255,255,255); 
 		ImageFilledRectangle($image,0,0,$width,$height,$white); 
-		for($i=0; $i<count($url); $i++){
+		for($i=0; $i<mb_count($url); $i++){
 			if ($url[$i] != false) { //sometimes some false urls will be send? - don't use them
 				//before encode the url it should be decoded to be secure that a decoded url is used!
 				$url[$i] = urldecode($url[$i]);

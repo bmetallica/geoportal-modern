@@ -38,7 +38,7 @@ class DisplayOperationModule
 	{
 		$temp = "";
 		$operation_id = 0;
-		$max = count($operations);
+		$max = mb_count($operations);
 		foreach ($operations as $operation)
 		{
 			if ($id == "")

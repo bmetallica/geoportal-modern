@@ -26,7 +26,7 @@ $resultObj['message'] = 'no message';
 //check permission on wfs_conf by user
 if (Mapbender::session()->get("mb_user_id")) {
 	$wfsConfIdArray = $wfsConf->getowned(Mapbender::session()->get("mb_user_id"));
-	if (count($wfsConfIdArray) == 0) {
+	if (mb_count($wfsConfIdArray) == 0) {
 		$resultObj['message'] ='User owns no wfs_conf - module not available!'; 
 		$resultObj['result'] = null;
 		echo json_encode($resultObj);

@@ -188,7 +188,7 @@ class Block extends AbstractFrameDecorator
         $current_line->add_frame($frame);
 
         if ($frame->is_text_node()) {
-            $current_line->wc += count(preg_split("/\s+/", trim($frame->get_text())));
+            $current_line->wc += mb_count(preg_split("/\s+/", trim($frame->get_text())));
         }
 
         $this->increase_line_width($w);
@@ -218,7 +218,7 @@ class Block extends AbstractFrameDecorator
         }
 
         // Remove $frame and all frames that follow
-        while ($j < count($this->_line_boxes[$i]->get_frames())) {
+        while ($j < mb_count($this->_line_boxes[$i]->get_frames())) {
             $frames = $this->_line_boxes[$i]->get_frames();
             $f = $frames[$j];
             $frames[$j] = null;

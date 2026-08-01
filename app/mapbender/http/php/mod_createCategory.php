@@ -104,7 +104,7 @@ function validate(){
 	echo "<div class= 'guiList1_text'>"._mb("existing Categories").":</div>\n";
 #echo "<select class='categoryList' size='14' name='categoryList' onchange='setCategory(this.value)'>\n";
 	echo "<select class='categoryList' size='14' name='categoryList' onchange=''>\n";
-	for ($i=0; $i<count($category_name);$i++){
+	for ($i=0; $i<mb_count($category_name);$i++){
 		echo "<option value='".$category_name[$i]."' ";
 		echo ">".$category_name[$i]. " - ".$category_description[$i]."</option>\n";
 	}

@@ -42,7 +42,7 @@ class mbMapDecorator extends mbTemplatePdfDecorator
         //problem with false in some map_urls see http/plugins/mb_metadata_wmcPreview.php
         //exchange array_urls with array_urls without false entries
         $newArray_urls = array();
-        for ($i = 0; $i < count($array_urls); $i++) {
+        for ($i = 0; $i < mb_count($array_urls); $i++) {
             if ($array_urls[$i] != 'false') {
                 $newArray_urls[] = $array_urls[$i];
             }
@@ -70,7 +70,7 @@ class mbMapDecorator extends mbTemplatePdfDecorator
         }
         $this->pdf->setMapInfo($this->conf->x_ul, $this->conf->y_ul, $width, $height, $this->pdf->adjustBbox($this->conf, explode(",", $mapPdfBbox), $srs));
         $e = new mb_notice("mbMapDecorator: adjusted bbox: " . $this->pdf->getMapExtent());
-        for ($i = 0; $i < count($array_urls); $i++) {
+        for ($i = 0; $i < mb_count($array_urls); $i++) {
             $m = new stripRequest($array_urls[$i]);
             $m->set('width', (intval($width * $res)));
             $m->set('height', (intval($height * $res)));

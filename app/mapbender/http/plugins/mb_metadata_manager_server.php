@@ -349,8 +349,8 @@ SQL;
 		}
 		//first count all records for this user
 		$metadataIdArray = getMetadata();
-		$highLevelObj["iTotalRecords"] = count($metadataIdArray);	
-		$highLevelObj["iTotalDisplayRecords"] = count($metadataIdArray);	
+		$highLevelObj["iTotalRecords"] = mb_count($metadataIdArray);	
+		$highLevelObj["iTotalDisplayRecords"] = mb_count($metadataIdArray);	
 		$highLevelObj["sEcho"] = $sEcho;
 		//do the sql with limit and offset
 		$metadataList = implode(",", $metadataIdArray);

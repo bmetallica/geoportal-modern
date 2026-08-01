@@ -138,8 +138,8 @@ $gui_id_array = array();
 
 /*handle remove, update and insert**************************************************************************************/
 if($insert){
-	if(count($selected_user)>0 && count($selected_gui)>0){
-		for($i=0; $i<count($selected_user); $i++){
+	if(mb_count($selected_user)>0 && mb_count($selected_gui)>0){
+		for($i=0; $i<mb_count($selected_user); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from gui_mb_user where fkey_gui_id = $1 and fkey_mb_user_id = $2";
 			$v = array($selected_gui,$selected_user[$i]);
@@ -161,8 +161,8 @@ if($insert){
 	
 }
 if($remove){
-	if(count($remove_user)>0){
-		for($i=0; $i<count($remove_user); $i++){
+	if(mb_count($remove_user)>0){
+		for($i=0; $i<mb_count($remove_user); $i++){
 			$sql_remove = "UPDATE gui_mb_user SET mb_user_type = '' WHERE fkey_gui_id = $1 AND fkey_mb_user_id = $2";
 			$v = array($selected_gui,$remove_user[$i]);
 			$t = array('s','i');
@@ -176,11 +176,11 @@ if($remove){
 require_once(dirname(__FILE__)."/../classes/class_administration.php");
 $admin = new administration();
 $ownguis = $admin->getGuisByOwner(Mapbender::session()->get("mb_user_id"),true);
-if (count($ownguis)>0){
+if (mb_count($ownguis)>0){
 	$v = array();
 	$t = array();
 	$sql_gui = "SELECT * FROM gui WHERE gui_id IN (";
-	for($i=0; $i<count($ownguis); $i++){
+	for($i=0; $i<mb_count($ownguis); $i++){
 		if($i>0){ $sql_gui .= ",";}
 		$sql_gui .= "$".($i+1);
 		array_push($v,$ownguis[$i]);

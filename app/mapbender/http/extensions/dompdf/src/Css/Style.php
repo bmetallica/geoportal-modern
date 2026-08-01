@@ -1573,7 +1573,7 @@ class Style
     function get_border_spacing()
     {
         $arr = explode(" ", $this->_props["border_spacing"]);
-        if (count($arr) == 1) {
+        if (mb_count($arr) == 1) {
             $arr[1] = $arr[0];
         }
         return $arr;
@@ -1681,7 +1681,7 @@ class Style
         $val = preg_replace("/\s*\,\s*/", ",", $val); // when rgb() has spaces
         $arr = explode(" ", $val);
 
-        switch (count($arr)) {
+        switch (mb_count($arr)) {
             case 1:
                 $this->_set_style_sides_type($style, $arr[0], $arr[0], $arr[0], $arr[0], $type, $important);
                 break;
@@ -2313,7 +2313,7 @@ class Style
         $val = preg_replace("/\s*\,\s*/", ",", $val); // when border-radius has spaces
         $arr = explode(" ", $val);
 
-        switch (count($arr)) {
+        switch (mb_count($arr)) {
             case 1:
                 $this->_set_border_radii($arr[0], $arr[0], $arr[0], $arr[0]);
                 break;
@@ -2485,7 +2485,7 @@ class Style
     {
         $arr = explode(" ", $val);
 
-        if (count($arr) == 1) {
+        if (mb_count($arr) == 1) {
             $arr[1] = $arr[0];
         }
 
@@ -2778,7 +2778,7 @@ class Style
     function get_transform_origin() {
         $values = preg_split("/\s+/", $this->_props['transform_origin']);
 
-        if (count($values) === 0) {
+        if (mb_count($values) === 0) {
             $values = preg_split("/\s+/", self::$_defaults["transform_origin"]);
         }
 

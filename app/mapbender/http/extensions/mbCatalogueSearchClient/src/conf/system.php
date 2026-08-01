@@ -11,7 +11,7 @@ function getEnvironment() {
     preg_match($regEx, $hostUrl, $matches);
 
     //return dev if is localhost else return prod
-    return (count($matches) > 0)?'dev' : 'prod';
+    return (mb_count($matches) > 0)?'dev' : 'prod';
 }
 
 function setReporting($toggle) {

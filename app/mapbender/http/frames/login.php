@@ -181,7 +181,7 @@ if(isset($name) && $name != '' && isset($password) && $password != ''){
 				else{ $arrayGUIs[0] = Mapbender::session()->set("mb_user_myGui");}
 			}
 			#only one gui is provided
-			if(count($arrayGUIs) == 1){
+			if(mb_count($arrayGUIs) == 1){
 				if (isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] == "on") {
 					$myURL = "Location: https://".$_SERVER['HTTP_HOST'].dirname($_SERVER['SCRIPT_NAME'])."/index.php?".strip_tags (SID)."&gui_id=".$arrayGUIs[0];
 				}

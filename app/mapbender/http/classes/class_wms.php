@@ -144,7 +144,7 @@ class wms {
          *
          */
     	public function array_filter_by_value($my_array, $index, $value) { 
-             if(is_array($my_array) && count($my_array)>0) { 
+             if(is_array($my_array) && mb_count($my_array)>0) { 
                  foreach(array_keys($my_array) as $key) { 
                      $temp[$key] = $my_array[$key][$index];
                          if ($temp[$key] == $value) { 
@@ -546,14 +546,14 @@ class wms {
 			$e = new mb_notice("class_wms.php: merge(): parameter is NOT an array.");
 			return array();
 		}
-		if (count($wmsArray) == 0) {
+		if (mb_count($wmsArray) == 0) {
 			$e = new mb_notice("class_wms.php: merge(): parameter is an EMPTY array.");
 			return array();
 		}
 
 		$newWmsArray = array();
 
-		while (count($wmsArray) > 0) {
+		while (mb_count($wmsArray) > 0) {
 			$currentWms = array_pop($wmsArray);
 
 			$isNewWms = true;
@@ -1259,8 +1259,8 @@ class wms {
 		//	$e = new mb_exception("class_wms: createObjFromXML: double layers: " . $layer);
 		//}
 
-		if(count($doubleLayers) > 0) {
-			$e = new mb_exception("class_wms: createObjFromXML: WMS has " . count($doubleLayers) . " double layer name entries and could therefor not be loaded.");
+		if(mb_count($doubleLayers) > 0) {
+			$e = new mb_exception("class_wms: createObjFromXML: WMS has " . mb_count($doubleLayers) . " double layer name entries and could therefor not be loaded.");
 			$returnObject['success'] = false;
 			$returnObject['message'] = _mb("WMS has following double layer names and could therefor not be loaded!");
 			$returnObject['message'] .= " "._mb("Double layer names").": ".implode(',', $doubleLayers);
@@ -1640,7 +1640,7 @@ class wms {
 				$layerMaxXArray = $currentLayer["extension"]["MAXX"];
 				$layerMaxYArray = $currentLayer["extension"]["MAXY"];
 			}
-			for ($i=0; $i < count($layerEpsgArray); $i++) {
+			for ($i=0; $i < mb_count($layerEpsgArray); $i++) {
 				$currentLayerEpsg = array();
 				$currentLayerEpsg["epsg"] = $layerEpsgArray[$i];
 				$tmpEpsgArray[]= $layerEpsgArray[$i];
@@ -2593,7 +2593,7 @@ SQL;
 			$e = new mb_notice("class_wms.php: no further parents available!");
 		}
 		$supportedSrsArray = array();
-		for($j=0; $j<count($layerParentArray);$j++){
+		for($j=0; $j<mb_count($layerParentArray);$j++){
 			$layerName=$layerParentArray[$j]['name'];
 			//defining the xpath for getting all Layer-tags
 			$xpathLayerName="//Layer[./Name =\"".$layerName."\"]";
@@ -2623,10 +2623,10 @@ SQL;
 			}
 		
 		}
-		for($k=0; $k < count($supportedSrs);$k++) {
+		for($k=0; $k < mb_count($supportedSrs);$k++) {
 			$e = new mb_notice("SRS ".$supportedSrs[$k]." supported for the layer: ".$layerId);
 		}
-		if(count($supportedSrsArray) == 0) {
+		if(mb_count($supportedSrsArray) == 0) {
 			$n = new mb_notice("class_wms.php: None of the defined srs are supported by the layer");
 		}
 		return $supportedSrsArray;
@@ -2655,7 +2655,7 @@ SQL;
 		if (is_int($this->wms_id)) {
 			$admin = new administration();
 			$layerIdArray = $admin->getParentLayers($this->wms_id, $this->objLayer[$i]->db_id);
-			if ($layerIdArray !== false AND count($layerIdArray) > 0 AND is_array($layerIdArray)) {
+			if ($layerIdArray !== false AND mb_count($layerIdArray) > 0 AND is_array($layerIdArray)) {
 				//insert dimensions from parent layers
 				$sql = "INSERT INTO layer_dimension (fkey_layer_id, name, units, unitSymbol,\"default\", multipleValues, nearestValue, current, extent, inherited) SELECT ".$this->objLayer[$i]->db_id." AS fkey_layer_id, name, units, unitSymbol,\"default\", multipleValues, nearestValue, current, extent, true as inherited FROM layer_dimension WHERE fkey_layer_id IN (".implode(",",$layerIdArray).") AND inherited IS FALSE";
 				$res = db_query($sql);
@@ -2737,7 +2737,7 @@ SQL;
         	$supportedSrsNew[] = $srs;
     	}
 		$supportedSrs = $supportedSrsNew;
-		for($k=0; $k < count($supportedSrs);$k++) {
+		for($k=0; $k < mb_count($supportedSrs);$k++) {
 			$e = new mb_notice("SRS ".$supportedSrs[$k]." for the layer: ".$this->objLayer[$i]->db_id);
 			//compute this only, if the srs was not already in the current layer - see array epsg!
 			if(!in_array($supportedSrs[$k],$epsg) && $supportedSrs[$k] != '') {
@@ -2793,7 +2793,7 @@ SQL;
 			$attr = "layer_{$cat}_category_id";
 			$k = $this->objLayer[$i]->$attr;
 			//$e = new mb_exception("class_wms: delete category: ".$attr." from db for layer ".$this->objLayer[$i]->db_id);				
-			for ($j = 0; $j < count($k); $j++) {
+			for ($j = 0; $j < mb_count($k); $j++) {
 				$sql = "INSERT INTO layer_{$cat}_category (fkey_layer_id, fkey_{$cat}_category_id) VALUES ($1, $2)";
 				$v = array($this->objLayer[$i]->db_id, $k[$j]);
 				$t = array('i', 'i');
@@ -2817,7 +2817,7 @@ SQL;
 		$t = array('i');
 		$res = db_prep_query($sql,$v,$t);
 		$k = $this->objLayer[$i]->layer_keyword;
-		for($j=0; $j<count($k); $j++){
+		for($j=0; $j<mb_count($k); $j++){
 			$keyword_id = "";	
 			while ($keyword_id == "") {
 				$sql = "SELECT keyword_id FROM keyword WHERE UPPER(keyword) = UPPER($1)";
@@ -3140,7 +3140,7 @@ SQL;
 		}
 		
 		//NEW 2012-11: Check for changed layer names with options $changedLayersObj
-        	for($i=0; $i<count($changedLayers); $i++){
+        	for($i=0; $i<mb_count($changedLayers); $i++){
             		if(trim($changedLayers[$i]["oldLayerName"]) != trim($changedLayers[$i]["newLayerName"])) {
                 		$sql = "UPDATE layer SET layer_name = $1 WHERE fkey_wms_id = $2 AND layer_name = $3";
     				$v = array(trim($changedLayers[$i]["newLayerName"]), $myWMS, trim($changedLayers[$i]["oldLayerName"]));
@@ -3293,7 +3293,7 @@ SQL;
 				#echo "<br>update: ".$this->objLayer[$i]->layer_name;
 				$e = new mb_notice("update layer of wms: ".$myWMS);
 				$this->updateLayer($i,$myWMS,$updateMetadataOnly);
-				for($j=0; $j<count($exGui); $j++){
+				for($j=0; $j<mb_count($exGui); $j++){
 					$this->updateGuiLayer($i,$myWMS,$exGui[$j]);
 				}
 			}
@@ -3302,7 +3302,7 @@ SQL;
 				$e = new mb_notice("insert layer");
 				$this->insertLayer($i,$myWMS);
 				$newLayerArray[]= $i;
-				for($j=0; $j<count($exGui); $j++){
+				for($j=0; $j<mb_count($exGui); $j++){
 					$this->appendGuiLayer($i,$myWMS,$exGui[$j]);
 				}
 			}

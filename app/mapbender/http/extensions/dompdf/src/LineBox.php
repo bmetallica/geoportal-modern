@@ -102,7 +102,7 @@ class LineBox
     {
         $floating_frames = $root->get_floating_frames();
 
-        if (count($floating_frames) == 0) {
+        if (mb_count($floating_frames) == 0) {
             return $floating_frames;
         }
 

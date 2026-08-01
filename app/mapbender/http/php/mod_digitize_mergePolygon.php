@@ -42,7 +42,7 @@ $polygonArray = explode(";", $polygonList);
 
 $sql = "SELECT astext(multi(st_union(geom))) FROM (";
 
-for ($i = 0; $i < count($polygonArray); $i++) {
+for ($i = 0; $i < mb_count($polygonArray); $i++) {
 	if ($i > 0) {
 		$sql .= " UNION ";
 	}

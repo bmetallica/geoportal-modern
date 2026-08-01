@@ -172,7 +172,7 @@ class Wfs_1_1_Factory extends WfsFactory {
 					}
 					//TODO parse further information from xsd like maxLength: <xs:maxLength value="40"/> - add further column in wfs_element!
 				} else {
-					switch (count($typeParts)) {
+					switch (mb_count($typeParts)) {
 						case 1 :
 							$type = $typeParts[0];
 						break;

@@ -80,7 +80,7 @@ $toleranceSH = 1000*$factor;
 /****** Workflow *********************************/
 /**/
 $astr = mbw_split(",",replaceChars($sstr));
-if(count($astr) == 1){
+if(mb_count($astr) == 1){
 	$astr[0] = trim($astr[0]);
 	$plz = getPlz($astr[0]);
 	$hsnr = getNr($astr[0]);
@@ -100,7 +100,7 @@ if(count($astr) == 1){
 		checkVg($astr[0]);
 	}
 }
-else if(count($astr) == 2){
+else if(mb_count($astr) == 2){
 	$astr[0] = trim($astr[0]);
 	$astr[1] = trim($astr[1]);
 	$ckeys = array();
@@ -153,7 +153,7 @@ else if(count($astr) == 2){
 		}
 	}
 	// workflow
-	if(count($both) == 2){
+	if(mb_count($both) == 2){
 		$a = "%".strtoupper(trim($both[0]))."%";
 		$b = "%".strtoupper(trim($both[1]))."%";
 		$v = array($a, $a);
@@ -181,8 +181,8 @@ else if(count($astr) == 2){
 			array_push($cmissing, $a);
 		}
 		
-		if(count($ckeys)>0){
-			for($i=0; $i<count($ckeys); $i++){	
+		if(mb_count($ckeys)>0){
+			for($i=0; $i<mb_count($ckeys); $i++){	
 				
 				$v = array($ckeys[$i], $cmissing[$i]);
 				$t = array('i', 's');
@@ -252,8 +252,8 @@ function checkSH($s,$h,$z,$p,$o){
 			array_push($cnames, $row['gem']);
 		}
 	
-		if(count($ckeys)>0){
-			for($i=0; $i<count($ckeys); $i++){	
+		if(mb_count($ckeys)>0){
+			for($i=0; $i<mb_count($ckeys); $i++){	
 				
 				$v = array($ckeys[$i], "%".strtoupper(trim($s)). "%");
 				$t = array('i', 's');
@@ -270,7 +270,7 @@ function checkSH($s,$h,$z,$p,$o){
 					array_push($str_schl_gem, $cnames[$i]);
 				}
 			}
-			if (count($str_schl > 0)) {
+			if (mb_count($str_schl > 0)) {
 				$v = array($h);
 				$t = array('i');
 				$sql = "SELECT DISTINCT name, hausnummer, zusatz, plz, post_ortsname, ";
@@ -282,7 +282,7 @@ function checkSH($s,$h,$z,$p,$o){
 				$sql .= "FROM hauskoordinaten ";
 				$sql .= "WHERE hausnummer = $1 AND strschl_gesamt IN (";
 
-				for($i=0; $i<count($str_schl); $i++){	
+				for($i=0; $i<mb_count($str_schl); $i++){	
 					if($i > 0){$sql .= ",";}
 					$sql .= "$".($i+2);
 					array_push($v,$str_schl[$i]);
@@ -329,17 +329,17 @@ $show = $row["name"]." ".$row["hausnummer"].$row["zusatz"];
 		$v = array("%".$s."%",$h);
 		$t = array('s','i');
 		if($z){
-			$sql .= "AND zusatz = $" . (count($v)+1);
+			$sql .= "AND zusatz = $" . (mb_count($v)+1);
 			array_push($v,$z);
 			array_push($t,'s');
 		}
 		if($p){
-			$sql .= "AND plz = $" . (count($v)+1);
+			$sql .= "AND plz = $" . (mb_count($v)+1);
 			array_push($v,$p);
 			array_push($t,'i');
 		}
 		if($o){
-			$sql .= "AND post_ortsname ILIKE $" . (count($v)+1);
+			$sql .= "AND post_ortsname ILIKE $" . (mb_count($v)+1);
 			array_push($v,"%".$o."%");
 			array_push($t,'s');
 		}
@@ -412,7 +412,7 @@ function checkWP($plz,$name){
 }
 function checkGfromWP(){
 	global $arrayWPKey, $bufferG, $arrayG, $toleranceG, $epsg;
-	if(count($arrayWPKey) == 0){
+	if(mb_count($arrayWPKey) == 0){
 		return false;	
 	}
 	$v = array();
@@ -424,7 +424,7 @@ function checkGfromWP(){
 	$sql .= "(xmax(the_geom) + ".$bufferG.") as maxx, ";
 	$sql .= "(ymax(the_geom) + ".$bufferG.") as maxy ";
 	$sql .= "FROM gemeinden WHERE gem_schl_neu IN(";
-	for($i=0; $i<count($arrayWPKey); $i++){
+	for($i=0; $i<mb_count($arrayWPKey); $i++){
 		if($i > 0){$sql .= ",";}
 		$sql .= "$".($i+1);
 		array_push($v,$arrayWPKey[$i]);
@@ -459,7 +459,7 @@ function checkG($str){
 	$res = db_prep_query($sql,$v,$t);
 	while($row = db_fetch_array($res)){
 		stack_it($arrayG,"gemeinde",encode($row["gemeinde"]." (Gemeinde)"),"g",$row["srid"],$row["minx"],$row["miny"],$row["maxx"],$row["maxy"],$row["gml"]);
-		$tmp[count($tmp)] = $row["gem_schl_neu"]; 
+		$tmp[mb_count($tmp)] = $row["gem_schl_neu"]; 
 	}
 	$arrayWPKey = array_diff($arrayWPKey,$tmp);
 }
@@ -508,7 +508,7 @@ function stack_it(&$stack,$category,$showtitle,$prefix,$srid,$minx,$miny,$maxx,$
 	$doc = new DOMDocument();
 	$member = $doc->createElement("member");
 	$doc->appendChild($member);
-	$member->setAttribute('id',$prefix.count($stack));
+	$member->setAttribute('id',$prefix.mb_count($stack));
 	$fc = $doc->createElement("FeatureCollection");
 	$member->appendChild($fc);
 	$fc->setAttribute("xmlns:gml","http://www.opengis.net/gml");
@@ -562,27 +562,27 @@ function xml_output(){
 	$doc->encoding = CHARSET;
 	$result = $doc->createElement("result");
 	$doc->appendChild($result);
-	for($i=0; $i<count($arrayWP); $i++){
+	for($i=0; $i<mb_count($arrayWP); $i++){
 		$domNode = $doc->importNode($arrayWP[$i], true);
 		$result->appendChild($domNode);
 	}
-	for($i=0; $i<count($arrayG); $i++){
+	for($i=0; $i<mb_count($arrayG); $i++){
 		$domNode = $doc->importNode($arrayG[$i], true);
 		$result->appendChild($domNode);
 	}
-	for($i=0; $i<count($arrayK); $i++){
+	for($i=0; $i<mb_count($arrayK); $i++){
 		$domNode = $doc->importNode($arrayK[$i], true);
 		$result->appendChild($domNode);
 	}
-	for($i=0; $i<count($arraySH); $i++){
+	for($i=0; $i<mb_count($arraySH); $i++){
 		$domNode = $doc->importNode($arraySH[$i], true);
 		$result->appendChild($domNode);
 	}
-	for($i=0; $i<count($arraySTR); $i++){
+	for($i=0; $i<mb_count($arraySTR); $i++){
 		$domNode = $doc->importNode($arraySTR[$i], true);
 		$result->appendChild($domNode);
 	}
-	for($i=0; $i<count($arrayV); $i++){
+	for($i=0; $i<mb_count($arrayV); $i++){
 		$domNode = $doc->importNode($arrayV[$i], true);
 		$result->appendChild($domNode);
 	}
@@ -622,7 +622,7 @@ function getNr($str){
 	$p = "/.*[^0-9](\d{1,4})[^0-9]*/";
 	$am = array();
  	if(preg_match($p, $str, $am)){
- 		return $am[(count($am)-1)];
+ 		return $am[(mb_count($am)-1)];
  	}
  	else{
  		return false;

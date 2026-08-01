@@ -58,7 +58,7 @@ class mbMeasureDecorator extends mbTemplatePdfDecorator
         } else {
             $isClosed = FALSE;
         }
-        $nr_of_points = count($theFullArr);
+        $nr_of_points = mb_count($theFullArr);
         $e = new mb_notice("mbMeasureDecorator: closed polygon: " . $isClosed);
 
         $style = "";
@@ -76,10 +76,10 @@ class mbMeasureDecorator extends mbTemplatePdfDecorator
             } else {
                 if ($this->conf->do_stroke === 1) {
                     $theStrokePointPairs = makeStrokePointPairs($theFullArr);
-                    for ($i = 0; $i < count($theStrokePointPairs); $i++) {
+                    for ($i = 0; $i < mb_count($theStrokePointPairs); $i++) {
                         $line = $theStrokePointPairs[$i];
                         $e = new mb_notice("mbMeasureDecorator: line coordinates: " . implode(" ", $line));
-                        if ($i != count($theStrokePointPairs) - 1) {
+                        if ($i != mb_count($theStrokePointPairs) - 1) {
                             $this->pdf->objPdf->Line($line[0], $line[1], $line[2], $line[3], get_object_vars($this->conf->line_style));
                         }
                     }

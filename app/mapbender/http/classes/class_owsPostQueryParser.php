@@ -60,7 +60,7 @@ require_once(dirname(__FILE__)."/../../core/globalSettings.php");
 			//$e = new mb_exception($this->serviceRequestType);
 			//explode this
 			$explodedTagName = explode(':', $this->serviceRequestType);
-			if (count($explodedTagName) == 2) {
+			if (mb_count($explodedTagName) == 2) {
 				$hasNamespace = true;
 			} else {
 				$hasNamespace = false;

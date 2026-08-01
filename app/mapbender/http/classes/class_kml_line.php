@@ -39,7 +39,7 @@ class KMLLine extends KMLGeometry {
 		    
 		    $geometryString = trim(preg_replace('/\s+/', ' ', $geometryString));
 			$pointArray = explode(" ", $geometryString);
-			for ($i=0; $i < count($pointArray); $i++) {
+			for ($i=0; $i < mb_count($pointArray); $i++) {
 				#
 				# Some KMLs have a lot of whitespaces; this "if" is an
 				# ugly hack to prevent adding empty points
@@ -59,7 +59,7 @@ class KMLLine extends KMLGeometry {
 		}
 		else {
 			$pointArray = explode(" ", $geometryString);
-			for ($i=0; $i < count($pointArray); $i+=3) {
+			for ($i=0; $i < mb_count($pointArray); $i+=3) {
 				#
 				# Some KMLs have a lot of whitespaces; this "if" is an
 				# ugly hack to prevent adding empty points

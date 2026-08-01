@@ -136,8 +136,8 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_user)>0){
-		for($i=0; $i<count($selected_user); $i++){
+	if(mb_count($selected_user)>0){
+		for($i=0; $i<mb_count($selected_user); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * from mb_user_mb_group where fkey_mb_group_id = $1 and fkey_mb_user_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL) ";
 			$v = array($selected_group,$selected_user[$i]);
@@ -154,8 +154,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_user)>0){
-		for($i=0; $i<count($remove_user); $i++){
+	if(mb_count($remove_user)>0){
+		for($i=0; $i<mb_count($remove_user); $i++){
 			$sql_remove = "DELETE FROM mb_user_mb_group WHERE fkey_mb_user_id = $1 and fkey_mb_group_id = $2 AND fkey_mb_group_id = $2 AND (mb_user_mb_group_type = 1 or mb_user_mb_group_type IS NULL)";
 			$v = array($remove_user[$i],$selected_group);
 			$t = array('i','i');
@@ -189,7 +189,7 @@ while($row = db_fetch_array($res_user)){
 }
 
 /*get only owner user from selected group**********************************************************/
-if(count($group_id)>0){
+if(mb_count($group_id)>0){
 	$sql_mb_user_mb_group = "SELECT mb_user.mb_user_id, mb_user.mb_user_name, mb_user.mb_user_email, mb_user_mb_group.fkey_mb_group_id FROM mb_user_mb_group ";
 	$sql_mb_user_mb_group .= "INNER JOIN mb_user ON mb_user_mb_group.fkey_mb_user_id = mb_user.mb_user_id ";
 	$sql_mb_user_mb_group .= "WHERE mb_user_mb_group.fkey_mb_group_id = $1  AND (mb_user_mb_group.mb_user_mb_group_type = 1 or mb_user_mb_group.mb_user_mb_group_type IS NULL) ";

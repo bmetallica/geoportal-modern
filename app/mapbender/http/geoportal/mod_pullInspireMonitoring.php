@@ -146,7 +146,7 @@ if ( $_REQUEST['sSearch'] != "" )
 {
 	//$e = new mb_exception($_REQUEST['sSearch']);
 	$sWhere = "WHERE (";
-	for ( $i=0 ; $i<count($aColumns) ; $i++ )
+	for ( $i=0 ; $i<mb_count($aColumns) ; $i++ )
 	{
 		$sWhere .= $aColumns[$i]." LIKE '%".pg_escape_string( $_REQUEST['sSearch'] )."%' OR ";
 	}
@@ -155,7 +155,7 @@ if ( $_REQUEST['sSearch'] != "" )
 }
 	
 /* Individual column filtering */
-for ( $i=0 ; $i<count($aColumns) ; $i++ )
+for ( $i=0 ; $i<mb_count($aColumns) ; $i++ )
 {
 	if ( $_REQUEST['bSearchable_'.$i] == "true" && $_REQUEST['sSearch_'.$i] != '' )
 	{
@@ -879,7 +879,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 		}
 		$index = 0;
 		//push information directly into $groupOwnerArray at indizes from 
-		for ($i=0; $i < count($listOwnerIdsKeys); $i++){
+		for ($i=0; $i < mb_count($listOwnerIdsKeys); $i++){
 			//find index of user with special id in array $metadataContactOwnerArray['user_id']
 			$index = findIndexInMultiDimArray($metadataContactOwnerArray, $listOwnerIds[$listOwnerIdsKeys[$i]], 'mb_user_id'); 
 			$groupOwnerArray[2][$listOwnerIdsKeys[$i]] = $metadataContactOwnerArray[$index]['user_id']; //user_id - 2
@@ -905,7 +905,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 		}
 		$index = 0;
 		//push information directly into $groupOwnerArray at indizes from 
-		for ($i=0; $i < count($listGroupIdsKeys); $i++){
+		for ($i=0; $i < mb_count($listGroupIdsKeys); $i++){
 			//find index of user with special id in array $metadataContactGroupArray['user_id']
 			$index = findIndexInMultiDimArray($metadataContactGroupArray, $listGroupIds[$listGroupIdsKeys[$i]], 'mb_group_id');
 			$groupOwnerArray[2][$listGroupIdsKeys[$i]] = $metadataContactGroupArray[$index]['mb_group_id']; //user_id - 2
@@ -923,7 +923,7 @@ function replaceCategories($idString, $inspireCategories){
 	$idString = str_replace('{','',str_replace('}','',$idString));
 	$idArray = explode(',',$idString);
 	$catStringNew = "";
-	for ($i=0; $i < count($idArray); $i++){
+	for ($i=0; $i < mb_count($idArray); $i++){
 		if (isset($inspireCategories['title'][$idArray[$i]]) && $inspireCategories['title'][$idArray[$i]] != '') {
 			$catStringNew .= $inspireCategories['title'][$idArray[$i]]." (".$inspireCategories['key'][$idArray[$i]]."),";
 		}

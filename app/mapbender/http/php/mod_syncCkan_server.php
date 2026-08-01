@@ -21,7 +21,7 @@ $outputFormat = "json";
 $compareTimestamps = false;
 $listAllMetadataInJson = true;
 //initiate resultObject to give back as json
-$resultObject->success = false;
+mb_obj($resultObject)->success = false;
 $operation = false;
 
 $showOnlyDatasetMetadata = "false";
@@ -490,7 +490,7 @@ if (isset($orgaId)){
 //$e = new mb_exception("get member:  ".$ckanResultMember);
 			$ckanResultMemberObject = json_decode($ckanResultMember);
 //$e = new mb_exception("number of editors:  ".count($ckanResultMemberObject->result));
-			if (count($ckanResultMemberObject->result == 0)) {
+			if (mb_count($ckanResultMemberObject->result == 0)) {
 				//add membership for editor
 				$requestPost = new stdClass();
 				$requestPost->{'id'} = $orga->id;

@@ -127,7 +127,7 @@ function validateInspireMetadataFromData($iso19139Xml){
 	//send file as post like described under http://www.tecbrat.com/?itemid=13&catid=1
 	$fields['dataFile']='@'.TMPDIR.'/'.$fileId.'iso19139_validate_tmp.xml';
 	$postData = $fields;
-	$validatorInterfaceObject->set('httpPostFieldsNumber',count($postData));
+	$validatorInterfaceObject->set('httpPostFieldsNumber',mb_count($postData));
 	$validatorInterfaceObject->set('curlSendCustomHeaders',false);
 	$validatorInterfaceObject->set('httpPostData', $postData); #give an array
 	$validatorInterfaceObject->load($validatorUrl);
@@ -785,9 +785,9 @@ switch ($os_list[0] ['version']) {
     	case 2:
 //register namespaces: 
 /* <gmd:MD_Metadata xmlns:gco="http://www.isotc211.org/2005/gco" xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:gml="http://www.opengis.net/gml" xmlns:gts="http://www.isotc211.org/2005/gts" xmlns:srv="http://www.isotc211.org/2005/srv" id="_ingrid-group_iplug-rp-udk-db_263">*/
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			$resultOfXpath = $openSearchDetailXML->xpath('/csw:GetRecordByIdResponse'.$md_ident[$a]['iso19139']);
-			for ($i = 0; $i < count($resultOfXpath); $i++) {
+			for ($i = 0; $i < mb_count($resultOfXpath); $i++) {
 				$md_ident[$a]['value'] = $md_ident[$a]['value'].",".$resultOfXpath[$i];
 			}
 			$md_ident[$a]['value'] = ltrim($md_ident[$a]['value'],',');
@@ -853,7 +853,7 @@ switch ($_REQUEST["mdtype"]) {
 			$html .= '</ul>';
 		}
 		if ($layout == 'accordion') {
-			$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.4.custom.css" rel="Stylesheet" />';	
+			$html .= '<link type="text/css" href="../extensions/jquery-ui-1.8.1.custom/css/custom-theme/jquery-ui-1.8.5.custom.css" rel="Stylesheet" />';	
 			$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-1.4.2.min.js"></script>';
 			$html .= '<script type="text/javascript" src="../extensions/jquery-ui-1.8.1.custom/js/jquery-ui-1.8.1.custom.min.js"></script>';
 			//define the javascript functions
@@ -915,7 +915,7 @@ switch ($_REQUEST["mdtype"]) {
 		
 		$bbox = explode(',',$md_ident[12]['value']);
 
-		if (count($bbox) == 4) {
+		if (mb_count($bbox) == 4) {
 			$wgs84Bbox = $bbox[0].",".$bbox[2].",".$bbox[1].",".$bbox[3];
 			$getMapUrl = getExtentGraphic(explode(",", $wgs84Bbox));
 			$html .= '<fieldset><legend>'._mb("Extent").'</legend>';
@@ -1117,21 +1117,21 @@ switch ($_REQUEST["mdtype"]) {
 	break;
 	case "inspire":
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();
 	break;
 	case "debug":
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();
 	break;
 	default:
 		echo "<a href='".$url."'>GetRecordById URL</a><br><br>";
-		for($a = 0; $a < count($md_ident); $a++) {
+		for($a = 0; $a < mb_count($md_ident); $a++) {
 			echo "<b>".$md_ident[$a]['html']."</b>: ".$md_ident[$a]['value']."<br><br>";
 		}
 		die();

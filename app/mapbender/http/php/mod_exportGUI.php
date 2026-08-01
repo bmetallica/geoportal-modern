@@ -90,7 +90,7 @@ if(!$guiList){
 	$v = array();
 	$t = array();
 	$sql = "SELECT * FROM gui WHERE gui_id IN (";
-	for($i=0; $i<count($permguis); $i++){
+	for($i=0; $i<mb_count($permguis); $i++){
 		if($i>0){ $sql .= ",";}
 		$sql .= "$".($i + 1);
 		array_push($v,$permguis[$i]);

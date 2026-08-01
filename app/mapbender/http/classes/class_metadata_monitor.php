@@ -68,7 +68,7 @@ class Metadata_load_count {
 	}
 	//function to increment more than one layer with one sql statement
 	function incrementMultiMetadata($metadataIdArray) {
-		if (!is_array($metadataIdArray) || count($metadataIdArray) == 0) {
+		if (!is_array($metadataIdArray) || mb_count($metadataIdArray) == 0) {
 			return false;
 		}
 		$metadataIdString = implode(",",$metadataIdArray);
@@ -99,7 +99,7 @@ class Metadata_load_count {
 			$res = db_query($sql);
 		}
 		//increment load counts
-		if (count($metadataIdArray) > 0) {
+		if (mb_count($metadataIdArray) > 0) {
 			$sql = "UPDATE metadata_load_count SET load_count = load_count+1 WHERE fkey_metadata_id in (".implode(',',$metadataIdArray).")";
 			$res = db_query($sql);
 			if (!$res) {

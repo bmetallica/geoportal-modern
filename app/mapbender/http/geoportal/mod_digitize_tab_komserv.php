@@ -497,19 +497,19 @@ function mod_digitize_timeout(){
 
 var isLastLinePointSnapped = function (newPoint) {
 	return d.get(_currentGeomIndex).geomType === parent.geomType.line 
-		&& d.getGeometry(_currentGeomIndex,-1).count() > 1 
+		&& d.getGeometry(_currentGeomIndex,-1).mb_count() > 1 
 		&& d.getGeometry(_currentGeomIndex,-1).get(-1).equals(newPoint);
 };
 
 var innerPointSnapped = function (newPoint) {
-	if (d.count() === 0) {
+	if (d.mb_count() === 0) {
 		return null;
 	}
 	var start = 1;
-	if (d.getGeometry(_currentGeomIndex, -1).count() < 3) {
+	if (d.getGeometry(_currentGeomIndex, -1).mb_count() < 3) {
 		start = 0;
 	}
-	for (var i = start; i < d.getGeometry(_currentGeomIndex, -1).count(); i++) {
+	for (var i = start; i < d.getGeometry(_currentGeomIndex, -1).mb_count(); i++) {
 		if (d.getGeometry(_currentGeomIndex,-1).get(i).equals(newPoint)) {
 			return i;
 		}
@@ -519,16 +519,16 @@ var innerPointSnapped = function (newPoint) {
 
 var isFirstPolygonPointSnapped = function (newPoint) {
 	return d.get(_currentGeomIndex).geomType == parent.geomType.polygon 
-		&& d.getGeometry(_currentGeomIndex,-1).count() >= 3 
+		&& d.getGeometry(_currentGeomIndex,-1).mb_count() >= 3 
 		&& d.getGeometry(_currentGeomIndex,-1).get(0).equals(newPoint);
 };
 
 var editingPolygonAndThreePointsHaveBeenInserted = function () {
-	return d.get(_currentGeomIndex).geomType == parent.geomType.polygon && d.getGeometry(_currentGeomIndex,-1).count() == 2;
+	return d.get(_currentGeomIndex).geomType == parent.geomType.polygon && d.getGeometry(_currentGeomIndex,-1).mb_count() == 2;
 };
 
 var editingLineAndTwoPointsHaveBeenInserted = function () {
-	return d.get(_currentGeomIndex).geomType == parent.geomType.line && d.getGeometry(_currentGeomIndex,-1).count() >= 1;				
+	return d.get(_currentGeomIndex).geomType == parent.geomType.line && d.getGeometry(_currentGeomIndex,-1).mb_count() >= 1;				
 };
 
 function mod_digitize_start(e){
@@ -564,7 +564,7 @@ function mod_digitize_start(e){
 		if (mod_digitizeEvent === button_line_continue) {
 			if (isSnapped) {
 				// find corresponding line
-				for (var i = 0; i < d.count(); i++) {
+				for (var i = 0; i < d.mb_count(); i++) {
 					var lastPointSnapped = false;
 					var firstPointSnapped = false;
 					if (d.get(i).geomType !== parent.geomType.line) {
@@ -584,7 +584,7 @@ function mod_digitize_start(e){
 						// we can only add points to the end of the line, not insert them at the beginning
 						var oldLine = parent.Mapbender.cloneObject(d.getGeometry(i, -1));
 						var newLine = d.getGeometry(i, -1);
-						var len = oldLine.count();
+						var len = oldLine.mb_count();
 						for (var j = len-1; j >= 0; j--) {
 							newLine.updatePointAtIndex(oldLine.get(j), len-j-1);
 						}
@@ -594,9 +594,9 @@ function mod_digitize_start(e){
 					s.resetPoints();
 					if (snapping) {
 						s.store(d);
-						for (var j = 0; j < d.get(i).count(); j++) {
+						for (var j = 0; j < d.get(i).mb_count(); j++) {
 							var currentLine = d.getGeometry(i, j);
-							for (var k = 0; k < currentLine.count(); k++) {
+							for (var k = 0; k < currentLine.mb_count(); k++) {
 								s.removePoint(currentLine.get(k));
 							}
 						}
@@ -623,7 +623,7 @@ function mod_digitize_start(e){
 		//
 		// A new geometry has to be created
 		//
-		if (d.count() === 0 || (d.get(currentGeomIndex).count()> 0 && d.getGeometry(currentGeomIndex, -1).isComplete())) {
+		if (d.mb_count() === 0 || (d.get(currentGeomIndex).mb_count()> 0 && d.getGeometry(currentGeomIndex, -1).isComplete())) {
 			digitizeHistory.addItem({
 				// remove the entire multigeometry
 				back: function () {
@@ -701,7 +701,7 @@ function mod_digitize_start(e){
 			// another point is snapped (undo for polygons!)
 			//
 			else if (innerPointIndex !== null && allowUndoPolygonBySnapping && geometryType == parent.geomType.polygon) {
-				while (d.getGeometry(currentGeomIndex, -1).count() > innerPointIndex) {
+				while (d.getGeometry(currentGeomIndex, -1).mb_count() > innerPointIndex) {
 					digitizeHistory.back();
 				}
 				// avoids the history.forward()!
@@ -909,7 +909,7 @@ function dragBasepoint(e){
 }
 	
 function updateAllPointsOfNonTransactionalLike(oldP, newP){ 
-	for (var i = 0; i < d.count(); i++) {
+	for (var i = 0; i < d.mb_count(); i++) {
 		if (isTransactional(d.get(i))) {
 			d.get(i).updateAllPointsLike(oldP, newP);
 		}
@@ -1087,9 +1087,9 @@ function initialiseMeasure(){
 
 
 function updateMeasureTag () {
-	if (d.count() > 0 ) {
-		if (d.get(_currentGeomIndex).count() > 0) {
-			if (d.getGeometry(_currentGeomIndex, -1).count() > 0) {
+	if (d.mb_count() > 0 ) {
+		if (d.get(_currentGeomIndex).mb_count() > 0) {
+			if (d.getGeometry(_currentGeomIndex, -1).mb_count() > 0) {
 				if (mod_digitizeEvent == button_line || mod_digitizeEvent == button_polygon) {
 					var measureString = "";
 					measureString += msgObj.measureTagLabelCurrent + d.getGeometry(_currentGeomIndex, -1).getCurrentDist(measureNumberOfDigits) + "<br>";
@@ -1281,7 +1281,7 @@ function digitizeEnable(obj) {
 			//
 			(function () {
 				var currentGeometryDoesNotCorrespondToTheCurrentButton = 
-					(d.count() > 0 && d.get(_currentGeomIndex).count() > 0 &&
+					(d.mb_count() > 0 && d.get(_currentGeomIndex).mb_count() > 0 &&
 					!d.get(_currentGeomIndex).get(-1).isComplete() &&
 					mod_digitizeEvent !== d.get(_currentGeomIndex).geomType);
 				var currentGeometryType = mod_digitizeEvent;
@@ -1316,7 +1316,7 @@ function digitizeEnable(obj) {
 		executeDigitizePreFunctions();
 		if (obj.id == button_polygon) {
 			// close previous open polygons
-			if (d.count() > 0 && d.get(_currentGeomIndex).count() > 0 && !d.get(_currentGeomIndex).get(-1).isComplete()) {
+			if (d.mb_count() > 0 && d.get(_currentGeomIndex).mb_count() > 0 && !d.get(_currentGeomIndex).get(-1).isComplete()) {
 				if (d.get(_currentGeomIndex).geomType !== parent.geomType.polygon) {
 //					d.close();
 //					executeDigitizeSubFunctions();
@@ -1327,7 +1327,7 @@ function digitizeEnable(obj) {
 			}
 		}
 		else if (obj.id == button_line) {
-			if (d.count() > 0 && d.get(_currentGeomIndex).count() > 0 && !d.get(_currentGeomIndex).get(-1).isComplete()) {
+			if (d.mb_count() > 0 && d.get(_currentGeomIndex).mb_count() > 0 && !d.get(_currentGeomIndex).get(-1).isComplete()) {
 				if (d.get(_currentGeomIndex).geomType != parent.geomType.line) {
 //					d.close();
 //					executeDigitizeSubFunctions();
@@ -1339,7 +1339,7 @@ function digitizeEnable(obj) {
 		}
 		else if (obj.id == button_line_continue) {
 			s.resetPoints();
-			for (var i = 0; i < d.count(); i++) {
+			for (var i = 0; i < d.mb_count(); i++) {
 				if (d.get(i).geomType !== parent.geomType.line) {
 					continue;
 				}
@@ -1357,10 +1357,10 @@ function digitizeEnable(obj) {
 			}
 		}
 		else if (obj.id == button_merge) {
-			var applicable = (d.count() > 1);
+			var applicable = (d.mb_count() > 1);
 
 			var polygonTextArray = [];
-			for (var i = 0; i < d.count(); i++) {
+			for (var i = 0; i < d.mb_count(); i++) {
 				if (d.get(i).geomType != parent.geomType.polygon) {
 					applicable = false;
 					polygonTextArray = [];
@@ -1382,7 +1382,7 @@ function digitizeEnable(obj) {
 				d.importGeometryFromText(polygon, parent.mb_mapObj[mapIndex].epsg);
 
 				// remove the original polygons
-				var len = d.count();
+				var len = d.mb_count();
 				for (var i = 0; i < len-1; i++) {
 					d.del(0);
 				}
@@ -1390,7 +1390,7 @@ function digitizeEnable(obj) {
 			});
 		}
 		else if (obj.id == button_split) {
-			var applicable = (d.count() == 2) && 
+			var applicable = (d.mb_count() == 2) && 
 				(
 					d.get(0).geomType == parent.geomType.polygon ||
 					d.get(0).geomType == parent.geomType.line
@@ -1411,7 +1411,7 @@ function digitizeEnable(obj) {
 					d.get(-1).wfs_conf = wfsConfId;
 					var wfsProperties = d.get(0).e;
 
-					for (var j = 0; j < wfsProperties.count(); j++) {
+					for (var j = 0; j < wfsProperties.mb_count(); j++) {
 						if (i > 0 && wfsProperties.getName(j) === "fid") {
 							continue;
 						}
@@ -1447,7 +1447,7 @@ function digitizeEnable(obj) {
 			}
 		}
 		else if (obj.id == button_difference) {
-			var applicable = (d.count() == 2) && 
+			var applicable = (d.mb_count() == 2) && 
 							(d.get(0).geomType == parent.geomType.polygon) &&
 							(d.get(1).geomType == parent.geomType.polygon);
 			if (!applicable) {
@@ -1468,7 +1468,7 @@ function digitizeEnable(obj) {
 				for (var i in polygonArray) {
 					d.importGeometryFromText(polygonArray[i], parent.mb_mapObj[mapIndex].epsg);
 					d.get(-1).wfs_conf = wfsConfId;
-					for (var i = 0; i < wfsProperties.count(); i++) {
+					for (var i = 0; i < wfsProperties.mb_count(); i++) {
 						if (wfsProperties.getName(i) === "fid") {
 							continue;
 						}
@@ -1494,7 +1494,7 @@ function digitizeEnable(obj) {
 				lineTextArray.push(d.get(i).toText());
 			}
 */
-			var applicable = (d.count() == 2) && 
+			var applicable = (d.mb_count() == 2) && 
 							(d.get(0).geomType == parent.geomType.line) &&
 							(d.get(1).geomType == parent.geomType.line);
 
@@ -1521,11 +1521,11 @@ function digitizeEnable(obj) {
 				
 				d.importGeometryFromText(line, parent.mb_mapObj[mapIndex].epsg);
 				d.get(-1).wfs_conf = wfsConfId;
-				for (var i = 0; i < wfsProperties.count(); i++) {
+				for (var i = 0; i < wfsProperties.mb_count(); i++) {
 					d.get(-1).e.setElement(wfsProperties.getName(i), wfsProperties.getValue(i));
 				}
 
-				var len = d.count();
+				var len = d.mb_count();
 				var obsoleteFeatureArray = [];
 				wfsConf = parent.get_complete_wfs_conf();
 				for (var i = 0; i < len-2; i++) {
@@ -1541,7 +1541,7 @@ function digitizeEnable(obj) {
 				var mergedFeatureId = d.get(-1).e.getElementValueByName("fid");
 
 				// remove the original lines
-				var len = d.count();
+				var len = d.mb_count();
 				//for (var i = len-1 ; i >= 1; i--) {
 				for (var i = 0; i < len-1; i++) {
 					d.del(0);
@@ -1649,21 +1649,21 @@ function drawDashedLine(){
 	var isMoveOrInsertOrDelete = mod_digitizeEvent == button_move || mod_digitizeEvent == button_insert || mod_digitizeEvent == button_delete;
 	var minDist = 6;
 
-	for(var i=0, lenGeomArray = d.count(); i < lenGeomArray; i++){
+	for(var i=0, lenGeomArray = d.mb_count(); i < lenGeomArray; i++){
 		var currentGeomArray = d.get(i);
 
 		if (!nonTransactionalEditable && !isTransactional(currentGeomArray)) {
 			nonTransactionalHighlight.add(currentGeomArray, nonTransactionalColor);
 		}
 		else {
-			for(var j=0, lenGeom = currentGeomArray.count(); j < lenGeom ; j++){
+			for(var j=0, lenGeom = currentGeomArray.mb_count(); j < lenGeom ; j++){
 				var currentGeometry = d.getGeometry(i,j);
 				var isPolygon = currentGeomArray.geomType == parent.geomType.polygon;
 				var isLine = currentGeomArray.geomType == parent.geomType.line;
 				var isComplete = currentGeometry.isComplete();
 				var lastPaintedPoint = false;
 
-				for(var k = 0, lenPoint = currentGeometry.count(); k < lenPoint; k++){
+				for(var k = 0, lenPoint = currentGeometry.mb_count(); k < lenPoint; k++){
 					var currentPoint = currentGeometry.get(k);
 					var totalDistMeasureTag = "";
 					var currentPointMap = new Point(Math.round((currentPoint.x - minX)*cx), Math.round((maxY - currentPoint.y)*cy));
@@ -1719,14 +1719,14 @@ function drawDashedLine(){
 //					}
 					var previousPointMap = currentPointMap;
 				}
-				if (isPolygon && currentGeometry.innerRings.count() > 0) {
+				if (isPolygon && currentGeometry.innerRings.mb_count() > 0) {
 					// draw inner rings
 
-					for (var l = 0, lenRings = currentGeometry.innerRings.count(); l < lenRings; l++) {
+					for (var l = 0, lenRings = currentGeometry.innerRings.mb_count(); l < lenRings; l++) {
 						var currentRing = currentGeometry.innerRings.get(l);
 						var lastPaintedPoint = false;
 						
-						for (var m = 0, lenPoint = currentRing.count(); m < lenPoint; m++) {
+						for (var m = 0, lenPoint = currentRing.mb_count(); m < lenPoint; m++) {
 							var currentPoint = currentRing.get(m);
 							var currentPointMap = new Point(Math.round((currentPoint.x - minX) * cx), Math.round((maxY - currentPoint.y) * cy));
 							
@@ -1799,7 +1799,7 @@ function evaluateDashes(start, end, memberIndex, geomIndex, ringIndex, pointInde
 		var x = Math.round(start.x + i * step.x) - 2;
 		var y = Math.round(start.y + i * step.y) - 2;
 		if(x >= 0 && x <= mod_digitize_width && y >= 0 && y <= mod_digitize_height){
-			if (memberIndex == d.count()-1 && !lastGeomIsComplete) {
+			if (memberIndex == d.mb_count()-1 && !lastGeomIsComplete) {
 				strArray[strArray.length] = "<div class='lp' style='top:"+y+"px;left:"+x+"px;z-index:"+digitizeTransactionalZIndex+";background-color:"+linepointColor+"' ";
 			}
 			else {
@@ -1880,11 +1880,11 @@ function getName (geom) {
 function updateListOfGeometries(){
     console.log("updateListOfGeometries");
 	var listOfGeom = "<ul>";
-	if (d.count() > 0) {
+	if (d.mb_count() > 0) {
 		wfsConf = parent.get_complete_wfs_conf();
 		console.log(JSON.stringify(wfsConf));
 		//for (var i = 0 ; i < d.count(); i ++) {
-		for (var i = d.count()-1 ; i >= 0; i--) {
+		for (var i = d.mb_count()-1 ; i >= 0; i--) {
 //			if (d.get(i).get(-1).isComplete() && (nonTransactionalEditable || isTransactional(d.get(i)))) {
 	        console.log("check if geometry is transactional!");
 			if ((nonTransactionalEditable || isTransactional(d.get(i)))) {
@@ -1936,18 +1936,18 @@ function updateListOfGeometries(){
 					currentGeomType = msgObj.messageDescriptionPoint;
 				}
 				var multi = "";
-				if (d.get(i).count() > 1) {
+				if (d.get(i).mb_count() > 1) {
 					multi = "multi";
 				}
 				listOfGeom += ">" + htmlspecialchars(geomName) +" (" + multi + currentGeomType + ")</div>";
 				
 				// multigeometries
 				listOfGeom += "<ul>";
-				for (var j = 0; j < d.get(i).count(); j++) {
+				for (var j = 0; j < d.get(i).mb_count(); j++) {
 					var currentGeom = d.get(i).get(j);
-					if (d.get(i).count() > 1 || (d.get(i).geomType == geomType.polygon && 
+					if (d.get(i).mb_count() > 1 || (d.get(i).geomType == geomType.polygon && 
 						d.get(i).get(j).innerRings && 
-						d.get(i).get(j).innerRings.count() > 0)) {
+						d.get(i).get(j).innerRings.mb_count() > 0)) {
 						listOfGeom += "<li>";
 						listOfGeom += "<img src = '"+buttonDig_imgdir+buttonDig_remove_src+"' title='"+msgObj.buttonDig_remove_title+"' onclick='parent.mb_disableThisButton(mod_digitizeEvent);d.get("+i+").del(" + j + ");executeDigitizeSubFunctions();'>";
 						listOfGeom += "<div class='digitizeGeometryListItem' onmouseover='parent.mb_wfs_perform(\"over\",d.get("+i+").get("+j+"),\""+geomHighlightColour+"\");' ";
@@ -1957,9 +1957,9 @@ function updateListOfGeometries(){
 					}
 					if (d.get(i).geomType == geomType.polygon && 
 						d.get(i).get(j).innerRings && 
-						d.get(i).get(j).innerRings.count() > 0) {
+						d.get(i).get(j).innerRings.mb_count() > 0) {
 						listOfGeom += "<ul>";
-						for (var k = 0; k < d.get(i).get(j).innerRings.count(); k++) {
+						for (var k = 0; k < d.get(i).get(j).innerRings.mb_count(); k++) {
 							var currentRing = d.get(i).get(j).innerRings.get(k);
 							listOfGeom += "<li>";
 							listOfGeom += "<img src = '"+buttonDig_imgdir+buttonDig_remove_src+"' title='"+msgObj.buttonDig_remove_title+"' onclick='parent.mb_disableThisButton(mod_digitizeEvent);d.get("+i+").get(" + j + ").innerRings.del(" + k + ");executeDigitizeSubFunctions();'>";
@@ -2147,7 +2147,7 @@ function getAvailableWfsForGeom(geom, wfsConf) {
 					);
 					var isPolygon = (
 						geom.geomType == parent.geomType.polygon && 
-						geom.count() == 1 && 
+						geom.mb_count() == 1 && 
 						(
 						wfsConf[attr]['element'][elementIndex]['element_type'] == 'PolygonPropertyType' ||
 						wfsConf[attr]['element'][elementIndex]['element_type'] == 'GeometryPropertyType' ||
@@ -2164,7 +2164,7 @@ function getAvailableWfsForGeom(geom, wfsConf) {
 					);
 					var isLine = (
 						geom.geomType == parent.geomType.line && 
-						geom.count() == 1 && 
+						geom.mb_count() == 1 && 
 						(
 						wfsConf[attr]['element'][elementIndex]['element_type'] == 'LineStringPropertyType' ||
 						wfsConf[attr]['element'][elementIndex]['element_type'] == 'GeometryPropertyType' ||
@@ -2203,7 +2203,7 @@ function showWfsKml (geometryIndex) {
 	str = "<form id = 'wmsKmlForm' onsubmit='return false;'><table>";
 
 	var properties = d.get(geometryIndex).e;
-	var propertyCount = properties.count();	
+	var propertyCount = properties.mb_count();	
 	for (var i = 0; i < propertyCount; i++) {
 		var key = properties.getName(i);
 		var value = properties.getValue(i);
@@ -2686,7 +2686,7 @@ function buildElementForm(wfsConfIndex, memberIndex){
 
 						var elementValue = "";
 						if (!featureTypeMismatch) {
-							for (var j = 0 ; j < memberElements.count() ; j ++) {
+							for (var j = 0 ; j < memberElements.mb_count() ; j ++) {
 								if (memberElements.getName(j) == featureTypeElement['element_name']) {
 									elementValue = memberElements.getValue(j);
 								}
@@ -3068,7 +3068,7 @@ function wfsSubWrite(m, type, status, success, fid, callback) {
 
 function getMultiGeometryIdsByPlacemarkId (placemarkId) {
 	var multiGeometryIdArray = [];
-	for (var i = 0; i < d.count(); i++) {
+	for (var i = 0; i < d.mb_count(); i++) {
 		var currentPlacemarkId = d.get(i).e.getElementValueByName("Mapbender:placemarkId");
 		if (currentPlacemarkId && currentPlacemarkId == placemarkId) {
 			multiGeometryIdArray.push(i);	

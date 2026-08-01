@@ -117,7 +117,7 @@ class Image extends Block
         if ($msg = $frame->get_image_msg()) {
             $parts = preg_split("/\s*\n\s*/", $msg);
             $height = 10;
-            $_y = $alt ? $y + $h - count($parts) * $height : $y;
+            $_y = $alt ? $y + $h - mb_count($parts) * $height : $y;
 
             foreach ($parts as $i => $_part) {
                 $this->_canvas->text($x, $_y + $i * $height, $_part, "times", $height * 0.8, array(0.5, 0.5, 0.5));

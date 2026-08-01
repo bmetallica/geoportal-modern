@@ -66,7 +66,7 @@ function modify($myDir, $myFile){
 	while(!feof($myContent)){
 		$myLine = fgets($myContent, 1024);
 		if(preg_match("/\bSIZE\s*(\d+.?\d*)\s*/i",$myLine,$matches)){
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		}
@@ -75,58 +75,58 @@ function modify($myDir, $myFile){
 			fputs($myNewContent,$myNewOFFSET);
 		}
 		else if(preg_match("/\bMAXSIZE\s*(\d+.?\d*)\s*/i",$myLine,$matches)){
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		} 
 		else if(preg_match("/\bMINSIZE\s*(\d+.?\d*)\s*/i",$myLine,$matches)){
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		}
 		else if(preg_match("/\bMAXWIDTH\s*(\d+.?\d*)\s*/i",$myLine,$matches)){
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		} 
 		else if(preg_match("/\bMINWIDTH\s*(\d+.?\d*)\s*/i",$myLine,$matches)){
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		}		
 		else if(preg_match("/\bWIDTH\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], multiplicate($matches[1]), $myLine));
 			}
 		}
 		else if(preg_match("/\bSYMBOLSCALEDENOM\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], division($matches[1]), $myLine));
 			}
 		}
 		else if(preg_match("/\bMINSCALEDENOM\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], division($matches[1]), $myLine));
 			}
 		}
 		else if(preg_match("/\bLABELMAXSCALEDENOM\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], division($matches[1]), $myLine));
 			}
 		}				
 		else if(preg_match("/\bLABELMINSCALEDENOM\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], division($matches[1]), $myLine));
 			}
 		}
 		else if(preg_match("/\bMAXSCALEDENOM\s*(\d+.?\d*)\s*/i",$myLine,$matches)){ 
 			//fputs($myNewContent, "# ". $myLine);
-			if(count($matches) <= 2){ 
+			if(mb_count($matches) <= 2){ 
 				fputs($myNewContent, str_replace($matches[1], division($matches[1]), $myLine));
 			}
 		}				

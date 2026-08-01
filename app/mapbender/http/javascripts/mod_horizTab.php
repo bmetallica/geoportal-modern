@@ -37,7 +37,7 @@ echo 'styleObj.addClass("tabButtonActive", horiztab_style_active);';
 echo "open_tab_".$e_id."=".($open_tab?$open_tab:0).";\n";
 echo "function init_".$e_id."(){";
 echo "$(\"#".$e_id."\").tabControl()";
-for ($i=0; $i < count($tab_ids); $i++) {
+for ($i=0; $i < mb_count($tab_ids); $i++) {
 	$sql = "SELECT gettext($1, e_title) AS e_title FROM gui_element WHERE fkey_gui_id = $2 AND e_id = $3";
 	$v = array(Mapbender::session()->get("mb_lang"), $gui_id, $tab_ids[$i]);
 	$t = array("s", "s", "s");

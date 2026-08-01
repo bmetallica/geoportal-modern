@@ -92,7 +92,7 @@ class Collection extends BinaryStream implements Iterator, Countable {
     return isset($this->collectionOffsets[$this->position]);
   }
 
-  function count() {
+  function mb_count() {
     $this->parse();
 
     return $this->numFonts;

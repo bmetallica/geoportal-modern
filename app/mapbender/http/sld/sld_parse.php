@@ -92,7 +92,7 @@ function parseSld($data)
 	$objects = array();
 	$parentactual = 0;
 	
-	for ($i=0; $i<count($vals); $i++)
+	for ($i=0; $i<mb_count($vals); $i++)
 	{
 		$element = $vals[$i];
 		$tag = $element["tag"];

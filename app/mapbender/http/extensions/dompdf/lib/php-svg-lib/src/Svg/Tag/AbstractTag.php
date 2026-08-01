@@ -43,7 +43,7 @@ abstract class AbstractTag
      */
     public function getParentGroup() {
         $stack = $this->getDocument()->getStack();
-        for ($i = count($stack)-2; $i >= 0; $i--) {
+        for ($i = mb_count($stack)-2; $i >= 0; $i--) {
             $tag = $stack[$i];
 
             if ($tag instanceof Group || $tag instanceof Document) {

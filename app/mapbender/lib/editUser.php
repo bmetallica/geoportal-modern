@@ -453,7 +453,7 @@ if ((!isset($editSelf) || !$editSelf)) {
 			echo '<option value="'.htmlentities($user->id, ENT_QUOTES, 'UTF-8').'" title="'.htmlentities($user->email, ENT_QUOTES, 'UTF-8').'" selected="selected">'.htmlentities($user->name, ENT_QUOTES, "UTF-8").'</option>';
 		}
 		
-		$cnt_user = count($userArray);
+		$cnt_user = mb_count($userArray);
 		echo "</select>";
 		echo "</td>";
 	echo "</tr>";
@@ -752,7 +752,7 @@ echo "<tr>";
 echo "</tr>";
 
 #preferredGui
-if ($preferredGuiCategory != false && count($user->getApplicationsByPermission(false, $preferredGuiCategory)) > 0) {
+if ($preferredGuiCategory != false && mb_count($user->getApplicationsByPermission(false, $preferredGuiCategory)) > 0) {
 echo "<tr>";
    echo "<td>"._mb("Preferred GUI")." (".implode(", ", $user->getApplicationsByPermission(false, $preferredGuiCategory))."): </td>";
    echo "<td>";

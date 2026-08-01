@@ -82,7 +82,7 @@ class KML {
 			switch ($currentPlacemark->getGeometryType()) {
 				case "KMLLine" :
 					$coordinatesArray = $currentPlacemark->getGeometry()->getPointArray();
-					for ($j = 0; $j < count($coordinatesArray); $j++) {
+					for ($j = 0; $j < mb_count($coordinatesArray); $j++) {
 						if (!($j == 0 && $i == 0)) {
 							$coordinates .= " ";
 						}
@@ -216,7 +216,7 @@ class KML {
 
 				switch ($currentPlacemark->getGeometryType()) {
 					case "KMLPoint" :
-						if (count($pl_name_array) > 2) {
+						if (mb_count($pl_name_array) > 2) {
 							$pl_name = $pl_name_array[0];
 							$pl_description = $pl_name_array[1];
 						}
@@ -234,7 +234,7 @@ class KML {
 						$e_outer_lr = $doc->createElement("LinearRing");
 						$coordinatesArray = $currentPlacemark->getGeometry()->getOuterBoundary()->getPointArray();
 						$coordinates = "";
-						for ($j = 0; $j < count($coordinatesArray); $j++) {
+						for ($j = 0; $j < mb_count($coordinatesArray); $j++) {
 							if ($j > 0) {
 								$coordinates .= " ";
 							}
@@ -248,13 +248,13 @@ class KML {
 						break;
 
 					case "KMLLine" :
-						if (count($pl_name_array) > 2) {
+						if (mb_count($pl_name_array) > 2) {
 							$pl_description = $pl_name_array[1];
 						}
 						$e_geometry = $doc->createElement("LineString");
 						$coordinatesArray = $currentPlacemark->getGeometry()->getPointArray();
 						$coordinates = "";
-						for ($j = 0; $j < count($coordinatesArray); $j++) {
+						for ($j = 0; $j < mb_count($coordinatesArray); $j++) {
 							if ($j > 0) {
 								$coordinates .= " ";
 							}
@@ -271,7 +271,7 @@ class KML {
 				}
 				//check for properties
 				$currentProperties = $currentPlacemark->getProperties();
-				if (count($currentProperties) > 0) {
+				if (mb_count($currentProperties) > 0) {
 					$e_ExtendedData = $doc->createElement("ExtendedData");
 				}
 				//read out attribute information

@@ -121,7 +121,7 @@ abstract class mb_log {
 //            $last_call["line"] = "10";
             $e = new Exception();
             $trace = $e->getTrace();
-            $last_call = $trace[count($trace) - 1];
+            $last_call = $trace[mb_count($trace) - 1];
             return $last_call;
         }
 
@@ -138,7 +138,7 @@ abstract class mb_log {
 	 */
 	protected function indexOf ($level, $levelArray) {
 		$index = false;
-		for ($i=0; $i < count($levelArray); $i++) {
+		for ($i=0; $i < mb_count($levelArray); $i++) {
 			if ($levelArray[$i] == $level) {
 				$index = $i;
 			}

@@ -37,7 +37,7 @@ class mbLegendDecorator extends mbTemplatePdfDecorator
             new mb_exception("invalid legend url:" . json_encode($wmsLegendArray));
             return;
         }
-        for ($i = 0; $i < count($wmsLegendArray); $i++) {
+        for ($i = 0; $i < mb_count($wmsLegendArray); $i++) {
             $layerLegendObj = $wmsLegendArray[$i];
             if (!is_object($layerLegendObj)) {
                 continue;
@@ -54,7 +54,7 @@ class mbLegendDecorator extends mbTemplatePdfDecorator
                 $currentY += $titleFontSize;
 
                 $this->pdf->objPdf->setFont($this->conf->font_family, "", $this->conf->font_size);
-                for ($j = 0; $j < count($layerLegendArray); $j++) {
+                for ($j = 0; $j < mb_count($layerLegendArray); $j++) {
                     // Legend
                     $currentLegendObj = $layerLegendArray[$j];
 
@@ -86,7 +86,7 @@ class mbLegendDecorator extends mbTemplatePdfDecorator
 
                     $currentY += ($height * $this->conf->scale);
 
-                    if ($currentY > ($this->pdf->objPdf->h) - 30 AND $j < count($layerLegendArray) - 1) {
+                    if ($currentY > ($this->pdf->objPdf->h) - 30 AND $j < mb_count($layerLegendArray) - 1) {
                         //$currentX += 50;
                         $currentX += $colWidth;
                         $currentY = $this->conf->y_ul;
@@ -105,7 +105,7 @@ class mbLegendDecorator extends mbTemplatePdfDecorator
                 //$currentX += 50;
                 $currentX += $colWidth;
                 $currentY = $this->conf->y_ul;
-                if ($currentX > ($this->pdf->objPdf->w) - 30 AND $i < count($wmsLegendArray) - 1) {
+                if ($currentX > ($this->pdf->objPdf->w) - 30 AND $i < mb_count($wmsLegendArray) - 1) {
                     $tplidx = $this->pdf->objPdf->importPage(2);
                     $this->pdf->objPdf->addPage();
                     $this->pdf->objPdf->useTemplate($tplidx);

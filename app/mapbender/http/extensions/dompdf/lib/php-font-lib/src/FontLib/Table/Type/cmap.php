@@ -249,7 +249,7 @@ class cmap extends Table {
 
     $data = array(
       "version"         => 0,
-      "numberSubtables" => count($subtables),
+      "numberSubtables" => mb_count($subtables),
       "subtables"       => $subtables,
     );
 

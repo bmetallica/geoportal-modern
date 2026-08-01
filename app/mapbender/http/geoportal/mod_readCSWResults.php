@@ -109,7 +109,7 @@ $queryStringParts = explode("+",$queryString);
 $queryText = $queryStringParts[0];
 
 //extract the other elements
-for ($i=1;$i < count($queryStringParts);$i++) {
+for ($i=1;$i < mb_count($queryStringParts);$i++) {
 	//check the elements
 	$queryParam = explode(":",$queryStringParts[$i]);
 	switch ($queryParam[0]) {
@@ -264,7 +264,7 @@ while($row_csw = db_fetch_array($res_csw)){
 
 //debug output
 if (!$from_cli) {
-	echo "<br>Count of registrated OpenSearch Interfaces: ".count($csw_list)."<br>";
+	echo "<br>Count of registrated OpenSearch Interfaces: ".mb_count($csw_list)."<br>";
 }
 
 #get command_line args
@@ -298,7 +298,7 @@ echo "\nFile to open: ".$resdir."/".$cli_id."_os.xml\n";
 }
 	if($os_catalogs_file_handle = fopen($resdir."/".$cli_id."_os.xml","w")){
 		fwrite($os_catalogs_file_handle,"<interfaces>\n");
-		for ($i_c = 0; $i_c < count($csw_list); $i_c++) {
+		for ($i_c = 0; $i_c < mb_count($csw_list); $i_c++) {
 			$content = $csw_list[$i_c] ['name'];
 			fwrite($os_catalogs_file_handle,"<opensearchinterface>");
 			fwrite($os_catalogs_file_handle,$content);
@@ -319,7 +319,7 @@ echo "\nFile to open: ".$resdir."/".$cli_id."_os.xml\n";
 #***loop for things to do for each registrated search interface - only if the search should be done in all interfaces!
 #use only one catalogue if a further page is requested
 $start_cat=0;
-$end_cat=count($csw_list);
+$end_cat=mb_count($csw_list);
 $cat=$_REQUEST["cat"];
 if (isset($cat)){
 $start_cat=(int)$cat;
@@ -698,7 +698,7 @@ if ($from_cli) { #do these things if the request was done from the commandline -
 				$orgaName = 'Organisation unbekannt';
 			}
 			$abstract = $abstract[0];
-			if (isset($bbox) && count($bbox) == 4) {
+			if (isset($bbox) && mb_count($bbox) == 4) {
 				$bbox = "(".implode(',',$bbox).")";
 			} else {
 				$bbox = '';

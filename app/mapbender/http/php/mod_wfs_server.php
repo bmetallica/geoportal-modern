@@ -81,13 +81,13 @@ function getServices(){
 	$services['title'] = array();
 	$adm = new administration();
 	$serviceList = $adm->getWfsByOwner(Mapbender::session()->get("mb_user_id"));
-	if(count($serviceList) == 0){
+	if(mb_count($serviceList) == 0){
 		return false;
 	}
 	$sql = "SELECT * FROM wfs WHERE wfs_id IN (";
 	$v = $serviceList;
 	$t = array();
-	for ($i = 1; $i <= count($serviceList); $i++) {
+	for ($i = 1; $i <= mb_count($serviceList); $i++) {
 		if ($i > 1) {
 			$sql .= ", ";
 		}
@@ -167,7 +167,7 @@ function getWfsConfData($wfsID){
 function getGuis(){
 	$adm = new administration();
 	$guiList = $adm->getGuisByOwner(Mapbender::session()->get("mb_user_id"),1);
-	if(count($guiList) > 0){
+	if(mb_count($guiList) > 0){
 		return $guiList;
 	}
 	return false;

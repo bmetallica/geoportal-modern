@@ -84,12 +84,12 @@ $logged_user_id = Mapbender::session()->get("mb_user_id");
 $admin = new administration();
 $own_gui_id_array = $admin->getGuisByOwner($logged_user_id,true);
 $own_wms_id_array = $admin->getWmsByOwnGuis($own_gui_id_array);
-$cnt_wms = count($own_wms_id_array); 
+$cnt_wms = mb_count($own_wms_id_array); 
 
 /*handle remove, update and insert*****************************************************************/
 if($insert){
-	if(count($selected_topic) > 0){
-		for($i=0; $i<count($selected_topic); $i++){
+	if(mb_count($selected_topic) > 0){
+		for($i=0; $i<mb_count($selected_topic); $i++){
 			$exists = false;
 			$sql_insert = "SELECT * FROM wms_md_topic_category WHERE fkey_wms_id = $1 and fkey_md_topic_category_id = $2";
 			$v = array($selected_wms,$selected_topic[$i]);
@@ -106,8 +106,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_topic)>0){
-		for($i=0; $i<count($remove_topic); $i++){
+	if(mb_count($remove_topic)>0){
+		for($i=0; $i<mb_count($remove_topic); $i++){
 			$sql_remove = "DELETE FROM wms_md_topic_category WHERE fkey_md_topic_category_id = $1 and fkey_wms_id = $2";
 			$v = array($remove_topic[$i],$selected_wms);
 			$t = array('i','s');

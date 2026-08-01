@@ -158,8 +158,8 @@ $exists = false;
 
 /*handle remove, update and insert**************************************************************************************/
 if($insert){
-	if(count($selected_user)>0){
-		for($i=0; $i<count($selected_user); $i++){
+	if(mb_count($selected_user)>0){
+		for($i=0; $i<mb_count($selected_user); $i++){
 			$exists = false;
 			//check if a user is already in this group a standard role
 			$sql = "SELECT * from mb_user_mb_group where fkey_mb_group_id = $1 and fkey_mb_user_id = $2 and mb_user_mb_group_type = $3";
@@ -179,8 +179,8 @@ if($insert){
 	}
 }
 if($remove){
-	if(count($remove_user)>0){
-		for($i=0; $i<count($remove_user); $i++){
+	if(mb_count($remove_user)>0){
+		for($i=0; $i<mb_count($remove_user); $i++){
 			$sql_remove = "DELETE FROM mb_user_mb_group WHERE ";
 			$sql_remove .= "fkey_mb_user_id = $1 and fkey_mb_group_id = $2 AND mb_user_mb_group_type = $3";
 			//explode identifier for selected user option 
@@ -193,7 +193,7 @@ if($remove){
 }
 if($alterrole){
 	$e = new mb_exception("alterrole send");
-	if(count($remove_user)==1){
+	if(mb_count($remove_user)==1){
 		$e = new mb_exception("only one user selected");
 		//update role of the selected user-role combination - if it doesn't exists at all!
 		//check if combi exists

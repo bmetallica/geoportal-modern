@@ -394,7 +394,7 @@ class administration {
 
 		if ($count > 0) {
 			// this is not needed! count($gui) is always equal to $count
-            if(count($gui)>0) {
+            if(mb_count($gui)>0) {
 				$v = array();
 				$t = array();
 				$c = 1;
@@ -402,7 +402,7 @@ class administration {
 				$sql .= "ON mb_user.mb_user_id = gui_mb_user.fkey_mb_user_id ";
 				$sql .= " WHERE gui_mb_user.mb_user_type = 'owner'";
 				$sql .= " AND gui_mb_user.fkey_gui_id IN (";
-				for($i=0; $i<count($gui); $i++){
+				for($i=0; $i<mb_count($gui); $i++){
 					if($i>0){ $sql .= ",";}
 					$sql .= "$".$c;
 					$c++;
@@ -416,7 +416,7 @@ class administration {
 				$sql .= " WHERE gui_mb_group.mb_group_type = 'owner'";
 				$sql .= " AND gui_mb_group.fkey_gui_id IN (";
 
-				for($j=0; $j<count($gui); $j++){
+				for($j=0; $j<mb_count($gui); $j++){
 					if($j>0){ $sql .= ",";}
 					$sql .= "$".$c;
 					$c++;
@@ -603,11 +603,11 @@ class administration {
 		$c = 1;
 		$v = array();
 		$t = array();
-		if(count($gui)>0){
+		if(mb_count($gui)>0){
 			$sql = "(SELECT mb_user.mb_user_id FROM mb_user JOIN gui_mb_user ";
 			$sql .= "ON mb_user.mb_user_id = gui_mb_user.fkey_mb_user_id ";
 			$sql .= " WHERE gui_mb_user.fkey_gui_id IN (";
-			for($i=0; $i<count($gui); $i++){
+			for($i=0; $i<mb_count($gui); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".$c;
 				array_push($v,$gui[$i]);
@@ -618,7 +618,7 @@ class administration {
 			$sql .= "(SELECT mb_user.mb_user_id FROM gui_mb_group JOIN mb_user_mb_group ON   mb_user_mb_group.fkey_mb_group_id = gui_mb_group.fkey_mb_group_id     JOIN mb_user ";
 			$sql .= "ON mb_user.mb_user_id = mb_user_mb_group.fkey_mb_user_id ";
 			$sql .= " WHERE gui_mb_group.fkey_gui_id IN (";
-			for($i=0; $i<count($gui); $i++){
+			for($i=0; $i<mb_count($gui); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".$c;
 				array_push($v,$gui[$i]);
@@ -1152,11 +1152,11 @@ SQL;
 	}
 
 	function getWmsByOwnGuis($array_gui_ids){
-		if(count($array_gui_ids)>0){
+		if(mb_count($array_gui_ids)>0){
 			$v = array();
 			$t = array();
 			$sql = "SELECT fkey_wms_id from gui_wms WHERE gui_wms.fkey_gui_id IN(";
-			for($i=0; $i<count($array_gui_ids); $i++){
+			for($i=0; $i<mb_count($array_gui_ids); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".strval($i+1);
 				array_push($v, $array_gui_ids[$i]);
@@ -1191,7 +1191,7 @@ SQL;
 		$res = db_prep_query($sql,$v,$t);
 		$layer_id_array = array();
 		while($row = db_fetch_array($res)){
-			$layer_id_array[count($layer_id_array)] = $row['layer_id'];
+			$layer_id_array[mb_count($layer_id_array)] = $row['layer_id'];
 		}
 		return $layer_id_array;
 	}
@@ -1203,7 +1203,7 @@ SQL;
                 $res = db_prep_query($sql,$v,$t);
                 $layer_id_array = array();
                 while($row = db_fetch_array($res)){
-                        $layer_id_array[count($layer_id_array)] = $row['layer_id'];
+                        $layer_id_array[mb_count($layer_id_array)] = $row['layer_id'];
                 }
                 return $layer_id_array;
         }
@@ -1254,11 +1254,11 @@ SQL;
 		}
 		$v = array();
 		$t = array();
-		if(count($gui)>0){
+		if(mb_count($gui)>0){
 			$sql = "SELECT mb_user.mb_user_id FROM mb_user JOIN gui_mb_user ";
 			$sql .= "ON mb_user.mb_user_id = gui_mb_user.fkey_mb_user_id WHERE";
 			$sql .= " gui_mb_user.fkey_gui_id IN (";
-			for($i=0; $i<count($gui); $i++){
+			for($i=0; $i<mb_count($gui); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".($i+1);
 				array_push($v,$gui[$i]);
@@ -1294,11 +1294,11 @@ SQL;
    		$check = true;
    		if($check == true){
 	   		$perm = false;
-	   		if(count($arrayGuis)>0){
+	   		if(mb_count($arrayGuis)>0){
 	   			$v = array();
 	   			$t = array();
 		   		$sql = "SELECT ".$column." FROM gui_element WHERE fkey_gui_id IN(";
-		   		for($i=0; $i<count($arrayGuis); $i++){
+		   		for($i=0; $i<mb_count($arrayGuis); $i++){
 		   			if($i > 0){ $sql .= ","; }
 		   			$sql .= "$".($i+1);
 		   			array_push($v,$arrayGuis[$i]);
@@ -1347,11 +1347,11 @@ SQL;
 					break;
 			}
 
-	   		if ($column && count($arrayGuis) > 0) {
+	   		if ($column && mb_count($arrayGuis) > 0) {
 	   			$v = array();
 	   			$t = array();
 		   		$sql = "SELECT DISTINCT ".$column." FROM gui_element WHERE fkey_gui_id IN (";
-		   		for($i=0; $i<count($arrayGuis); $i++){
+		   		for($i=0; $i<mb_count($arrayGuis); $i++){
 		   			if($i > 0){ $sql .= ","; }
 		   			$sql .= "$".($i+1);
 		   			array_push($v,$arrayGuis[$i]);
@@ -2090,12 +2090,12 @@ SQL;
 			return false;
 		}
 		$array_guis = $this->getGuisByPermission($user_id,true);
-		if (count($array_guis) > 0) {
+		if (mb_count($array_guis) > 0) {
 			$v = array();
 			$t = array();
 			$sql = "SELECT * FROM gui_layer WHERE fkey_gui_id IN (";
 			$c = 1;
-			for($i=0; $i<count($array_guis); $i++){
+			for($i=0; $i<mb_count($array_guis); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".$c;
 				$c++;
@@ -2122,7 +2122,7 @@ SQL;
 		$t = array();
 		$sql = "SELECT layer_id, f_get_download_options_for_layer(layer_id) as options from layer where layer_id in(";
 		$c = 1;
-		for($i=0; $i<count($layerIdArray); $i++){
+		for($i=0; $i<mb_count($layerIdArray); $i++){
 			if($i>0){ $sql .= ",";}
 			$sql .= "$".$c;
 			$c++;
@@ -2149,7 +2149,7 @@ SQL;
 		$t = array();
 		$sql = "SELECT * FROM gui_wms WHERE fkey_gui_id IN (";
 		$c = 1;
-		for($i=0; $i<count($array_guis); $i++){
+		for($i=0; $i<mb_count($array_guis); $i++){
 			if($i>0){ $sql .= ",";}
 			$sql .= "$".$c;
 			$c++;
@@ -2484,7 +2484,7 @@ SQL;
 			$t = array();
 			$sql = "SELECT DISTINCT fkey_layer_id FROM gui_layer WHERE fkey_gui_id IN (";
 			$c = 1;
-			for($i=0; $i<count($arrayGuis); $i++){
+			for($i=0; $i<mb_count($arrayGuis); $i++){
 				if($i>0){ $sql .= ",";}
 				$sql .= "$".$c;
 				$c++;
@@ -2714,13 +2714,13 @@ SQL;
         $res = db_prep_query($sql,$v,$t);
 	$row = db_fetch_array($res);
         if ($row["uuid"] != false) {
-	    $returnObject->uuid = $row["uuid"];
-	    $returnObject->orgaId = $row["orga_id"];
-	    $returnObject->title = $row["title"];
-	    $returnObject->abstract = $row["abstract"];
-            $returnObject->success = true;
+	    mb_obj($returnObject)->uuid = $row["uuid"];
+	    mb_obj($returnObject)->orgaId = $row["orga_id"];
+	    mb_obj($returnObject)->title = $row["title"];
+	    mb_obj($returnObject)->abstract = $row["abstract"];
+            mb_obj($returnObject)->success = true;
 	} else {
-	    $returnObject->success = false;
+	    mb_obj($returnObject)->success = false;
 	}
 	return $returnObject;
     }
@@ -2761,7 +2761,7 @@ SQL;
 					array_push($v, $guicategoryid);
 					array_push($t, "i");
 			
-				for($i=0; $i<count($gui_list); $i++){
+				for($i=0; $i<mb_count($gui_list); $i++){
 					if($i>0){ $sql .= ",";}
 					$sql .= "$".strval($i+2);
 					array_push($v, $gui_list[$i]);
@@ -2770,7 +2770,7 @@ SQL;
 			$sql .= ");";
 			
 			$e = new mb_notice("getGuisByOwnerByGuiCategories: ".$sql);	
-			$e = new mb_notice("v - t: ".count($v)." -- ".count($t));	
+			$e = new mb_notice("v - t: ".mb_count($v)." -- ".mb_count($t));	
 			$res = db_prep_query($sql,$v,$t);
 			$r = array();
 			while($row = db_fetch_array($res)){

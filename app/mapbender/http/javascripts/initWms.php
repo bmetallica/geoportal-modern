@@ -8,7 +8,7 @@ require_once(dirname(__FILE__)."/../classes/class_administration.php");
 
 $wmsArray = wms::selectMyWmsByApplication($gui_id);
 
-for ($i = 0; $i < count($wmsArray); $i++) {
+for ($i = 0; $i < mb_count($wmsArray); $i++) {
 	$currentWms = $wmsArray[$i];
 
 	$output = $currentWms->createJsObjFromWMS_();

@@ -124,7 +124,7 @@ class OutlineSimple extends Outline {
 
   public function makePoints($path) {
     $path = $this->splitSVGPath($path);
-    $l    = count($path);
+    $l    = mb_count($path);
     $i    = 0;
 
     $points = array();
