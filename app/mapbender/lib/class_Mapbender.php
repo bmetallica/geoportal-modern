@@ -17,7 +17,10 @@ require_once(dirname(__FILE__)."/class_Singleton.php");
  		return Mapbender_session::singleton();
  	}
  	
- 	public static function singleton() {
+ 	// Der optionale Parameter muss hier wiederholt werden: PHP 8 verlangt,
+    // dass eine ueberschreibende Methode mindestens so viele Parameter
+    // annimmt wie die Basisklasse (siehe class_Singleton.php).
+    public static function singleton($classname = null) {
         	return parent::singleton(__CLASS__);
     	}
 	

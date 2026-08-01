@@ -7,7 +7,9 @@ Created on: 11.03.19
 
 """
 from django.http.response import JsonResponse
-from django.utils.translation import ugettext_lazy as _, activate, LANGUAGE_SESSION_KEY
+# ugettext_lazy wurde in Django 4.0 entfernt (Alias auf gettext_lazy seit 3.0).
+from django.utils.translation import activate
+from django.utils.translation import gettext_lazy as _
 
 from Geoportal import settings
 from Geoportal.settings import DEFAULT_GUI, RSS_FILE, HOSTNAME, HTTP_OR_SSL, IFRAME_HEIGHT, IFRAME_WIDTH, MODERN_GUI, \
@@ -89,8 +91,16 @@ class GeoportalContext:
             "USE_RECAPTCHA": USE_RECAPTCHA,
         }
         if not MULTILINGUAL:
+            # LANGUAGE_SESSION_KEY wurde in Django 4.0 ersatzlos entfernt:
+            # LocaleMiddleware wertet die Sprache seitdem nur noch aus
+            # Sprach-Cookie und Accept-Language aus, nicht mehr aus der Session.
+            # activate() erzwingt die Sprache fuer die laufende Anfrage; damit
+            # sie auch fuer Folgeanfragen gilt, wird zusaetzlich das
+            # Sprach-Cookie gesetzt (siehe set_language_cookie unten).
             activate(LANGUAGE_CODE)
-            request.session[LANGUAGE_SESSION_KEY] = LANGUAGE_CODE
+            self._force_language = LANGUAGE_CODE
+        else:
+            self._force_language = None
 
     def add_context(self, context: dict):
         """ Adds a complete dict to the default configuration
@@ -104,3 +114,24 @@ class GeoportalContext:
 
     def get_context(self):
         return self.data
+
+    def set_language_cookie(self, response):
+        """ Schreibt das Sprach-Cookie, wenn der Einsprachbetrieb aktiv ist.
+
+        Ersatz fuer den in Django 4.0 entfernten LANGUAGE_SESSION_KEY.
+        Nur wirksam, wenn MULTILINGUAL abgeschaltet ist.
+
+        Args:
+            response (HttpResponse): Die Antwort, die das Cookie erhalten soll
+        Returns:
+            HttpResponse: dieselbe Antwort
+        """
+        if self._force_language:
+            response.set_cookie(
+                settings.LANGUAGE_COOKIE_NAME,
+                self._force_language,
+                max_age=settings.LANGUAGE_COOKIE_AGE,
+                path=settings.LANGUAGE_COOKIE_PATH,
+                samesite=settings.LANGUAGE_COOKIE_SAMESITE,
+            )
+        return response

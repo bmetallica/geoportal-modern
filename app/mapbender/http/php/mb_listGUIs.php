@@ -95,7 +95,16 @@ function mb_listGUIs($arrayGUIs){
 			$totalCategories++;
 		}
 		
-		if(count($row["category_name"]) === 0 && !$dummyCategorySet && $divHtml == "")  {
+		// category_name stammt aus einem LEFT JOIN auf gui_category und ist NULL,
+		// wenn die Anwendung keiner Kategorie zugeordnet ist.
+		//
+		// Bis PHP 7 lieferte count(NULL) den Wert 0 (mit Warnung) und
+		// count("Text") den Wert 1 — die Bedingung traf also genau fuer
+		// Anwendungen ohne Kategorie zu und erzeugte den Reiter "Sonstige".
+		// Unter PHP 8 wirft count() auf einen Nicht-Array einen TypeError.
+		//
+		// Der NULL-Test bildet das bisherige Verhalten exakt nach.
+		if($row["category_name"] === null && !$dummyCategorySet && $divHtml == "")  {
 			echo '<li><a href="#guiListTab-0">'._mb('Others').'</a></li>';
 		
 			$divHtml .= '<div id="guiListTab-0">';

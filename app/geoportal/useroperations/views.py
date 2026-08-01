@@ -518,7 +518,7 @@ def change_profile_view(request):
     form = ChangeProfileForm()
     user = None
     if request.COOKIES.get(SESSION_NAME) is not None:
-        session_data = php_session_data.get_mapbender_session_by_memcache(request.COOKIES.get(SESSION_NAME))
+        session_data = php_session_data.get_mapbender_session(request.COOKIES.get(SESSION_NAME))
         if session_data != None:
             if b'mb_user_id' in session_data and session_data[b'mb_user_name'] != b'guest':
                 userid = session_data[b'mb_user_id']
@@ -658,7 +658,7 @@ def delete_profile_view(request):
     """
     geoportal_context = GeoportalContext(request=request)
     if request.COOKIES.get(SESSION_NAME) is not None:
-        session_data = php_session_data.get_mapbender_session_by_memcache(request.COOKIES.get(SESSION_NAME))
+        session_data = php_session_data.get_mapbender_session(request.COOKIES.get(SESSION_NAME))
         if session_data != None:
             if b'mb_user_id' in session_data and session_data[b'mb_user_name'] != b'guest':
 
@@ -680,7 +680,7 @@ def delete_profile_view(request):
                     if form.is_valid():
                         # get user
                         session_id = request.COOKIES.get(SESSION_NAME)
-                        session_data = php_session_data.get_mapbender_session_by_memcache(session_id)
+                        session_data = php_session_data.get_mapbender_session(session_id)
                         try:
                             userid = session_data[b'mb_user_id']
                         except KeyError:
@@ -720,7 +720,7 @@ def delete_profile_view(request):
                                     fail_silently=False,
                                 )
 
-                                php_session_data.delete_mapbender_session_by_memcache(session_id)
+                                php_session_data.delete_mapbender_session(session_id)
                                 messages.success(request, _("Successfully deleted the user:")
                                                  + " {str_name} ".format(str_name=user.mb_user_name)
                                                  + _(". In case this was an accident, we sent you a link where you can reactivate "
@@ -756,7 +756,7 @@ def logout_view(request):
 
     if request.COOKIES.get(SESSION_NAME) is not None:
         session_id = request.COOKIES.get(SESSION_NAME)
-        php_session_data.delete_mapbender_session_by_memcache(session_id)
+        php_session_data.delete_mapbender_session(session_id)
         messages.success(request, _("Successfully logged out"))
         return redirect('useroperations:index')
     else:

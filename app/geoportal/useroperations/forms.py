@@ -1,6 +1,6 @@
 from crispy_forms.helper import FormHelper
 from django import forms
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from captcha.fields import CaptchaField
 from django.utils.safestring import mark_safe
 from Geoportal.settings import USE_RECAPTCHA

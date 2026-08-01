@@ -209,7 +209,11 @@ def get_data(request: HttpRequest):
         JsonResponse: If nothing was found, an empty JsonResponse will be returned to reduce the harm
         Redirects otherwise to working functions.
     """
-    if not request.is_ajax():
+    # HttpRequest.is_ajax() wurde in Django 4.0 entfernt. Die Methode prueft den
+    # von jQuery gesetzten Header X-Requested-With; die Javascript-Seite des
+    # Portals setzt ihn weiterhin (searchCatalogue/js), daher bleibt die
+    # Bedingung inhaltlich unveraendert.
+    if request.headers.get("x-requested-with") != "XMLHttpRequest":
         return GeoportalJsonResponse().get_response()
 
     post_params = request.POST.dict()

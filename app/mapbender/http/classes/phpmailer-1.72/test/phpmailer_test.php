@@ -515,8 +515,8 @@ class phpmailerTest extends TestCase
  * Create and run test instance.
  */
  
-if(isset($HTTP_GET_VARS))
-    $global_vars = $HTTP_GET_VARS;
+if(isset($_GET))
+    $global_vars = $_GET;
 else
     $global_vars = $_REQUEST;
 

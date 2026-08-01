@@ -82,9 +82,13 @@ class mbDynamicPdfFactory extends mbPrintFactory {
 
 }
 
-function __autoload($class_name) {
+function mb_autoload_classes($class_name) {
 	if (file_exists(dirname(__FILE__). "/{$class_name}.php"))
     	require_once $class_name . '.php';
 }
 
+
+// __autoload() wurde in PHP 8.0 entfernt; die Funktion wird jetzt
+// ueber spl_autoload_register() angemeldet.
+spl_autoload_register('mb_autoload_classes');
 ?>

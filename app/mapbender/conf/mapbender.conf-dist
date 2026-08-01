@@ -410,7 +410,10 @@ define("WRAPPER_PATH","/portal/karten.html");
 # --------------------------------------------
 define("DJANGO_PORTAL", false);
 
-define("OWSPROXY_ALLOW_SESSION_GRABBING", false);
+# Hinweis: OWSPROXY_ALLOW_SESSION_GRABBING ist bereits weiter oben definiert.
+# PHP benutzt ohnehin die erste Definition; die Wiederholung erzeugte unter
+# PHP 8 bei jedem Aufruf eine Warnung "Constant already defined".
+#define("OWSPROXY_ALLOW_SESSION_GRABBING", false);
 
 # --------------------------------------------
 # user autocomplete

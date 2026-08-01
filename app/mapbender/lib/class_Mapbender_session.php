@@ -21,7 +21,10 @@
  		new mb_notice("session.mapbender_session.instantiated ... ");
  	}
 
- 	public static function singleton()
+ 	// Der optionale Parameter muss hier wiederholt werden: PHP 8 verlangt,
+    // dass eine ueberschreibende Methode mindestens so viele Parameter
+    // annimmt wie die Basisklasse (siehe class_Singleton.php).
+    public static function singleton($classname = null)
     {
         return parent::singleton(__CLASS__);
     }
@@ -34,8 +37,32 @@
  	public function set($name, $value){
  		$this->start();
  		$_SESSION[$name] = $value;
- 		new mb_notice("session.setSessionVariable.set: " . $name ." = ". $value);
- 		session_write_close(); 
+ 		// Sessionwerte sind teilweise Arrays (z.B. WMS, mb_user_guis). Sie
+ 		// direkt in die Meldung zu haengen, ergab unter PHP 8 die Warnung
+ 		// "Array to string conversion" und den nutzlosen Text "Array".
+ 		new mb_notice("session.setSessionVariable.set: " . $name ." = ". self::describe($value));
+ 		session_write_close();
+ 	}
+
+ 	/**
+	 * Stellt einen Sessionwert fuer Protokollmeldungen lesbar dar.
+	 * @param Mixed value
+	 * @return String
+	 */
+ 	private static function describe($value) {
+ 		if (is_array($value)) {
+ 			return "array(" . count($value) . ")";
+ 		}
+ 		if (is_object($value)) {
+ 			return "object(" . get_class($value) . ")";
+ 		}
+ 		if (is_bool($value)) {
+ 			return $value ? "true" : "false";
+ 		}
+ 		if ($value === null) {
+ 			return "null";
+ 		}
+ 		return (string) $value;
  	}
  	
 	/**
@@ -108,11 +135,24 @@
 		if(session_id() == ''){
 			new mb_notice("session.sessionStart.noActiveId");
 		}
-		if($this->id){
+		// Eine bereits laufende Session muss geschlossen werden, bevor die ID
+		// gewechselt werden darf — sonst ignoriert PHP den Wechsel stillschweigend.
+		if($this->id && session_id() !== $this->id){
+			if(session_status() === PHP_SESSION_ACTIVE){
+				session_write_close();
+			}
 			session_id($this->id);
-			new mb_notice("session.sessionStart.changeId to: ". session_id());
+			new mb_notice("session.sessionStart.changeId to: ". $this->id);
 		}
-		session_start();
+		// core/globalSettings.php startet die Session bereits beim Einbinden.
+		// Ein zweiter session_start() war unter PHP 7 eine Notiz und ist unter
+		// PHP 8 eine Warnung; die Session wird dabei ohnehin nicht neu geoeffnet.
+		// Da set()/get() nach jedem Zugriff session_write_close() aufrufen, ist
+		// beim naechsten Zugriff wieder keine Session aktiv und start() oeffnet
+		// sie erneut — dieses Wechselspiel bleibt unveraendert.
+		if(session_status() !== PHP_SESSION_ACTIVE){
+			session_start();
+		}
 		new mb_notice("session.sessionStart.id: ". session_id());
 	}
 	
@@ -122,21 +162,14 @@
 	public function storageExists($id) {
 		switch (ini_get('session.save_handler')) {
 			case "memcache":
-				$memcache_obj = new Memcache;
-				if (defined("MEMCACHED_IP") && MEMCACHED_IP != "" && defined("MEMCACHED_PORT") && MEMCACHED_PORT != "") {
-					$memcache_obj->connect(MEMCACHED_IP, MEMCACHED_PORT);
-				} else {
-					//use standard options
-					$memcache_obj->connect('localhost', 11211);
-				}
-				new mb_notice("sessions stored via memcache");
-				$session = $memcache_obj->get($id);
-				$memcache_obj->close();
-				if ($session !== false){
-					return true;
-				} else {
-					return false;
-				}
+				// Die PECL-Erweiterung "memcache" (ohne d) gibt es fuer PHP 8
+				// nicht mehr. Wer memcached-Sessions braucht, stellt
+				// session.save_handler auf "memcached" um; die dortige
+				// Erweiterung php8.4-memcached ist verfuegbar.
+				new mb_exception("session.storageExists: session.save_handler=memcache "
+					. "wird unter PHP 8 nicht mehr unterstuetzt. Bitte 'files' oder "
+					. "'memcached' verwenden.");
+				return false;
 			break;
 			case "memcached":
 				$memcached_obj = new Memcached;
@@ -176,23 +209,10 @@
 	public function storageDestroy($id) {
 		switch (ini_get('session.save_handler')) {
 			case "memcache":
-				$memcache_obj = new Memcache;
-				if (defined("MEMCACHED_IP") && MEMCACHED_IP != "" && defined("MEMCACHED_PORT") && MEMCACHED_PORT != "") {
-					$memcache_obj->connect(MEMCACHED_IP, MEMCACHED_PORT);
-				} else {
-					//use standard options
-					$memcache_obj->connect('localhost', 11211);
-				}
-				new mb_notice("sessions stored via memcache");
-				$session = $memcache_obj->get($id);
-				if ($session !== false){		
-					$memcache_obj->delete($id);
-					$memcache_obj->close();
-					return true;
-				} else {
-					$memcache_obj->close();
-					return false;
-				}
+				// siehe storageExists(): unter PHP 8 nicht mehr verfuegbar
+				new mb_exception("session.storageDestroy: session.save_handler=memcache "
+					. "wird unter PHP 8 nicht mehr unterstuetzt.");
+				return false;
 			break;
 			case "memcached":
 				$memcached_obj = new Memcached;

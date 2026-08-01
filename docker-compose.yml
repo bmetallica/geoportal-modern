@@ -115,6 +115,11 @@ services:
       - ./app/mapbender:/data/mapbender
       - ./app/geoportal:/data/GeoPortal.rlp
       - ./scripts:/opt/geoportal/scripts:ro
+      # PHP- und Apache-Konfiguration ebenfalls eingehaengt, damit Aenderungen
+      # ohne Neubau des Images wirken. Im Image sind dieselben Dateien enthalten.
+      - ./docker/portal/php/99-geoportal.ini:/etc/php/8.4/apache2/conf.d/99-geoportal.ini:ro
+      - ./docker/portal/php/99-geoportal.ini:/etc/php/8.4/cli/conf.d/99-geoportal.ini:ro
+      - ./docker/portal/apache/geoportal.conf:/etc/apache2/sites-available/geoportal.conf:ro
       # Laufzeitdaten in Volumes, damit sie nicht im Arbeitsbaum landen
       - sessions:/data/sessions
       - mbtmp:/data/mapbender/http/tmp

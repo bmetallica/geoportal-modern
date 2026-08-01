@@ -47,10 +47,13 @@ def download(request):
     if not parseaddr(body['user_email']):
         return HttpResponseBadRequest('email not valid')
 
-    if not re.match('^\d{13}$', str(body['timestamp'])):
+    if not re.match(r'^\d{13}$', str(body['timestamp'])):
         return HttpResponseBadRequest('timestamp should be an integer with 13 digits')
 
-    if not re.match('^[A-Za-z0-9.-_]+$', body['scriptname']):
+    # Der Bindestrich stand zwischen '.' und '_' und bildete damit einen
+    # Zeichenbereich von 0x2E bis 0x5F — erlaubt waren dadurch unter anderem
+    # '/', '\' und ':'. Gemeint war er als Literal, deshalb ans Ende gestellt.
+    if not re.match(r'^[A-Za-z0-9._-]+$', body['scriptname']):
         return HttpResponseBadRequest('scriptname not valid, use A-Z a-z 0-9 . - _')
 
     if not re.match('^[A-Za-z0-9-]+$', body['uuid']):
@@ -71,9 +74,9 @@ def download(request):
 
 
     #check if it is an internal server, if so only internal email address will have access
-    if re.match('.*\.rlp$', downloadurl.hostname):
+    if re.match(r'.*\.rlp$', downloadurl.hostname):
         #print("rlp")
-        if not re.match('.*\.rlp.de$',body['user_email'].split("@")[1]):
+        if not re.match(r'.*\.rlp\.de$',body['user_email'].split("@")[1]):
             #print("no rlp email")
             return HttpResponse('User is not allowed to access this ressource',status=403)
     #else:

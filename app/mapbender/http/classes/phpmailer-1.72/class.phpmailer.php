@@ -1417,14 +1417,14 @@ class PHPMailer
      * @return mixed
      */
     function ServerVar($varName) {
-        global $HTTP_SERVER_VARS;
-        global $HTTP_ENV_VARS;
+        global $_SERVER;
+        global $_ENV;
 
         if(!isset($_SERVER))
         {
-            $_SERVER = $HTTP_SERVER_VARS;
+            $_SERVER = $_SERVER;
             if(!isset($_SERVER["REMOTE_ADDR"]))
-                $_SERVER = $HTTP_ENV_VARS; // must be Apache
+                $_SERVER = $_ENV; // must be Apache
         }
         
         if(isset($_SERVER[$varName]))
