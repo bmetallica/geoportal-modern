@@ -80,9 +80,73 @@
 : "${DHM_WMS_URL:=}"
 
 # --- Netzwerk ----------------------------------------------------------------
+# Netze, aus denen auf das Portal zugegriffen werden darf. Komma-getrennt,
+# CIDR-Schreibweise erlaubt (z.B. "192.168.66.0/24,10.0.0.5").
+#
+# Aus dieser einen Angabe werden versorgt:
+#   - ALLOWED_HOSTS und CSRF_TRUSTED_ORIGINS von Django (settings.py)
+#   - HOSTNAME_WHITELIST in mapbender.conf
+#   - NOT_PROXY_HOSTS in mapbender.conf
+#
+# Die beiden Mapbender-Listen vergleichen mit in_array(), also exakt. Ein
+# CIDR-Eintrag muss dafuer in Einzeladressen aufgeloest werden — das erledigt
+# expand_networks() weiter unten.
+: "${TRUSTED_NETWORKS:=}"
+
 : "${HOSTNAME_WHITELIST:=${GEOPORTAL_HOSTNAME},127.0.0.1,localhost}"
 : "${NOT_PROXY_HOSTS:=localhost,127.0.0.1,${GEOPORTAL_HOSTNAME}}"
 : "${WIKI_URL:=${SERVER_URL}/mediawiki}"
+
+# Loest eine Liste aus Adressen und Netzen in Einzeladressen auf.
+#
+#   expand_networks "192.168.66.0/24,10.0.0.5" [Port]
+#     -> 192.168.66.1,192.168.66.2,…,10.0.0.5
+#
+# Wird ein Port angegeben, entsteht zusaetzlich je Adresse ein Eintrag mit
+# Port — die Mapbender-Listen werden gegen $_SERVER['HTTP_HOST'] geprueft, und
+# das enthaelt bei abweichendem Port "adresse:port".
+#
+# Grosse Netze werden abgelehnt: eine /16 ergaebe 65.000 Eintraege in einer
+# PHP-Konstante, was die Auswertung bei jedem Aufruf spuerbar bremst.
+expand_networks() {
+    local spec="${1:-}" port="${2:-}"
+    [ -n "$spec" ] || return 0
+    python3 - "$spec" "$port" <<'PYEOF'
+import ipaddress, sys
+
+spec, port = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""
+LIMIT = 1024          # mehr als /22 ist als Whitelist nicht sinnvoll
+out, seen = [], set()
+
+def add(value):
+    if value and value not in seen:
+        seen.add(value)
+        out.append(value)
+
+for entry in spec.split(","):
+    entry = entry.strip()
+    if not entry:
+        continue
+    try:
+        net = ipaddress.ip_network(entry, strict=False)
+    except ValueError:
+        # Kein Netz — als Name oder Einzeladresse uebernehmen
+        add(entry)
+        if port:
+            add(f"{entry}:{port}")
+        continue
+    hosts = list(net.hosts()) if net.num_addresses > 2 else [net.network_address]
+    if len(hosts) > LIMIT:
+        print(f"ZU_GROSS:{entry}:{len(hosts)}", file=sys.stderr)
+        continue
+    for ip in hosts:
+        add(str(ip))
+        if port:
+            add(f"{ip}:{port}")
+
+print(",".join(out))
+PYEOF
+}
 
 # --- Ausgabe -----------------------------------------------------------------
 _BLUE='\033[0;34m'; _GREEN='\033[0;32m'; _RED='\033[0;31m'; _YELLOW='\033[0;33m'; _NC='\033[0m'

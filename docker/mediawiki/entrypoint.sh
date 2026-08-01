@@ -95,6 +95,32 @@ else
     php "$MW/maintenance/run.php" update --quick >/dev/null 2>&1 || echo "  !! update.php meldete Probleme"
 fi
 
+# -----------------------------------------------------------------------------
+# Server-Adresse bei jedem Start nachziehen
+#
+# $wgServer wird bei der Erstinstallation in LocalSettings.php geschrieben und
+# bleibt danach stehen. MediaWiki baut daraus alle absoluten Links. Aendert sich
+# die Adresse des Portals — etwa weil es nicht mehr nur unter localhost, sondern
+# unter seiner LAN-Adresse erreichbar sein soll — zeigen saemtliche Links im
+# eingebetteten Wiki weiterhin auf die alte Adresse und laufen ins Leere.
+#
+# Der Wert wird deshalb bei jedem Start aus MEDIAWIKI_SERVER neu gesetzt.
+# -----------------------------------------------------------------------------
+if [ -f "$LS" ] && [ -n "${MEDIAWIKI_SERVER:-}" ]; then
+    current=$(grep -oP '(?<=^\$wgServer = ")[^"]*' "$LS" 2>/dev/null | head -1)
+    if [ "$current" != "$MEDIAWIKI_SERVER" ]; then
+        sed -i "s#^\$wgServer = \".*\";#\$wgServer = \"${MEDIAWIKI_SERVER}\";#" "$LS"
+        # $wgCanonicalServer wird fuer Benachrichtigungen und Feeds benutzt und
+        # faellt sonst auf den alten Wert zurueck.
+        if grep -q '^\$wgCanonicalServer' "$LS"; then
+            sed -i "s#^\$wgCanonicalServer = \".*\";#\$wgCanonicalServer = \"${MEDIAWIKI_SERVER}\";#" "$LS"
+        else
+            echo "\$wgCanonicalServer = \"${MEDIAWIKI_SERVER}\";" >> "$LS"
+        fi
+        echo "==> Server-Adresse angepasst: ${current:-–} -> ${MEDIAWIKI_SERVER}"
+    fi
+fi
+
 chown -R www-data:www-data "$MW/images" 2>/dev/null || true
 
 exec "$@"

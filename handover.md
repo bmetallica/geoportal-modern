@@ -64,7 +64,46 @@ cp .env.example .env          # falls noch nicht vorhanden
 docker compose up -d
 ```
 
-Portal: **http://localhost:8100** · Wiki: **http://localhost:8100/mediawiki**
+Portal: **http://192.168.66.23:8100** · Wiki: **http://192.168.66.23:8100/mediawiki**
+
+### Zugriff aus dem Netz
+
+`TRUSTED_NETWORKS` in `.env` legt fest, aus welchen Netzen zugegriffen werden
+darf — komma-getrennt, CIDR erlaubt:
+
+```ini
+TRUSTED_NETWORKS=192.168.66.0/24
+GEOPORTAL_HOSTNAME=192.168.66.23:8100     # Adresse, unter der das Portal erreichbar ist
+GEOPORTAL_SERVERNAME=192.168.66.23
+SERVER_URL=http://192.168.66.23:8100
+WIKI_SERVER=http://192.168.66.23:8100
+```
+
+Diese eine Angabe versorgt vier Stellen, die sonst einzeln gepflegt werden
+müssten:
+
+| Ziel | Wirkung, wenn er fehlt |
+|---|---|
+| `ALLOWED_HOSTS` (Django) | **HTTP 400 Bad Request** |
+| `CSRF_TRUSTED_ORIGINS` (Django) | Formulare werden mit 403 abgewiesen |
+| `HOSTNAME_WHITELIST` (`mapbender.conf`) | WMC-Export und Metadatenanzeige brechen ab |
+| `NOT_PROXY_HOSTS` (`mapbender.conf`) | interne Aufrufe laufen über den externen Proxy |
+
+Die beiden Mapbender-Listen vergleichen exakt (`in_array`), deshalb wird ein
+Netz automatisch in Einzeladressen aufgelöst. Netze größer als /22 werden
+abgelehnt — eine Whitelist mit 65.000 Einträgen wäre bei jedem Aufruf spürbar;
+für solche Fälle gehört die Beschränkung in die Firewall.
+
+Nach jeder Änderung:
+
+```bash
+docker compose exec portal bash -c 'MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh'
+docker compose restart portal mediawiki
+```
+
+`mediawiki` muss mit neu gestartet werden: MediaWiki schreibt die Serveradresse
+bei der Installation in `LocalSettings.php` und baut daraus alle Links. Der
+Entrypoint zieht sie bei jedem Start aus `WIKI_SERVER` nach.
 
 Standardzugänge (nach Erstinstallation ändern):
 

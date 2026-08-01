@@ -62,7 +62,50 @@ HOSTNAME = _env("GEOPORTAL_HOSTNAME", "localhost")
 HTTP_OR_SSL = _env("HTTP_OR_SSL", "http://")
 SEARCH_API_PROTOCOL = HTTP_OR_SSL.replace("://", "")
 
-ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+def _expand_networks(entries):
+    """ Löst CIDR-Angaben in Einzeladressen auf.
+
+    ``ALLOWED_HOSTS`` kennt keine Netzmasken — Django vergleicht jeden Eintrag
+    als Zeichenkette. Damit sich ein ganzes Netz freigeben lässt
+    (``DJANGO_ALLOWED_HOSTS=192.168.66.0/24``), werden CIDR-Angaben hier in die
+    enthaltenen Adressen aufgelöst.
+
+    Große Netze werden abgelehnt: eine /16 ergäbe 65.000 Einträge, die Django
+    bei jeder Anfrage durchsuchen müsste.
+
+    Args:
+        entries (list): Hostnamen, Adressen und/oder CIDR-Angaben
+    Returns:
+        list: Hostnamen und Einzeladressen
+    """
+    import ipaddress
+
+    limit = 1024
+    result = []
+    for entry in entries:
+        try:
+            network = ipaddress.ip_network(entry, strict=False)
+        except ValueError:
+            result.append(entry)          # Hostname oder Wildcard
+            continue
+        hosts = list(network.hosts()) if network.num_addresses > 2 else [network.network_address]
+        if len(hosts) > limit:
+            raise ValueError(
+                f"DJANGO_ALLOWED_HOSTS: Netz {entry} umfasst {len(hosts)} Adressen "
+                f"(Grenze {limit}). Bitte enger fassen."
+            )
+        result.extend(str(ip) for ip in hosts)
+    return result
+
+
+# Netze, aus denen zugegriffen werden darf. Dieselbe Angabe versorgt auch
+# HOSTNAME_WHITELIST und NOT_PROXY_HOSTS in mapbender.conf
+# (siehe scripts/render-config.sh).
+TRUSTED_NETWORKS = _env_list("TRUSTED_NETWORKS")
+
+ALLOWED_HOSTS = _expand_networks(
+    _env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1") + TRUSTED_NETWORKS
+)
 # Djangos Host-Prüfung vergleicht ohne Port; der reine Hostname muss daher
 # ebenfalls in der Liste stehen, wenn GEOPORTAL_HOSTNAME einen Port enthält.
 for _h in (HOSTNAME, HOSTNAME.split(":")[0]):
@@ -70,10 +113,18 @@ for _h in (HOSTNAME, HOSTNAME.split(":")[0]):
         ALLOWED_HOSTS.append(_h)
 
 # Ab Django 4.0 verlangt der CSRF-Schutz vollständige Ursprünge mit Schema.
+# Anders als ALLOWED_HOSTS muss hier der Port mitgeführt werden.
+_port = HOSTNAME.split(":")[1] if ":" in HOSTNAME else ""
+_origin_suffix = f":{_port}" if _port else ""
+
 CSRF_TRUSTED_ORIGINS = _env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     f"{HTTP_OR_SSL}{HOSTNAME}",
 )
+for _addr in _expand_networks(TRUSTED_NETWORKS):
+    _origin = f"{HTTP_OR_SSL}{_addr}{_origin_suffix}"
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
 
 # Das Portal läuft hinter Apache; ohne diesen Hinweis erzeugt Django bei
 # TLS-Terminierung im Webserver falsche Absolut-URLs.

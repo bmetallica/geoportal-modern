@@ -38,6 +38,28 @@ Nach etwa zwei Minuten:
 
 Anmeldung `root` / `root` — **bitte sofort ändern.**
 
+### Zugriff aus dem Netz
+
+Voreingestellt ist nur `localhost`. Für den Zugriff aus einem Netz in `.env`:
+
+```ini
+TRUSTED_NETWORKS=192.168.66.0/24          # CIDR erlaubt, komma-getrennt
+GEOPORTAL_HOSTNAME=192.168.66.23:8100     # Adresse, unter der das Portal erreichbar ist
+GEOPORTAL_SERVERNAME=192.168.66.23
+SERVER_URL=http://192.168.66.23:8100
+WIKI_SERVER=http://192.168.66.23:8100
+```
+
+`TRUSTED_NETWORKS` versorgt vier Stellen gleichzeitig: `ALLOWED_HOSTS` und
+`CSRF_TRUSTED_ORIGINS` von Django sowie `HOSTNAME_WHITELIST` und
+`NOT_PROXY_HOSTS` in `mapbender.conf`. Ohne den Eintrag antwortet Django mit
+**HTTP 400**.
+
+```bash
+docker compose exec portal bash -c 'MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh'
+docker compose restart portal mediawiki
+```
+
 ---
 
 ## Betriebsarten

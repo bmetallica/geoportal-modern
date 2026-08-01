@@ -49,6 +49,26 @@ sed -i "s#%%INSTALLATIONFOLDER%%#${INSTALL_ROOT}/#g"    "$MBCONF"
 sed -i "s/%%WEBADMINMAIL%%/${WEBADMIN_EMAIL}/g"     "$MBCONF"
 sed -i "s#%%DOMAINNAME%%#${GEOPORTAL_HOSTNAME}#g"   "$MBCONF"
 
+# Vertrauenswuerdige Netze in Einzeladressen aufloesen und an beide Listen
+# anhaengen. Beide vergleichen mit in_array(), also exakt — ein CIDR-Eintrag
+# waere dort wirkungslos.
+MB_PORT="${GEOPORTAL_HOSTNAME##*:}"
+[ "$MB_PORT" = "$GEOPORTAL_HOSTNAME" ] && MB_PORT=""   # kein Port im Hostnamen
+
+if [ -n "${TRUSTED_NETWORKS:-}" ]; then
+    TRUSTED_EXPANDED=$(expand_networks "$TRUSTED_NETWORKS" "$MB_PORT" 2>/tmp/expand.err)
+    if grep -q ZU_GROSS /tmp/expand.err 2>/dev/null; then
+        log "WARNUNG: uebersprungene Netze (zu gross fuer eine Whitelist):"
+        sed 's/ZU_GROSS:/     /' /tmp/expand.err
+    fi
+    rm -f /tmp/expand.err
+    if [ -n "$TRUSTED_EXPANDED" ]; then
+        HOSTNAME_WHITELIST="${HOSTNAME_WHITELIST},${TRUSTED_EXPANDED}"
+        NOT_PROXY_HOSTS="${NOT_PROXY_HOSTS},${TRUSTED_EXPANDED}"
+        log "vertrauenswuerdige Netze: ${TRUSTED_NETWORKS} -> $(printf '%s' "$TRUSTED_EXPANDED" | tr ',' '\n' | wc -l) Adressen"
+    fi
+fi
+
 # HOSTNAME_WHITELIST: Module, die URLs aus einem hostName-GET-Parameter bauen,
 # akzeptieren nur Namen von dieser Liste. Ohne Eintrag bricht u.a. der
 # WMC-Export und die Metadatenanzeige.
