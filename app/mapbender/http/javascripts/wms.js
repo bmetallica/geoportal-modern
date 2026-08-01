@@ -372,7 +372,16 @@ wms_const.prototype.getLayers = function(mapObj){
 		for(var i=0; i< this.objLayer.length; i++){
 			var isVisible = (this.objLayer[i].gui_layer_visible === 1);
 			var hasNoChildren = (!this.objLayer[i].has_childs);
-			if (isVisible && hasNoChildren){
+			// Ebenen ohne <Name> im Capabilities-Dokument bekommen von Mapbender
+			// einen Platzhalter der Form "unnamed_layer:<hash>". Diesen Namen
+			// kennt der Dienst nicht; landet er in LAYERS, antwortet er mit
+			// "LayerNotDefined" statt mit einem Bild, und die Karte bleibt leer.
+			//
+			// getQueryLayers() weiter unten filtert diese Ebenen bereits aus
+			// (Zeile ~536) — beim Kartenbild fehlte die Pruefung.
+			var isPlaceholder = (typeof this.objLayer[i].layer_name === "string" &&
+			                     this.objLayer[i].layer_name.indexOf("unnamed_layer") === 0);
+			if (isVisible && hasNoChildren && !isPlaceholder){
 				if(this.objLayer[i].checkScale(mapObj, scale)){
 					visibleLayers.push(this.objLayer[i].layer_name);
 				}

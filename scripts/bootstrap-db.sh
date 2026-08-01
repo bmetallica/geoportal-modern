@@ -185,6 +185,19 @@ for g in gui_Owsproxy_csv gui_admin_wms_metadata gui_admin_wfs_metadata \
     run_sql "$MB/resources/db/${g}.sql"
 done
 
+# admin_application_metadata: Diese Oberflaeche laedt install.bash gar nicht,
+# entsprechend fehlt sie auch in geoportal_database_adoption_2.sql, das allen
+# uebrigen Verwaltungs-Oberflaechen den Eigentuemer zuweist. Sie wird hier
+# mitgeladen (sie gehoert zum Mapbender-Bestand und dient der Pflege von
+# Anwendungs-Metadaten) — dann muss auch die Zuordnung ergaenzt werden, sonst
+# ist sie fuer niemanden zugaenglich und leitet immer zur Anmeldung.
+$PSQL > /dev/null 2>&1 <<SQL || true
+INSERT INTO mapbender.gui_mb_user (fkey_gui_id, fkey_mb_user_id, mb_user_type)
+     VALUES ('admin_application_metadata', 1, 'owner');
+INSERT INTO mapbender.gui_mb_group (fkey_gui_id, fkey_mb_group_id)
+     VALUES ('admin_application_metadata', ${MB_SUBADMIN_GROUP_ID});
+SQL
+
 # Zuordnung der 2019er-GUI (install.bash Zeile 444-446)
 $PSQL > /dev/null 2>&1 <<SQL || true
 INSERT INTO mapbender.gui_mb_user (fkey_gui_id, fkey_mb_user_id, mb_user_type)

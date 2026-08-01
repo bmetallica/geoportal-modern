@@ -154,7 +154,10 @@ if (!isset($requestType) || $requestType === "" || ($service == "WFS" && $reques
 //
 // check if version param is set
 //
-if (!isset($version) || $version === "" || ($service == "WFS" && !($version == "1.0.0" || $version == "1.1.0" || strpos($version, '2.0') == 0))) {
+// Zur Versionspruefung: strpos(...) == 0 traf auch zu, wenn '2.0' gar
+// nicht vorkam (false == 0). Damit galt jede beliebige Version als
+// gueltig. === 0 prueft tatsaechlich auf "beginnt mit".
+if (!isset($version) || $version === "" || ($service == "WFS" && !($version == "1.0.0" || $version == "1.1.0" || strpos($version, '2.0') === 0))) {
 	// optional parameter, set to 1.0.0 if not set
 	$version = "1.0.0";
 }

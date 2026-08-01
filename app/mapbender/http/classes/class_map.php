@@ -645,10 +645,26 @@ class Map {
 
 				// set layer data
 				$newLayer->layer_uid = $currentLayer->layer_uid;
-				if (strpos($currentLayer->layer_name, "unnamed_layer:") == 0) {
-				    $newLayer->layer_name = $currentLayer->layer_name;
-				} else {
+				// Mapbender vergibt fuer Layer ohne <Name> im Capabilities-Dokument
+				// einen Platzhalter der Form "unnamed_layer:<hash>". Ein solcher
+				// Layer ist beim Dienst nicht anfragbar und darf nicht in eine
+				// GetMap-Anfrage geraten (siehe auch den Hinweis in
+				// class_owsContext.php).
+				//
+				// Die Bedingung war "== 0". strpos() liefert 0, wenn der
+				// Platzhalter am Anfang steht, und false, wenn er gar nicht
+				// vorkommt — und false == 0 ist wahr. Damit traf der erste Zweig
+				// in beiden Faellen zu, der Platzhaltername blieb erhalten und
+				// wurde an den Dienst geschickt. Der antwortet darauf mit
+				// "LayerNotDefined", und der Browser verwirft die Antwort
+				// (ERR_BLOCKED_BY_ORB) — die Karte bleibt leer.
+				//
+				// Mit === 0 wird nur der Platzhalter selbst erkannt und geleert;
+				// echte Layernamen bleiben unveraendert.
+				if (strpos($currentLayer->layer_name, "unnamed_layer:") === 0) {
 				    $newLayer->layer_name = "";
+				} else {
+				    $newLayer->layer_name = $currentLayer->layer_name;
 				}
 				$newLayer->layer_title = $currentLayer->layer_title;
 				mb_obj($newLayer->layer_dataurl[0])->href = $currentLayer->layer_dataurl;

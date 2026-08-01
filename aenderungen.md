@@ -461,12 +461,49 @@ behoben:
 
 ---
 
+## 10a. Im Browser gefundene Fehler
+
+Statuscode und PHP-Fehlerprotokoll allein reichen nicht: eine Seite kann mit
+HTTP 200 antworten und trotzdem leer bleiben, weil ihr JavaScript abbricht.
+`tests/browser/` fährt deshalb ein echtes Chromium und prüft je Seite, ob
+sichtbarer Inhalt und Bedienelemente erscheinen, ob die Konsole Fehler meldet
+und ob Unterressourcen fehlschlagen.
+
+| Fund | Ursache | Wirkung |
+|---|---|---|
+| Nach der Anmeldung „Etwas ist schiefgelaufen" | `DJANGO_PORTAL` stand auf `false`; `authentication.php` leitet dann auf `/portal/success.html` — eine Seite der reinen Mapbender-Installation, die es hier nicht gibt. `install.bash` hat den Wert nie gesetzt | 404-Seite nach jeder Anmeldung |
+| **Alle** Oberflächen blieben leer | Mapbender liefert den Kartenclient aus PHP-Dateien, die als `<script src>` eingebunden werden (177 Verweise). Sie senden keinen Content-Type, PHP schickt `text/html`. Zusammen mit dem von mir ergänzten `X-Content-Type-Options: nosniff` verweigert der Browser die Ausführung | **selbst verursacht**; behoben über `default_mimetype` je Verzeichnis statt den Schutzheader zu entfernen |
+| Kartenrahmen (`map.php`) lieferte 500 | `WmcFactory::createFromXml()` statisch aufgerufen, obwohl die abstrakte Basisklasse `OwsFactory` sie als Instanzmethode führt | hier war der **Aufruf** falsch, nicht die Deklaration — `static` ist für eine geerbte Instanzmethode gar nicht zulässig |
+| Karten-Oberflächen ohne Datenquelle | `install.bash` registrierte Startdienste, der Bootstrap nicht. Ohne Dienst leitet Mapbender den Kartenausschnitt aus nichts ab und bricht ab | `scripts/register-initial-services.sh` |
+| Karte blieb weiß, Dienst antwortete `LayerNotDefined` | Mapbender vergibt für Ebenen ohne `<Name>` den Platzhalter `unnamed_layer:<hash>`. `getLayers()` in `wms.js` filterte ihn nicht aus — `getQueryLayers()` direkt darunter schon | Platzhalter landete in `LAYERS` |
+| dasselbe im PHP-Teil | `strpos($name, "unnamed_layer:") == 0` — `strpos` liefert `false`, wenn nichts gefunden wird, und `false == 0` ist wahr. Der Zweig traf in beiden Fällen zu | mit `=== 0` korrigiert; dasselbe Muster in `wfs.php` (Versionsprüfung akzeptierte jede Version) und `mod_dataISOMetadata.php` |
+| `admin_application_metadata` immer zur Anmeldung | Diese Oberfläche lädt `install.bash` gar nicht; ich hatte sie ergänzt, ohne die Zuordnung aus `geoportal_database_adoption_2.sql` nachzuziehen | **selbst verursacht** |
+| CORS-Fehler auf jeder Portalseite | `frontpage.js` baute die Wiki-Adresse fest als `https://` ohne Port | jetzt `location.origin` |
+| Konsolenfehler auf jeder Portalseite | Django setzt seit 4.0 `Cross-Origin-Opener-Policy`; Browser melden den Header bei HTTP als Fehler | bei HTTP-Betrieb weggelassen |
+| 404 auf `jquery-ui-1.8.4.custom.css` | ausgeliefert wird `1.8.5` — in drei PHP-Dateien, zwei GUI-Definitionen und der Datenbank. Das zweite Theme-Verzeichnis enthält dagegen tatsächlich `1.8.4` | pfadgenau korrigiert |
+| 404 auf `messages_en.js` | jquery-validate liefert keine englische Datei aus (Englisch ist eingebaut), Mapbender fordert sie aber sprachabhängig an | leere Datei ergänzt |
+
+Zwei Fehlerklassen wurden dabei **vollständig** geschlossen, statt sie einzeln
+nachzujagen — beide traten nach jeder Einzelkorrektur an neuer Stelle wieder auf:
+
+* alle 1.284 `count()`-Aufrufe auf `mb_count()` (für Arrays und `Countable`
+  deckungsgleich, umkehrbar mit `sed -i 's/\bmb_count(/count(/g'`)
+* 195 Zuweisungen an nie angelegte Objekte auf `mb_obj()`
+
+---
+
 ## 11. Prüfstand
 
 | Suite | Umfang | Ergebnis |
 |---|---|---|
 | `tests/functional_test.py` | 67 Prüfungen: alle Django-Routen, 12 Mapbender-Oberflächen, PHP-Module, persistente URIs, OWS-Proxy, Wiki — mit und ohne Anmeldung | **67 / 67** |
+| `tests/browser/run.sh` | 36 Prüfungen in echtem Chromium: sichtbarer Inhalt über alle Rahmen, Bedienelemente, Konsolenfehler, fehlgeschlagene Unterressourcen — als Gast und angemeldet | **36 / 36** |
 | `tests/ows_test.sh` | 19 Prüfungen: Registrierung echter externer WMS und WFS, Auswertung der Capabilities, abgeleitete Funktionen | **19 / 19** |
+
+Der Browsertest war nötig, weil die ersten beiden Suiten eine leere Seite mit
+HTTP 200 nicht von einer funktionierenden unterscheiden können. Er hat elf
+Fehler zutage gefördert, die vorher unentdeckt blieben — darunter zwei, die ich
+selbst verursacht hatte.
 
 Beide Suiten prüfen mehr als Statuscodes: Eine Antwort mit HTTP 200, die in
 Wahrheit eine PHP-Fehlermeldung enthält, gilt als Fehlschlag, und nach jedem

@@ -516,7 +516,9 @@ function generateDescriptiveKeywords($iso19139, $descriptiveKeywordsArray, $keyw
                 //define HVD base uri - this is used as key for HVD categories - if such an uri is found, get the german translation for the theme and add a thesaurus!
                 $hvdBaseUri = "http://data.europa.eu/bna/";
                 //in RLP the categories codes are extended: "HVD - " - this must be removed before exporting them ;-)
-                if (strpos($key, $hvdBaseUri) == 0 && $key != 'inspireidentifiziert') {
+                                // strpos() liefert false, wenn die Zeichenkette nicht vorkommt, und false == 0
+                // ist wahr — die Bedingung traf deshalb auch dann zu. Gemeint ist "beginnt mit".
+                if (strpos($key, $hvdBaseUri) === 0 && $key != 'inspireidentifiziert') {
                     $e = new mb_exception("HVD cat found!");
                     $keywordAnchor = $iso19139->createElement("gmx:Anchor");
                     $keywordAnchorText = $iso19139->createTextNode(preg_replace("/^HVD - /", "", $value));

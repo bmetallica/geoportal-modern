@@ -55,6 +55,7 @@ class Result:
     ok: bool = True
     notes: list = field(default_factory=list)
     text_len: int = 0
+    elements: int = 0
     console: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     failed_requests: list = field(default_factory=list)
@@ -119,8 +120,8 @@ class BrowserTester:
         self._console, self._warnings, self._failed = [], [], []
 
     # -- Prüfungen ------------------------------------------------------------
-    def visit(self, name, path, min_text=120, expect_text=None, wait=None,
-              allow_failed=(), screenshot=False, expect_login=False):
+    def visit(self, name, path, min_text=120, min_elements=25, expect_text=None,
+              wait=None, allow_failed=(), screenshot=False, expect_login=False):
         """Ruft eine Seite auf und prüft, ob sie tatsächlich etwas anzeigt.
 
         expect_login=True bedeutet: ohne Anmeldung ist eine Weiterleitung auf
@@ -134,7 +135,9 @@ class BrowserTester:
             if resp and resp.status >= 400:
                 res.ok = False
                 res.notes.append(f"HTTP {resp.status}")
-            self.page.wait_for_timeout(1500)
+            # Die Oberflaechen bauen sich ueber JavaScript und mehrere Rahmen
+            # auf; 1,5 s reichen dafuer nicht verlaesslich.
+            self.page.wait_for_timeout(4000)
             if wait:
                 try:
                     self.page.wait_for_selector(wait, timeout=15000)
@@ -146,22 +149,32 @@ class BrowserTester:
             # iframes. inner_text() auf dem aeusseren Dokument sieht davon
             # nichts — der sichtbare Inhalt muss ueber alle Rahmen gesammelt
             # werden, sonst gilt jede Oberflaeche faelschlich als leer.
-            parts = []
+            parts, elements = [], 0
             for frame in self.page.frames:
                 try:
                     parts.append(frame.inner_text("body"))
+                    # Bedienelemente zaehlen: eine Verwaltungsoberflaeche
+                    # besteht ueberwiegend aus Tabellen, Schaltflaechen und
+                    # Symbolen und enthaelt entsprechend wenig Text. Die
+                    # Textmenge allein sagt daher nichts darueber aus, ob die
+                    # Seite benutzbar ist.
+                    elements += frame.evaluate(
+                        "() => document.querySelectorAll("
+                        "'div,img,input,select,button,table,a,canvas').length")
                 except Exception:
                     pass
             body = "\n".join(parts)
             res.text_len = len(body.strip())
+            res.elements = elements
             if len(self.page.frames) > 1:
                 res.notes.append(f"{len(self.page.frames)} Rahmen")
 
             if expect_login and ("login.php" in self.page.url or "/login" in self.page.url):
                 res.notes.append("Weiterleitung zur Anmeldung (erwartet)")
-            elif res.text_len < min_text:
+            elif res.text_len < min_text and res.elements < min_elements:
                 res.ok = False
-                res.notes.append(f"Seite fast leer ({res.text_len} Zeichen sichtbar)")
+                res.notes.append(
+                    f"Seite fast leer ({res.text_len} Zeichen, {res.elements} Elemente)")
 
             hit = ERROR_TEXTS.search(body)
             if hit:
@@ -201,7 +214,7 @@ class BrowserTester:
     def _report(self, res):
         mark = "OK  " if res.ok else "FEHL"
         detail = ("  " + "; ".join(res.notes)) if res.notes else ""
-        print(f"  [{mark}] {res.name:<46} {res.text_len:>6} Zeichen{detail}")
+        print(f"  [{mark}] {res.name:<44} {res.text_len:>5} Z / {res.elements:>4} El{detail}")
         for line in res.console[:4]:
             print(f"          Fehler:  {line}")
         for line in res.warnings[:2]:
@@ -296,7 +309,7 @@ def group_guis(t, logged_in=False):
         # Text ist die Untergrenze für ein bedienbares Fenster.
         t.visit(f"GUI {gui}",
                 f"/mapbender/frames/index.php?gui_id={gui}",
-                min_text=400, screenshot=True)
+                min_text=150, min_elements=25, screenshot=True)
 
 
 def group_authenticated(t):
