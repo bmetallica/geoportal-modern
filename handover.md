@@ -1,6 +1,6 @@
 # Handover
 
-**Stand:** 2026-08-01 · **Repo:** https://github.com/bmetallica/geoportal-modern (privat)
+**Stand:** 2026-08-02 · **Repo:** https://github.com/bmetallica/geoportal-modern (privat)
 
 Dieses Dokument macht die Arbeit in einer neuen Sitzung fortsetzbar, ohne den
 gesamten Verlauf erneut zu lesen. Es beschreibt, wo das Projekt steht, wie man
@@ -34,9 +34,9 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
-| Browsertests (Chromium) | **36 von 36** (`tests/browser/run.sh`) |
+| Browsertests (Chromium) | **86 von 86** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
 | OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
-| Funktionstests (HTTP) | zuletzt 67 von 67, **läuft derzeit nicht durch** → siehe „Offen" |
+| Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
 | Cronjobs | alle 13 Aufgaben übertragen, einzeln geprüft |
@@ -47,57 +47,24 @@ OWS-Tests liefen danach fehlerfrei durch.
 
 ### Offen
 
-**1. Zwei Cookies namens `MAPBENDER` — noch nicht geklärt (wichtigster Punkt)**
-
-`tests/functional_test.py` bricht seit dem letzten Lauf ab:
-
-```
-requests.cookies.CookieConflictError: There are multiple cookies with name, 'MAPBENDER'
-```
-
-Zwei Cookies gleichen Namens entstehen, wenn sie sich in `Path` oder `Domain`
-unterscheiden — etwa `/` gegen `/mapbender`. Der Browser sendet dann beide, PHP
-nimmt eines davon, und welches, ist nicht festgelegt. Erwischt Mapbender das
-falsche, gilt der Nutzer als abgemeldet, leitet auf die Anmeldung, die Anmeldung
-leitet zurück — **das ist ein plausibler Kandidat für die vom Auftraggeber
-gemeldete Reloadschleife.**
-
-Belastbar geklärt ist es aber nicht. Gesichert ist bisher nur:
-
-- `session.cookie_path` ist `/`, `session.cookie_domain` leer (PHP-Vorgabe)
-- `session.name` steht auf `PHPSESSID`; Mapbender setzt den Namen erst zur
-  Laufzeit über `session_name(SESSION_NAME)` in
-  `app/mapbender/core/globalSettings.php:29` um
-- Django kennt `SESSION_NAME` (`settings.py:155`), setzt aber
-  `SESSION_COOKIE_NAME`/`_PATH` nicht explizit
-
-Der Verdacht ist deshalb, dass eine der beiden Seiten das Cookie mit einem
-anderen Pfad ausstellt. Die Untersuchung wurde mitten im Nachvollziehen
-abgebrochen. Nächster Schritt:
-
-```bash
-B=http://192.168.66.23:8100          # NICHT 8080 — dort läuft etwas anderes
-S=$(mktemp -d)
-curl -s -c $S/cj -D- -o /dev/null "$B/login/" | grep -i '^set-cookie'
-TOK=$(grep csrftoken $S/cj | awk '{print $7}')
-curl -s -c $S/cj -b $S/cj -D- -o /dev/null -e "$B/login/" \
-     -d "csrfmiddlewaretoken=$TOK&username=root&password=123456789" "$B/login/" \
-   | grep -i '^set-cookie'
-grep MAPBENDER $S/cj          # zeigt Pfad/Domain beider Cookies
-```
-
-Damit ist zu sehen, welche Antwort welches Cookie mit welchem Pfad setzt. Die
-Korrektur gehört dann an die Stelle, die den abweichenden Pfad ausstellt —
-beide Seiten müssen `Path=/` verwenden.
-
-**2. Kosmetik: Dialog „Bestätigung" rechts abgeschnitten**
+**1. Kosmetik: Dialog „Bestätigung" rechts abgeschnitten**
 
 Bei Diensten mit Nutzungsbedingungen läuft der Text über den rechten Rand
 („Die Daten werden geldleistu…"). Der Text entsteht in
-`app/mapbender/http/javascripts/initWmcObj.php:1027` (`$resultObj["wmcTou"]["message"]`);
-die Breite wird dort **nicht** gesetzt, sondern in dem JavaScript, das
-`wmcTou` anzeigt — diese Stelle ist noch nicht gefunden. Der Dialog ist mit der
-Maus vergrößerbar und funktionsfähig, deshalb nicht blockierend.
+`app/mapbender/http/javascripts/initWmcObj.php:1027`
+(`$resultObj["wmcTou"]["message"]`); die Breite wird dort **nicht** gesetzt,
+sondern in dem JavaScript, das `wmcTou` anzeigt — diese Stelle ist noch nicht
+gefunden. Der Dialog ist mit der Maus vergrößerbar und funktionsfähig.
+
+**2. Betriebsregel, kein Fehler: Portal nur unter dem konfigurierten Namen aufrufen**
+
+Wird das Portal unter einem anderen Namen erreicht als in `SERVER_URL` /
+`GEOPORTAL_HOSTNAME` steht, leitet der OWS-Proxy beim ersten Aufruf auf den
+konfigurierten Namen um. Ab da liegen **zwei** `MAPBENDER`-Cookies für zwei
+Domains vor — also zwei Sitzungen, und der Nutzer gilt als abgemeldet.
+
+Das war die Ursache des `CookieConflictError`, der den funktionalen Test
+abbrechen ließ. Der Test liest die Basisadresse jetzt aus `.env`.
 
 **3. Sonstiges, falls gewünscht**
 
@@ -191,7 +158,13 @@ prüft deshalb zusätzlich:
 | Zahl der Navigationen des Hauptrahmens (> 2 = Fehler) | **Reloadschleifen** |
 | sichtbares `GetMap`-Bild mit `naturalWidth > 200` | weiße Karte trotz geladener Bedienelemente |
 | fehlgeschlagene Netzwerkanfragen, getrennt von Warnungen | abgewiesene Dienstanfragen |
+| `download`-Ereignisse | ungewollte Downloads |
+| gleiche Adresse > 15× | Anfragenstürme ohne Navigation |
 | Bildschirmfotos unter `tests/browser/shots/` | alles, was nur mit dem Auge auffällt |
+
+Geprüft werden **alle 36 Einträge aus `mapbender.gui`** — auch die
+mitgelieferten Mapbender-Demo-Oberflächen. In einer davon (`gui`) trat die vom
+Auftraggeber gemeldete Endlosschleife auf; sie war zuvor nicht im Test.
 
 ### Migration einer Altinstanz
 
@@ -314,6 +287,28 @@ Anfrage bleibt syntaktisch gültig, wird aber abgewiesen. Da alle
 Fremdschlüssel auf `wms` `ON DELETE CASCADE` sind, genügt zum Aufräumen ein
 `DELETE FROM mapbender.wms WHERE wms_id IN (…)`.
 
+### 5.5 Die Reloadschleife — Endlosschleife bei nicht erreichbarem WMS
+
+Gemeldet als „Browser dreht durch, lädt etwas herunter, Popup springt im
+Sekundentakt". Reproduziert: 500 Anfragen in 15 s, 25 ungewollte Downloads.
+
+`imgerror()` in `mod_treefolderPlain.php` reagiert auf ein fehlgeschlagenes
+Kartenbild, indem es die Ebene abschaltet — das löst `onclick` aus, der eine
+**neue** Kartenanfrage stellt, die wieder fehlschlägt. Die vorhandene
+Wiedereintrittssperre (`state[wms]!=-1`) war wirkungslos, weil
+`checkComplete()` `state[wms]=0` zurücksetzt, sobald ein neues Bild angelegt
+wird.
+
+Behoben über eine Merkliste `wmsFailed`, die nicht zurückgesetzt wird. Der
+Fehlerdialog verlinkt die Adresse jetzt, statt sie als `<iframe>` einzubetten —
+das Einbetten löste die Downloads aus, sobald der Dienst etwas anderes als ein
+Bild lieferte.
+
+**Bestandsfehler von Mapbender 2.8, nicht durch die Migration entstanden** (der
+Vergleich mit dem Erstimport zeigt an dieser Datei nur `count()` →
+`mb_count()`). Er trifft jeden nicht erreichbaren WMS, also auch einen echten
+Dienst, der ausfällt.
+
 **Nicht unser Fehler:** Umlaute wie „StraÃen" in Layernamen stammen vom
 externen Dienst `lbm-geo.rlp.de`, der doppelt kodiertes UTF-8 (`c3 83 c2 9f`)
 ausliefert und dabei `encoding="UTF-8"` angibt. Mapbender speichert, was es
@@ -360,7 +355,8 @@ Folge der Modernisierung:
 | Dienstregistrierung bricht ab | meist `count()`/`mb_obj()` in einem noch nicht berührten Pfad | Fehlerprotokoll; Muster siehe `scripts/php84-*` |
 | Umleitung nach `https://` bei HTTP-Betrieb | `LOGIN` in `mapbender.conf` | `HTTP_OR_SSL` in `.env`, dann `MB_FORCE_CONFIG=1 scripts/render-config.sh` |
 | Karte bleibt weiß, Bedienelemente sind da | Ausschnitt oder Startdienst | `scripts/qualify-guis.sh` und `scripts/register-initial-services.sh` erneut laufen lassen — beide sind idempotent |
-| Anmeldung führt in eine Reloadschleife | vermutlich zwei `MAPBENDER`-Cookies mit verschiedenem Pfad | siehe Abschnitt 2, „Offen" |
+| Browser lädt dauerhaft nach, lädt Dateien herunter | nicht erreichbarer WMS in der Oberfläche | behoben (Abschnitt 5.5); tritt sonst bei jedem ausgefallenen Dienst auf |
+| Nutzer gilt plötzlich als abgemeldet | Portal unter anderem Namen aufgerufen als konfiguriert | `SERVER_URL` / `GEOPORTAL_HOSTNAME` in `.env` |
 
 Nach jeder Änderung an `.env` oder an einer `-dist`-Vorlage:
 

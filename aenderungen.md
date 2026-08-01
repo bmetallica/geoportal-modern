@@ -618,3 +618,172 @@ Die Zugangsdaten stehen nicht mehr im Test, sondern kommen aus
 **Stand:** 36 von 36 Browsertests, 19 von 19 OWS-Tests bestanden.
 `tests/functional_test.py` bricht derzeit ab (zwei Cookies namens `MAPBENDER`,
 siehe `handover.md`, Abschnitt „Offen").
+
+---
+
+## Die Reloadschleife: Ursache gefunden und behoben
+
+Der Auftraggeber meldete, dass bei der Oberfläche `gui` „der Browser völlig
+durchdreht, etwas herunterlädt und ein Popup im Sekundentakt hin und her
+springt". Das war reproduzierbar: **500 Anfragen in 15 Sekunden**, davon 186×
+dieselbe GetMap-Anfrage, dazu 25 ungewollte Downloads.
+
+### Ursachenkette
+
+Ermittelt durch Anhängen an `setMapRequest()` und Auslesen des JavaScript-Stacks
+(von unten zu lesen):
+
+```
+imgerror                (mod_treefolderPlain.php:434)
+  -> checkNode(path, 0, false)      schaltet die Ebene ab
+  -> onclick                        des Kontrollkästchens
+  -> handleSelectedWMS
+  -> setSingleMapRequest -> setMapRequest
+  -> neues Kartenbild -> schlägt wieder fehl -> imgerror -> ...
+```
+
+`imgerror()` hat eine Wiedereintrittssperre: `if(state[wms]!=-1 …)`. Sie war
+wirkungslos, weil `checkComplete()` bei jedem neu angelegten Kartenbild
+`state[wms]=0` setzt und die Sperre damit wieder aufhebt.
+
+Zwei Folgen:
+
+- **Dauerfeuer von GetMap-Anfragen** — das „Durchdrehen".
+- **Downloads.** Der Fehlerdialog bettete die fehlgeschlagene Adresse als
+  `<iframe>` ein. Liefert der Dienst statt eines Bildes etwas anderes (der
+  Demo-Dienst `www2.demis.nl` antwortet mit `application/vnd.ogc.wms_xml`),
+  lädt der Browser die Antwort herunter — bei jedem Durchlauf erneut.
+- Der Dialog wurde bei jedem Durchlauf neu erzeugt: das „im Sekundentakt
+  springende Popup".
+
+### Behebung
+
+In `mod_treefolderPlain.php` und `mod_treefolderPlain2019.php`:
+
+- neue Merkliste `wmsFailed`, die **nicht** zurückgesetzt wird. Ein Dienst, der
+  nicht antwortet, wird einmal gemeldet und dann in Ruhe gelassen.
+- der Fehlerdialog **verlinkt** die Adresse, statt sie einzubetten. Damit löst
+  eine Fehlerantwort keinen Download mehr aus.
+- ein bereits offener Fehlerdialog wird entfernt, bevor ein neuer erscheint.
+
+Ergebnis: 500 → 89 Anfragen, 186× → 2× GetMap, 25 → 0 Downloads,
+213 → 10 Navigationen.
+
+### Einordnung
+
+Der Fehler stammt **nicht** aus der Migration. Ein Vergleich mit dem
+Erstimport zeigt, dass an dieser Datei nur `count()` → `mb_count()` geändert
+wurde. Es ist ein Bestandsfehler von Mapbender 2.8, der jeden nicht
+erreichbaren WMS trifft — auch einen echten Dienst, der vorübergehend ausfällt.
+Die Behebung ist deshalb für den Produktivbetrieb relevant, nicht nur für die
+Demo-Oberflächen.
+
+---
+
+## Der Test hat den Zustand selbst zerstört
+
+`tests/ows_test.sh` registrierte bei **jedem** Lauf denselben WMS in die
+produktive Oberfläche und räumte nie auf. Nach mehreren Läufen war TopPlusOpen
+viermal zugeordnet — und weil Mapbender Layer mit gleicher GetMap-Adresse zu
+einer Anfrage zusammenfasst, stand die Layerliste mehrfach im
+`LAYERS`-Parameter. Der Dienst wies die Anfrage ab, die Karte blieb weiß.
+
+Der Test machte also genau den Zustand kaputt, den er prüfen sollte.
+
+Behoben: `trap cleanup EXIT` entfernt die angelegten Dienste wieder und
+nummeriert die Positionen nach. Die WFS-Kennung wird gegen den Stand **vor**
+der Registrierung geprüft, damit bei einer fehlgeschlagenen Registrierung nicht
+ein fremder Dienst gelöscht wird.
+
+---
+
+## Testabdeckung auf alle Oberflächen erweitert
+
+Bisher prüfte der Browsertest 11 Oberflächen — die von GeoPortal.rlp. Die
+Endlosschleife trat in einer der **mitgelieferten Mapbender-Demo-Oberflächen**
+auf, die nicht im Test waren. Eine Oberfläche, die über die Adresse erreichbar
+ist, gehört in den Test.
+
+Jetzt: **alle 36 Einträge aus `mapbender.gui`**, 86 Prüfungen.
+
+Dabei wurden drei Gruppen sauber unterschieden:
+
+| Gruppe | Beispiel | Erwartung |
+|---|---|---|
+| GeoPortal-Oberflächen | `Geoportal-RLP`, `admin_*` | vollständiger Aufbau, Karte |
+| Oberflächen ohne Besitzer | `PortalAdmin`, `layout_with_map_and_toolbar` | Weiterleitung zur Anmeldung |
+| Dienst-Container | `service_container1*` | keine Oberfläche (0 `gui_element`) |
+
+Die englischen Varianten `PortalAdmin` und `Administration` bekommen von
+`install.bash` nie einen Besitzer — es installiert nur die `_DE`-Varianten. Die
+Weiterleitung ist also korrekte Zugriffskontrolle, kein Defekt.
+
+Zwei 404er in Demo-Oberflächen (`mod_meetingPoint.php`,
+`frames/theme/default/style.css`) verweisen auf Dateien, die Mapbender 2.8 nie
+ausgeliefert hat — im Originalbaum fehlen sie genauso.
+
+### Neue Prüfungen im Browsertest
+
+| Prüfung | Findet |
+|---|---|
+| Navigationen des Hauptrahmens (> 2) | Reloadschleifen |
+| `download`-Ereignisse | ungewollte Downloads |
+| gleiche Adresse > 15× (ohne BBOX/WIDTH/HEIGHT) | Anfragenstürme ohne Navigation |
+| sichtbares `GetMap`-Bild | weiße Karte trotz Bedienelementen |
+
+---
+
+## Zwei `MAPBENDER`-Cookies — geklärt, kein Defekt
+
+Der funktionale Test brach mit `CookieConflictError` ab. Die beiden Cookies
+unterschieden sich nicht im Pfad, sondern in der **Domain**: `localhost.local`
+und `192.168.66.23`.
+
+Ursache: der Test lief gegen `http://localhost:8100`, während die Installation
+auf `192.168.66.23:8100` eingestellt ist. Der OWS-Proxy baut seine Adressen aus
+der Konfiguration und leitet mitten im Ablauf auf den konfigurierten Namen um —
+ab da liegen zwei Sitzungen für zwei Domains vor.
+
+Das ist kein Fehler des Codes, aber eine **Betriebsregel**: das Portal muss
+unter dem Namen aufgerufen werden, der in `SERVER_URL`/`GEOPORTAL_HOSTNAME`
+steht. Sonst verliert der Nutzer beim ersten Proxy-Aufruf seine Sitzung.
+
+`tests/functional_test.py` liest die Basisadresse jetzt aus `SERVER_URL` in
+`.env` und warnt ausdrücklich, wenn mehrere `MAPBENDER`-Cookies auftreten.
+
+---
+
+## Prüfung der Fremdanalyse (`google-ai.md`)
+
+Eine externe Analyse behauptete, lesende Zugriffe auf `null` in
+`class_wms.php` seien in PHP 8.4 **fatale Fehler** und brächen die Ausgabe ab,
+weshalb neu registrierte Dienste nicht in der Oberfläche erschienen.
+
+Nachgemessen in der laufenden Installation (PHP 8.4.24):
+
+```
+$o->layer_metadataurl[0]->href   -> NULL, Skript läuft weiter (Warning)
+$o->layer_style[0]["name"]       -> NULL, Skript läuft weiter (Warning)
+"..." . $o->layer_metadataurl[0]->href . "..."  -> ergibt ''
+```
+
+Beides ist eine **Warnung**, kein fataler Fehler — das Verhalten entspricht
+PHP 7. Fatal ist seit PHP 8 nur das **Schreiben** einer Eigenschaft auf `null`;
+genau dafür gibt es `mb_obj()`.
+
+Belege gegen die These:
+
+- **0** fatale Fehler im PHP-Protokoll
+- `display_errors = Off` — die Warnungen landen im Protokoll und können die
+  JavaScript-Antwort nicht verfälschen
+- Gegenprobe: ein frisch registrierter WMS (BKG VG250) erschien mit allen
+  10 Layern im Ebenenbaum **und** rendert in der Karte, ohne eine einzige
+  fehlgeschlagene Anfrage
+
+Richtig an der Analyse ist, dass die Konstrukte existieren und Warnungen
+auslösen (619× „Attempt to read property", 2417× „Trying to access array
+offset"). Sie stehen in der Liste der geduldeten Meldungen. Der vorgeschlagene
+Umbau auf `?->`/`??` wäre nicht schädlich, behebt aber kein bestehendes
+Fehlverhalten.
+
+**Stand: 67/67 funktionale Tests, 86/86 Browsertests, 19/19 OWS-Tests.**

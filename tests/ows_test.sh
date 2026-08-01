@@ -33,6 +33,38 @@ dbq()    { docker compose exec -T postgis psql -U "${SQL_ADMIN_USER:-postgres}" 
 WMS_URL='https://sgx.geodatenzentrum.de/wms_topplus_open?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0'
 WFS_URL='https://sgx.geodatenzentrum.de/wfs_vg250?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0'
 
+# -----------------------------------------------------------------------------
+# Aufraeumen: der Test registriert Dienste in einer echten Oberflaeche und muss
+# sie wieder entfernen.
+#
+# Ohne das sammelte jeder Lauf einen weiteren TopPlusOpen in "$GUI" an — und
+# das ist nicht bloss unordentlich: Mapbender fasst Layer mit gleicher
+# GetMap-Adresse zu EINER Anfrage zusammen. Bei mehrfacher Registrierung steht
+# die komplette Layerliste mehrfach im LAYERS-Parameter, der Dienst weist die
+# Anfrage ab, und die Karte bleibt weiss. Der Test machte also genau den
+# Zustand kaputt, den er pruefen sollte.
+#
+# Alle Fremdschluessel auf wms/wfs sind ON DELETE CASCADE, ein DELETE raeumt
+# Layer, Ausschnitte und Oberflaechenzuordnung vollstaendig mit ab.
+cleanup() {
+    local rc=$?
+    [ -n "${WMS_ID:-}" ] && dbq "DELETE FROM mapbender.wms WHERE wms_id=$WMS_ID" > /dev/null
+    [ -n "${WFS_ID:-}" ] && dbq "DELETE FROM mapbender.wfs WHERE wfs_id=$WFS_ID" > /dev/null
+    if [ -n "${WMS_ID:-}${WFS_ID:-}" ]; then
+        dbq "UPDATE mapbender.gui_wms g SET gui_wms_position = s.pos
+               FROM (SELECT fkey_gui_id, fkey_wms_id,
+                            row_number() OVER (PARTITION BY fkey_gui_id
+                                                   ORDER BY gui_wms_position, fkey_wms_id) - 1 AS pos
+                       FROM mapbender.gui_wms) s
+              WHERE g.fkey_gui_id = s.fkey_gui_id AND g.fkey_wms_id = s.fkey_wms_id
+                AND g.gui_wms_position <> s.pos" > /dev/null
+        printf "${BLUE}==>${NC} Testdienste wieder entfernt (wms=%s wfs=%s)\n" \
+               "${WMS_ID:--}" "${WFS_ID:--}"
+    fi
+    return $rc
+}
+trap cleanup EXIT
+
 echo "=============================================================================="
 echo " OWS-Funktionstest gegen $BASE"
 echo "=============================================================================="
@@ -67,6 +99,10 @@ fi
 # -----------------------------------------------------------------------------
 info "Externen WFS registrieren (BKG Verwaltungsgebiete, WFS 2.0)"
 dexec ": > /data/mapbender/log/php_error.log"
+# Hoechste vorhandene Kennung merken, damit unten "der neue" sicher vom
+# Bestand unterschieden werden kann. Sonst loescht das Aufraeumen bei einer
+# fehlgeschlagenen Registrierung einen fremden Dienst.
+WFS_BEFORE=$(dbq "SELECT coalesce(max(wfs_id),0) FROM mapbender.wfs")
 WFS_OUT=$(dexec "cd /data/mapbender/tools && php -f registerOwsCli.php userId=1 guiId='$GUI' serviceType='wfs' serviceAccessUrl='$WFS_URL' >/dev/null 2>&1; echo \$?")
 if [ "$WFS_OUT" = "0" ]; then
     ok "WFS registriert"
@@ -75,7 +111,7 @@ else
     dexec "grep -E 'Fatal|Uncaught' /data/mapbender/log/php_error.log | tail -3" | sed 's/^/        /'
 fi
 
-WFS_ID=$(dbq "SELECT max(wfs_id) FROM mapbender.wfs")
+WFS_ID=$(dbq "SELECT max(wfs_id) FROM mapbender.wfs WHERE wfs_id > ${WFS_BEFORE:-0}")
 if [ -n "$WFS_ID" ]; then
     FT=$(dbq "SELECT count(*) FROM mapbender.wfs_featuretype WHERE fkey_wfs_id=$WFS_ID")
     EL=$(dbq "SELECT count(*) FROM mapbender.wfs_element WHERE fkey_featuretype_id IN (SELECT featuretype_id FROM mapbender.wfs_featuretype WHERE fkey_wfs_id=$WFS_ID)")

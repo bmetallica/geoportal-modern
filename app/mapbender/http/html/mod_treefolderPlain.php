@@ -122,6 +122,25 @@ var selectedLayer=-1;
 var initialized=false;
 var errors = 0;
 var state=Array();
+// Dauerhaft fehlgeschlagene Dienste.
+//
+// "state" allein genuegt hier nicht: checkComplete() setzt state[wms] wieder
+// auf 0, sobald fuer den Dienst ein neues Kartenbild angelegt wird. Damit war
+// die Wiedereintrittssperre in imgerror() wirkungslos und es entstand eine
+// Endlosschleife:
+//
+//   Bild schlaegt fehl -> imgerror -> checkNode() schaltet die Ebene ab
+//   -> onclick -> handleSelectedWMS -> neue Kartenanfrage -> Bild schlaegt
+//   fehl -> ...
+//
+// Sichtbar war das als Dauerfeuer von GetMap-Anfragen, einem im Sekundentakt
+// neu erscheinenden Fehlerdialog und -- weil der Dialog die fehlgeschlagene
+// Adresse in einem <iframe> einbettete -- als fortlaufende Downloads, sobald
+// der Dienst etwas anderes als ein Bild zurueckgab.
+//
+// "wmsFailed" wird bewusst NICHT zurueckgesetzt: ein Dienst, der nicht
+// antwortet, soll einmal gemeldet und dann in Ruhe gelassen werden.
+var wmsFailed = {};
 var treeState = "";
 <?php
 //load structure
@@ -435,12 +454,20 @@ function imgerror(wms, path, imgObj){
 	var map= getMapObjIndexByName(mod_treeGDE_map);
 	//t.onerror=null;
 	//t.onabort=null;
-	if(state[wms]!=-1 && alerterror=='true'){
+	if(!wmsFailed[wms] && state[wms]!=-1 && alerterror=='true'){
 		state[wms]=-1;
-		
+		wmsFailed[wms] = true;
+
 		var errorMsg = '<?php echo _mb("Failed to load WMS");?> ' + mb_mapObj[map].wms[wms].objLayer[0].layer_currentTitle;
-		$('<div id="imgErrorDialog">' + errorMsg + ':<iframe style="width:90%;height:90%;" src="' + imgObj.attr("src") + '"></iframe></div>').dialog();
-		
+		// Die Adresse wird verlinkt statt in einem <iframe> eingebettet.
+		// Eingebettet laedt der Browser die Antwort sofort -- und wenn der
+		// Dienst statt eines Bildes z. B. application/vnd.ogc.wms_xml
+		// liefert, loest jeder Fehlversuch einen Download aus.
+		$('#imgErrorDialog').remove();
+		$('<div id="imgErrorDialog">' + errorMsg + ': <a href="' +
+		  imgObj.attr("src") + '" target="_blank" rel="noopener">' +
+		  '<?php echo _mb("show request");?></a></div>').dialog();
+
 		checkNode(path, 0, false);
 		
 		/*if(confirm('<?php echo _mb("Failed to load WMS");?> ' +

@@ -15,6 +15,7 @@ Aufruf:
 import argparse
 import json
 import re
+import pathlib
 import subprocess
 import sys
 import time
@@ -22,7 +23,28 @@ from dataclasses import dataclass, field
 
 import requests
 
-BASE = "http://localhost:8100"
+# Die Basisadresse MUSS die sein, unter der die Installation konfiguriert ist
+# (SERVER_URL / GEOPORTAL_HOSTNAME in .env).
+#
+# Unter "localhost" zu testen, waehrend die Installation auf einen anderen
+# Namen eingestellt ist, erzeugt einen Folgefehler: der OWS-Proxy baut seine
+# Adressen aus der Konfiguration und leitet mitten im Test auf den
+# konfigurierten Namen um. Der Browser (und requests) haelt dann ZWEI
+# MAPBENDER-Cookies fuer zwei Domains — also zwei Sitzungen. Genau so sieht es
+# auch im echten Betrieb aus, wenn das Portal unter einem anderen Namen
+# aufgerufen wird, als konfiguriert ist.
+def _base_aus_env():
+    import os, re
+    env = pathlib.Path(__file__).resolve().parent.parent / ".env"
+    if env.exists():
+        for zeile in env.read_text().splitlines():
+            m = re.match(r"\s*SERVER_URL\s*=\s*(.+?)\s*$", zeile)
+            if m:
+                return m.group(1).strip().strip('"').strip("'")
+    return os.environ.get("GEOPORTAL_TEST_URL", "http://localhost:8100")
+
+
+BASE = _base_aus_env()
 CONTAINER = "geoportal-portal-1"
 PHP_LOG = "/data/mapbender/log/php_error.log"
 
@@ -85,14 +107,25 @@ class Tester:
         self.results = []
         self.soft_warnings = {}
 
-    def login(self, user="root", password="root"):
+    def login(self, user=None, password=None):
+        import os
+        user = user or os.environ.get("GEOPORTAL_TEST_USER", "root")
+        password = password or os.environ.get("GEOPORTAL_TEST_PASSWORD", "root")
         """Meldet sich über Mapbender an; die PHP-Session gilt danach auch für Django."""
         r = self.session.post(
             f"{self.base}/mapbender/frames/login.php",
             data={"name": user, "password": password, "login": "login"},
             timeout=30,
         )
-        sid = self.session.cookies.get("MAPBENDER")
+        # Nicht .get() verwenden: gibt es das Cookie fuer mehrere Domains,
+        # wirft requests CookieConflictError. Fuer die Anmeldung zaehlt das
+        # Cookie der getesteten Adresse.
+        mb = [c for c in self.session.cookies if c.name == "MAPBENDER"]
+        if len(mb) > 1:
+            print(f"  [WARN] {len(mb)} MAPBENDER-Cookies fuer verschiedene Domains: "
+                  f"{[c.domain for c in mb]} — die Basisadresse passt nicht zur "
+                  f"Konfiguration (SERVER_URL)")
+        sid = mb[-1].value if mb else None
         return r.status_code, sid
 
     def logout(self):

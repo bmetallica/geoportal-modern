@@ -57,6 +57,8 @@ class Result:
     text_len: int = 0
     elements: int = 0
     navigations: int = 0
+    downloads: int = 0
+    max_repeat: int = 0
     console: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     failed_requests: list = field(default_factory=list)
@@ -75,12 +77,20 @@ class BrowserTester:
         self.ctx = self.browser.new_context(
             viewport={"width": 1600, "height": 1000},
             ignore_https_errors=True,
+            # Downloads muessen angenommen werden, damit sie ueberhaupt als
+            # Ereignis auftauchen — sonst bleibt ein unerwuenschter Download
+            # unsichtbar statt aufzufallen.
+            accept_downloads=True,
         )
         self.page = self.ctx.new_page()
         self._console = []
         self._warnings = []
         self._failed = []
         self._navs = []
+        self._downloads = []
+        self._requests = []
+        self.page.on("download", lambda d: self._downloads.append(d.suggested_filename))
+        self.page.on("request", lambda r: self._requests.append(r.url))
         self.page.on("framenavigated",
                      lambda f: self._navs.append(f.url) if f == self.page.main_frame else None)
         self.page.on("console", self._on_console)
@@ -123,11 +133,13 @@ class BrowserTester:
     def _reset(self):
         self._console, self._warnings, self._failed = [], [], []
         self._navs = []
+        self._downloads = []
+        self._requests = []
 
     # -- Prüfungen ------------------------------------------------------------
     def visit(self, name, path, min_text=120, min_elements=25, expect_text=None,
               wait=None, allow_failed=(), screenshot=False, expect_login=False,
-              expect_map=False):
+              expect_map=False, allow_console=()):
         """Ruft eine Seite auf und prüft, ob sie tatsächlich etwas anzeigt.
 
         expect_login=True bedeutet: ohne Anmeldung ist eine Weiterleitung auf
@@ -213,7 +225,8 @@ class BrowserTester:
             res.ok = False
             res.notes.append(f"Aufruf fehlgeschlagen: {str(exc)[:180]}")
 
-        res.console = list(self._console)
+        res.console = [c for c in self._console
+                       if not any(a in c for a in allow_console)]
         res.warnings = list(self._warnings)
 
         # Eine Seite, die sich immer wieder selbst neu laedt, sieht bei einer
@@ -223,6 +236,31 @@ class BrowserTester:
         if res.navigations > 2:
             res.ok = False
             res.notes.append(f"RELOADSCHLEIFE: {res.navigations} Navigationen")
+
+        # Eine Seite darf beim blossen Aufrufen nichts herunterladen. Passiert
+        # das doch, wird meist eine Fehlerantwort irgendwo eingebettet, deren
+        # Inhaltstyp der Browser nicht darstellen kann.
+        if self._downloads:
+            res.ok = False
+            res.downloads = len(self._downloads)
+            res.notes.append(
+                f"DOWNLOAD ausgeloest: {len(self._downloads)}x "
+                f"{sorted(set(self._downloads))[:3]}")
+
+        # Anfragensturm: dieselbe Adresse immer wieder. Das ist der Abdruck
+        # einer Schleife, die keine Navigation ausloest und deshalb von der
+        # Zaehlung oben nicht erfasst wird.
+        if self._requests:
+            from collections import Counter
+            # BBOX/WIDTH/HEIGHT wechseln bei jedem Zeichnen — fuer die
+            # Erkennung sind sie zu entfernen, sonst wirkt jede Anfrage neu.
+            norm = Counter(re.sub(r"[?&](BBOX|WIDTH|HEIGHT)=[^&]*", "", u)
+                           for u in self._requests)
+            url, n = norm.most_common(1)[0]
+            res.max_repeat = n
+            if n > 15:
+                res.ok = False
+                res.notes.append(f"ANFRAGENSTURM: {n}x {url[:70]}")
         res.failed_requests = [f for f in self._failed
                                if not any(a in f for a in allow_failed)]
         if res.console:
@@ -302,12 +340,49 @@ class BrowserTester:
 # =============================================================================
 #  Testgruppen
 # =============================================================================
-GUIS = [
+# ALLE Oberflaechen aus mapbender.gui — nicht nur die von GeoPortal.rlp.
+#
+# Die mitgelieferten Mapbender-Demo-Oberflaechen ("gui", "gui1", "wms_*", …)
+# waren zuvor nicht im Test. Genau in einer davon trat die Endlosschleife auf,
+# die der Auftraggeber gemeldet hat. Eine Oberflaeche, die ueber die Adresse
+# erreichbar ist, gehoert in den Test — auch eine Demo-Oberflaeche.
+GEOPORTAL_GUIS = [
     "Geoportal-RLP", "Geoportal-RLP_2019", "Geoportal-RLP_erwSuche2",
-    "Administration_DE", "PortalAdmin_DE",
+    "Administration", "Administration_DE", "PortalAdmin", "PortalAdmin_DE",
     "admin_metadata", "admin_wms_metadata", "admin_wfs_metadata",
     "admin_wmc_metadata", "admin_application_metadata", "admin_ows_scheduler",
+    "admin1", "admin2_de", "admin2_en", "admin_de_services", "admin_en_services",
+    "Owsproxy_csv",
 ]
+
+# Demo-Oberflaechen aus dem Mapbender-Lieferumfang. Sie zeigen auf oeffentliche
+# Demo-Dienste, von denen mehrere seit Jahren abgeschaltet sind. Erwartet wird
+# hier nicht, dass eine Karte erscheint — wohl aber, dass die Oberflaeche sich
+# nicht aufhaengt.
+DEMO_GUIS = [
+    "gui", "gui1", "gui2", "gui_digitize",
+    "layout_with_map_and_toolbar", "service_container1", "service_container1_free",
+    "template_openlayers", "template_print", "toolbox_jquery",
+    "wms_africa", "wms_australia", "wms_europe", "wms_gdi_de",
+    "wms_germany", "wms_north_america", "wms_worldwide",
+]
+
+GUIS = GEOPORTAL_GUIS + DEMO_GUIS
+
+# Oberflaechen ohne Besitzer und ohne Gruppe. Mapbender leitet dafuer immer zur
+# Anmeldung — auch fuer root. Das ist die Zugriffskontrolle, kein Fehler:
+# install.bash installiert nur die _DE-Varianten, die englischen Gegenstuecke
+# stammen aus den Mapbender-Beispieldaten und bekamen nie einen Besitzer.
+GUIS_OHNE_BESITZER = ["PortalAdmin", "layout_with_map_and_toolbar"]
+
+# Reine Dienst-Container: Eintraege in mapbender.gui ohne ein einziges
+# gui_element. Sie buendeln Dienste und haben bewusst keine Oberflaeche.
+GUIS_OHNE_OBERFLAECHE = ["service_container1", "service_container1_free"]
+
+# In den Demo-Oberflaechen verweisen Elemente auf Dateien, die Mapbender 2.8
+# nie ausgeliefert hat — im Originalbaum fehlen sie genauso. Bestandsfehler
+# der Beispieldaten, nicht der Migration.
+DEMO_FEHLENDE_DATEIEN = ("mod_meetingPoint.php", "frames/theme/default/style.css")
 
 
 def group_portal(t):
@@ -337,15 +412,39 @@ def group_guis(t, logged_in=False):
     """
     print("\n--- Mapbender-Oberflaechen (im Browser) ---")
     for gui in GUIS:
+        if gui in GUIS_OHNE_OBERFLAECHE:
+            t.visit(f"GUI {gui} (Dienst-Container)",
+                    f"/mapbender/frames/index.php?gui_id={gui}",
+                    min_text=0, min_elements=0)
+            continue
+        if gui in GUIS_OHNE_BESITZER:
+            t.visit(f"GUI {gui} (ohne Besitzer)",
+                    f"/mapbender/frames/index.php?gui_id={gui}",
+                    min_text=400, expect_login=True)
+            continue
         if not logged_in and gui not in MAP_GUIS:
             t.visit(f"GUI {gui}", f"/mapbender/frames/index.php?gui_id={gui}",
                     min_text=400, expect_login=True)
             continue
         # Die Oberflächen bauen sich über JavaScript auf; 800 Zeichen sichtbarer
         # Text ist die Untergrenze für ein bedienbares Fenster.
+        demo = gui in DEMO_GUIS
         t.visit(f"GUI {gui}",
                 f"/mapbender/frames/index.php?gui_id={gui}",
-                min_text=150, min_elements=25, screenshot=True,
+                # Manche Demo-Oberflaechen zeigen bewusst fast nichts
+                # (toolbox_jquery ist eine reine Themen-Vorschau).
+                min_text=5 if demo else 150,
+                min_elements=3 if demo else 25,
+                screenshot=not demo,
+                # Die Demo-Dienste sind teils abgeschaltet — ein fehlendes
+                # Kartenbild ist dort kein Fehler unserer Installation.
+                allow_failed=(("ERR_BLOCKED_BY_ORB", "ERR_NAME_NOT_RESOLVED",
+                               "ERR_CONNECTION", "ERR_CERT", "ERR_TIMED_OUT")
+                              + DEMO_FEHLENDE_DATEIEN) if demo else (),
+                # Zu den oben geduldeten 404ern gehoert je eine
+                # Konsolenmeldung. Sie nennt die Datei nicht, deshalb laesst
+                # sie sich nur pauschal fuer die Demo-Oberflaechen dulden.
+                allow_console=("Failed to load resource",) if demo else (),
                 expect_map=(gui in ("Geoportal-RLP", "Geoportal-RLP_2019")))
 
 
