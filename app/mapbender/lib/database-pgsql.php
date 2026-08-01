@@ -130,7 +130,10 @@ function db_query($qstring) {
 	global $sys_dbhost,$sys_dbuser,$sys_dbpasswd,$sys_dbname,$db_debug,
 		$conn,$conn_update,$QUERY_COUNT,$DBSERVER,$OWNER,$PW,$DB;
 	$QUERY_COUNT++;
-	$ret = pg_exec($qstring);
+	// pg_exec() ist seit PHP 5.4 ein Alias auf pg_query(). Die Verbindung wird
+	// jetzt ausdruecklich uebergeben: PHP 8.4 verwirft das implizite Heranziehen
+	// der zuletzt geoeffneten Verbindung.
+	$ret = pg_query($conn, $qstring);
 //	$e = new mb_exception("not ps:  ".$_SERVER['SCRIPT_FILENAME']." : ".$qstring);
 	if(!$ret){
 		$e = new mb_exception("db_query($qstring)=$ret db_error=".db_error());
@@ -145,6 +148,7 @@ function db_query($qstring) {
  *  @param		$types (array types as strings)		
  */
 function db_prep_query($qstring, $params, $types){
+	global $conn;
 	$orig_qstring = $qstring;
 	$ci = new checkInput($qstring,$params,$types);
 	$params = $ci->v; 
@@ -173,11 +177,12 @@ function db_prep_query($qstring, $params, $types){
 		}
 	}
 	else{
-		$result = pg_prepare("", $qstring);
+		// Verbindung ausdruecklich uebergeben, siehe db_query()
+		$result = pg_prepare($conn, "", $qstring);
 		if(!$result){
 			$e = new mb_exception("Error while preparing statement in ".$_SERVER['SCRIPT_FILENAME'].": Sql: ".$qstring.", Error: ".db_error());
 		}
-		$r = pg_execute("", $params);
+		$r = pg_execute($conn, "", $params);
 		if(!$r){
 			$e = new mb_exception("Error while executing prepared statement in ".$_SERVER['SCRIPT_FILENAME'].": Sql: ".$qstring.", Error: ".db_error());
 		}
@@ -221,10 +226,31 @@ function db_rollback() {
  *
  *  @param		$qhandle (string)	Query result set handle
  */
+/**
+ * Prueft, ob ein Abfrageergebnis brauchbar ist.
+ *
+ * Schlaegt eine Abfrage fehl, liefern db_query()/db_prep_query() false. Der
+ * Alt-Code reicht diesen Wert vielfach ungeprueft an db_fetch_array() & Co.
+ * weiter. Bis PHP 7 gab es dafuer eine Warnung und false als Ergebnis; seit
+ * PHP 8 werfen die pg_*-Funktionen einen TypeError
+ * ("Argument #1 ($result) must be of type PgSql\Result, false given"),
+ * der die gesamte Anfrage abbricht.
+ *
+ * Diese Pruefung stellt das alte, tolerante Verhalten wieder her: bei einem
+ * ungueltigen Ergebnis wird false zurueckgegeben statt abzubrechen.
+ *
+ * @param  mixed $qhandle
+ * @return bool
+ */
+function db_valid_result($qhandle) {
+	return $qhandle instanceof \PgSql\Result;
+}
+
 function db_numrows($qhandle) {
 	// return only if qhandle exists, otherwise 0
 	if ($qhandle) {
-		return @pg_numrows($qhandle);
+		if (!db_valid_result($qhandle)) { return false; }
+	return @pg_numrows($qhandle);
 	} else {
 		return 0;
 	}
@@ -238,7 +264,8 @@ function db_numrows($qhandle) {
 function db_num_rows($qhandle) {
 	// return only if qhandle exists, otherwise 0
 	if ($qhandle) {
-		return @pg_num_rows($qhandle);
+		if (!db_valid_result($qhandle)) { return false; }
+	return @pg_num_rows($qhandle);
 	} else {
 		return 0;
 	}
@@ -250,6 +277,7 @@ function db_num_rows($qhandle) {
  *  @param	$qhandle (string)	Query result set handle
  */
 function db_free_result($qhandle) {
+	if (!db_valid_result($qhandle)) { return false; }
 	return @pg_freeresult($qhandle);
 }
 
@@ -275,6 +303,7 @@ function db_reset_result($qhandle,$row=0) {
  *  @param		$field (string)	Field name
  */
 function db_result($qhandle,$row,$field) {
+	if (!db_valid_result($qhandle)) { return false; }
 	return @pg_result($qhandle,$row,$field);
 }
 
@@ -284,6 +313,7 @@ function db_result($qhandle,$row,$field) {
  *  @param		$lhandle (string)	Query result set handle
  */
 function db_numfields($lhandle) {
+	if (!db_valid_result($lhandle)) { return false; }
 	return @pg_numfields($lhandle);
 }
 
@@ -294,6 +324,7 @@ function db_numfields($lhandle) {
  *	php >4.2
  */
 function db_num_fields($lhandle) {
+	if (!db_valid_result($lhandle)) { return false; }
 	return @pg_num_fields($lhandle);
 }
 
@@ -304,7 +335,8 @@ function db_num_fields($lhandle) {
  *  @param		$fnumber (int)	Column number
  */
 function db_fieldname($lhandle,$fnumber) {
-	   return @pg_fieldname($lhandle,$fnumber);
+	   if (!db_valid_result($lhandle)) { return false; }
+	return @pg_fieldname($lhandle,$fnumber);
 }
 
 /**
@@ -314,6 +346,7 @@ function db_fieldname($lhandle,$fnumber) {
  */
 function db_affected_rows($qhandle) {
 	
+	if (!db_valid_result($qhandle)) { return false; }
 	return @pg_cmdtuples($qhandle);
 }
 
@@ -327,6 +360,7 @@ function db_affected_rows($qhandle) {
  *  @param		$qhandle (string)	Query result set handle
  */
 function db_fetch_array($qhandle) {
+	if (!db_valid_result($qhandle)) { return false; }
 	return @pg_fetch_array($qhandle);
 }
 /**                                                       
@@ -336,11 +370,13 @@ function db_fetch_array($qhandle) {
  *  @param		$fnumber (int)	Column number
  */
 function db_fetch_assoc($qhandle) {
+	if (!db_valid_result($qhandle)) { return false; }
 	return @pg_fetch_assoc($qhandle);
 
 }
 function db_fetch_all($qhandle){
-		return @pg_fetch_all($qhandle);
+		if (!db_valid_result($qhandle)) { return false; }
+	return @pg_fetch_all($qhandle);
 }
 /**                                                       
  * fetch a row into an array 
@@ -349,7 +385,8 @@ function db_fetch_all($qhandle){
  *  @param		$fnumber (int)	Column number
  */
 function db_fetch_row($qhandle,$fnumber=0) {
-	  return pg_fetch_row($qhandle);
+	  if (!db_valid_result($qhandle)) { return false; }
+	return pg_fetch_row($qhandle);
 }
 
 /**
@@ -405,7 +442,8 @@ function db_last_oid()
  * Returns the last error from the database
  */
 function db_error() {
-	return @pg_last_error();
+	global $conn;
+	return @pg_last_error($conn);
 }
 
 /**
@@ -432,7 +470,8 @@ function db_field_flags($lhandle,$fnumber) {
  */                                                       
                                                           
 function db_field_type($lhandle,$fnumber) {               
-	   return @pg_fieldtype($lhandle,$fnumber);         
+	   if (!db_valid_result($lhandle)) { return false; }
+	return @pg_fieldtype($lhandle,$fnumber);         
 }                                                         
 
 /**                                                       
@@ -443,7 +482,8 @@ function db_field_type($lhandle,$fnumber) {
  */                                                       
                                                           
 function db_field_len($lhandle,$fnumber) {               
-	   return @pg_fieldlen($lhandle,$fnumber);         
+	   if (!db_valid_result($lhandle)) { return false; }
+	return @pg_fieldlen($lhandle,$fnumber);         
 } 
 
 ?>

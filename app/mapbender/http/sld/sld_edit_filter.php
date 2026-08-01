@@ -183,11 +183,11 @@ else
 	//Write the new filter expression to the sld objects
 	if ($filterObj != "")
 	{
-		$sld_objects[$sld_objects_rule_id]->filter = $filterObj->generateXml();
+		mb_obj($sld_objects[$sld_objects_rule_id])->filter = $filterObj->generateXml();
 	}
 	else
 	{
-		$sld_objects[$sld_objects_rule_id]->filter = "";
+		mb_obj($sld_objects[$sld_objects_rule_id])->filter = "";
 	}
 	//display the html form
 	echo "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n";

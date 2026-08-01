@@ -83,9 +83,9 @@ if ($handle = opendir($metadataDir)) {
 				if (in_array('inspireidentifiziert', $metadataObject->keywords) && !in_array('Regional', $metadataObject->keywords) && !in_array('Lokal', $metadataObject->keywords) && !in_array('bplan', $metadataObject->keywords) && $metadataObject->hierarchyLevel == 'dataset') {
 					//echo $metadataObject->title."<br>";
 					//echo $metadataDir."/".$file." has keyword inspireidentifiziert!<br>";
-					$keywordsArray[$newKeywordsIndex]->keyword = "Regional";
-					$keywordsArray[$newKeywordsIndex]->thesaurusTitle = "Spatial scope";
-					$keywordsArray[$newKeywordsIndex]->thesaurusPubDate = "2019-05-22";
+					mb_obj($keywordsArray[$newKeywordsIndex])->keyword = "Regional";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusTitle = "Spatial scope";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusPubDate = "2019-05-22";
 					/*$newKeywordsIndex++;
 					$keywordsArray[$newKeywordsIndex]->keyword = "Regional1";
 					$keywordsArray[$newKeywordsIndex]->thesaurusTitle = "Spatial scope1";
@@ -93,22 +93,22 @@ if ($handle = opendir($metadataDir)) {
 							$e = new mb_exception("test3");*/
 				}
 				if (in_array('bplan', $metadataObject->keywords) && !in_array('Regional', $metadataObject->keywords) && !in_array('Lokal', $metadataObject->keywords) && $metadataObject->hierarchyLevel == 'dataset' && in_array('inspireidentifiziert', $metadataObject->keywords)) {
-					$keywordsArray[$newKeywordsIndex]->keyword = "Lokal";
-					$keywordsArray[$newKeywordsIndex]->thesaurusTitle = "Spatial scope";
-					$keywordsArray[$newKeywordsIndex]->thesaurusPubDate = "2019-05-22";
+					mb_obj($keywordsArray[$newKeywordsIndex])->keyword = "Lokal";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusTitle = "Spatial scope";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusPubDate = "2019-05-22";
 				}
 				//workaround for hesse
 				if (in_array('mapbenderLocal', $metadataObject->keywords) && !in_array('bplan', $metadataObject->keywords) && !in_array('Regional', $metadataObject->keywords) && !in_array('Lokal', $metadataObject->keywords) && $metadataObject->hierarchyLevel == 'dataset' && in_array('inspireidentifiziert', $metadataObject->keywords)) {
-					$keywordsArray[$newKeywordsIndex]->keyword = "Lokal";
-					$keywordsArray[$newKeywordsIndex]->thesaurusTitle = "Spatial scope";
-					$keywordsArray[$newKeywordsIndex]->thesaurusPubDate = "2019-05-22";
+					mb_obj($keywordsArray[$newKeywordsIndex])->keyword = "Lokal";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusTitle = "Spatial scope";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusPubDate = "2019-05-22";
 				}
 				//logMessages("Actual keywords: ".json_encode($metadataObject->keywords));
 				if ($injectRegistryUuid && !in_array($uuid, $metadataObject->keywords)) {  //add mapbender registry keyword
 					$newKeywordsIndex++;
-					$keywordsArray[$newKeywordsIndex]->keyword = $uuid;
-					$keywordsArray[$newKeywordsIndex]->thesaurusTitle = "mapbender.2.registryId";
-					$keywordsArray[$newKeywordsIndex]->thesaurusPubDate = "2019-10-30";
+					mb_obj($keywordsArray[$newKeywordsIndex])->keyword = $uuid;
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusTitle = "mapbender.2.registryId";
+					mb_obj($keywordsArray[$newKeywordsIndex])->thesaurusPubDate = "2019-10-30";
 				}    
                 //logMessages("count keywordsArray: ".count($keywordsArray)." - count metadataObject->keywords: ".count($metadataObject->keywords));
 				if ($debug == true) {

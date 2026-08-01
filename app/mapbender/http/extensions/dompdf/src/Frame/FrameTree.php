@@ -246,7 +246,7 @@ class FrameTree
         }
         $index = 0;
         // INFO: We don't advance $index if a node is removed to avoid skipping nodes
-        while ($index < count($children)) {
+        while ($index < mb_count($children)) {
             $child = $children[$index];
             $nodeName = strtolower($child->nodeName);
 

@@ -122,7 +122,7 @@ class OutputFormat {
 		if($this->oNextLevelFormat === null) {
 			$this->oNextLevelFormat = clone $this;
 			$this->oNextLevelFormat->iIndentationLevel++;
-			$this->oNextLevelFormat->oFormatter = null;
+			mb_obj($this->oNextLevelFormat)->oFormatter = null;
 		}
 		return $this->oNextLevelFormat;
 	}

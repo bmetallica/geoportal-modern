@@ -154,10 +154,10 @@ class HTML5_TreeBuilder {
         $this->mode = self::INITIAL;
         $this->dom = new DOMDocument;
 
-        $this->dom->encoding = 'UTF-8';
-        $this->dom->preserveWhiteSpace = true;
-        $this->dom->substituteEntities = true;
-        $this->dom->strictErrorChecking = false;
+        mb_obj($this->dom)->encoding = 'UTF-8';
+        mb_obj($this->dom)->preserveWhiteSpace = true;
+        mb_obj($this->dom)->substituteEntities = true;
+        mb_obj($this->dom)->strictErrorChecking = false;
     }
 
     public function getQuirksMode(){
@@ -249,7 +249,7 @@ class HTML5_TreeBuilder {
                     } else {
                         // It looks like libxml's not actually *able* to express this case.
                         // So... don't.
-                        $this->dom->emptyDoctype = true;
+                        mb_obj($this->dom)->emptyDoctype = true;
                     }
                     $public = is_null($token['public']) ? false : strtolower($token['public']);
                     $system = is_null($token['system']) ? false : strtolower($token['system']);

@@ -59,7 +59,7 @@ class Wfs_1_1 extends Wfs {
 				$messageArray[] = $domNode->nodeValue;
 			}
 		}
-		if (count($messageArray) > 0) {
+		if (mb_count($messageArray) > 0) {
 			$result->message = implode(". ", $messageArray);
 			return $result;		
 		}
@@ -77,7 +77,7 @@ class Wfs_1_1 extends Wfs {
 				$messageArray[] = $tagName . ": " . $domNode->nodeValue;
 			}		
 		}
-		if (count($messageArray) > 0) {
+		if (mb_count($messageArray) > 0) {
 			$result->message = implode(". ", $messageArray);
 
 			// get fid

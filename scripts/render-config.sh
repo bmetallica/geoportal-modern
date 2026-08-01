@@ -57,6 +57,24 @@ sed -i "s#define(\"HOSTNAME_WHITELIST\", \"\");#define(\"HOSTNAME_WHITELIST\", \
 # NOT_PROXY_HOSTS: interne Aufrufe duerfen nicht ueber den ausgehenden Proxy
 sed -i "s#define(\"NOT_PROXY_HOSTS\", \"<ip>,<ip>,<ip>\");#define(\"NOT_PROXY_HOSTS\", \"${NOT_PROXY_HOSTS}\");#g" "$MBCONF"
 
+# OWSPROXY: die Basisadresse des OWS-Sicherheitsproxys. Die Vorlage enthaelt
+# hier den Platzhalter "<ip or name>", den install.bash NICHT ersetzt hat —
+# in der Altinstallation blieb er stehen, und jede aus OWSPROXY gebaute URL
+# war unbrauchbar. Wird jetzt aus SERVER_URL abgeleitet.
+sed -i "s#define(\"OWSPROXY\", \"http://<ip or name>/owsproxy\");#define(\"OWSPROXY\", \"${SERVER_URL}/owsproxy\");#g" "$MBCONF"
+
+# LOGIN: In der Vorlage steht das Schema fest als "https://" im Quelltext, und
+# install.bash hat es nicht angepasst — die Variable use_ssl blieb dort ohne
+# Wirkung. Eine reine HTTP-Installation leitete dadurch bei jedem Zugriff auf
+# eine geschuetzte Oberflaeche nach https um und war nicht erreichbar.
+# Das Schema kommt jetzt aus HTTP_OR_SSL.
+MB_SCHEME="${HTTP_OR_SSL%://*}"
+sed -i "s#define(\"LOGIN\", \"https://\"#define(\"LOGIN\", \"${MB_SCHEME}://\"#g"                 "$MBCONF"
+sed -i "s#define(\"MAPBENDER_PATH\", \"http://\"#define(\"MAPBENDER_PATH\", \"${MB_SCHEME}://\"#g" "$MBCONF"
+
+# MAPSERVER: CGI-Adresse fuer die Metadaten-Footprints (extents.map)
+sed -i "s#define(\"MAPSERVER\", \"http://localhost/cgi-bin/mapserv\");#define(\"MAPSERVER\", \"${SERVER_URL}/cgi-bin/mapserv\");#g" "$MBCONF"
+
 # --- 4. Ausgehender HTTP-Proxy (install.bash Zeile 526-534) ------------------
 if [ -n "${MB_HTTP_PROXY_HOST:-}" ] && [ -n "${MB_HTTP_PROXY_PORT:-}" ]; then
     sed -i "s#define(\"CONNECTION_PROXY\", \"\");#define(\"CONNECTION_PROXY\", \"${MB_HTTP_PROXY_HOST}\");#g" "$MBCONF"

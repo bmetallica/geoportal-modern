@@ -86,7 +86,7 @@ class XmlBuilder
         if ($node->nodeType == XML_ATTRIBUTE_NODE) {
             $node->value = $this->getString($value); // TODO validate $value: is $value is not null...
         } else if ($node->nodeType == XML_TEXT_NODE) {
-            $node->parentNode->nodeValue = $this->getString($value);
+            mb_obj($node->parentNode)->nodeValue = $this->getString($value);
         } else if ($node->nodeType == XML_ELEMENT_NODE) {
             if (is_string($value)) {
                 $node->nodeValue = $this->getString($value);
@@ -104,7 +104,7 @@ class XmlBuilder
                 throw new Exception('A value type is not implemented yet');
             }
         } else if ($node->nodeType == XML_CDATA_SECTION_NODE) {
-            $node->parentNode->nodeValue = $value;
+            mb_obj($node->parentNode)->nodeValue = $value;
         } else {
             return false;
         }

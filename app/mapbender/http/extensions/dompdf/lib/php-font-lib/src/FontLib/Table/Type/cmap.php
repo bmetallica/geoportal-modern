@@ -211,7 +211,7 @@ class cmap extends Table {
       $idDelta[]   = $start[1] - $start[0];
     }
 
-    $segCount      = count($startCode);
+    $segCount      = mb_count($startCode);
     $idRangeOffset = array_fill(0, $segCount, 0);
 
     $searchRange   = 1;

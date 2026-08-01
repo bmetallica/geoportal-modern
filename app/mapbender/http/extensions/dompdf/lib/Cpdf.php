@@ -2334,14 +2334,14 @@ EOT;
             $pos += mb_strlen($cont, '8bit');
         }
 
-        $content .= "\nxref\n0 " . (count($xref) + 1) . "\n0000000000 65535 f \n";
+        $content .= "\nxref\n0 " . (mb_count($xref) + 1) . "\n0000000000 65535 f \n";
 
         foreach ($xref as $p) {
             $content .= str_pad($p, 10, "0", STR_PAD_LEFT) . " 00000 n \n";
         }
 
         $content .= "trailer\n<<\n" .
-            '/Size ' . (count($xref) + 1) . "\n" .
+            '/Size ' . (mb_count($xref) + 1) . "\n" .
             '/Root 1 0 R' . "\n" .
             '/Info ' . $this->infoObject . " 0 R\n"
         ;
@@ -4045,7 +4045,7 @@ EOT;
 
         for ($i = 0; $i < $length; $i++) {
             $c = ord($text[$i]); // get one string character at time
-            if (count($bytes) === 0) { // get starting octect
+            if (mb_count($bytes) === 0) { // get starting octect
                 if ($c <= 0x7F) {
                     $unicode[] = $c; // use the character "as is" because is ASCII
                     $numbytes = 1;
@@ -4066,7 +4066,7 @@ EOT;
                 }
             } elseif (($c >> 0x06) === 0x02) { // bytes 2, 3 and 4 must start with 0x02 = 10 BIN
                 $bytes[] = $c - 0x80;
-                if (count($bytes) === $numbytes) {
+                if (mb_count($bytes) === $numbytes) {
                     // compose UTF-8 bytes to a single unicode value
                     $c = $bytes[0];
                     for ($j = 1; $j < $numbytes; $j++) {

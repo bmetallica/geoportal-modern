@@ -108,22 +108,22 @@ class geoRSSItem extends Feature{
 					break;
 				case "georss:point":
 					$this->geometry = new geoRSSPoint();
-					$this->geometry->targetEPSG = $this->targetEPSG;
+					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parsePoint($currentSibling);
 					break;
 				case "georss:line":
 					$this->geometry = new geoRSSLine();
-					$this->geometry->targetEPSG = $this->targetEPSG;
+					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLine($currentSibling);
 					break;
 				case "georss:box":
 					$this->geometry = new geoRSSBox();
-					$this->geometry->targetEPSG = $this->targetEPSG;
+					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseBox($currentSibling);
 					break;
 				case "georss:polygon":
 					$this->geometry = new geoRSSPolygon();
-					$this->geometry->targetEPSG = $this->targetEPSG;
+					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parsePolygon($currentSibling);
 					break;
 				case "geo:point":
@@ -133,13 +133,13 @@ class geoRSSItem extends Feature{
 				case "geo:lat":
 					if(!$this->geometry)
 						$this->geometry = new geoPoint();
-						$this->geometry->targetEPSG = $this->targetEPSG;
+						mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLat($currentSibling);
 					break;
 				case "geo:long":
 					if(!$this->geometry)
 						$this->geometry = new geoPoint();
-						$this->geometry->targetEPSG = $this->targetEPSG;
+						mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLong($currentSibling);
 					break;
 				default:

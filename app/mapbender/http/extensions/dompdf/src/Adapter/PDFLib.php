@@ -513,18 +513,18 @@ class PDFLib implements Canvas
      */
     protected function _set_line_style($width, $cap, $join, $dash)
     {
-        if (count($dash) == 1) {
+        if (mb_count($dash) == 1) {
             $dash[] = $dash[0];
         }
 
         if ($this->getPDFLibMajorVersion() >= 9) {
-            if (count($dash) > 1) {
+            if (mb_count($dash) > 1) {
                 $this->_pdf->set_graphics_option("dasharray={" . implode(" ", $dash) . "}");
             } else {
                 $this->_pdf->set_graphics_option("dasharray=none");
             }
         } else {
-            if (count($dash) > 1) {
+            if (mb_count($dash) > 1) {
                 $this->_pdf->setdashpattern("dasharray={" . implode(" ", $dash) . "}");
             } else {
                 $this->_pdf->setdash(0, 0);

@@ -569,12 +569,12 @@ SQL;
 		$sql .= " mb_metadata.metadata_id = relation.fkey_metadata_id WHERE relation.relation_type IN"; 
 		$sql .= " ('capabilities','external','metador','upload', 'internal') ORDER BY metadata_id DESC";
 		$res = db_query($sql);
-		$resultObj["md_metadata"]->metadata_id = array();
-		$resultObj["md_metadata"]->uuid = array();
-		$resultObj["md_metadata"]->origin = array();
-		$resultObj["md_metadata"]->linktype = array();
-		$resultObj["md_metadata"]->link = array();
-		$resultObj["md_metadata"]->internal = array();
+		mb_obj($resultObj["md_metadata"])->metadata_id = array();
+		mb_obj($resultObj["md_metadata"])->uuid = array();
+		mb_obj($resultObj["md_metadata"])->origin = array();
+		mb_obj($resultObj["md_metadata"])->linktype = array();
+		mb_obj($resultObj["md_metadata"])->link = array();
+		mb_obj($resultObj["md_metadata"])->internal = array();
 		$i = 0;
 		while ($row = db_fetch_assoc($res)) {
 			$resultObj["md_metadata"]->metadata_id[$i]= $row["metadata_id"];
@@ -645,7 +645,7 @@ SQL;
 		        }
 		    }
 		    //print "Variable reducedArray: ".json_encode($reducedArray)." - parent_id: ".$parent_id." - left (from invocation of function): ".  $left ."\n";
-		    if (count($reducedArray) > 0 ) {
+		    if (mb_count($reducedArray) > 0 ) {
 		        // Some siblings of parent are not already processed
 		        $allChildsProcessed = false;
 		    } else {
@@ -762,7 +762,7 @@ SQL;
 		function addSubTree ($rows, $i, $left) {
 			$nodeArray = array();
 			$addNewNode = true;
-			for ($j = $i; $j < count($rows); $j++) {
+			for ($j = $i; $j < mb_count($rows); $j++) {
 				$row = $rows[$j];
 				$pos = intval($row["layer_pos"]);
 				$parent = $row["layer_parent"] !== "" ? intval($row["layer_parent"]) : null;
@@ -775,26 +775,26 @@ SQL;
 				}
 				else {
 					// new sub tree
-					if ($parent === $nodeArray[count($nodeArray)-1]["pos"]) {
+					if ($parent === $nodeArray[mb_count($nodeArray)-1]["pos"]) {
 						$addedNodeArray = addSubTree($rows, $j, ++$left);
-						$nodeArray[count($nodeArray)-1]["right"] =
-							$nodeArray[count($nodeArray)-1]["left"] +
+						$nodeArray[mb_count($nodeArray)-1]["right"] =
+							$nodeArray[mb_count($nodeArray)-1]["left"] +
 							2 * count($addedNodeArray) + 1;
-						$left = $nodeArray[count($nodeArray)-1]["right"] + 1;
+						$left = $nodeArray[mb_count($nodeArray)-1]["right"] + 1;
 						$nodeArray = array_merge($nodeArray, $addedNodeArray);
 						$j += count($addedNodeArray) - 1;
 						$addNewNode = true;
 					}// siblings
-					elseif ($parent === $nodeArray[count($nodeArray)-1]["parent"]) {
-						$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+					elseif ($parent === $nodeArray[mb_count($nodeArray)-1]["parent"]) {
+						$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 						$nodeArray[]= createNode(++$left, null, $row);
 						//test
 						//$addNewNode = false;
 					}
 				}
 			}
-			if (is_null($nodeArray[count($nodeArray)-1]["right"])) {
-				$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+			if (is_null($nodeArray[mb_count($nodeArray)-1]["right"])) {
+				$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 			}
 			return $nodeArray;
 		}
@@ -817,7 +817,7 @@ SQL;
 		$mpttArray = adjacense2mptt($adjacenseArray);
 		
 		//$e = new mb_exception("plugins/mb_metadata_server.php: mpttArray: " . json_encode($mpttArray));
-		for ($j = 0; $j < count($nodeArray); $j++) {
+		for ($j = 0; $j < mb_count($nodeArray); $j++) {
 		    $nodeArray[$j]['left'] = $mpttArray[$j]['lft'];
 		    $nodeArray[$j]['right'] = $mpttArray[$j]['rgt'];
 		}
@@ -862,7 +862,7 @@ SQL;
 		function addSubTree ($rows, $i, $left) {
 			$nodeArray = array();
 			$addNewNode = true;
-			for ($j = $i; $j < count($rows); $j++) {
+			for ($j = $i; $j < mb_count($rows); $j++) {
 				$row = $rows[$j];
 				$pos = $j;
 				
@@ -872,12 +872,12 @@ SQL;
 					$addNewNode = false;
 				}
 				else {
-					$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+					$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 					$nodeArray[]= createNode(++$left, null, $row);
 				}
 			}
-			if (is_null($nodeArray[count($nodeArray)-1]["right"])) {
-				$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+			if (is_null($nodeArray[mb_count($nodeArray)-1]["right"])) {
+				$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 			}
 			return $nodeArray;
 		}
@@ -1818,8 +1818,8 @@ SQL;
 		$resultObj = array();
 		$i = 0;
 		while ($row = db_fetch_assoc($res)) {
-			$resultObj[$i]->metadataId = $row['metadata_id']; //integer
-			$resultObj[$i]->metadataTitle = $row["title"]; //char
+			mb_obj($resultObj[$i])->metadataId = $row['metadata_id']; //integer
+			mb_obj($resultObj[$i])->metadataTitle = $row["title"]; //char
 			$i++;
 		}
 		$ajaxResponse->setResult($resultObj);
@@ -1835,8 +1835,8 @@ SQL;
 		$resultObj = array();
 		$i = 0;
 		while ($row = db_fetch_assoc($res)) {
-			$resultObj[$i]->metadataId = $row['metadata_id']; //integer
-			$resultObj[$i]->metadataTitle = $row["title"]; //char
+			mb_obj($resultObj[$i])->metadataId = $row['metadata_id']; //integer
+			mb_obj($resultObj[$i])->metadataTitle = $row["title"]; //char
 			$i++;
 		}
 		$ajaxResponse->setResult($resultObj);

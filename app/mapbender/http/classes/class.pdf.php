@@ -1248,11 +1248,11 @@ function output($debug=0){
     $xref[]=$pos;
     $pos+=strlen($cont);
   }
-  $content.="\nxref\n0 ".(count($xref)+1)."\n0000000000 65535 f \n";
+  $content.="\nxref\n0 ".(mb_count($xref)+1)."\n0000000000 65535 f \n";
   foreach($xref as $p){
     $content.=substr('0000000000',0,10-strlen($p)).$p." 00000 n \n";
   }
-  $content.="\ntrailer\n  << /Size ".(count($xref)+1)."\n     /Root 1 0 R\n     /Info ".$this->infoObject." 0 R\n";
+  $content.="\ntrailer\n  << /Size ".(mb_count($xref)+1)."\n     /Root 1 0 R\n     /Info ".$this->infoObject." 0 R\n";
   // if encryption has been applied to this document then add the marker for this dictionary
   if ($this->arc4_objnum > 0){
     $content .= "/Encrypt ".$this->arc4_objnum." 0 R\n";

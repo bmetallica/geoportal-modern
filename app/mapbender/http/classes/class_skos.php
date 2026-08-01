@@ -76,11 +76,11 @@ class Skos {
                 if (!isset($identifier) || $identifier == "") {
                     $schemingSystem = "2";
                     $conceptSchemeBasePath = '/rdf:RDF/rdf:Description[rdf:type/@rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"]';
-                    $this->conceptScheme->identifier = ( string ) $skosXml->xpath ( $conceptSchemeBasePath . '/dct:identifier' ) [0];
+                    mb_obj($this->conceptScheme)->identifier = ( string ) $skosXml->xpath ( $conceptSchemeBasePath . '/dct:identifier' ) [0];
                     $e = new mb_exception("classes/class_skos.php: identifier not found in schemingSystem 1, use schemingSystem 2!");
                 
                 } else {
-                    $this->conceptScheme->identifier = $identifier;
+                    mb_obj($this->conceptScheme)->identifier = $identifier;
                     $e = new mb_exception("classes/class_skos.php: use schemingSystem 1");
                 }
                               
@@ -113,7 +113,7 @@ class Skos {
                     // $e = new mb_exception("work on top scheme:".$topConceptId);
                     array_push ( $conceptObject->conceptArray, $this->extractSubConcepts ( $skosXml, $topConceptId ) );
                 }
-                $this->conceptScheme->conceptArray = $conceptObject->conceptArray;
+                mb_obj($this->conceptScheme)->conceptArray = $conceptObject->conceptArray;
             }
         }
     }
@@ -275,7 +275,7 @@ SQL;
         while ( $row = db_fetch_array ( $res ) ) {
             $customCategoryId [] = $row ['id'];
         }
-        if (count ( $customCategoryId ) > 0 && count ( $customCategoryId ) < 2) {
+        if (mb_count($customCategoryId) > 0 && mb_count($customCategoryId) < 2) {
             return $customCategoryId [0];
         } else {
             return false;
@@ -350,7 +350,7 @@ SQL;
         while ( $row = db_fetch_array ( $res ) ) {
             $customCategoryEntryId [] = $row ['custom_category_id'];
         }
-        if (count ( $customCategoryEntryId ) > 0 && count ( $customCategoryEntryId ) < 2) {
+        if (mb_count($customCategoryEntryId) > 0 && mb_count($customCategoryEntryId) < 2) {
             return $customCategoryEntryId [0];
         } else {
             return false;

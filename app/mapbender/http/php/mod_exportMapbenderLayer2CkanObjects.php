@@ -143,14 +143,14 @@ function buildCkanPackage ($mbArray) {
 	//for v1/v2 - only $package->groups[0] = "gdi-rp"; //constant
 	//$package->groups[0] = CKAN_GROUP_NAME;
 	//for v3:
-	$package->groups[0]->name = CKAN_GROUP_NAME; //constant
-	$package->groups[1]->name = "geo"; //constant
+	mb_obj($package->groups[0])->name = CKAN_GROUP_NAME; //constant
+	mb_obj($package->groups[1])->name = "geo"; //constant
 	if ($mbArray['categories']) {
 		//add categories as groups
 		$numberOfCategories = 2;
 		for ($i=0; $i < count($mbArray['categories']); $i++){
 			if ($mbArray['categories'][$i] != "geo") {
-				$package->groups[$numberOfCategories]->name = $mbArray['categories'][$i];
+				mb_obj($package->groups[$numberOfCategories])->name = $mbArray['categories'][$i];
 				$numberOfCategories++;
 			}
 		}
@@ -159,7 +159,7 @@ function buildCkanPackage ($mbArray) {
 		$package->tags = array();
 		$keywordArray = explode(',',$mbArray['resource_keywords']);
 		for ($i=0; $i < count($keywordArray); $i++){
-			$package->tags[$i]->name = $keywordArray[$i];
+			mb_obj($package->tags[$i])->name = $keywordArray[$i];
 		}
 	}
 	$package->name = $mbArray['name'];// $datasetName; //layer.uuid
@@ -189,42 +189,42 @@ function buildCkanPackage ($mbArray) {
 	}
 	$package->resources = array();
 
-	$package->resources[0]->description = "Anzeige im GeoPortal.rlp";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
-	$package->resources[0]->format = "Kartenviewer"; //constant
-	$package->resources[0]->url = $wrapperUrl."?LAYER[zoom]=1&LAYER[id]=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
-	$package->resources[0]->resource_type = "visualization"; //constant
+	mb_obj($package->resources[0])->description = "Anzeige im GeoPortal.rlp";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
+	mb_obj($package->resources[0])->format = "Kartenviewer"; //constant
+	mb_obj($package->resources[0])->url = $wrapperUrl."?LAYER[zoom]=1&LAYER[id]=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
+	mb_obj($package->resources[0])->resource_type = "visualization"; //constant
 
-	$package->resources[1]->description = "WMS Capabilities Link zur Integration in GIS oder Webapplikationen";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
-	$package->resources[1]->format = "WMS"; //constant
-	$package->resources[1]->url = $mapbenderUrl."/php/wms.php?layer_id=".$mbArray['resource_id']."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
-	$package->resources[1]->resource_type = "visualization"; //constant
+	mb_obj($package->resources[1])->description = "WMS Capabilities Link zur Integration in GIS oder Webapplikationen";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
+	mb_obj($package->resources[1])->format = "WMS"; //constant
+	mb_obj($package->resources[1])->url = $mapbenderUrl."/php/wms.php?layer_id=".$mbArray['resource_id']."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
+	mb_obj($package->resources[1])->resource_type = "visualization"; //constant
 
 	if ($mbArray['downloadoptions'] != '') {
-		$package->resources[2]->description = "GDI Downloadoptionen (EU Standard)";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
-		$package->resources[2]->format = "GDI Download"; //constant
-		$package->resources[2]->url = $mapbenderUrl."/php/mod_getDownloadOptions.php?outputFormat=html&id=".str_replace('{','',str_replace('}','',str_replace('}{',',',$mbArray["downloadoptions"])));
-		$package->resources[2]->resource_type = "download"; //constant
+		mb_obj($package->resources[2])->description = "GDI Downloadoptionen (EU Standard)";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
+		mb_obj($package->resources[2])->format = "GDI Download"; //constant
+		mb_obj($package->resources[2])->url = $mapbenderUrl."/php/mod_getDownloadOptions.php?outputFormat=html&id=".str_replace('{','',str_replace('}','',str_replace('}{',',',$mbArray["downloadoptions"])));
+		mb_obj($package->resources[2])->resource_type = "download"; //constant
 
 
-		$package->resources[3]->description = "Metadaten zur WMS Kartenebene";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
-		$package->resources[3]->format = "HTML"; //constant
-		$package->resources[3]->url = $mapbenderUrl."/php/mod_showMetadata.php?languageCode=de&resource=layer&layout=tabs&id=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
-		$package->resources[3]->resource_type = "metadata"; //constant
+		mb_obj($package->resources[3])->description = "Metadaten zur WMS Kartenebene";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
+		mb_obj($package->resources[3])->format = "HTML"; //constant
+		mb_obj($package->resources[3])->url = $mapbenderUrl."/php/mod_showMetadata.php?languageCode=de&resource=layer&layout=tabs&id=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
+		mb_obj($package->resources[3])->resource_type = "metadata"; //constant
 	} else {
-		$package->resources[2]->description = "Metadaten zur WMS Kartenebene";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
-		$package->resources[2]->format = "HTML"; //constant
-		$package->resources[2]->url = $mapbenderUrl."/php/mod_showMetadata.php?languageCode=de&resource=layer&layout=tabs&id=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
-		$package->resources[2]->resource_type = "metadata"; //constant
+		mb_obj($package->resources[2])->description = "Metadaten zur WMS Kartenebene";//$mbArray['mb_user_id'];// "Link zur WMS-Darstellung im GeoPortal.rlp, die Darstellung erfolgt ab einem Maßstab 1:500.000"; //fix: "".id.id?
+		mb_obj($package->resources[2])->format = "HTML"; //constant
+		mb_obj($package->resources[2])->url = $mapbenderUrl."/php/mod_showMetadata.php?languageCode=de&resource=layer&layout=tabs&id=".$mbArray['resource_id'];// "http://www.geoportal.rlp.de/portal/karten.html?LAYER[zoom]=1&LAYER[id]=36699"; //constant .. ids
+		mb_obj($package->resources[2])->resource_type = "metadata"; //constant
 	}
 	
-	$package->author_address->url = $mbArray['mb_user_id'];// null; //null
-	$package->author_address->email = str_replace("(at)", "@", $mbArray['mb_user_id']);// ""; // ""
-	$package->maintainer_address->url = $mbArray['group_homepage'];//$mbArray['service_address'];// null; //mb_group.mb_group_homepage
-	$package->maintainer_address->email = str_replace("(at)", "@", $mbArray['service_email']);// ""; //mb_group.mb_group_email
-	$package->maintainer_address->free_address = $mbArray['service_address']."\r\n".$mbArray['service_postcode']." ".$mbArray['service_city'];// null; //mb_group.mb_group_address - more things with \r\n mb_group_voicetelephone, ...
-	$package->terms_of_use->license_id = $mbArray['tou_licence_id'];// "ger-name-nc"; //termsofuse.name - OK
-	$package->terms_of_use->license_title = $mbArray['tou_licence_title'];// "Datenlizenz Deutschland – Namensnennung – nicht kommerziell"; //termsofuse.description OK
-	$package->terms_of_use->license_url = $mbArray['tou_licence_url'];// null; //termsofuse.descriptionlink OK
+	mb_obj($package->author_address)->url = $mbArray['mb_user_id'];// null; //null
+	mb_obj($package->author_address)->email = str_replace("(at)", "@", $mbArray['mb_user_id']);// ""; // ""
+	mb_obj($package->maintainer_address)->url = $mbArray['group_homepage'];//$mbArray['service_address'];// null; //mb_group.mb_group_homepage
+	mb_obj($package->maintainer_address)->email = str_replace("(at)", "@", $mbArray['service_email']);// ""; //mb_group.mb_group_email
+	mb_obj($package->maintainer_address)->free_address = $mbArray['service_address']."\r\n".$mbArray['service_postcode']." ".$mbArray['service_city'];// null; //mb_group.mb_group_address - more things with \r\n mb_group_voicetelephone, ...
+	mb_obj($package->terms_of_use)->license_id = $mbArray['tou_licence_id'];// "ger-name-nc"; //termsofuse.name - OK
+	mb_obj($package->terms_of_use)->license_title = $mbArray['tou_licence_title'];// "Datenlizenz Deutschland – Namensnennung – nicht kommerziell"; //termsofuse.description OK
+	mb_obj($package->terms_of_use)->license_url = $mbArray['tou_licence_url'];// null; //termsofuse.descriptionlink OK
 	//********************************************
 	//new for solving schema problems with govdata 2015-10-02
 	//********************************************
@@ -235,7 +235,7 @@ function buildCkanPackage ($mbArray) {
 	//$package->extras->dates[0]->role = "veroeffentlicht";//TODO - test why ogdp rlp don't like extras
 	//********************************************
 	if ($mbArray['service_fees'] != "" || strtoupper($mbArray['service_fees']) != "NONE" || strtoupper($mbArray['service_fees']) != "KEINE") {
-		$package->terms_of_use->other = $mbArray['service_fees'];//$mbArray['mb_user_id'];// null; // null?
+		mb_obj($package->terms_of_use)->other = $mbArray['service_fees'];//$mbArray['mb_user_id'];// null; // null?
 	} else {
 		//$package->terms_of_use->other = "Keine";
 	}

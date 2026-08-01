@@ -1122,7 +1122,7 @@ function createLayerElement ($doc, $wmsId, $layerRow, $wmsRow, $AuthorityName, $
 	}
 	die();*/
 	//debug*************************************
-	if (count($layerStructure) > 0) {
+	if (mb_count($layerStructure) > 0) {
 		$parent_layer_srs_sql = "SELECT DISTINCT epsg FROM layer_epsg WHERE fkey_layer_id IN  (".implode(',',$layerStructure).")";  
 		$res_parent_layer_srs_sql = db_query($parent_layer_srs_sql);
 		while ($layer_parent_srs_row = db_fetch_array($res_parent_layer_srs_sql)) {

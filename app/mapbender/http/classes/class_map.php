@@ -131,12 +131,12 @@ class Map {
 		$centery = $aMapbenderBbox->min->y + $extenty/2;
 		$relation_bbox_x = $extentx / $extenty;
 		if($relation_bbox_x <= $relation_px_x){
-			$aMapbenderBbox->min->x = $centerx - $relation_px_x * $extenty / 2;
-			$aMapbenderBbox->max->x = $centerx + $relation_px_x * $extenty / 2;
+			mb_obj($aMapbenderBbox->min)->x = $centerx - $relation_px_x * $extenty / 2;
+			mb_obj($aMapbenderBbox->max)->x = $centerx + $relation_px_x * $extenty / 2;
 		}
 		if($relation_bbox_x > $relation_px_x){
-			$aMapbenderBbox->min->y = $centery - $relation_px_y * $extentx / 2;
-			$aMapbenderBbox->max->y = $centery + $relation_px_y * $extentx / 2;
+			mb_obj($aMapbenderBbox->min)->y = $centery - $relation_px_y * $extentx / 2;
+			mb_obj($aMapbenderBbox->max)->y = $centery + $relation_px_y * $extentx / 2;
 		}
 		$this->setExtent($aMapbenderBbox);
 	}
@@ -481,7 +481,7 @@ class Map {
 						}
 
 						for ($j = 0; $j < $numLayers; $j++) {
-							$wmsArray[$i]->objLayer[$j]->gui_layer_visible = 1;
+							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
 						}
 					}
 				}
@@ -490,12 +490,12 @@ class Map {
 					for ($i = 0; $i < count($wmsArray); $i++) {
 						$numLayers = count($wmsArray[$i]->objLayer);
 						for ($j = 0; $j < $numLayers; $j++) {
-							$wmsArray[$i]->objLayer[$j]->gui_layer_visible = 0;
+							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 0;
 							//layer which has defined a identifier (this came from the search) and should be visible
 							if (isset($wmsArray[$i]->objLayer[$j]->layer_identifier)) {
 							    foreach($wmsArray[$i]->objLayer[$j]->layer_identifier as $identifier) {
 							        if ($identifier->visible == true) {
-							            $wmsArray[$i]->objLayer[$j]->gui_layer_visible = 1;
+							            mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
 							        }
 							    }
 							}
@@ -534,7 +534,7 @@ class Map {
 					}
 
 					for ($j = 0; $j < $numLayers; $j++) {
-						$wmsArray[$i]->objLayer[$j]->gui_layer_visible = 1;
+						mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
 					}
 				}
 			}
@@ -651,12 +651,12 @@ class Map {
 				    $newLayer->layer_name = "";
 				}
 				$newLayer->layer_title = $currentLayer->layer_title;
-				$newLayer->layer_dataurl[0]->href = $currentLayer->layer_dataurl;
+				mb_obj($newLayer->layer_dataurl[0])->href = $currentLayer->layer_dataurl;
 				$newLayer->layer_pos = $currentLayer->layer_pos;
 				$newLayer->layer_queryable = $currentLayer->layer_queryable;
 				$newLayer->layer_minscale = $currentLayer->layer_minscale;
 				$newLayer->layer_maxscale = $currentLayer->layer_maxscale;
-				$newLayer->layer_metadataurl[0]->href = $currentLayer->layer_metadataurl;
+				mb_obj($newLayer->layer_metadataurl[0])->href = $currentLayer->layer_metadataurl;
 				$newLayer->gui_layer_wms_id = $currentLayer->gui_layer_wms_id;
 //				$newLayer->gui_layer_wms_id = $wms->objLayer[0]->layer_uid;
 				$newLayer->gui_layer_status = $currentLayer->gui_layer_status;
@@ -820,7 +820,14 @@ class Map {
 		$res = db_prep_query($sql,$v,$t);
 		$row = db_fetch_array($res);
 
-		if (count($row['var_name']) == 1) {
+		// $row stammt aus db_fetch_array(): bei einem Treffer ist var_name eine
+		// Zeichenkette, ohne Treffer ist $row === false.
+		//
+		// Bis PHP 7 galt: count("cacheGuiHtml") == 1  -> true  (Treffer)
+		//                 count(null)          == 1  -> false (kein Treffer)
+		// Die Bedingung fragte also schlicht "wurde eine Zeile gefunden?".
+		// Unter PHP 8 wirft count() auf einen Nicht-Array einen TypeError.
+		if (is_array($row) && isset($row['var_name'])) {
 			$activatedGuiHtmlCache = $row['var_value'];
 			if ($activatedGuiHtmlCache == 'true') {
 				$activatedGuiHtmlCache = true;

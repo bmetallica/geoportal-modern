@@ -24,7 +24,7 @@ class CustomCategory {
  			}
  		}
  		$whereArray[] = "deletedate IS NULL";
- 		if (count($whereArray) > 1) {
+ 		if (mb_count($whereArray) > 1) {
  			$whereCondition = implode(" AND ", $whereArray);
  		}
  		$sql .= " WHERE ".$whereCondition;

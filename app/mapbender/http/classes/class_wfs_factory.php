@@ -156,16 +156,16 @@ abstract class WfsFactory extends OwsFactory {
 				$this->featureTypeArray[count($this->featureTypeArray)] = new WfsFeatureType($aWfs);
 				$fe_cnt = count($this->featureTypeArray)-1;
 	
-				$this->featureTypeArray[$fe_cnt]->uuid = $row["uuid"];
-				$this->featureTypeArray[$fe_cnt]->id = $row["featuretype_id"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->uuid = $row["uuid"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->id = $row["featuretype_id"];
 	
-				$this->featureTypeArray[$fe_cnt]->name = $row["featuretype_name"];
-				$this->featureTypeArray[$fe_cnt]->title = $row["featuretype_title"];
-				$this->featureTypeArray[$fe_cnt]->summary = $row["featuretype_abstract"];
-				$this->featureTypeArray[$fe_cnt]->searchable = $row["featuretype_searchable"];
-				$this->featureTypeArray[$fe_cnt]->inspire_download = $row["inspire_download"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->name = $row["featuretype_name"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->title = $row["featuretype_title"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->summary = $row["featuretype_abstract"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->searchable = $row["featuretype_searchable"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->inspire_download = $row["inspire_download"];
 				$e = new mb_notice("class_wfs_factory: read from db FT inspire_download: ".$this->featureTypeArray[$fe_cnt]->inspire_download);
-				$this->featureTypeArray[$fe_cnt]->srs = $row["featuretype_srs"];
+				mb_obj($this->featureTypeArray[$fe_cnt])->srs = $row["featuretype_srs"];
 				$latLonBbox = $row["featuretype_latlon_bbox"];
 				$e = new mb_notice("class_wfs_factory: FT latlonbbox: ".$latLonBbox);
 				$latLonBboxArray = explode(",", $latLonBbox);

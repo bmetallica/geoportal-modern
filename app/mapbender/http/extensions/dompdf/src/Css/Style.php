@@ -1933,7 +1933,7 @@ class Style
                 }
             }
 
-            if (count($pos)) {
+            if (mb_count($pos)) {
                 $this->_set_style("background_position", implode(" ", $pos), $important);
             }
         }

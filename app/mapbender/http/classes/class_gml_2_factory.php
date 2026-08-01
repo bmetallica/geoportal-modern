@@ -285,23 +285,23 @@ class Gml_2_Factory extends GmlFactory {
 				switch ($geomType) {
 					case "gml:Polygon" :
 						$feature->geometry = self::parsePolygon($geomNode);
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:LineString" :
 						$feature->geometry = self::parseLine($geomNode);
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:Point" :
 						$feature->geometry = self::parsePoint($geomNode);
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiLineString" :
 						$feature->geometry = self::parseMultiLine($geomNode);
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiPolygon" :
 						$feature->geometry = self::parseMultiPolygon($geomNode);
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					default:
 						$feature->properties[$columnName] = $value;

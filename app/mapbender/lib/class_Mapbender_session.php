@@ -12,6 +12,13 @@
  class Mapbender_session extends Singleton{
  	
  	private $id ;
+
+ 	/**
+	 * Wurde der Session-Cookie in dieser Anfrage bereits gesetzt?
+	 * Siehe start() — verhindert Dutzende identischer Set-Cookie-Header.
+	 * @var bool
+	 */
+ 	private static $cookieAlreadySent = false;
  	
  	/**
 	 * @constructor
@@ -150,8 +157,29 @@
 		// Da set()/get() nach jedem Zugriff session_write_close() aufrufen, ist
 		// beim naechsten Zugriff wieder keine Session aktiv und start() oeffnet
 		// sie erneut — dieses Wechselspiel bleibt unveraendert.
-		if(session_status() !== PHP_SESSION_ACTIVE){
+		if(session_status() === PHP_SESSION_ACTIVE){
+			self::$cookieAlreadySent = true;
+		}
+		else {
+			// Jeder session_start() haengt einen Set-Cookie-Header an die
+			// Antwort. Beim Aufbau einer Oberflaeche wird die Session einige
+			// Dutzend Mal geschlossen und wieder geoeffnet — gemessen wurden
+			// 88 identische Set-Cookie-Header in einer einzigen Antwort.
+			// Browser verkraften das, striktere Clients und manche Proxies
+			// brechen bei mehr als 100 Headern ab.
+			//
+			// Der Cookie muss nur einmal je Antwort gesetzt werden; alle
+			// weiteren Oeffnungen betreffen dieselbe, dem Client bereits
+			// bekannte Session-ID.
+			if(self::$cookieAlreadySent){
+				// ini_set wirkt nur fuer die laufende Anfrage und laesst sich
+				// nicht zurueckstellen, solange die Session offen ist. Ein
+				// Zuruecksetzen ist auch nicht noetig: ist der Cookie einmal
+				// gesendet, wird er in dieser Antwort nicht mehr gebraucht.
+				ini_set('session.use_cookies', '0');
+			}
 			session_start();
+			self::$cookieAlreadySent = true;
 		}
 		new mb_notice("session.sessionStart.id: ". session_id());
 	}

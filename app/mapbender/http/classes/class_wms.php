@@ -184,21 +184,21 @@ class wms {
 	    foreach ($originalJsonArray as $layerRecord) {
 	    	if (!in_array($layerRecord['layerId'], $layerIdArray)) {
 	    	    //get all entries for metadataId
-		    $returnObject->layer[$layerCount]->id = $layerRecord['layerId'];
+		    mb_obj($returnObject->layer[$layerCount])->id = $layerRecord['layerId'];
 		    $reducedLayerArray = $this->array_filter_by_value($originalJsonArray, 'layerId', $layerRecord['layerId']);
 		    foreach ($reducedLayerArray as $metadataRecord) {
 			if (!in_array($metadataRecord['metadataId'], $metadataIdArray) && $metadataRecord['$metadataId'] !== 0) {
-			    $returnObject->layer[$layerCount]->metadata[$metadataCount]->id = $metadataRecord['metadataId'];
+			    mb_obj($returnObject->layer[$layerCount]->metadata[$metadataCount])->id = $metadataRecord['metadataId'];
 			    $reducedMetadataArray = $this->array_filter_by_value($reducedLayerArray, 'metadataId', $metadataRecord['metadataId']);
 			    if ($reducedMetadataArray !== null) {
 				foreach ($reducedMetadataArray as $featuretypeRecord) {
 				    if ($featuretypeRecord['$featuretypeId'] !== 0) {
-					$returnObject->layer[$layerCount]->metadata[$metadataCount]->featuretype[$featuretypeCount]->id = $featuretypeRecord['featuretypeId'];
+					mb_obj($returnObject->layer[$layerCount]->metadata[$metadataCount]->featuretype[$featuretypeCount])->id = $featuretypeRecord['featuretypeId'];
 					$reducedFeaturetypeArray = $this->array_filter_by_value($reducedMetadataArray, 'featuretypeId', $featuretypeRecord['featuretypeId']);
 					if ($reducedFeaturetypeArray !== null) {
 					    foreach ($reducedFeaturetypeArray as $wfsConfRecord) {
 					        if (!in_array($wfsConfIdArray, $wfsConfRecord['wfsConfId']) && $wfsConfRecord['wfsConfId'] !== 0) {
-						    $returnObject->layer[$layerCount]->metadata[$metadataCount]->featuretype[$featuretypeCount]->wfsConf[$wfsConfCount]->id = $wfsConfRecord['wfsConfId'];
+						    mb_obj($returnObject->layer[$layerCount]->metadata[$metadataCount]->featuretype[$featuretypeCount]->wfsConf[$wfsConfCount])->id = $wfsConfRecord['wfsConfId'];
 						}
 						$wfsConfIdArray[] = $wfsConfRecord['wfsConfId'];
 						$wfsConfCount++;
@@ -563,7 +563,7 @@ class wms {
 			}
 			else {
 				$index = null;
-				for ($i = 0; $i < count($newWmsArray) && $isNewWms; $i++) {
+				for ($i = 0; $i < mb_count($newWmsArray) && $isNewWms; $i++) {
 					if ($currentWms->equals($newWmsArray[$i])) {
 						$isNewWms = false;
 						$index = $i;
@@ -957,7 +957,7 @@ class wms {
 					$parent[$element['level']+1] = $cnt_layer;
 					$myParent[$cnt_layer]= $parent[$element['level']];
 					$this->addLayer($cnt_layer,$myParent[$cnt_layer]);
-					$this->objLayer[$cnt_layer]->layer_queryable = $element['attributes']['queryable'];
+					mb_obj($this->objLayer[$cnt_layer])->layer_queryable = $element['attributes']['queryable'];
 				}
 				if ($element['type'] == "close") {
 				
@@ -1009,29 +1009,29 @@ class wms {
 			/* end of styles */
 			if($section == "layer"){
 				if(mb_strtoupper($element['tag']) == "NAME"){
-					$this->objLayer[$cnt_layer]->layer_name = $element['value'];
+					mb_obj($this->objLayer[$cnt_layer])->layer_name = $element['value'];
 				}
 				$cnt_identifier = 0;
 				//parse all identifiers from capabilities - but actually we have no way to store them into the database!
 				//the information will be only available by the instrinsic ows_relation_metadata after the registration process!
 				if(mb_strtoupper($element['tag']) == "IDENTIFIER"){
-					$this->objLayer[$cnt_layer]->layer_identifier[$cnt_identifier]->identifier = $element['value'];
+					mb_obj($this->objLayer[$cnt_layer]->layer_identifier[$cnt_identifier])->identifier = $element['value'];
 					//if class is invoked with special identifier (e.g. to search some layer in caps) - activate this layer - 
 					//set it to be visible (only needed for js mapobject!) - INSPIRE special
 					if ($datasetId != false) {
 					    if ($datasetId == $element['value']) {
 					        $e = new mb_exception("classes/class_wms.php: found a layer with searched identifier in wms - its name is: ".$this->objLayer[$cnt_layer]->layer_name);
 					        //only set the identifier if a requested datasetId was found
-					        $this->objLayer[$cnt_layer]->layer_identifier[$cnt_identifier]->visible = true;
+					        mb_obj($this->objLayer[$cnt_layer]->layer_identifier[$cnt_identifier])->visible = true;
 					    }
 					}
 					$cnt_identifier++;
 				}
 				if(mb_strtoupper($element['tag']) == "TITLE"){
-					$this->objLayer[$cnt_layer]->layer_title = $this->stripEndlineAndCarriageReturn($element['value']);
+					mb_obj($this->objLayer[$cnt_layer])->layer_title = $this->stripEndlineAndCarriageReturn($element['value']);
 				}
 				if(mb_strtoupper($element['tag']) == "ABSTRACT"){
-					$this->objLayer[$cnt_layer]->layer_abstract = $this->stripEndlineAndCarriageReturn($element['value']);
+					mb_obj($this->objLayer[$cnt_layer])->layer_abstract = $this->stripEndlineAndCarriageReturn($element['value']);
 				}
 				if(mb_strtoupper($element['tag']) == "KEYWORD"){
 					array_push($this->objLayer[$cnt_layer]->layer_keyword, trim($element['value']));
@@ -1074,10 +1074,10 @@ class wms {
 					$cnt_dataurl++;
 				}
 				if($dataurl && mb_strtoupper($element['tag']) == "FORMAT"){
-					$this->objLayer[$cnt_layer]->layer_dataurl[$cnt_dataurl]->format = $element['value'];
+					mb_obj($this->objLayer[$cnt_layer]->layer_dataurl[$cnt_dataurl])->format = $element['value'];
 				}
 				if($dataurl && mb_strtoupper($element['tag']) == "ONLINERESOURCE"){
-					$this->objLayer[$cnt_layer]->layer_dataurl[$cnt_dataurl]->href = $element['attributes']["xlink:href"]; //TODO exchange the parsing with a real xml parsing cause namespaces will make problems!
+					mb_obj($this->objLayer[$cnt_layer]->layer_dataurl[$cnt_dataurl])->href = $element['attributes']["xlink:href"]; //TODO exchange the parsing with a real xml parsing cause namespaces will make problems!
 				}
 			    	if(mb_strtoupper($element['tag']) == "DATAURL" && $element['type'] == "close"){
 					$dataurl = false;
@@ -1085,13 +1085,13 @@ class wms {
 				if(mb_strtoupper($element['tag']) == "METADATAURL" && $element['type'] == "open"){
 					$metadataurl = true;
 					$cnt_metadataurl++;
-					$this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl]->type = $element['attributes']["type"];
+					mb_obj($this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl])->type = $element['attributes']["type"];
 				}
 				if($metadataurl && mb_strtoupper($element['tag']) == "FORMAT"){
-					$this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl]->format = $element['value'];
+					mb_obj($this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl])->format = $element['value'];
 				}
 				if($metadataurl && mb_strtoupper($element['tag']) == "ONLINERESOURCE"){
-					$this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl]->href = $element['attributes']["xlink:href"];
+					mb_obj($this->objLayer[$cnt_layer]->layer_metadataurl[$cnt_metadataurl])->href = $element['attributes']["xlink:href"];
 				}
 			    	if(mb_strtoupper($element['tag']) == "METADATAURL" && $element['type'] == "close"){
 					$metadataurl = false;
@@ -1188,19 +1188,19 @@ class wms {
 				if(mb_strtoupper($element['tag']) == "SCALEHINT"){
 					if($element['attributes']['max']>1000) $max = 0; else $max = $element['attributes']['max']; 	
 					if($element['attributes']['min']>1000) $min = 0; else $min = $element['attributes']['min']; 	
-					$this->objLayer[$cnt_layer]->layer_minscale = round(($min * 2004.3976484406788493955738891127));
-					$this->objLayer[$cnt_layer]->layer_maxscale = round(($max * 2004.3976484406788493955738891127));
-					$this->objLayer[$cnt_layer]->layer_minscale = sprintf("%u", $this->objLayer[$cnt_layer]->layer_minscale);
-					$this->objLayer[$cnt_layer]->layer_maxscale = sprintf("%u", $this->objLayer[$cnt_layer]->layer_maxscale);
+					mb_obj($this->objLayer[$cnt_layer])->layer_minscale = round(($min * 2004.3976484406788493955738891127));
+					mb_obj($this->objLayer[$cnt_layer])->layer_maxscale = round(($max * 2004.3976484406788493955738891127));
+					mb_obj($this->objLayer[$cnt_layer])->layer_minscale = sprintf("%u", $this->objLayer[$cnt_layer]->layer_minscale);
+					mb_obj($this->objLayer[$cnt_layer])->layer_maxscale = sprintf("%u", $this->objLayer[$cnt_layer]->layer_maxscale);
 				}
 				// Parse dimension for each layer
 				if(mb_strtoupper($element['tag']) == "DIMENSION"){
 					$cnt_dimension++;
 					//extract dimension from capabilities
-					$this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension]->name = $element['attributes']['name'];
-					$this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension]->units = $element['attributes']['units'];
+					mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension])->name = $element['attributes']['name'];
+					mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension])->units = $element['attributes']['units'];
 					if (isset($element['attributes']['unitSymbol']) && $element['attributes']['unitSymbol'] !== "") {
-						$this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension]->unitSymbol = $element['attributes']['unitSymbol'];
+						mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension])->unitSymbol = $element['attributes']['unitSymbol'];
 					}
 					switch ($this->wms_version) {
 						case "1.1.1":
@@ -1208,7 +1208,7 @@ class wms {
 							break;
 						case "1.3.0":
 							//mandatory
-							$this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension]->extent = $element['value'];
+							mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension])->extent = $element['value'];
 							//optional
 							$optionalElements = array("default", "multipleValues", "nearestValue", "current");
 							foreach ($optionalElements as $optionalElement) {
@@ -1233,7 +1233,7 @@ class wms {
 							$posDimensionName++;
 						}
 						//extract 
-						$this->objLayer[$cnt_layer]->layer_dimension[$posDimensionName]->extent = $element['value'];
+						mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$posDimensionName])->extent = $element['value'];
 						$mandatoryElements = array("default", "nearestValue");	
 						foreach ($mandatoryElements as $mandatoryElement) {
 							if (isset($element['attributes'][$mandatoryElement]) && $element['attributes'][$mandatoryElement] !== "") {
@@ -1345,7 +1345,7 @@ class wms {
 		/*if the rootlayer has no epsg...read them from following layer TODO what if this layer have also no SRS?*/
 		$testVar = $this->objLayer[0]->layer_epsg[0]["epsg"];
 		if($this->objLayer[0]->layer_epsg[0]["epsg"] == "" || empty($testVar)){
-			$this->objLayer[0]->layer_epsg = $this->objLayer[1]->layer_epsg;
+			mb_obj($this->objLayer[0])->layer_epsg = $this->objLayer[1]->layer_epsg;
 			for($i=0;$i<count($this->objLayer[0]->layer_epsg);$i++){
 				for($j=1; $j<count($this->objLayer); $j++){
 					if($this->objLayer[0]->layer_epsg[$i]["epsg"] == $this->objLayer[$j]->layer_epsg[$i]["epsg"]){
@@ -1367,35 +1367,35 @@ class wms {
 		}
 		for($i=0;$i<count($this->objLayer);$i++){
 			if(count($this->objLayer[$i]->layer_epsg) == 0 && count($this->objLayer[0]->layer_epsg) > 0){
-				$this->objLayer[$i]->layer_epsg = $this->objLayer[0]->layer_epsg; 
+				mb_obj($this->objLayer[$i])->layer_epsg = $this->objLayer[0]->layer_epsg; 
 			}
 			if(!is_int($this->objLayer[$i]->layer_parent)){
-				$this->objLayer[$i]->layer_abstract = $this->wms_abstract;
+				mb_obj($this->objLayer[$i])->layer_abstract = $this->wms_abstract;
 				for ($r = 0; $r < count($this->wms_keyword); $r++) {
 					array_push($this->objLayer[$i]->layer_keyword, trim($this->wms_keyword[$r]));
 				}
 			}
 			if($this->objLayer[$i]->layer_name == ""){
 				//TODO: Check if this handling is ok - maybe we need another handling of layer without names (category layer)!
-				$this->objLayer[$i]->layer_name = "unnamed_layer:" . md5($this->objLayer[$i]->layer_title);
+				mb_obj($this->objLayer[$i])->layer_name = "unnamed_layer:" . md5($this->objLayer[$i]->layer_title);
 				//$this->objLayer[$i]->layer_name = $this->objLayer[$i]->layer_title;
 			}
 			if($this->objLayer[$i]->layer_minscale == ""){
-				$this->objLayer[$i]->layer_minscale = 0;
+				mb_obj($this->objLayer[$i])->layer_minscale = 0;
 			}
 			if($this->objLayer[$i]->layer_maxscale == ""){
-				$this->objLayer[$i]->layer_maxscale = 0;
+				mb_obj($this->objLayer[$i])->layer_maxscale = 0;
 			}
 			if($this->objLayer[$i]->layer_queryable == ""){
-				$this->objLayer[$i]->layer_queryable = 0;
+				mb_obj($this->objLayer[$i])->layer_queryable = 0;
 			}
-			$this->objLayer[$i]->gui_layer_minscale = $this->objLayer[$i]->layer_minscale;
-			$this->objLayer[$i]->gui_layer_maxscale = $this->objLayer[$i]->layer_maxscale;
+			mb_obj($this->objLayer[$i])->gui_layer_minscale = $this->objLayer[$i]->layer_minscale;
+			mb_obj($this->objLayer[$i])->gui_layer_maxscale = $this->objLayer[$i]->layer_maxscale;
 			if($layerSearchable != "") {
-			    $this->objLayer[$i]->layer_searchable = $layerSearchable;
+			    mb_obj($this->objLayer[$i])->layer_searchable = $layerSearchable;
 			}
 			else {
-			    $this->objLayer[$i]->layer_searchable = 1;
+			    mb_obj($this->objLayer[$i])->layer_searchable = 1;
 			}
 		}
 		for($i=0;$i<count($this->data_format);$i++){
@@ -1437,19 +1437,19 @@ class wms {
 		/*the queryable layers*/
 		for($i=0; $i<count($this->objLayer); $i++){
 			if($this->objLayer[$i]->layer_queryable == 1){
-				$this->objLayer[$i]->gui_layer_queryable = 1;
+				mb_obj($this->objLayer[$i])->gui_layer_queryable = 1;
 			}
 			else{
-				$this->objLayer[$i]->gui_layer_queryable = 0;
+				mb_obj($this->objLayer[$i])->gui_layer_queryable = 0;
 			}
 		}
 		for($i=0; $i<count($this->objLayer); $i++){
-				$this->objLayer[$i]->layer_pos=$i;
+				mb_obj($this->objLayer[$i])->layer_pos =$i;
 		}
 		
 		// check if gui_layer_title isset
 		for($i=0; $i<count($this->objLayer); $i++){
-			$this->objLayer[$i]->gui_layer_title = $this->objLayer[$i]->gui_layer_title != "" ?
+			mb_obj($this->objLayer[$i])->gui_layer_title = $this->objLayer[$i]->gui_layer_title != "" ?
 				$this->objLayer[$i]->gui_layer_title :
 				$this->objLayer[$i]->layer_title;
 		}
@@ -1563,12 +1563,12 @@ class wms {
 		$newLayer->gui_layer_title = $currentLayer["title"];
 		//if layer is built from wmc, there will only be a string given for each dataurl/metadataurl
 		if (is_string($currentLayer["layer_dataurl"])) {
-			$newLayer->layer_dataurl[0]->href = $currentLayer["layer_dataurl"];
+			mb_obj($newLayer->layer_dataurl[0])->href = $currentLayer["layer_dataurl"];
 		} else {
 			$newLayer->layer_dataurl = $currentLayer["layer_dataurl"];
 		}
 		if (is_string($currentLayer["layer_metadataurl"])) {
-			$newLayer->layer_metadataurl[0]->href = $currentLayer["layer_metadataurl"];
+			mb_obj($newLayer->layer_metadataurl[0])->href = $currentLayer["layer_metadataurl"];
 		} else {
 			$newLayer->layer_metadataurl = $currentLayer["layer_metadataurl"];
 		}	
@@ -2219,7 +2219,7 @@ SQL;
 			$tmpPos .= 0;
 		}
 		if($this->objLayer[$i]->layer_parent == '' && $this->objLayer[$i]->layer_parent != '0'){
-			$this->objLayer[$i]->layer_parent = '';
+			mb_obj($this->objLayer[$i])->layer_parent = '';
 		}
 		$v = array($myWMS,$tmpPos,$this->objLayer[$i]->layer_parent,$this->objLayer[$i]->layer_name,
 				$this->objLayer[$i]->layer_title,
@@ -2236,7 +2236,7 @@ SQL;
 		}
 		else {
 			// save the id of each layer: set param2 true		
-			$this->objLayer[$i]->db_id = db_insert_id($con, 'layer','layer_id');
+			mb_obj($this->objLayer[$i])->db_id = db_insert_id($con, 'layer','layer_id');
 			$this->insertLayerEPSG($i);
 			
 			//
@@ -2328,15 +2328,15 @@ SQL;
 		$sql .= "WHERE layer_id = $9";
 		if (!$updateMetadataOnly) {
 			//read inspire_download and layer_searchable from database if update from capabilities
-			$this->objLayer[$i]->inspire_download = $row["inspire_download"];
-			$this->objLayer[$i]->layer_searchable = $row["layer_searchable"];
+			mb_obj($this->objLayer[$i])->inspire_download = $row["inspire_download"];
+			mb_obj($this->objLayer[$i])->layer_searchable = $row["layer_searchable"];
 		}
 		//if inspire_download, and layer_searchable is neither stored in database nor given thru object, set it too a default value 0
 		if (!isset($this->objLayer[$i]->inspire_download) || ($this->objLayer[$i]->inspire_download =='')) {
-			$this->objLayer[$i]->inspire_download = intval('0');
+			mb_obj($this->objLayer[$i])->inspire_download = intval('0');
 		}
 		if (!isset($this->objLayer[$i]->layer_searchable) || ($this->objLayer[$i]->layer_searchable =='')) {
-			$this->objLayer[$i]->layer_searchable = intval('0');
+			mb_obj($this->objLayer[$i])->layer_searchable = intval('0');
 		}
 		
 		if($this->objLayer[$i]->layer_id != null){
@@ -2346,7 +2346,7 @@ SQL;
 			$tmpPos .= 0;
 		}
 		if($this->objLayer[$i]->layer_parent == '' && $this->objLayer[$i]->layer_parent != '0'){
-			$this->objLayer[$i]->layer_parent = '';
+			mb_obj($this->objLayer[$i])->layer_parent = '';
 		}
 		$v = array($tmpPos,$this->objLayer[$i]->layer_parent,
 				$this->objLayer[$i]->layer_queryable,$this->objLayer[$i]->layer_minscale,
@@ -2377,7 +2377,7 @@ SQL;
 				$e = new mb_notice("class_wms.php - overwrite categories has been activated");
 			}
 			//save the id of each layer: set param2 true
-			$this->objLayer[$i]->db_id = $l_id;
+			mb_obj($this->objLayer[$i])->db_id = $l_id;
 			//this things can only be updated, if the service is updated thru new capabilities documents
 			if (!$updateMetadataOnly) {
 				$this->insertLayerEPSG($i);
@@ -3714,9 +3714,9 @@ SQL;
 			while($row2 = db_fetch_array($res_layer)){
 				$this->addLayer($row2["layer_pos"],$row2["layer_parent"]);
 				$layer_cnt=count($this->objLayer)-1;
-				$this->objLayer[$layer_cnt]->layer_uid = $layer_id;
-				$this->objLayer[$layer_cnt]->layer_name = administration::convertIncomingString($row2["layer_name"]);
-				$this->objLayer[$layer_cnt]->layer_title = administration::convertIncomingString($row2["layer_title"]);			
+				mb_obj($this->objLayer[$layer_cnt])->layer_uid = $layer_id;
+				mb_obj($this->objLayer[$layer_cnt])->layer_name = administration::convertIncomingString($row2["layer_name"]);
+				mb_obj($this->objLayer[$layer_cnt])->layer_title = administration::convertIncomingString($row2["layer_title"]);			
 				//load all dataUrl elements from datalink!
 				$sql = "SELECT datalink_id, datalink_url, datalink_format FROM datalink INNER JOIN (SELECT * from ows_relation_data WHERE fkey_layer_id = $1) as relation ON  datalink.datalink_id = relation.fkey_datalink_id AND datalink.datalink_origin = 'capabilities'";
 				$v = array($layer_id);
@@ -3724,9 +3724,9 @@ SQL;
 				$res_dataUrl = db_prep_query($sql,$v,$t);
 				$count_dataUrl = 0;
 				while($row3 = db_fetch_array($res_dataUrl)){
-					$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->href = $row3["datalink_url"];
+					mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl])->href = $row3["datalink_url"];
 					//$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->type = $row3["linktype"];
-					$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->format = $row3["datalink_format"];
+					mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl])->format = $row3["datalink_format"];
 					$count_dataUrl++;
 				}
 				//exchange layer_dataurl[0]->href with downloadoptions for inspire if defined in mapbender.conf
@@ -3737,7 +3737,7 @@ SQL;
 					} else {
 						$downloadOptionsUrl = "../php/mod_getDownloadOptions.php?outputFormat=html&id=".str_replace('{','',str_replace('}','',str_replace('}{',',',$row2["downloadoptions"])));
 					}
-					$this->objLayer[$layer_cnt]->layer_dataurl[0]->href = $downloadOptionsUrl;
+					mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[0])->href = $downloadOptionsUrl;
 				}
 				//load all metadataUrl elements from mb_metadata
 				$sql = "SELECT metadata_id, link, linktype, md_format FROM mb_metadata INNER JOIN (SELECT * from ows_relation_metadata WHERE fkey_layer_id = $1) as relation ON  mb_metadata.metadata_id = relation.fkey_metadata_id AND mb_metadata.origin = 'capabilities'";
@@ -3746,9 +3746,9 @@ SQL;
 				$res_metadataUrl = db_prep_query($sql,$v,$t);
 				$count_metadataUrl = 0;
 				while($row3 = db_fetch_array($res_metadataUrl)){
-					$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->href = $row3["link"];
-					$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->type = $row3["linktype"];
-					$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->format = $row3["md_format"];
+					mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->href = $row3["link"];
+					mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->type = $row3["linktype"];
+					mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->format = $row3["md_format"];
 					
 					$count_metadataUrl++;
 				}
@@ -3788,35 +3788,35 @@ SQL;
 					} else {
 						$featuretypeMetadataUrl = "../php/mod_showLayerToFeaturetypeCoupling.php?outputFormat=html&struct=";
 					}*/
-					$this->objLayer[$layer_cnt]->layer_featuretype_coupling = $this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]);
+					mb_obj($this->objLayer[$layer_cnt])->layer_featuretype_coupling = $this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]);
 //$e = new mb_exception("coupling json - from GUI: ".$this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]));					
 				} else {
-					$this->objLayer[$layer_cnt]->layer_featuretype_coupling = null;
+					mb_obj($this->objLayer[$layer_cnt])->layer_featuretype_coupling = null;
 				}
 				//add to layer object
 				//$this->objLayer[$layer_cnt]->layer_featuretype_coupling = $jsonObject;
 				//old one:
 				//$this->objLayer[$layer_cnt]->layer_metadataurl[0]->href = $row2["layer_metadataurl"];
-				$this->objLayer[$layer_cnt]->layer_searchable =$row2["layer_searchable"];
-				$this->objLayer[$layer_cnt]->inspire_download =$row2["inspire_download"];
-				$this->objLayer[$layer_cnt]->layer_pos =$row2["layer_pos"];						
+				mb_obj($this->objLayer[$layer_cnt])->layer_searchable =$row2["layer_searchable"];
+				mb_obj($this->objLayer[$layer_cnt])->inspire_download =$row2["inspire_download"];
+				mb_obj($this->objLayer[$layer_cnt])->layer_pos =$row2["layer_pos"];						
 				//$this->objLayer[$layer_cnt]->layer_queryable =$row2["layer_pos"];
-				$this->objLayer[$layer_cnt]->layer_queryable =$row2["layer_queryable"];
-				$this->objLayer[$layer_cnt]->layer_minscale =$row2["layer_minscale"];
-				$this->objLayer[$layer_cnt]->layer_maxscale = $row2["layer_maxscale"];
+				mb_obj($this->objLayer[$layer_cnt])->layer_queryable =$row2["layer_queryable"];
+				mb_obj($this->objLayer[$layer_cnt])->layer_minscale =$row2["layer_minscale"];
+				mb_obj($this->objLayer[$layer_cnt])->layer_maxscale = $row2["layer_maxscale"];
 				$count_layer++;
 			}
-			$this->objLayer[$layer_cnt]->layer_uid = $layer_id;
-			$this->objLayer[$layer_cnt]->gui_layer_wms_id = $row["gui_layer_wms_id"];
-			$this->objLayer[$layer_cnt]->gui_layer_selectable = $row["gui_layer_selectable"];
-			$this->objLayer[$layer_cnt]->gui_layer_title = $row["gui_layer_title"] != "" ? $row["gui_layer_title"] : $this->objLayer[$layer_cnt]->layer_title;
-			$this->objLayer[$layer_cnt]->gui_layer_visible = $row["gui_layer_visible"];
-			$this->objLayer[$layer_cnt]->gui_layer_queryable = $row["gui_layer_queryable"];
-			$this->objLayer[$layer_cnt]->gui_layer_querylayer = $row["gui_layer_querylayer"];
-			$this->objLayer[$layer_cnt]->gui_layer_minscale = $row["gui_layer_minscale"];
-			$this->objLayer[$layer_cnt]->gui_layer_maxscale = $row["gui_layer_maxscale"];
-			$this->objLayer[$layer_cnt]->gui_layer_style = $row["gui_layer_style"];
-			$this->objLayer[$layer_cnt]->gui_layer_wfs_featuretype = $row["gui_layer_wfs_featuretype"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_uid = $layer_id;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_wms_id = $row["gui_layer_wms_id"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_selectable = $row["gui_layer_selectable"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_title = $row["gui_layer_title"] != "" ? $row["gui_layer_title"] : $this->objLayer[$layer_cnt]->layer_title;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_visible = $row["gui_layer_visible"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_queryable = $row["gui_layer_queryable"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_querylayer = $row["gui_layer_querylayer"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_minscale = $row["gui_layer_minscale"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_maxscale = $row["gui_layer_maxscale"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_style = $row["gui_layer_style"];
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_wfs_featuretype = $row["gui_layer_wfs_featuretype"];
 
 			$sql = "Select * from layer_epsg where fkey_layer_id = $1 ORDER BY fkey_layer_id";
 			$v = array($layer_id);
@@ -4029,11 +4029,11 @@ SQL;
 		while($row2 = db_fetch_array($res_layer)){
 			$this->addLayer($row2["layer_pos"],$row2["layer_parent"]);
 			$layer_cnt=count($this->objLayer)-1;
-			$this->objLayer[$layer_cnt]->layer_uid = $row2["layer_id"];
-			$this->objLayer[$layer_cnt]->layer_name = administration::convertIncomingString($row2["layer_name"]);
-			$this->objLayer[$layer_cnt]->layer_title = administration::convertIncomingString($row2["layer_title"]);
-			$this->objLayer[$layer_cnt]->layer_abstract = administration::convertIncomingString($row2["layer_abstract"]);	
-			$this->objLayer[$layer_cnt]->gui_layer_title = $this->objLayer[$layer_cnt]->layer_title;			
+			mb_obj($this->objLayer[$layer_cnt])->layer_uid = $row2["layer_id"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_name = administration::convertIncomingString($row2["layer_name"]);
+			mb_obj($this->objLayer[$layer_cnt])->layer_title = administration::convertIncomingString($row2["layer_title"]);
+			mb_obj($this->objLayer[$layer_cnt])->layer_abstract = administration::convertIncomingString($row2["layer_abstract"]);	
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_title = $this->objLayer[$layer_cnt]->layer_title;			
 			//load all dataUrl elements from datalink!
 			$sql = "SELECT datalink_id, datalink_url, datalink_format FROM datalink INNER JOIN (SELECT * from ows_relation_data WHERE fkey_layer_id = $1) as relation ON  datalink.datalink_id = relation.fkey_datalink_id AND datalink.datalink_origin = 'capabilities'";
 			$e = new mb_notice("class_wms: layer_id: ".$layer_id);
@@ -4042,9 +4042,9 @@ SQL;
 			$res_dataUrl = db_prep_query($sql,$v,$t);
 			$count_dataUrl = 0;
 			while($row3 = db_fetch_array($res_dataUrl)){
-				$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->href = $row3["datalink_url"];
+				mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl])->href = $row3["datalink_url"];
 				//$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->type = $row3["linktype"];
-				$this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl]->format = $row3["datalink_format"];
+				mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[$count_dataUrl])->format = $row3["datalink_format"];
 				$count_dataUrl++;
 			}
 			//exchange layer_dataurl[0]->href with downloadoptions for inspire if defined in mapbender.conf
@@ -4055,7 +4055,7 @@ SQL;
 				} else {
 					$downloadOptionsUrl = "../php/mod_getDownloadOptions.php?outputFormat=html&id=".str_replace('{','',str_replace('}','',str_replace('}{',',',$row2["downloadoptions"])));
 				}
-				$this->objLayer[$layer_cnt]->layer_dataurl[0]->href = $downloadOptionsUrl;					
+				mb_obj($this->objLayer[$layer_cnt]->layer_dataurl[0])->href = $downloadOptionsUrl;					
 			}
 			
 			$e = new mb_notice("class_wms.php: # of found dataurls in db: ".$count_dataUrl);
@@ -4066,9 +4066,9 @@ SQL;
 			$res_metadataUrl = db_prep_query($sql,$v,$t);
 			$count_metadataUrl = 0;
 			while($row4 = db_fetch_array($res_metadataUrl)){
-				$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->href = $row4["link"];
-				$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->type = $row4["linktype"];
-				$this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl]->format = $row4["md_format"];
+				mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->href = $row4["link"];
+				mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->type = $row4["linktype"];
+				mb_obj($this->objLayer[$layer_cnt]->layer_metadataurl[$count_metadataUrl])->format = $row4["md_format"];
 				$count_metadataUrl++;
 			}
 			//new in 2019 - possibility to show symbol for accessing datatable - one url for each entry in json string $row2['featuretypecoupling']
@@ -4107,29 +4107,29 @@ SQL;
 				} else {
 					$featuretypeMetadataUrl = "../php/mod_showLayerToFeaturetypeCoupling.php?outputFormat=html&struct=";
 				}*/
-				$this->objLayer[$layer_cnt]->layer_featuretype_coupling = $this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]);
+				mb_obj($this->objLayer[$layer_cnt])->layer_featuretype_coupling = $this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]);
                 //$e = new mb_exception("coupling json: - no GUI ".$this->normalizeLayerFeaturetypeCoupling($row2["featuretypecoupling"]));					
 			} else {
-				$this->objLayer[$layer_cnt]->layer_featuretype_coupling = null;
+				mb_obj($this->objLayer[$layer_cnt])->layer_featuretype_coupling = null;
 			}
-			$this->objLayer[$layer_cnt]->layer_searchable =$row2["layer_searchable"];
-			$this->objLayer[$layer_cnt]->inspire_download =$row2["inspire_download"];
-			$this->objLayer[$layer_cnt]->layer_pos =$row2["layer_pos"];						
-			$this->objLayer[$layer_cnt]->layer_queryable =$row2["layer_queryable"];
-			$this->objLayer[$layer_cnt]->layer_minscale =$row2["layer_minscale"];
-			$this->objLayer[$layer_cnt]->layer_maxscale = $row2["layer_maxscale"];
-			$this->objLayer[$layer_cnt]->uuid = $row2["uuid"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_searchable =$row2["layer_searchable"];
+			mb_obj($this->objLayer[$layer_cnt])->inspire_download =$row2["inspire_download"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_pos =$row2["layer_pos"];						
+			mb_obj($this->objLayer[$layer_cnt])->layer_queryable =$row2["layer_queryable"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_minscale =$row2["layer_minscale"];
+			mb_obj($this->objLayer[$layer_cnt])->layer_maxscale = $row2["layer_maxscale"];
+			mb_obj($this->objLayer[$layer_cnt])->uuid = $row2["uuid"];
 			
 			if($this->objLayer[$layer_cnt]->layer_minscale == ""){
-				$this->objLayer[$layer_cnt]->layer_minscale = 0;
+				mb_obj($this->objLayer[$layer_cnt])->layer_minscale = 0;
 			}
 			if($this->objLayer[$layer_cnt]->layer_maxscale == ""){
-				$this->objLayer[$layer_cnt]->layer_maxscale = 0;
+				mb_obj($this->objLayer[$layer_cnt])->layer_maxscale = 0;
 			}
-			$this->objLayer[$layer_cnt]->gui_layer_minscale = $this->objLayer[$layer_cnt]->layer_minscale;
-			$this->objLayer[$layer_cnt]->gui_layer_maxscale = $this->objLayer[$layer_cnt]->layer_maxscale;
-			$this->objLayer[$layer_cnt]->gui_layer_queryable = $this->objLayer[$layer_cnt]->layer_queryable;
-			$this->objLayer[$layer_cnt]->gui_layer_wms_id = $this->wms_id;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_minscale = $this->objLayer[$layer_cnt]->layer_minscale;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_maxscale = $this->objLayer[$layer_cnt]->layer_maxscale;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_queryable = $this->objLayer[$layer_cnt]->layer_queryable;
+			mb_obj($this->objLayer[$layer_cnt])->gui_layer_wms_id = $this->wms_id;
 			
 			$sql = "Select * from layer_epsg where fkey_layer_id = $1 ORDER BY fkey_layer_id";
 			$v = array($this->objLayer[$layer_cnt]->layer_uid);
@@ -4158,7 +4158,7 @@ SQL;
 					$this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension]->{$attribute} = $row_dim[strtolower($attribute)];
 				}
 				//Initialize empty string for userValue from db cause this is only handled by wmc standard
-				$this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension]->userValue = "";
+				mb_obj($this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension])->userValue = "";
 				$count_layer_dimension++;
 			}
 			//pull datasetids from ows_relation_metadata - maybe combine them with identifier from db, if those are available somewhen!

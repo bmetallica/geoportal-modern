@@ -59,6 +59,9 @@ fi
 step "Erzeuge Mapbender-Konfiguration"
 /opt/geoportal/scripts/render-config.sh
 
+step "Verteile die von GeoPortal.rlp bereitgestellten PHP-Helfer"
+/opt/geoportal/scripts/install-app-files.sh
+
 # -----------------------------------------------------------------------------
 # 4. Datenbank aufsetzen (idempotent)
 # -----------------------------------------------------------------------------

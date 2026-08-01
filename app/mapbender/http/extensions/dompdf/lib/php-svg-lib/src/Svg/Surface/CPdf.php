@@ -2020,13 +2020,13 @@ EOT;
             $pos += mb_strlen($cont, '8bit');
         }
 
-        $content .= "\nxref\n0 " . (count($xref) + 1) . "\n0000000000 65535 f \n";
+        $content .= "\nxref\n0 " . (mb_count($xref) + 1) . "\n0000000000 65535 f \n";
 
         foreach ($xref as $p) {
             $content .= str_pad($p, 10, "0", STR_PAD_LEFT) . " 00000 n \n";
         }
 
-        $content .= "trailer\n<<\n/Size " . (count($xref) + 1) . "\n/Root 1 0 R\n/Info $this->infoObject 0 R\n";
+        $content .= "trailer\n<<\n/Size " . (mb_count($xref) + 1) . "\n/Root 1 0 R\n/Info $this->infoObject 0 R\n";
 
         // if encryption has been applied to this document then add the marker for this dictionary
         if ($this->arc4_objnum > 0) {

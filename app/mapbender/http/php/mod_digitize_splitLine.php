@@ -55,18 +55,18 @@ while ($row = db_fetch_array($res)) {
 
 
 // if the two lines don't intersect, we just do nothing, and return the first line
-if(count($points) == 0){
+if(mb_count($points) == 0){
 	$lineArray[] = $line1Text;
 }else{
 	$points = array_merge(array($startPoint),$points,array($endPoint));
 
 	// go through the point array in pairs, cut into segment, and add each segment onto resultArray
-	for($i = 0; $i < count($points)-1; $i++){
+	for($i = 0; $i < mb_count($points)-1; $i++){
 
 		$pointStartText = $points[$i];
 		$pointEndText = $points[$i+1];
 		
-		if($i == count($points) -2 && $startPoint == $endPoint) {
+		if($i == mb_count($points) -2 && $startPoint == $endPoint) {
 			$nthSegment_sql = sprintf("SELECT ST_AsText(ST_multi(geom)) AS substring FROM "
 				." ST_Dump((SELECT ST_AsText(ST_FORCE_COLLECTION(ST_Line_Substring("
 					."'%s'::geometry,"

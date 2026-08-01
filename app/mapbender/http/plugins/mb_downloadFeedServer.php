@@ -49,7 +49,7 @@ class geoRSSEntry extends Feature{
 			switch ($tag) {
 			case "georss:polygon":
 				$this->geometry = new geoRSSPolygon();
-				$this->geometry->targetEPSG = $this->targetEPSG;
+				mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
 				$this->geometry->parsePolygon($currentSibling);
 				break;
 			default:
@@ -113,7 +113,7 @@ SQL;
 	while ($row = db_fetch_array($res)){
 		$logId[] = $row['log_id'];	
 	}
-	if (count($logId) > 0) {
+	if (mb_count($logId) > 0) {
 		return $logId[0];
 	} else {	
 		return false;
@@ -137,7 +137,7 @@ SQL;
 	while ($row = db_fetch_array($res)){
 		$logId[] = $row['log_id'];	
 	}
-	if (count($logId) > 0) {
+	if (mb_count($logId) > 0) {
 		return $logId;
 	} else {	
 		return false;
@@ -297,7 +297,7 @@ switch ($_REQUEST['method']) {
 				} else { //maybe bbox is given 
 					if (isset($bboxArray[$i]) && $bboxArray[$i] != '') {
 						$feature->geometry = new geoRSSBox();
-						$feature->geometry->targetEPSG = '4326';
+						mb_obj($feature->geometry)->targetEPSG = '4326';
 						$feature->geometry->parseBox($bboxArray[$i]);
 					} else {
 						//set dummy extent - maybe the one of the first feed
@@ -416,7 +416,7 @@ switch ($_REQUEST['method']) {
 				} else { //maybe bbox is given 
 					if (isset($bboxArray[$i]) && $bboxArray[$i] != '') {
 						$feature->geometry = new geoRSSBox();
-						$feature->geometry->targetEPSG = '4326';
+						mb_obj($feature->geometry)->targetEPSG = '4326';
 						$feature->geometry->parseBox($bboxArray[$i]);
 					} else {
 						//set dummy extent - maybe the one of the first feed

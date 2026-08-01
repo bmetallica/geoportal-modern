@@ -144,7 +144,7 @@ if ($command == "getWmsData") {
 	if (defined("NOTIFY_ON_UPDATE") &&  NOTIFY_ON_UPDATE == true) {
 		//collect change information
 		$layerChangeInformation = "";
-		for ($j=0; $j<count($changedLayerArray); $j++) {
+		for ($j=0; $j<mb_count($changedLayerArray); $j++) {
 			if ($changedLayerArray[$j]["oldLayerName"] != $changedLayerArray[$j]["newLayerName"]) {
 				$e = new mb_notice("Old layer name: ".$changedLayerArray[$j]["oldLayerName"]." - changed to: ".$changedLayerArray[$j]["newLayerName"]);
 				$layerChangeInformation .= _mb("Old layer name: ")."'".$changedLayerArray[$j]["oldLayerName"]."'"._mb(" - changed to: ")."'".$changedLayerArray[$j]["newLayerName"]."'"."\n";		

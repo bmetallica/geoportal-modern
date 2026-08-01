@@ -269,8 +269,8 @@ abstract class AbstractFrameReflower
                 continue;
             }
         }
-        $min = count($low) ? max($low) : 0;
-        $max = count($high) ? max($high) : 0;
+        $min = mb_count($low) ? max($low) : 0;
+        $max = mb_count($high) ? max($high) : 0;
 
         // Use specified width if it is greater than the minimum defined by the
         // content.  If the width is a percentage ignore it for now.

@@ -341,16 +341,16 @@ $row['wmc'] = $wmcDocSession;
 		
 	} 
 	//build wmc part
-	$wmcObject->wmc->id = $row['wmc_serial_id'];
-	$wmcObject->wmc->title = $row['wmc_title'];
-	$wmcObject->wmc->timeStamp = $row['wmc_timestamp'];
+	mb_obj($wmcObject->wmc)->id = $row['wmc_serial_id'];
+	mb_obj($wmcObject->wmc)->title = $row['wmc_title'];
+	mb_obj($wmcObject->wmc)->timeStamp = $row['wmc_timestamp'];
 	if ($wmcId == "current") {
-		$wmcObject->wmc->kmloverlay = $overlayPath."current";
+		mb_obj($wmcObject->wmc)->kmloverlay = $overlayPath."current";
 	} else {
 		if ($row['wmc_local_data_public'] == '1' && $row['wmc_has_local_data'] == '1') {
-			$wmcObject->wmc->kmloverlay = $overlayPath.$row['wmc_serial_id'];
+			mb_obj($wmcObject->wmc)->kmloverlay = $overlayPath.$row['wmc_serial_id'];
 		} else {
-		$wmcObject->wmc->kmloverlay = null;
+		mb_obj($wmcObject->wmc)->kmloverlay = null;
 		}
 	}
 	//transform bbox to requested crs
@@ -358,8 +358,8 @@ $row['wmc'] = $wmcDocSession;
 	//check if special other crs is requested
 	//check if other bbox is requested
 	
-	$wmcObject->wmc->crs = $row['srs'];
-	$wmcObject->wmc->bbox = $row['minx'].",".$row['miny'].",".$row['maxx'].",".$row['maxy'];
+	mb_obj($wmcObject->wmc)->crs = $row['srs'];
+	mb_obj($wmcObject->wmc)->bbox = $row['minx'].",".$row['miny'].",".$row['maxx'].",".$row['maxy'];
 	//parse wmc
 	$xml = simplexml_load_string($row['wmc'], "SimpleXMLElement", LIBXML_NOBLANKS);
 	$layerArray = $xml->LayerList->Layer;
@@ -404,40 +404,40 @@ $row['wmc'] = $wmcDocSession;
 		if ($withHierarchy == true) {
 			if (in_array($crs, $layerSRS)) {
 				if (!isset($layerId) || $layerId == '') {
-					$wmcObject->layerList[$layerCount]->internal = false; 
-					$wmcObject->layerList[$layerCount]->layerName = (string)$layerArray[$i]->Name;
-					$wmcObject->layerList[$layerCount]->opacity = (integer)$mbExtensions->gui_wms_opacity;
-					$wmcObject->layerList[$layerCount]->active = $layerActive;
-					$wmcObject->layerList[$layerCount]->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
-					$wmcObject->layerList[$layerCount]->getMapUrl = (string)$layerArray[$i]->Server->OnlineResource->attributes('http://www.w3.org/1999/xlink')->href;
-					$wmcObject->layerList[$layerCount]->layerTitle = (string)$layerArray[$i]->Title;
-					$wmcObject->layerList[$layerCount]->layerAbstract = (string)$layerArray[$i]->Abstract;
-					$wmcObject->layerList[$layerCount]->layerQueryable = $layerQueryable;
-					$wmcObject->layerList[$layerCount]->queryLayer = (integer)$mbExtensions->querylayer;
+					mb_obj($wmcObject->layerList[$layerCount])->internal = false; 
+					mb_obj($wmcObject->layerList[$layerCount])->layerName = (string)$layerArray[$i]->Name;
+					mb_obj($wmcObject->layerList[$layerCount])->opacity = (integer)$mbExtensions->gui_wms_opacity;
+					mb_obj($wmcObject->layerList[$layerCount])->active = $layerActive;
+					mb_obj($wmcObject->layerList[$layerCount])->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
+					mb_obj($wmcObject->layerList[$layerCount])->getMapUrl = (string)$layerArray[$i]->Server->OnlineResource->attributes('http://www.w3.org/1999/xlink')->href;
+					mb_obj($wmcObject->layerList[$layerCount])->layerTitle = (string)$layerArray[$i]->Title;
+					mb_obj($wmcObject->layerList[$layerCount])->layerAbstract = (string)$layerArray[$i]->Abstract;
+					mb_obj($wmcObject->layerList[$layerCount])->layerQueryable = $layerQueryable;
+					mb_obj($wmcObject->layerList[$layerCount])->queryLayer = (integer)$mbExtensions->querylayer;
 					if ($layerParent == '') {
-						$wmcObject->layerList[$layerCount]->layerParent = null;
+						mb_obj($wmcObject->layerList[$layerCount])->layerParent = null;
 					} else {
-						$wmcObject->layerList[$layerCount]->layerParent = (integer)$mbExtensions->layer_parent;
+						mb_obj($wmcObject->layerList[$layerCount])->layerParent = (integer)$mbExtensions->layer_parent;
 					}
-					$wmcObject->layerList[$layerCount]->layerPos = (integer)$mbExtensions->layer_pos;
+					mb_obj($wmcObject->layerList[$layerCount])->layerPos = (integer)$mbExtensions->layer_pos;
 					//layerBbox - TODO
 					$layerCount++;
 				} else {
 					if (!in_array($layerId,$backgroundLayer)) {
-						$wmcObject->layerList[$layerCount]->internal = true; 
-						$wmcObject->layerList[$layerCount]->layerId = (integer)$mbExtensions->layer_id;
-						$wmcObject->layerList[$layerCount]->opacity = (integer)$mbExtensions->gui_wms_opacity;
-						$wmcObject->layerList[$layerCount]->active = $layerActive;
-						$wmcObject->layerList[$layerCount]->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
-						$wmcObject->layerList[$layerCount]->layerQueryable = $layerQueryable;
-						$wmcObject->layerList[$layerCount]->queryLayer = (integer)$mbExtensions->querylayer;
+						mb_obj($wmcObject->layerList[$layerCount])->internal = true; 
+						mb_obj($wmcObject->layerList[$layerCount])->layerId = (integer)$mbExtensions->layer_id;
+						mb_obj($wmcObject->layerList[$layerCount])->opacity = (integer)$mbExtensions->gui_wms_opacity;
+						mb_obj($wmcObject->layerList[$layerCount])->active = $layerActive;
+						mb_obj($wmcObject->layerList[$layerCount])->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
+						mb_obj($wmcObject->layerList[$layerCount])->layerQueryable = $layerQueryable;
+						mb_obj($wmcObject->layerList[$layerCount])->queryLayer = (integer)$mbExtensions->querylayer;
 
 						if ($layerParent == '') {
-							$wmcObject->layerList[$layerCount]->layerParent = null;
+							mb_obj($wmcObject->layerList[$layerCount])->layerParent = null;
 						} else {
-							$wmcObject->layerList[$layerCount]->layerParent = (integer)$mbExtensions->layer_parent;
+							mb_obj($wmcObject->layerList[$layerCount])->layerParent = (integer)$mbExtensions->layer_parent;
 						}
-						$wmcObject->layerList[$layerCount]->layerPos = (integer)$mbExtensions->layer_pos;
+						mb_obj($wmcObject->layerList[$layerCount])->layerPos = (integer)$mbExtensions->layer_pos;
 						//$wmcObject->layerList[$layerCount]->hidden = $layerHidden;
 						//$wmcObject->layerList[$i]->layerHidden = $layerHidden;
 						//$wmcObject->layerList[$layerCount]->layerParent = $layerParent;
@@ -448,27 +448,27 @@ $row['wmc'] = $wmcDocSession;
 		} else {
 			if ($layerParent != '' && in_array($crs, $layerSRS)) {
 				if (!isset($layerId) || $layerId == '') {
-					$wmcObject->layerList[$layerCount]->internal = false; 
-					$wmcObject->layerList[$layerCount]->layerName = (string)$layerArray[$i]->Name;
-					$wmcObject->layerList[$layerCount]->opacity = (integer)$mbExtensions->gui_wms_opacity;
-					$wmcObject->layerList[$layerCount]->active = $layerActive;
-					$wmcObject->layerList[$layerCount]->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
-					$wmcObject->layerList[$layerCount]->getMapUrl = (string)$layerArray[$i]->Server->OnlineResource->attributes('http://www.w3.org/1999/xlink')->href;
-					$wmcObject->layerList[$layerCount]->layerTitle = (string)$layerArray[$i]->Title;
-					$wmcObject->layerList[$layerCount]->layerAbstract = (string)$layerArray[$i]->Abstract;
-					$wmcObject->layerList[$layerCount]->layerQueryable = $layerQueryable;
-					$wmcObject->layerList[$layerCount]->queryLayer = (integer)$mbExtensions->querylayer;
+					mb_obj($wmcObject->layerList[$layerCount])->internal = false; 
+					mb_obj($wmcObject->layerList[$layerCount])->layerName = (string)$layerArray[$i]->Name;
+					mb_obj($wmcObject->layerList[$layerCount])->opacity = (integer)$mbExtensions->gui_wms_opacity;
+					mb_obj($wmcObject->layerList[$layerCount])->active = $layerActive;
+					mb_obj($wmcObject->layerList[$layerCount])->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
+					mb_obj($wmcObject->layerList[$layerCount])->getMapUrl = (string)$layerArray[$i]->Server->OnlineResource->attributes('http://www.w3.org/1999/xlink')->href;
+					mb_obj($wmcObject->layerList[$layerCount])->layerTitle = (string)$layerArray[$i]->Title;
+					mb_obj($wmcObject->layerList[$layerCount])->layerAbstract = (string)$layerArray[$i]->Abstract;
+					mb_obj($wmcObject->layerList[$layerCount])->layerQueryable = $layerQueryable;
+					mb_obj($wmcObject->layerList[$layerCount])->queryLayer = (integer)$mbExtensions->querylayer;
 					//layerBbox - TODO
 					$layerCount++;
 				} else {
 					if (!in_array($layerId,$backgroundLayer)) {
-						$wmcObject->layerList[$layerCount]->internal = true; 
-						$wmcObject->layerList[$layerCount]->layerId = (integer)$mbExtensions->layer_id;
-						$wmcObject->layerList[$layerCount]->opacity = (integer)$mbExtensions->gui_wms_opacity;
-						$wmcObject->layerList[$layerCount]->active = $layerActive;
-						$wmcObject->layerList[$layerCount]->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
-						$wmcObject->layerList[$layerCount]->layerQueryable = $layerQueryable;
-						$wmcObject->layerList[$layerCount]->queryLayer = (integer)$mbExtensions->querylayer;
+						mb_obj($wmcObject->layerList[$layerCount])->internal = true; 
+						mb_obj($wmcObject->layerList[$layerCount])->layerId = (integer)$mbExtensions->layer_id;
+						mb_obj($wmcObject->layerList[$layerCount])->opacity = (integer)$mbExtensions->gui_wms_opacity;
+						mb_obj($wmcObject->layerList[$layerCount])->active = $layerActive;
+						mb_obj($wmcObject->layerList[$layerCount])->currentFormat = ($nodes && isset($nodes[0])) ? trim((string)$nodes[0]) : (string)$layerArray[$i]->FormatList->Format[0];
+						mb_obj($wmcObject->layerList[$layerCount])->layerQueryable = $layerQueryable;
+						mb_obj($wmcObject->layerList[$layerCount])->queryLayer = (integer)$mbExtensions->querylayer;
 						//$wmcObject->layerList[$layerCount]->hidden = $layerHidden;
 						//$wmcObject->layerList[$i]->layerHidden = $layerHidden;
 						//$wmcObject->layerList[$layerCount]->layerParent = $layerParent;

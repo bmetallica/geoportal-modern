@@ -56,7 +56,7 @@ if (!in_array($gui_id, Mapbender::session()->get("mb_user_guis"))) {
 if (isset($_REQUEST["representationType"]) & $_REQUEST["representationType"] != "") {
 	$testMatch = $_REQUEST["representationType"];	
  	if (!($testMatch == 'htmlComplete' or $testMatch == 'htmlElement')){ 
-		$resultObject->error->message = 'Parameter outputFormat is not valid (complete, htmlElement).'; 
+		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (complete, htmlElement).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -67,7 +67,7 @@ if (isset($_REQUEST["representationType"]) & $_REQUEST["representationType"] != 
 if (isset($_REQUEST["withDebugInfo"]) & $_REQUEST["withDebugInfo"] != "") {
 	$testMatch = $_REQUEST["withDebugInfo"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		$resultObject->error->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -82,7 +82,7 @@ if (isset($_REQUEST["withDebugInfo"]) & $_REQUEST["withDebugInfo"] != "") {
 if (isset($_REQUEST["encodeResult"]) & $_REQUEST["encodeResult"] != "") {
 	$testMatch = $_REQUEST["encodeResult"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		$resultObject->error->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -100,7 +100,7 @@ if (isset($_REQUEST["encodeResult"]) & $_REQUEST["encodeResult"] != "") {
 if (isset($_REQUEST["minify"]) & $_REQUEST["minify"] != "") {
 	$testMatch = $_REQUEST["minify"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		$resultObject->error->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -142,7 +142,14 @@ $t = array('s');
 $res = db_prep_query($sql,$v,$t);
 $row = db_fetch_array($res);
 //$e = new mb_notice("count row: ".count($row['var_name']));
-if (count($row['var_name']) == 1) {
+// $row stammt aus db_fetch_array(): bei einem Treffer ist var_name eine
+// Zeichenkette, ohne Treffer ist $row === false.
+//
+// Bis PHP 7 galt: count("cacheGuiHtml") == 1  -> true  (Treffer)
+//                 count(null)          == 1  -> false (kein Treffer)
+// Die Bedingung fragte also schlicht "wurde eine Zeile gefunden?".
+// Unter PHP 8 wirft count() auf einen Nicht-Array einen TypeError.
+if (is_array($row) && isset($row['var_name'])) {
 	$activatedGuiHtmlCache = $row['var_value'];
 	if ($activatedGuiHtmlCache == 'true') {
 		$activatedGuiHtmlCache = true;

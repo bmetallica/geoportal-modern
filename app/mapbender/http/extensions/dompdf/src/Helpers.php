@@ -317,12 +317,12 @@ class Helpers
                     $i++;
                     switch (ord($str[$i])) {
                         case 0: # NEW LINE
-                            while (count($pixels) % $lineWidth != 0) {
+                            while (mb_count($pixels) % $lineWidth != 0) {
                                 $pixels[] = 0;
                             }
                             break;
                         case 1: # END OF FILE
-                            while (count($pixels) % $lineWidth != 0) {
+                            while (mb_count($pixels) % $lineWidth != 0) {
                                 $pixels[] = 0;
                             }
                             break 3;
@@ -354,11 +354,11 @@ class Helpers
         }
 
         $out = '';
-        if (count($pixels) % 2) {
+        if (mb_count($pixels) % 2) {
             $pixels[] = 0;
         }
 
-        $cnt = count($pixels) / 2;
+        $cnt = mb_count($pixels) / 2;
 
         for ($i = 0; $i < $cnt; $i++) {
             $out .= chr(16 * $pixels[2 * $i] + $pixels[2 * $i + 1]);

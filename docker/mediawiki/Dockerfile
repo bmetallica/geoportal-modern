@@ -8,6 +8,10 @@
 #
 #  Debian 13 liefert MediaWiki 1.43 (LTS). Die Altinstallation nutzte das
 #  Debian-Paket ebenso (install.bash Zeile 1020).
+#
+#  Das Paket mediawiki-extensions gibt es in Debian 13 nicht mehr; die vom
+#  Portal benoetigten Funktionen (API, Kategorien, Parser-Ausgabe) sind im
+#  Kernpaket enthalten.
 # =============================================================================
 FROM debian:trixie
 
@@ -17,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php8.4 \
       php8.4 php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml \
       php8.4-intl php8.4-apcu php8.4-curl php8.4-gd php8.4-zip \
-      mediawiki mediawiki-extensions \
+      mediawiki \
       mariadb-client imagemagick ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 

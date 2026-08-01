@@ -569,7 +569,7 @@ class pdf_parser {
     			// we encounter an end-of-object marker
     			while(1) {
                     $value = $this->pdf_read_value($c);
-					if ($value === false || count($result) > 4) {
+					if ($value === false || mb_count($result) > 4) {
 						// in this case the parser coudn't find an endobj so we break here
 						break;
     				}

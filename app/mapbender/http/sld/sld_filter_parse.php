@@ -88,11 +88,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryLogicOp("Or");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryLogicOp("Or");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -107,11 +107,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryLogicOp("And");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryLogicOp("And");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -126,11 +126,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new UnaryLogicOp("Not");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new UnaryLogicOp("Not");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -145,11 +145,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsEqualTo");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsEqualTo");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -164,11 +164,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsNotEqualTo");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsNotEqualTo");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -183,11 +183,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsGreaterThan");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsGreaterThan");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -202,11 +202,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsGreaterThanOrEqualTo");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsGreaterThanOrEqualTo");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -221,11 +221,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsLessThan");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsLessThan");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -240,11 +240,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new BinaryComparisonOp("PropertyIsLessThanOrEqualTo");
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new BinaryComparisonOp("PropertyIsLessThanOrEqualTo");
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -259,14 +259,14 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PropertyIsLike();
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[count($parent)-1]->wildCard = $element["attributes"]["wildCard"];
-					$objects[count($parent)-1]->singleChar = $element["attributes"]["singleChar"];
-					$objects[count($parent)-1]->escape = $element["attributes"]["escape"];
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new PropertyIsLike();
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->wildCard = $element["attributes"]["wildCard"];
+					mb_obj($objects[mb_count($parent)-1])->singleChar = $element["attributes"]["singleChar"];
+					mb_obj($objects[mb_count($parent)-1])->escape = $element["attributes"]["escape"];
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -281,11 +281,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PropertyIsNull();
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new PropertyIsNull();
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -300,11 +300,11 @@ function parseFilter($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PropertyIsBetween();
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[$parentactual]->operations[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[mb_count($parent)-1] = new PropertyIsBetween();
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					$objects[$parentactual]->operations[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -321,22 +321,22 @@ function parseFilter($data)
 				{
 					if ($boundary == "upper")
 					{
-						$objects[$parentactual]->upperBoundary = $element["value"];
+						mb_obj($objects[$parentactual])->upperBoundary = $element["value"];
 					}
 					else if ($boundary == "lower")
 					{
-						$objects[$parentactual]->lowerBoundary = $element["value"];
+						mb_obj($objects[$parentactual])->lowerBoundary = $element["value"];
 					}
 					else
 					{
-						$objects[$parentactual]->ogcLiteral = $element["value"];
+						mb_obj($objects[$parentactual])->ogcLiteral = $element["value"];
 					}
 				}
 				break;
 			case "PROPERTYNAME":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->ogcPropertyName = $element["value"];
+					mb_obj($objects[$parentactual])->ogcPropertyName = $element["value"];
 				}
 				break;
 			case "LOWERBOUNDARY":

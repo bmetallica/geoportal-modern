@@ -94,7 +94,7 @@ class Metadata_load_count {
 		foreach( $notAlreadyExists as $newMetadataId ) {
     			$insertMetadata[] = '('.$newMetadataId.',0)';
 		}
-		if (count($insertMetadata) > 0) {
+		if (mb_count($insertMetadata) > 0) {
 			$sql = "INSERT INTO metadata_load_count (fkey_metadata_id,load_count) VALUES ".implode(',',$insertMetadata).";";
 			$res = db_query($sql);
 		}

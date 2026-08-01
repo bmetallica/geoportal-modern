@@ -2006,7 +2006,7 @@ SQL;
 		while ($row = db_fetch_array($res)){
 			$metadataId[] = $row['metadata_id'];	
 		}
-		if (count($metadataId) > 0 && count($metadataId) < 2) {
+		if (mb_count($metadataId) > 0 && mb_count($metadataId) < 2) {
 			return $metadataId[0];
 		} else {	
 			return false;
@@ -2030,7 +2030,7 @@ SQL;
 		while ($row = db_fetch_array($res)){
 			$metadataId[] = $row['metadata_id'];	
 		}
-		if (count($metadataId) > 0 && count($metadataId) < 2) {
+		if (mb_count($metadataId) > 0 && mb_count($metadataId) < 2) {
 			return $metadataId[0];
 		} else {	
 			return false;
@@ -2312,7 +2312,7 @@ SQL;
 				while ($row = db_fetch_assoc($res)) {
 					$insertedKeywordIds[] = $row['keyword_id'];
 				}
-				if (count($insertedKeywordIds) == 1) {
+				if (mb_count($insertedKeywordIds) == 1) {
 					//keyword relation table
 					$sqlInsert .= "(".(integer)$metadataId.",".$insertedKeywordIds[0].")";
 				} else {

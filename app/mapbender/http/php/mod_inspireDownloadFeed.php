@@ -1099,7 +1099,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 	$uniqueResourceIdentifierCodespace = $admin->getIdentifierCodespaceFromRegistry($departmentMetadata, $metadataArray);
 
 	//overwrite datasetid_codespace
-	$mapbenderMetadata[$m]->datasetid_codespace = $uniqueResourceIdentifierCodespace;
+	mb_obj($mapbenderMetadata[$m])->datasetid_codespace = $uniqueResourceIdentifierCodespace;
 
 	//qualifying id of the referenced ressource: Either dataset id or the id of the metadata record 
 	/*if (isset($mapbenderMetadata[$m]->datasetid) && $mapbenderMetadata[$m]->datasetid != '' ) {
@@ -1479,7 +1479,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 			}
 		}
 		//generate wgs84 bbox again - transform it from projected coords
-		$numberOfTiles = count($bboxWms);
+		$numberOfTiles = mb_count($bboxWms);
 	} else {
 		if ($type == 'DATASET' && $generateFrom == "wfs") {
 			$numberOfEntries = 1;
@@ -1605,7 +1605,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 				    }
 				    $bboxWfs[$mapbenderMetadata[$i]->featuretype_name] = $newBboxWfs[$mapbenderMetadata[$i]->featuretype_name];
 					$featureTypeBboxWGS84 = array_values($lonLatBboxWfs2); 	
-					$countBbox = count($featureTypeBboxWGS84);	
+					$countBbox = mb_count($featureTypeBboxWGS84);	
 				} else {
 					//only normal extent used
 					if ($minx == "" || $miny == "" || $maxx == "" || $maxy == "") {
@@ -1971,26 +1971,26 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 					$furtherLinkTitle = array();
 					$furtherLinkBbox = array();
 					//loop for each featuretype
-					$e = new mb_notice("Count of wfs links: ".count($getFeatureLink));
-					if (count($getFeatureLink) > 1) {
+					$e = new mb_notice("Count of wfs links: ".mb_count($getFeatureLink));
+					if (mb_count($getFeatureLink) > 1) {
 						$feedEntryContent = $feedDoc->createElement("content");
-						$feedEntryContentText = $feedDoc->createTextNode("Datensatz wird in  in ".count($getFeatureLink)." einzelnen Teilen ausgeliefert.");
+						$feedEntryContentText = $feedDoc->createTextNode("Datensatz wird in  in ".mb_count($getFeatureLink)." einzelnen Teilen ausgeliefert.");
 						//TODO exchange text for output_format!
 						$feedEntryContent->appendChild($feedEntryContentText);
 						$feedEntry->appendChild($feedEntryContent);
 					}
-					for ($m = 0; $m < count($getFeatureLink); $m++ ) {
+					for ($m = 0; $m < mb_count($getFeatureLink); $m++ ) {
 						//TODO exchange text for output_format!
 						$furtherLink[$m] = $getFeatureLink[$m];//was computed before
 						//discard filter if only one request is needed - problem with epsg codes? TODO solve problem
-						if (count($getFeatureLink) == 1) {
+						if (mb_count($getFeatureLink) == 1) {
 							$splittedLink = explode('&FILTER=',$furtherLink[$m]);
 							$furtherLink[$m] = $splittedLink[0];
 						}
 						//TODO exchange text for output_format - maybe match them before?
 						$furtherLinkType[$m] = "application/gml+xml";//inspire media type registry http://inspire.ec.europa.eu/media-types/
 						$currentIndex = $m+1;
-						$furtherLinkTitle[$m] = $ressourceTitle." im CRS ".$mapbenderMetadata[$i]->metadata_ref_system." - ".$resourceFormat." - Teil ".$currentIndex." von ".count($getFeatureLink)."";//TODO: set right format for wfs version!
+						$furtherLinkTitle[$m] = $ressourceTitle." im CRS ".$mapbenderMetadata[$i]->metadata_ref_system." - ".$resourceFormat." - Teil ".$currentIndex." von ".mb_count($getFeatureLink)."";//TODO: set right format for wfs version!
 						//$furtherLinkBbox[$m] = $featureTypeBbox[$m];
 						$furtherLinkBbox[$m] = $featureTypeBboxWGS84[$m];
 
@@ -2003,7 +2003,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 						/*}*/
 						//generate content links
 						$feedEntryLink = $feedDoc->createElement("link");
-						if (count($getFeatureLink) > 1) {
+						if (mb_count($getFeatureLink) > 1) {
 							$feedEntryLink->setAttribute("rel", "section");
 						} else {
 							$feedEntryLink->setAttribute("rel", "alternate");
@@ -2238,35 +2238,35 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 		$row = db_fetch_assoc($dbResult);
 		//to generate an atom feed from mb_metadata there must be some information avaiable, that is normally used from service metadata
 		//owner, group, bbox, ... - the mb_metadata table have to be filled with the geometry from the layer/featuretype - of which it has been coupled with
-		$mapbenderMetadata[$indexMapbenderMetadata]->origin = $row['origin']; 
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->origin = $row['origin']; 
 		if (isset($row['bbox2d']) && $row['bbox2d'] != '') {
 				$bbox = $row['bbox2d'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox = explode(',',$bbox);
-				$mapbenderMetadata[$indexMapbenderMetadata]->minx = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[0];
-				$mapbenderMetadata[$indexMapbenderMetadata]->miny = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[1];
-				$mapbenderMetadata[$indexMapbenderMetadata]->maxx = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[2];
-				$mapbenderMetadata[$indexMapbenderMetadata]->maxy = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[3];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->latlonbbox = explode(',',$bbox);
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->minx = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[0];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->miny = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[1];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxx = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[2];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxy = $mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox[3];
 		}
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_id = $row['metadata_id']; 
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_ref_system = $row['metadata_ref_system']; 		
-		$mapbenderMetadata[$indexMapbenderMetadata]->md_owner = $row['fkey_mb_user_id'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->datasetid = $row['datasetid'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->datasetid_codespace = $row['datasetid_codespace'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid = $row['metadata_uuid'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_title = $row['metadata_title'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_id = $row['metadata_id']; 
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_ref_system = $row['metadata_ref_system']; 		
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->md_owner = $row['fkey_mb_user_id'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid = $row['datasetid'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid_codespace = $row['datasetid_codespace'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_uuid = $row['metadata_uuid'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_title = $row['metadata_title'];
 		//$e = new mb_exception("title: ".$row['metadata_title']);
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_abstract = $row['metadata_abstract'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->accessconstraints = $row['accessconstraints'];//TODO: Let metadata get this from service when created
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid = $row['metadata_uuid'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->spatial_res_type = $row['spatial_res_type'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->spatial_res_value = $row['spatial_res_value'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->metadata_ref_system = $row['metadata_ref_system'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->format = $row['format'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->datalinks = $row['datalinks'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->transfer_size = $row['transfer_size'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_abstract = $row['metadata_abstract'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->accessconstraints = $row['accessconstraints'];//TODO: Let metadata get this from service when created
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_uuid = $row['metadata_uuid'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->spatial_res_type = $row['spatial_res_type'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->spatial_res_value = $row['spatial_res_value'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_ref_system = $row['metadata_ref_system'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->format = $row['format'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datalinks = $row['datalinks'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->transfer_size = $row['transfer_size'];
 //		$mapbenderMetadata[$indexMapbenderMetadata]->datalink_format = $row['datalink_format'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->format = $row['format'];
-		$mapbenderMetadata[$indexMapbenderMetadata]->md_timestamp = $row['md_timestamp'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->format = $row['format'];
+		mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->md_timestamp = $row['md_timestamp'];
 		//check if codespace was given in metadata or it must be generated from uuid and default codespace
 		/*if (($mapbenderMetadata[$indexMapbenderMetadata]->datasetid_codespace == '' or !isset($mapbenderMetadata[$indexMapbenderMetadata]->datasetid_codespace)) or ($mapbenderMetadata[$indexMapbenderMetadata]->datasetid == '' or !isset($mapbenderMetadata[$indexMapbenderMetadata]->datasetid))) {
 			//generate one:
@@ -2275,7 +2275,7 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 		}*/
 		if ($mapbenderMetadata[$indexMapbenderMetadata]->datasetid == '' or !isset($mapbenderMetadata[$indexMapbenderMetadata]->datasetid)) {
 			//generate one:
-			$mapbenderMetadata[$indexMapbenderMetadata]->datasetid = $mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid;
+			mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid = $mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid;
 		}
 		//$e = new mb_exception("test");
 		//overwrite some elements if the feed should be generated from metadata itself: access constraints, use limitations, ...
@@ -2288,19 +2288,19 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 			//$e = new mb_exception($mapbenderPath."php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid);
 			if ($metadata->fees == "" || empty($metadata->fees)) {
 				//$e = new mb_exception("fees from metadata: ".$metadata->fees);
-				$mapbenderMetadata[$indexMapbenderMetadata]->accessconstraints = "No information about conditions/fees found in original metadata";
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->accessconstraints = "No information about conditions/fees found in original metadata";
 			} else {
-				$mapbenderMetadata[$indexMapbenderMetadata]->accessconstraints = $metadata->fees;
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->accessconstraints = $metadata->fees;
 			}
 			if ($metadata->ressourceContactEmail == "" || empty($metadata->ressourceContactEmail)) {
-				$mapbenderMetadata[$indexMapbenderMetadata]->ressource_contact_email = "dummy@test.org";
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->ressource_contact_email = "dummy@test.org";
 			} else {
-				$mapbenderMetadata[$indexMapbenderMetadata]->ressource_contact_email = $metadata->ressourceContactEmail;
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->ressource_contact_email = $metadata->ressourceContactEmail;
 			}
 			if ($metadata->ressourceResponsibleParty == "" || empty($metadata->ressourceResponsibleParty)) {
-				$mapbenderMetadata[$indexMapbenderMetadata]->ressource_responsible_party = "dummy organisation";
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->ressource_responsible_party = "dummy organisation";
 			} else {
-				$mapbenderMetadata[$indexMapbenderMetadata]->ressource_responsible_party = $metadata->ressourceResponsibleParty;
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->ressource_responsible_party = $metadata->ressourceResponsibleParty;
 			}
 			//extract relevant fields 
 			//overwrite values
@@ -2310,61 +2310,61 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 			//get relevant information 
 			//echo "<error>".$indexMapbenderMetadata."</error>";
 			if ($row['inspire_download'] == '1') {
-				$mapbenderMetadata[$indexMapbenderMetadata]->origin = $row['origin']; 
-				$mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox = $row['latlonbbox']; 
-				$mapbenderMetadata[$indexMapbenderMetadata]->datalink_id = $row['datalink_id']; 
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_id = $row['metadata_id']; 
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_ref_system = $row['metadata_ref_system']; 		
-				$mapbenderMetadata[$indexMapbenderMetadata]->fkey_mb_group_id = $row['fkey_mb_group_id'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_owner = $row['wms_owner'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_owner = $row['wfs_owner'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->fkey_wms_id = $row['fkey_wms_id'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->layer_id = $row['layer_id'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->layer_name = $row['layer_name'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->datasetid = $row['datasetid'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->datasetid_codespace = $row['datasetid_codespace'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid = $row['metadata_uuid'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->minx = $row['minx'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->miny = $row['miny'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->maxx = $row['maxx'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->maxy = $row['maxy'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_title = $row['metadata_title'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->layer_title = $row['layer_title'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_abstract = $row['metadata_abstract'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_bbox = $row['metadata_bbox'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_polygon = $row['polygon'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->layer_abstract = $row['layer_abstract'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->accessconstraints = $row['accessconstraints'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid = $row['metadata_uuid'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->spatial_res_type = $row['spatial_res_type'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->spatial_res_value = $row['spatial_res_value'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_ref_system = $row['metadata_ref_system'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->format = $row['format'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->datalink_url = $row['datalink_url'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_getmap = $row['wms_getmap'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_owsproxy = $row['wms_owsproxy'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_version = $row['wms_version'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_max_imagesize = $row['wms_max_imagesize'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->layer_name = $row['layer_name'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->datalink_format = $row['datalink_format'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->metadata_ref_system = $row['metadata_ref_system'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->format = $row['format'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->featuretype_name = $row['featuretype_name'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->featuretype_srs = $row['featuretype_srs'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->featuretype_title = $row['featuretype_title'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->featuretype_id = $row['featuretype_id'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_title = $row['wfs_title'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_id = $row['wfs_id'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_abstract = $row['wfs_abstract'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_getfeature = $admin->checkUrl($row['wfs_getfeature']);
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_getcapabilities = $row['wfs_getcapabilities'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_describefeaturetype = $row['wfs_describefeaturetype'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_version = $row['wfs_version'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_max_features = $row['wfs_max_features'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->origin = $row['origin']; 
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->latlonbbox = $row['latlonbbox']; 
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datalink_id = $row['datalink_id']; 
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_id = $row['metadata_id']; 
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_ref_system = $row['metadata_ref_system']; 		
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->fkey_mb_group_id = $row['fkey_mb_group_id'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_owner = $row['wms_owner'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_owner = $row['wfs_owner'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->fkey_wms_id = $row['fkey_wms_id'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->layer_id = $row['layer_id'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->layer_name = $row['layer_name'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid = $row['datasetid'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid_codespace = $row['datasetid_codespace'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_uuid = $row['metadata_uuid'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->minx = $row['minx'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->miny = $row['miny'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxx = $row['maxx'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxy = $row['maxy'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_title = $row['metadata_title'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->layer_title = $row['layer_title'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_abstract = $row['metadata_abstract'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_bbox = $row['metadata_bbox'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_polygon = $row['polygon'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->layer_abstract = $row['layer_abstract'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->accessconstraints = $row['accessconstraints'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_uuid = $row['metadata_uuid'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->spatial_res_type = $row['spatial_res_type'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->spatial_res_value = $row['spatial_res_value'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_ref_system = $row['metadata_ref_system'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->format = $row['format'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datalink_url = $row['datalink_url'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_getmap = $row['wms_getmap'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_owsproxy = $row['wms_owsproxy'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_version = $row['wms_version'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_max_imagesize = $row['wms_max_imagesize'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->layer_name = $row['layer_name'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datalink_format = $row['datalink_format'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->metadata_ref_system = $row['metadata_ref_system'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->format = $row['format'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->featuretype_name = $row['featuretype_name'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->featuretype_srs = $row['featuretype_srs'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->featuretype_title = $row['featuretype_title'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->featuretype_id = $row['featuretype_id'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_title = $row['wfs_title'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_id = $row['wfs_id'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_abstract = $row['wfs_abstract'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_getfeature = $admin->checkUrl($row['wfs_getfeature']);
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_getcapabilities = $row['wfs_getcapabilities'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_describefeaturetype = $row['wfs_describefeaturetype'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_version = $row['wfs_version'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_max_features = $row['wfs_max_features'];
 
-				$mapbenderMetadata[$indexMapbenderMetadata]->md_timestamp = $row['md_timestamp'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wms_timestamp = $row['wms_timestamp'];
-				$mapbenderMetadata[$indexMapbenderMetadata]->wfs_timestamp = $row['wfs_timestamp'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->md_timestamp = $row['md_timestamp'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wms_timestamp = $row['wms_timestamp'];
+				mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->wfs_timestamp = $row['wfs_timestamp'];
 
 				//$mapbenderMetadata[$indexMapbenderMetadata]->format = $row['format'];
 				//check if codespace was given in metadata or it must be generated from uuid and default codespace
@@ -2375,16 +2375,16 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 				}*/
 				if ($mapbenderMetadata[$indexMapbenderMetadata]->datasetid == '' or !isset($mapbenderMetadata[$indexMapbenderMetadata]->datasetid)) {
 					//generate one:
-					$mapbenderMetadata[$indexMapbenderMetadata]->datasetid = $mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid;
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->datasetid = $mapbenderMetadata[$indexMapbenderMetadata]->metadata_uuid;
 				}
 				if ($generateFrom == "wfs" or $mapbenderMetadata[$indexMapbenderMetadata]->origin == "wfs") {
 					$latlonbbox = explode(",",$mapbenderMetadata[$indexMapbenderMetadata]->latlonbbox);
-					$mapbenderMetadata[$indexMapbenderMetadata]->minx = $latlonbbox[0];
-					$mapbenderMetadata[$indexMapbenderMetadata]->miny = $latlonbbox[1];
-					$mapbenderMetadata[$indexMapbenderMetadata]->maxx = $latlonbbox[2];
-					$mapbenderMetadata[$indexMapbenderMetadata]->maxy = $latlonbbox[3];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->minx = $latlonbbox[0];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->miny = $latlonbbox[1];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxx = $latlonbbox[2];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxy = $latlonbbox[3];
 					//do a special select to get all outputformats from database
-					$mapbenderMetadata[$indexMapbenderMetadata]->output_formats = array();
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->output_formats = array();
 					//$e = new mb_exception("php/mod_inspireDownloadFeed.php: owfsId: ".$mapbenderMetadata[$indexMapbenderMetadata]->wfs_id);
 					$sql = "SELECT output_format from wfs_output_formats WHERE fkey_wfs_id = $1 UNION SELECT output_format FROM wfs_featuretype_output_formats WHERE fkey_featuretype_id = $2";			
 					$v = array($mapbenderMetadata[$indexMapbenderMetadata]->wfs_id, $mapbenderMetadata[$indexMapbenderMetadata]->featuretype_id);
@@ -2398,7 +2398,7 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 						//set default output format to gml2 TODO - check if senseful
 						$mapbenderMetadata[$indexMapbenderMetadata]->output_formats[0] = "text/xml; subtype=gml/2.1.2";
 					}
-					$mapbenderMetadata[$indexMapbenderMetadata]->output_formats = array_unique($mapbenderMetadata[$indexMapbenderMetadata]->output_formats);
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->output_formats = array_unique($mapbenderMetadata[$indexMapbenderMetadata]->output_formats);
 					//get geometry field name from featuretype information out of mapbender database
 					$sql = "SELECT element_name, element_type from wfs_element WHERE fkey_featuretype_id = $1";			
 					$v = array($mapbenderMetadata[$indexMapbenderMetadata]->featuretype_id);
@@ -2421,10 +2421,10 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 				//overwrite mapbenderMetadata->minx ... which came from layer/featuretype metadata with bbox of metadata itself, if given
 				if (isset($mapbenderMetadata[$indexMapbenderMetadata]->metadata_bbox) && $mapbenderMetadata[$indexMapbenderMetadata]->metadata_bbox !== "") {
 					$bbox = explode(",", $mapbenderMetadata[$indexMapbenderMetadata]->metadata_bbox);
-					$mapbenderMetadata[$indexMapbenderMetadata]->minx = $bbox[0];
-					$mapbenderMetadata[$indexMapbenderMetadata]->miny = $bbox[1];
-					$mapbenderMetadata[$indexMapbenderMetadata]->maxx = $bbox[2];
-					$mapbenderMetadata[$indexMapbenderMetadata]->maxy = $bbox[3];	
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->minx = $bbox[0];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->miny = $bbox[1];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxx = $bbox[2];
+					mb_obj($mapbenderMetadata[$indexMapbenderMetadata])->maxy = $bbox[3];	
 				}
 				$indexMapbenderMetadata++;
 			}

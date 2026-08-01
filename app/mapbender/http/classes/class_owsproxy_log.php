@@ -156,10 +156,10 @@ class OwsLogCsv {
                 $t[] = "i";
 		switch ($this->owsType) {
 			case "wms":
-           			$owsIdWhere = " AND m.fkey_wms_id = $".count($v);
+           			$owsIdWhere = " AND m.fkey_wms_id = $".mb_count($v);
 				break;
 			case "wfs":
-           			$owsIdWhere = " AND m.fkey_wfs_id = $".count($v);
+           			$owsIdWhere = " AND m.fkey_wfs_id = $".mb_count($v);
 				break;
 		}
             }
@@ -238,7 +238,7 @@ class OwsLogCsv {
             } else {
                 $v[] = $this->userId;
                 $t[] = "i";
-                $userWhere = " AND m.fkey_mb_user_id = $".count($v);
+                $userWhere = " AND m.fkey_mb_user_id = $".mb_count($v);
             }
             $owsIdWhere = "";
             if($this->owsId !== null && strlen($this->owsId)> 0 && intval($this->owsId)> -1){
@@ -246,10 +246,10 @@ class OwsLogCsv {
                 $t[] = "i";
 		switch ($this->owsType) {
 			case "wms":
-           			$owsIdWhere = " AND m.fkey_wms_id=$".count($v);
+           			$owsIdWhere = " AND m.fkey_wms_id=$".mb_count($v);
 				break;
 			case "wfs":
-           			$owsIdWhere = " AND m.fkey_wfs_id=$".count($v);
+           			$owsIdWhere = " AND m.fkey_wfs_id=$".mb_count($v);
 				break;
 		}
             }

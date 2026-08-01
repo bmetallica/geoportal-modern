@@ -170,7 +170,12 @@ def main():
     parser.add_argument("root")
     parser.add_argument("--apply", action="store_true", help="Änderungen schreiben")
     parser.add_argument("--include-vendor-demos", action="store_true")
+    parser.add_argument("--objects", action="store_true",
+                        help="nur die Objekt-Autovivifikation umstellen")
     args = parser.parse_args()
+
+    if args.objects:
+        return run_objects(args.root, args.apply, args.include_vendor_demos)
 
     root = Path(args.root)
     totals = {name: 0 for name, _ in FIXERS}
@@ -205,6 +210,72 @@ def main():
         print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")
     return 0
 
+
+
+
+# =============================================================================
+#  Zusatzschritt: Objekt-Autovivifikation aus Array-Elementen
+#
+#  Getrennt vom Hauptlauf, weil er deutlich mehr Stellen beruehrt (661) und
+#  deshalb einzeln nachvollziehbar bleiben soll:
+#      scripts/php84-migrate.py app/mapbender --objects           # Vorschau
+#      scripts/php84-migrate.py app/mapbender --objects --apply
+# =============================================================================
+
+# Ausdruck aus Variable, Eigenschafts- und Array-Zugriffen mit mindestens einer
+# Zwischenebene, gefolgt von einer Eigenschaftszuweisung.
+#
+# Gemessen an PHP 8.4 (nachgeprueft, nicht angenommen):
+#   $obj->a       = 1   unbedenklich, keine Zwischenebene
+#   $obj->a->b    = 1   Fehler, wenn a nicht gesetzt ist
+#   $obj->a[0]->b = 1   Fehler, wenn a[0] nicht gesetzt ist
+#
+# Erfasst werden deshalb nur Ausdruecke mit mindestens einem Zugriff vor der
+# abschliessenden Eigenschaft.
+OBJ_VIVIFY = re.compile(
+    r"(\$\w+"                                   # Basisvariable
+    r"(?:->(?:\w+|\{[^{}]*\})|\[[^\[\]]*\])+"   # mindestens ein Zugriff
+    r")->(\w+)\s*=(?![=>])"                     # ->eigenschaft =   (kein == oder =>)
+)
+
+
+def fix_object_vivification(text):
+    """Setzt mb_obj() um jede Zwischenebene, die noch nicht abgesichert ist."""
+    ranges = protected_ranges(text)
+    out, last, count = [], 0, 0
+    for match in OBJ_VIVIFY.finditer(text):
+        if _is_protected(match.start(), ranges):
+            continue
+        # bereits umgestellte Stellen nicht doppelt einpacken
+        if text[max(0, match.start() - 7):match.start()].endswith("mb_obj("):
+            continue
+        out.append(text[last:match.start()])
+        out.append(f"mb_obj({match.group(1)})->{match.group(2)} =")
+        last = match.end()
+        count += 1
+    out.append(text[last:])
+    return "".join(out), count
+
+
+def run_objects(root, apply, include_vendor):
+    total, changed = 0, []
+    for path in sorted(Path(root).rglob("*.php")):
+        if not include_vendor and SKIP.search("/" + str(path)):
+            continue
+        original = path.read_text(encoding="utf-8", errors="ignore")
+        text, n = fix_object_vivification(original)
+        if n:
+            total += n
+            changed.append((path, n))
+            if apply:
+                path.write_text(text, encoding="utf-8")
+    verb = "geändert" if apply else "zu ändern"
+    print(f"{len(changed)} Dateien {verb}, {total} Stellen\n")
+    for path, n in sorted(changed, key=lambda x: -x[1]):
+        print(f"  {n:>4}  {path.relative_to(Path(root))}")
+    if not apply:
+        print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())

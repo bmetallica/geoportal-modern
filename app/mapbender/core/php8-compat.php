@@ -227,6 +227,76 @@ if (!class_exists('Memcache', false)) {
 
 
 /**
+ * mb_count() — count() mit dem Verhalten von PHP 7.
+ *
+ * count() akzeptiert seit PHP 8.0 nur noch Arrays und Countable-Objekte und
+ * wirft sonst einen TypeError. Bis PHP 7 galt (mit Warnung):
+ *
+ *     count(null)       === 0     "nichts vorhanden"
+ *     count("Text")     === 1     "ein Element"
+ *     count(false)      === 1
+ *
+ * Der Alt-Code verlaesst sich an mehreren Stellen genau darauf, etwa um zu
+ * pruefen, ob eine Objekteigenschaft schon befuellt wurde. Diese Funktion
+ * bildet das Verhalten nach, ohne die Anfrage abzubrechen.
+ *
+ * Bewusst NICHT als Ersatz fuer jedes count() im Bestand gedacht — nur dort
+ * einzusetzen, wo der uebergebene Wert nachweislich auch null sein kann.
+ * Jede Verwendung ist in aenderungen.md aufgefuehrt.
+ *
+ * @param  mixed $value
+ * @return int
+ */
+if (!function_exists('mb_count')) {
+    function mb_count($value)
+    {
+        if (is_array($value) || $value instanceof Countable) {
+            return count($value);
+        }
+        return $value === null ? 0 : 1;
+    }
+}
+
+
+/**
+ * mb_obj() — stellt sicher, dass an einer Stelle ein Objekt steht.
+ *
+ * Hintergrund: Der Bestand baut seine JSON-Antworten so auf
+ *
+ *     $queryJSON->searchFilter->classes[$i]->title = "...";
+ *
+ * ohne classes[$i] vorher anzulegen. Bis PHP 7 erzeugte PHP dabei
+ * stillschweigend ein stdClass. Seit PHP 8.0 ist das ein Fehler:
+ * "Attempt to assign property \"title\" on null".
+ *
+ * Wichtig: Betroffen ist nur der Schritt vom **Array-Element** zum Objekt.
+ * Eine noch nicht vorhandene Objekteigenschaft ($obj->neu->x = 1) legt PHP
+ * weiterhin selbst an. Deshalb greift der Umbau ausschliesslich bei Ausdruecken,
+ * die auf einen Array-Zugriff enden.
+ *
+ * Der Parameter wird als Referenz uebergeben, damit ein neu erzeugtes Objekt
+ * beim Aufrufer ankommt. Der Ausdruck oben wird zu:
+ *
+ *     mb_obj($queryJSON->searchFilter->classes[$i])->title = "...";
+ *
+ * Betroffen sind 661 Stellen in 20 Dateien, im Wesentlichen die Metadaten-,
+ * Katalog- und Suchausgabe. Siehe scripts/php84-migrate.py (--objects).
+ *
+ * @param  mixed $slot Stelle, an der ein Objekt stehen soll (per Referenz)
+ * @return object
+ */
+if (!function_exists('mb_obj')) {
+    function mb_obj(&$slot)
+    {
+        if (!is_object($slot)) {
+            $slot = new stdClass();
+        }
+        return $slot;
+    }
+}
+
+
+/**
  * money_format() — in PHP 8.0 entfernt. Im aktiven Bestand nicht benutzt,
  * hier nur als Absicherung fuer eigene Erweiterungen.
  */

@@ -537,22 +537,22 @@ public function specialCharsToSlug($string) {
 		if (!is_null($name)) {
 			$v[]= $name;
 			$t[]= "s";
-	  		$andConditions[]= "mb_group_name LIKE $" . count($v);
+	  		$andConditions[]= "mb_group_name LIKE $" . mb_count($v);
 		}
 
 		if (!is_null($id)) {
 			$v[]= $id;
 			$t[]= "i";
-	  		$andConditions[]= "mb_group_id = $" . count($v);
+	  		$andConditions[]= "mb_group_id = $" . mb_count($v);
 		}
 		
 		if (!is_null($owner)) {
 			$v[]= $owner;
 			$t[]= "i";
-	  		$andConditions[]= "mb_group_owner = $" . count($v);
+	  		$andConditions[]= "mb_group_owner = $" . mb_count($v);
 		}
 		
-		if (count($andConditions) > 0) {
+		if (mb_count($andConditions) > 0) {
 			$sql_grouplist .= " WHERE " . implode("AND", $andConditions);
 		}
 		

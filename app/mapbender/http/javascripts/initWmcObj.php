@@ -677,10 +677,10 @@ if(is_array($inputGeojsonArray) && count($inputGeojsonArray) > 0 && !empty($inpu
 				    $geojsonTitle = _mb("Collection") . " " . $i;
 			    }
 			    $kmlOrder[] = $geojsonTitle;
-			    $kmls->{$geojsonTitle}->type = "geojson";
-			    $kmls->{$geojsonTitle}->data = $geojson;
-			    $kmls->{$geojsonTitle}->url = $geojsonTitle;
-			    $kmls->{$geojsonTitle}->display = true;
+			    mb_obj($kmls->{$geojsonTitle})->type = "geojson";
+			    mb_obj($kmls->{$geojsonTitle})->data = $geojson;
+			    mb_obj($kmls->{$geojsonTitle})->url = $geojsonTitle;
+			    mb_obj($kmls->{$geojsonTitle})->display = true;
 				//Ticket 8549: In the context of compatibility changes in geojson fileuploads,
 				//this logic was fixed to allow for multiple polygons in a geojson file.
 				//but also deletes the old multipolygon features
@@ -694,10 +694,10 @@ if(is_array($inputGeojsonArray) && count($inputGeojsonArray) > 0 && !empty($inpu
 							$newFeature = new stdClass();
 							$newFeature->type = "Feature";
 							$newFeature->properties = clone $feature->properties;
-							$newFeature->properties->title = $newFeature->properties->title . " - Polygon " . $numberOfPolygon;
+							mb_obj($newFeature->properties)->title = $newFeature->properties->title . " - Polygon " . $numberOfPolygon;
 							$newFeature->geometry = new stdClass();
-							$newFeature->geometry->coordinates = $polygons;
-							$newFeature->geometry->type = "Polygon";
+							mb_obj($newFeature->geometry)->coordinates = $polygons;
+							mb_obj($newFeature->geometry)->type = "Polygon";
 							$kmls->{$geojsonTitle}->data->features[] = $newFeature;
 							unset($newFeature);
 							$numberOfPolygon++;
@@ -710,7 +710,7 @@ if(is_array($inputGeojsonArray) && count($inputGeojsonArray) > 0 && !empty($inpu
 					unset($kmls->{$geojsonTitle}->data->features[$idx]);
 				}
 				//reindex the array
-				$kmls->{$geojsonTitle}->data->features = array_values($kmls->{$geojsonTitle}->data->features);
+				mb_obj($kmls->{$geojsonTitle}->data)->features = array_values($kmls->{$geojsonTitle}->data->features);
 
 			    if ($zoomToExtent == 'true') {
 				    $latitudes = array();
@@ -1249,7 +1249,7 @@ JS;
 	Mapbender::session()->set("wmcGetApi", base64_encode($wmcGetApi));
 }
 $outputString = "";
-for ($i = 0; $i < count($output); $i++) {
+for ($i = 0; $i < mb_count($output); $i++) {
 	$outputString .= administration::convertOutgoingString($output[$i]);
 }
 //$e = new mb_exception("javascripts/initWmcObj.php: output map: " . $outputString);

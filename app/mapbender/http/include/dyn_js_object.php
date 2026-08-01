@@ -39,7 +39,7 @@ if (isset($gui_id)) {
 				$varArray[]= $arrayname  . ": []";
 			}
 			else {
-				for ($i = 0; $i < count($varArray); $i++) {
+				for ($i = 0; $i < mb_count($varArray); $i++) {
 					if (mb_substr($varArray[$i], 0, mb_strlen($arrayname) + 1) === $arrayname . ":") {
 						if (is_numeric(stripslashes($row["var_value"]) || 
 							strpos(stripslashes($row["var_value"]), "[") === 0 || 

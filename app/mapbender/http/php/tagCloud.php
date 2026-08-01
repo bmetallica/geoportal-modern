@@ -246,33 +246,33 @@ if ($outputFormat == 'json'){
 	);
 	//shuffle($tags); - only for html view - not for json!
 	for($i=0; $i<count($tags);$i++){
-    		$tagCloudJSON->tagCloud->tags[$i]->title = $tags[$i]['tagname'];
-		$tagCloudJSON->tagCloud->tags[$i]->url = $tags[$i]['url'];
-		$tagCloudJSON->tagCloud->tags[$i]->weight = $tags[$i]['weight'];
-		$tagCloudJSON->tagCloud->tags[$i]->id = $tags[$i]['mbId'];
+    		mb_obj($tagCloudJSON->tagCloud->tags[$i])->title = $tags[$i]['tagname'];
+		mb_obj($tagCloudJSON->tagCloud->tags[$i])->url = $tags[$i]['url'];
+		mb_obj($tagCloudJSON->tagCloud->tags[$i])->weight = $tags[$i]['weight'];
+		mb_obj($tagCloudJSON->tagCloud->tags[$i])->id = $tags[$i]['mbId'];
 		//$tagCloudJSON->tagCloud->tags[$i]->symbol = $tags[$i]['symbol'];
 
 		//if ($type == 'inspireCategories') {
                 switch ($type) {
                     case "inspireCategories":
-			$tagCloudJSON->tagCloud->tags[$i]->info = $tags[$i]['info'];		
-			$tagCloudJSON->tagCloud->tags[$i]->inspireThemeId = end(explode('/', $tagCloudJSON->tagCloud->tags[$i]->info));
-			$tagCloudJSON->tagCloud->tags[$i]->description = $tags[$i]['description'];
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->info = $tags[$i]['info'];		
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->inspireThemeId = end(explode('/', $tagCloudJSON->tagCloud->tags[$i]->info));
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->description = $tags[$i]['description'];
 			//symbol
 			//$tagCloudJSON->tagCloud->tags[$i]->symbolUrl = MAPBENDER_PATH."/img/INSPIRE-themes-icons-master/svg/".$tagCloudJSON->tagCloud->tags[$i]->inspireThemeId.".svg";
 			$symbolFilePath = dirname(__FILE__)."/../img/INSPIRE-themes-icons-master/svg/".$tagCloudJSON->tagCloud->tags[$i]->inspireThemeId."_simple.svg";
-			$tagCloudJSON->tagCloud->tags[$i]->inlineSvg = file_get_contents($symbolFilePath);
-			$tagCloudJSON->tagCloud->tags[$i]->keepColor = true;
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->inlineSvg = file_get_contents($symbolFilePath);
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->keepColor = true;
 			break;
 	 	    case "topicCategories":
-			$tagCloudJSON->tagCloud->tags[$i]->info = $tags[$i]['info'];		
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->info = $tags[$i]['info'];		
 			//$tagCloudJSON->tagCloud->tags[$i]->inspireThemeId = end(explode('/', $tagCloudJSON->tagCloud->tags[$i]->info));
-			$tagCloudJSON->tagCloud->tags[$i]->description = $tags[$i]['description'];
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->description = $tags[$i]['description'];
 			//symbol
 			//$tagCloudJSON->tagCloud->tags[$i]->symbolUrl = MAPBENDER_PATH."/img/ISOTopicThemes/". $tags[$i]['symbol'].".svg";
 			$symbolFilePath = dirname(__FILE__)."/../img/ISOTopicThemes/". $tags[$i]['symbol'].".svg";
-			$tagCloudJSON->tagCloud->tags[$i]->inlineSvg = file_get_contents($symbolFilePath);
-			$tagCloudJSON->tagCloud->tags[$i]->keepColor = false;
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->inlineSvg = file_get_contents($symbolFilePath);
+			mb_obj($tagCloudJSON->tagCloud->tags[$i])->keepColor = false;
 			break;
 		}
    	 }

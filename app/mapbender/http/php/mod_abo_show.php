@@ -197,7 +197,7 @@ else {
 	
 	$status = array();
 	$upload_id = array();
-	for ($i=0; $i<count($wms); $i++) {
+	for ($i=0; $i<mb_count($wms); $i++) {
 		$wms_id[$wms[$i]] = $wms[$i];
 		
 	

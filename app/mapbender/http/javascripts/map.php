@@ -78,7 +78,7 @@ if (!LOAD_JQUERY_FROM_GOOGLE) {
 }
 $extFileArray[]= "jqjson.js";
 
-for ($i = 0; $i < count($extFileArray); $i++) {
+for ($i = 0; $i < mb_count($extFileArray); $i++) {
 	$currentFile = $extPath . $extFileArray[$i];
 	if (file_exists($currentFile)) {
 	    	/*

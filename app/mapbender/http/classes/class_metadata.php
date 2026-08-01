@@ -471,7 +471,7 @@ class searchMetadata
 	{
 		//initialize object
 		$this->wfsJSON = new stdClass;
-		$this->wfsJSON->wfs = (object) array(
+		mb_obj($this->wfsJSON)->wfs = (object) array(
 			'md' => (object) array(
 				'nresults' => $n,
 				'p' => $this->searchPages,
@@ -491,13 +491,13 @@ class searchMetadata
 		$l = 0; //index featuretype and or modul per wfs
 		$m = 0; //index modul per featuretype
 		for ($i = 0; $i < count($wfsMatrix); $i++) {
-			$this->wfsJSON->wfs->srv[$i - $j]->id = $wfsMatrix[$i]['wfs_id'];
-			$this->wfsJSON->wfs->srv[$i - $j]->title = $wfsMatrix[$i]['wfs_title'];
-			$this->wfsJSON->wfs->srv[$i - $j]->abstract = $wfsMatrix[$i]['wfs_abstract'];
-			$this->wfsJSON->wfs->srv[$i - $j]->date = date("d.m.Y", $wfsMatrix[$i]['wfs_timestamp']);
-			$this->wfsJSON->wfs->srv[$i - $j]->respOrg = $wfsMatrix[$i]['mb_group_name'];
-			$this->wfsJSON->wfs->srv[$i - $j]->logoUrl = $wfsMatrix[$i]['mb_group_logo_path'];
-			$this->wfsJSON->wfs->srv[$i - $j]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=wfs&id=" . $wfsMatrix[$i]['wfs_id'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->id = $wfsMatrix[$i]['wfs_id'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->title = $wfsMatrix[$i]['wfs_title'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->abstract = $wfsMatrix[$i]['wfs_abstract'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->date = date("d.m.Y", $wfsMatrix[$i]['wfs_timestamp']);
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->respOrg = $wfsMatrix[$i]['mb_group_name'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->logoUrl = $wfsMatrix[$i]['mb_group_logo_path'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=wfs&id=" . $wfsMatrix[$i]['wfs_id'];
 			//TODO: Capabilities link
 			$spatialSource = "";
 			$stateOrProvince = $wfsMatrix[$i]['administrativearea'];
@@ -506,76 +506,76 @@ class searchMetadata
 			} else {
 				$spatialSource = $wfsMatrix[$i]['administrativearea'];
 			}
-			$this->wfsJSON->wfs->srv[$i - $j]->iso3166 = $spatialSource;
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->iso3166 = $spatialSource;
 			//check if a disclaimer has to be shown and give the relevant symbol
 			list($hasConstraints, $symbolLink, $termsOfUseId) = $this->hasConstraints("wfs", $wfsMatrix[$i]['wfs_id']);
-			$this->wfsJSON->wfs->srv[$i - $j]->hasConstraints = $hasConstraints;
-			$this->wfsJSON->wfs->srv[$i - $j]->symbolLink = $symbolLink;
-			$this->wfsJSON->wfs->srv[$i - $j]->license_id = $termsOfUseId;
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->hasConstraints = $hasConstraints;
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->symbolLink = $symbolLink;
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->license_id = $termsOfUseId;
 			//TODO check the field accessconstraints - which should be presented?
-			$this->wfsJSON->wfs->srv[$i - $j]->status = $wfsMatrix[$i]['status'];
-			$this->wfsJSON->wfs->srv[$i - $j]->avail = $wfsMatrix[$i]['availability'];
-			$this->wfsJSON->wfs->srv[$i - $j]->logged = $wfsMatrix[$i]['wfs_proxylog']; //$wfsMatrix[$i][''];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->status = $wfsMatrix[$i]['status'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->avail = $wfsMatrix[$i]['availability'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->logged = $wfsMatrix[$i]['wfs_proxylog']; //$wfsMatrix[$i][''];
 			if ($wfsMatrix[$i]['wfs_pricevolume'] == '0' || $wfsMatrix[$i]['wfs_pricevolume'] == null || $wfsMatrix[$i]['wfs_pricevolume'] == '') {
-				$this->wfsJSON->wfs->srv[$i - $j]->price = null;
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j])->price = null;
 			} else {
-				$this->wfsJSON->wfs->srv[$i - $j]->price = $wfsMatrix[$i]['wfs_pricevolume'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j])->price = $wfsMatrix[$i]['wfs_pricevolume'];
 			}
-			$this->wfsJSON->wfs->srv[$i - $j]->nwaccess = $wfsMatrix[$i]['wfs_network_access']; //$wfsMatrix[$i][''];
-			$this->wfsJSON->wfs->srv[$i - $j]->bbox = "-180.0,-90.0,180.0,90.0"; //$wfsMatrix[$i][''];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->nwaccess = $wfsMatrix[$i]['wfs_network_access']; //$wfsMatrix[$i][''];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->bbox = "-180.0,-90.0,180.0,90.0"; //$wfsMatrix[$i][''];
 			//if featuretype hasn't been created - do it
 			if (!isset($this->wfsJSON->wfs->srv[$i - $j]->ftype)) {
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype = array();
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j])->ftype = array();
 			}
 			//fill in featuretype infos
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->id = (int) $wfsMatrix[$i]['featuretype_id'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->id = (int) $wfsMatrix[$i]['featuretype_id'];
 			//get other infos directly from database
 			$otherInformation = $this->getInfofromFeaturetypeId($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->id);
 
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->title = $wfsMatrix[$i]['featuretype_title'];
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->abstract = $wfsMatrix[$i]['featuretype_abstract'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->title = $wfsMatrix[$i]['featuretype_title'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->abstract = $wfsMatrix[$i]['featuretype_abstract'];
 			//TODO featuretype name
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->name = $otherInformation['featuretypeName'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->name = $otherInformation['featuretypeName'];
 			//TODO featuretype schema
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->schema = $otherInformation['describeFeaturetypeUrl'];
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=featuretype&id=" . $wfsMatrix[$i]['featuretype_id'];
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->geomtype = $wfsMatrix[$i]['element_type'];
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->bbox = $wfsMatrix[$i]['bbox']; //TODO: $wfsMatrix[$i]['bbox'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->schema = $otherInformation['describeFeaturetypeUrl'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=featuretype&id=" . $wfsMatrix[$i]['featuretype_id'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->geomtype = $wfsMatrix[$i]['element_type'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->bbox = $wfsMatrix[$i]['bbox']; //TODO: $wfsMatrix[$i]['bbox'];
 			//wfs capabilities url:
-			$this->wfsJSON->wfs->srv[$i - $j]->getCapabilitiesUrl = $otherInformation['getCapabilitiesUrl'];
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->getCapabilitiesUrl = $otherInformation['getCapabilitiesUrl'];
 
 			//give info for inspire categories - not relevant for other services or instances of mapbender TODO: comment it if the mapbender installation is not used to generate inspire output
 			if (isset($wfsMatrix[$i]['md_inspire_cats']) & ($wfsMatrix[$i]['md_inspire_cats'] != '')) {
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->inspire = 1;
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->inspire = 1;
 			} else {
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->inspire = 0;
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->inspire = 0;
 			}
 
 			if (isset($wfsMatrix[$i]['wfs_conf_id']) && $wfsMatrix[$i]['wfs_conf_id'] != "") {
 				//if modul hasn't been created - do it
 				if (!isset($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul)) {
-					$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul = array();
+					mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m])->modul = array();
 				}
 				//fill in modul infos
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->id = $wfsMatrix[$i]['wfs_conf_id'];
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->title = $wfsMatrix[$i]['wfs_conf_description'];
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->abstract = $wfsMatrix[$i]['wfs_conf_abstract'];
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->type = $wfsMatrix[$i]['modultype'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->id = $wfsMatrix[$i]['wfs_conf_id'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->title = $wfsMatrix[$i]['wfs_conf_description'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->abstract = $wfsMatrix[$i]['wfs_conf_abstract'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->type = $wfsMatrix[$i]['modultype'];
 				$equalEPSG = $wfsMatrix[$i]['featuretype_srs'];
 				$isEqual = true;
 				//control if EPSG is supported by Client
 				if ($equalEPSG == $this->searchEPSG) {
 					$isEqual = false;
 				}
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->srsProblem = $isEqual;
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->srsProblem = $isEqual;
 				//generate Link to show metadata
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=featuretype&id=" . $wfsMatrix[$i]['featuretype_id'];
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?resource=featuretype&id=" . $wfsMatrix[$i]['featuretype_id'];
 				$perText = $this->getPermissionValueForWFS($wfsMatrix[$i]['wfs_id'], $wfsMatrix[$i]['wfs_conf_id']);
-				$this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m]->permission = $perText;
+				mb_obj($this->wfsJSON->wfs->srv[$i - $j]->ftype[$l - $m]->modul[$m])->permission = $perText;
 			}
 
 			//alter ftype to array - not associative array - built new sequence
-			$this->wfsJSON->wfs->srv[$i - $j]->ftype = array_values($this->wfsJSON->wfs->srv[$i - $j]->ftype);
+			mb_obj($this->wfsJSON->wfs->srv[$i - $j])->ftype = array_values($this->wfsJSON->wfs->srv[$i - $j]->ftype);
 			if ($wfsMatrix[$i]['wfs_id'] == $wfsMatrix[$i + 1]['wfs_id']) {
 				$j++; //next record is the same service
 				$l++;
@@ -588,14 +588,14 @@ class searchMetadata
 				$m = 0;
 			}
 		}
-		$this->wfsJSON->wfs->srv = array_values($this->wfsJSON->wfs->srv);
+		mb_obj($this->wfsJSON->wfs)->srv = array_values($this->wfsJSON->wfs->srv);
 	}
 
 	private function generateWMCMetadataJSON($res, $n)
 	{
 		//initialize object
 		$this->wmcJSON = new stdClass;
-		$this->wmcJSON->wmc = (object) array(
+		mb_obj($this->wmcJSON)->wmc = (object) array(
 			'md' => (object) array(
 				'nresults' => $n,
 				'p' => $this->searchPages,
@@ -614,15 +614,15 @@ class searchMetadata
 		$wmcMatrix = $this->flipDiagonally($wmcMatrix);
 		//read out first server entry - maybe this a little bit timeconsuming TODO
 		for ($i = 0; $i < count($wmcMatrix); $i++) {
-			$this->wmcJSON->wmc->srv[$i]->id = $wmcMatrix[$i]['wmc_id'];
-			$this->wmcJSON->wmc->srv[$i]->title = $wmcMatrix[$i]['wmc_title'];
-			$this->wmcJSON->wmc->srv[$i]->abstract = $wmcMatrix[$i]['wmc_abstract'];
-			$this->wmcJSON->wmc->srv[$i]->date = date("d.m.Y", $wmcMatrix[$i]['wmc_timestamp']);
-			$this->wmcJSON->wmc->srv[$i]->loadCount = $wmcMatrix[$i]['load_count'];
-			$this->wmcJSON->wmc->srv[$i]->respOrg = $wmcMatrix[$i]['mb_group_name'];
-			$this->wmcJSON->wmc->srv[$i]->logoUrl = $wmcMatrix[$i]['mb_group_logo_path'];
-			$this->wmcJSON->wmc->srv[$i]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=wmc&layout=tabs&id=" . $wmcMatrix[$i]['wmc_id'];
-			$this->wmcJSON->wmc->srv[$i]->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=wmc&id=" . $wmcMatrix[$i]['wmc_id'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->id = $wmcMatrix[$i]['wmc_id'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->title = $wmcMatrix[$i]['wmc_title'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->abstract = $wmcMatrix[$i]['wmc_abstract'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->date = date("d.m.Y", $wmcMatrix[$i]['wmc_timestamp']);
+			mb_obj($this->wmcJSON->wmc->srv[$i])->loadCount = $wmcMatrix[$i]['load_count'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->respOrg = $wmcMatrix[$i]['mb_group_name'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->logoUrl = $wmcMatrix[$i]['mb_group_logo_path'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=wmc&layout=tabs&id=" . $wmcMatrix[$i]['wmc_id'];
+			mb_obj($this->wmcJSON->wmc->srv[$i])->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=wmc&id=" . $wmcMatrix[$i]['wmc_id'];
 			$spatialSource = "";
 			$stateOrProvince = $wmcMatrix[$i]['mb_group_stateorprovince'];
 			if ($stateOrProvince == "NULL" || $stateOrProvince == "") {
@@ -630,8 +630,8 @@ class searchMetadata
 			} else {
 				$spatialSource = $wmcMatrix[$i]['mb_group_stateorprovince'];
 			}
-			$this->wmcJSON->wmc->srv[$i - $j]->iso3166 = $spatialSource;
-			$this->wmcJSON->wmc->srv[$i - $j]->bbox = array($wmcMatrix[$i]['bbox']); //TODO: read out bbox from wmc $wmcMatrix[$i][''];
+			mb_obj($this->wmcJSON->wmc->srv[$i - $j])->iso3166 = $spatialSource;
+			mb_obj($this->wmcJSON->wmc->srv[$i - $j])->bbox = array($wmcMatrix[$i]['bbox']); //TODO: read out bbox from wmc $wmcMatrix[$i][''];
 		}
 	}
 
@@ -639,7 +639,7 @@ class searchMetadata
 	{
 		//initialize object
 		$this->datasetJSON = new stdClass;
-		$this->datasetJSON->dataset = (object) array(
+		mb_obj($this->datasetJSON)->dataset = (object) array(
 			'md' => (object) array(
 				'nresults' => $n,
 				'p' => $this->searchPages,
@@ -657,23 +657,23 @@ class searchMetadata
 		$allCoupledFeaturetypes = array();
 		//read out first server entry - maybe this a little bit timeconsuming TODO
 		for ($i = 0; $i < count($datasetMatrix); $i++) {
-			$this->datasetJSON->dataset->srv[$i]->id = $datasetMatrix[$i]['dataset_id'];
-			$this->datasetJSON->dataset->srv[$i]->title = $datasetMatrix[$i]['title'];
-			$this->datasetJSON->dataset->srv[$i]->uuid = $datasetMatrix[$i]['fileidentifier'];
-			$this->datasetJSON->dataset->srv[$i]->abstract = $datasetMatrix[$i]['dataset_abstract'];
-			$this->datasetJSON->dataset->srv[$i]->date = date("Y-m-d", strtotime($datasetMatrix[$i]['dataset_timestamp']));
-			$this->datasetJSON->dataset->srv[$i]->loadCount = $datasetMatrix[$i]['load_count'];
-			$this->datasetJSON->dataset->srv[$i]->respOrg = $datasetMatrix[$i]['mb_group_name'];
-			$this->datasetJSON->dataset->srv[$i]->logoUrl = $datasetMatrix[$i]['mb_group_logo_path'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->id = $datasetMatrix[$i]['dataset_id'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->title = $datasetMatrix[$i]['title'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->uuid = $datasetMatrix[$i]['fileidentifier'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->abstract = $datasetMatrix[$i]['dataset_abstract'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->date = date("Y-m-d", strtotime($datasetMatrix[$i]['dataset_timestamp']));
+			mb_obj($this->datasetJSON->dataset->srv[$i])->loadCount = $datasetMatrix[$i]['load_count'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->respOrg = $datasetMatrix[$i]['mb_group_name'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->logoUrl = $datasetMatrix[$i]['mb_group_logo_path'];
 			list($hasConstraints, $symbolLink, $termsOfUseId) = $this->hasConstraints("dataset", $datasetMatrix[$i]['dataset_id']);
-			$this->datasetJSON->dataset->srv[$i]->hasConstraints = $hasConstraints;
-			$this->datasetJSON->dataset->srv[$i]->isopen = $datasetMatrix[$i]['isopen'];
-			$this->datasetJSON->dataset->srv[$i]->symbolLink = $symbolLink;
-			$this->datasetJSON->dataset->srv[$i]->license_id = $termsOfUseId;
+			mb_obj($this->datasetJSON->dataset->srv[$i])->hasConstraints = $hasConstraints;
+			mb_obj($this->datasetJSON->dataset->srv[$i])->isopen = $datasetMatrix[$i]['isopen'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->symbolLink = $symbolLink;
+			mb_obj($this->datasetJSON->dataset->srv[$i])->license_id = $termsOfUseId;
 			//TODO: other url - to metadata uuid!
-			$this->datasetJSON->dataset->srv[$i]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_iso19139ToHtml.php?url=" . urlencode($this->protocol . "://" . $this->hostName . "/mapbender/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=") . $datasetMatrix[$i]['fileidentifier'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_iso19139ToHtml.php?url=" . urlencode($this->protocol . "://" . $this->hostName . "/mapbender/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=") . $datasetMatrix[$i]['fileidentifier'];
 			//TODO: preview?
-			$this->datasetJSON->dataset->srv[$i]->previewURL = $datasetMatrix[$i]['preview_url'];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->previewURL = $datasetMatrix[$i]['preview_url'];
 			$spatialSource = "";
 			$stateOrProvince = $datasetMatrix[$i]['mb_group_stateorprovince'];
 			if ($stateOrProvince == "NULL" || $stateOrProvince == "") {
@@ -684,12 +684,12 @@ class searchMetadata
 			//create element with iso topic category codes (mapbender ids)
 			if (isset($datasetMatrix[$i]['md_topic_cats']) && $datasetMatrix[$i]['md_topic_cats'] != "") {
 				$md_topic_categoriesArray = explode(",",trim(str_replace("}{",",",$datasetMatrix[$i]['md_topic_cats']),"{}"));
-				$this->datasetJSON->dataset->srv[$i]->isoCategories = $md_topic_categoriesArray;
+				mb_obj($this->datasetJSON->dataset->srv[$i])->isoCategories = $md_topic_categoriesArray;
 			}
-			$this->datasetJSON->dataset->srv[$i]->iso3166 = $spatialSource;
-			$this->datasetJSON->dataset->srv[$i]->bbox = array($datasetMatrix[$i]['bbox']); //TODO: read out bbox from wmc $datasetMatrix[$i][''];
-			$this->datasetJSON->dataset->srv[$i]->timeBegin = date("Y-m-d", strtotime($datasetMatrix[$i]['timebegin']));
-			$this->datasetJSON->dataset->srv[$i]->timeEnd = date("Y-m-d", strtotime($datasetMatrix[$i]['timeend']));
+			mb_obj($this->datasetJSON->dataset->srv[$i])->iso3166 = $spatialSource;
+			mb_obj($this->datasetJSON->dataset->srv[$i])->bbox = array($datasetMatrix[$i]['bbox']); //TODO: read out bbox from wmc $datasetMatrix[$i][''];
+			mb_obj($this->datasetJSON->dataset->srv[$i])->timeBegin = date("Y-m-d", strtotime($datasetMatrix[$i]['timebegin']));
+			mb_obj($this->datasetJSON->dataset->srv[$i])->timeEnd = date("Y-m-d", strtotime($datasetMatrix[$i]['timeend']));
 			//search for coupled resources!!!!
 			if ($this->resolveCoupledResources == true) {
 				//maybe generate uuid first to find search!!
@@ -698,13 +698,13 @@ class searchMetadata
 				$layerCount = 0;
 				$featuretypeCount = 0;
 				foreach ($coupledResources->coupledResources->layerIds as $layer_id) {
-					$this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$layerCount]->id = $layer_id;
+					mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$layerCount])->id = $layer_id;
 					$allCoupledLayers[] = $layer_id;
 					$layerCount++;
 				}
 				foreach ($coupledResources->coupledResources->featuretypeIds as $featuretype_id) {
 					//$e = new mb_exception("ft found: ".$featuretype_id);
-					$this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype[$featuretypeCount]->id = $featuretype_id;
+					mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype[$featuretypeCount])->id = $featuretype_id;
 					$allCoupledFeaturetypes[] = $featuretype_id;
 					$featuretypeCount++;
 				}
@@ -787,7 +787,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			//Some lines were deleted due to this change -> In case of issues compare this against rlp branch	
 				$featuretypeCount = 0;
 				foreach ($this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype as $ft) {
-					$this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype[$featuretypeCount]->srv = json_decode($coupledFeaturetypes->internalResult, true)->wfs->srv[$featuretypeSearchArray[$ft->id]];
+					mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype[$featuretypeCount])->srv = json_decode($coupledFeaturetypes->internalResult, true)->wfs->srv[$featuretypeSearchArray[$ft->id]];
 					//TODO check why featuretypes are not shown in the resultset - $this->datasetJSON->dataset->srv[$i]->coupledResources->featuretype[$featuretypeCount]->srv = json_decode($coupledFeaturetypes->internalResult)->wfs->srv[$featuretypeSearchArray[$ft->id]];
 					//delete all featuretypes that have not same id as ft->id
 					$cntFtype = 0;
@@ -801,7 +801,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				}
 				//check for atom feed entry
 				if ($downloadOptionsArray[$datasetMatrix[$i]['fileidentifier']] != null) {
-					$this->datasetJSON->dataset->srv[$i]->coupledResources->inspireAtomFeeds = json_decode($downloadOptionsArray[$datasetMatrix[$i]['fileidentifier']]);
+					mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources)->inspireAtomFeeds = json_decode($downloadOptionsArray[$datasetMatrix[$i]['fileidentifier']]);
 					//Ticket 6655: Changed order of Datasetsearch subservices
 					usort($this->datasetJSON->dataset->srv[$i]->coupledResources->inspireAtomFeeds, fn($a, $b) => $a->type <=> $b->type);
 				} else {
@@ -841,8 +841,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$c = 0;
 	
 			foreach ($sorted_layers as $position => $layer_id) {
-				$this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$c]->id = $layer_id;
-				$this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$c]->srv = $coupled_layers_srv[$layerSearchArray[$layer_id]];
+				mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$c])->id = $layer_id;
+				mb_obj($this->datasetJSON->dataset->srv[$i]->coupledResources->layer[$c])->srv = $coupled_layers_srv[$layerSearchArray[$layer_id]];
 				$c++;
 			}
 		}
@@ -852,7 +852,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 	{
 		//initialize object
 		$this->applicationJSON = new stdClass;
-		$this->applicationJSON->application = (object) array(
+		mb_obj($this->applicationJSON)->application = (object) array(
 			'md' => (object) array(
 				'nresults' => $n,
 				'p' => $this->searchPages,
@@ -871,20 +871,20 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 		$applicationMatrix = $this->flipDiagonally($applicationMatrix);
 		//read out first server entry - maybe this a little bit timeconsuming TODO
 		for ($i = 0; $i < count($applicationMatrix); $i++) {
-			$this->applicationJSON->application->srv[$i]->id = $applicationMatrix[$i]['dataset_id'];
-			$this->applicationJSON->application->srv[$i]->title = $applicationMatrix[$i]['title'];
-			$this->applicationJSON->application->srv[$i]->uuid = $applicationMatrix[$i]['fileidentifier'];
-			$this->applicationJSON->application->srv[$i]->abstract = $applicationMatrix[$i]['dataset_abstract'];
-			$this->applicationJSON->application->srv[$i]->date = date("Y-m-d", strtotime($applicationMatrix[$i]['dataset_timestamp']));
-			$this->applicationJSON->application->srv[$i]->loadCount = $applicationMatrix[$i]['load_count'];
-			$this->applicationJSON->application->srv[$i]->respOrg = $applicationMatrix[$i]['mb_group_name'];
-			$this->applicationJSON->application->srv[$i]->logoUrl = $applicationMatrix[$i]['mb_group_logo_path'];
+			mb_obj($this->applicationJSON->application->srv[$i])->id = $applicationMatrix[$i]['dataset_id'];
+			mb_obj($this->applicationJSON->application->srv[$i])->title = $applicationMatrix[$i]['title'];
+			mb_obj($this->applicationJSON->application->srv[$i])->uuid = $applicationMatrix[$i]['fileidentifier'];
+			mb_obj($this->applicationJSON->application->srv[$i])->abstract = $applicationMatrix[$i]['dataset_abstract'];
+			mb_obj($this->applicationJSON->application->srv[$i])->date = date("Y-m-d", strtotime($applicationMatrix[$i]['dataset_timestamp']));
+			mb_obj($this->applicationJSON->application->srv[$i])->loadCount = $applicationMatrix[$i]['load_count'];
+			mb_obj($this->applicationJSON->application->srv[$i])->respOrg = $applicationMatrix[$i]['mb_group_name'];
+			mb_obj($this->applicationJSON->application->srv[$i])->logoUrl = $applicationMatrix[$i]['mb_group_logo_path'];
 			list($hasConstraints, $symbolLink) = $this->hasConstraints("dataset", $applicationMatrix[$i]['dataset_id']);
-			$this->applicationJSON->application->srv[$i]->hasConstraints = $hasConstraints;
-			$this->applicationJSON->application->srv[$i]->isopen = $applicationMatrix[$i]['isopen'];
-			$this->applicationJSON->application->srv[$i]->symbolLink = $symbolLink;
+			mb_obj($this->applicationJSON->application->srv[$i])->hasConstraints = $hasConstraints;
+			mb_obj($this->applicationJSON->application->srv[$i])->isopen = $applicationMatrix[$i]['isopen'];
+			mb_obj($this->applicationJSON->application->srv[$i])->symbolLink = $symbolLink;
 			//TODO: other url - to metadata uuid!
-			$this->applicationJSON->application->srv[$i]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_iso19139ToHtml.php?url=" . urlencode($this->protocol . "://" . $this->hostName . "/mapbender/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=") . $applicationMatrix[$i]['fileidentifier'];
+			mb_obj($this->applicationJSON->application->srv[$i])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_iso19139ToHtml.php?url=" . urlencode($this->protocol . "://" . $this->hostName . "/mapbender/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=") . $applicationMatrix[$i]['fileidentifier'];
 			//TODO: preview?
 			//TODO: preview and access url should be generated by class_administration.php
 			$accessUrl = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_invokeApplicationFromMetadata.php?id=" . $applicationMatrix[$i]['metadata_id'];
@@ -896,12 +896,12 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				}
 			}
 			if (($applicationMatrix[$i]['fkey_gui_id'] != false && $applicationMatrix[$i]['fkey_mapviewer_id'] != false) || ($applicationMatrix[$i]['fkey_wmc_serial_id'] != false && $applicationMatrix[$i]['fkey_mapviewer_id'] != false)) {
-				$this->applicationJSON->application->srv[$i]->internal = true;
+				mb_obj($this->applicationJSON->application->srv[$i])->internal = true;
 			} else {
-				$this->applicationJSON->application->srv[$i]->internal = false;
+				mb_obj($this->applicationJSON->application->srv[$i])->internal = false;
 			}
-			$this->applicationJSON->application->srv[$i]->accessURL = $accessUrl;
-			$this->applicationJSON->application->srv[$i]->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=metadata&id=" . (int) $applicationMatrix[$i]['metadata_id'];
+			mb_obj($this->applicationJSON->application->srv[$i])->accessURL = $accessUrl;
+			mb_obj($this->applicationJSON->application->srv[$i])->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=metadata&id=" . (int) $applicationMatrix[$i]['metadata_id'];
 			$spatialSource = "";
 			$stateOrProvince = $applicationMatrix[$i]['mb_group_stateorprovince'];
 			if ($stateOrProvince == "NULL" || $stateOrProvince == "") {
@@ -909,11 +909,11 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			} else {
 				$spatialSource = $applicationMatrix[$i]['mb_group_stateorprovince'];
 			}
-			$this->applicationJSON->application->srv[$i]->iso3166 = $spatialSource;
+			mb_obj($this->applicationJSON->application->srv[$i])->iso3166 = $spatialSource;
 
-			$this->applicationJSON->application->srv[$i]->bbox = array($applicationMatrix[$i]['bbox']); //TODO: read out bbox from wmc $applicationMatrix[$i][''];
-			$this->applicationJSON->application->srv[$i]->timeBegin = date("Y-m-d", strtotime($applicationMatrix[$i]['timebegin']));
-			$this->applicationJSON->application->srv[$i]->timeEnd = date("Y-m-d", strtotime($applicationMatrix[$i]['timeend']));
+			mb_obj($this->applicationJSON->application->srv[$i])->bbox = array($applicationMatrix[$i]['bbox']); //TODO: read out bbox from wmc $applicationMatrix[$i][''];
+			mb_obj($this->applicationJSON->application->srv[$i])->timeBegin = date("Y-m-d", strtotime($applicationMatrix[$i]['timebegin']));
+			mb_obj($this->applicationJSON->application->srv[$i])->timeEnd = date("Y-m-d", strtotime($applicationMatrix[$i]['timeend']));
 		}
 	}
 
@@ -921,7 +921,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 	{
 		//initialize object
 		$this->wmsJSON = new stdClass;
-		$this->wmsJSON->wms = (object) array(
+		mb_obj($this->wmsJSON)->wms = (object) array(
 			'md' => (object) array(
 				'nresults' => $n,
 				'p' => $this->searchPages,
@@ -973,16 +973,16 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					}
 					array_push($layerIdArray, $rootLayerId);
 					//Create object for wms service level
-					$this->wmsJSON->wms->srv[$j]->id = (int) $subLayers[$rootIndex]['wms_id'];
-					$this->wmsJSON->wms->srv[$j]->wmsRootLayerId = $wmsRootLayerId;
-					$this->wmsJSON->wms->srv[$j]->wmsGetCapabilitiesUrl = $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . $wmsRootLayerId . "&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetCapabilities&withChilds=1";
-					$this->wmsJSON->wms->srv[$j]->title = $subLayers[$rootIndex]['wms_title'];
-					$this->wmsJSON->wms->srv[$j]->abstract = $subLayers[$rootIndex]['wms_abstract'];
-					$this->wmsJSON->wms->srv[$j]->date = date("d.m.Y", $subLayers[$rootIndex]['wms_timestamp']);
-					$this->wmsJSON->wms->srv[$j]->loadCount = (int) $subLayers[$rootIndex]['load_count'];
-					$this->wmsJSON->wms->srv[$j]->getMapUrl = $this->getUrlsFromWMSId((int) $subLayers[$rootIndex]['wms_id'])['getMap'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->id = (int) $subLayers[$rootIndex]['wms_id'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->wmsRootLayerId = $wmsRootLayerId;
+					mb_obj($this->wmsJSON->wms->srv[$j])->wmsGetCapabilitiesUrl = $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . $wmsRootLayerId . "&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetCapabilities&withChilds=1";
+					mb_obj($this->wmsJSON->wms->srv[$j])->title = $subLayers[$rootIndex]['wms_title'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->abstract = $subLayers[$rootIndex]['wms_abstract'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->date = date("d.m.Y", $subLayers[$rootIndex]['wms_timestamp']);
+					mb_obj($this->wmsJSON->wms->srv[$j])->loadCount = (int) $subLayers[$rootIndex]['load_count'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->getMapUrl = $this->getUrlsFromWMSId((int) $subLayers[$rootIndex]['wms_id'])['getMap'];
 					//add getcapabilities url
-					$this->wmsJSON->wms->srv[$j]->originalGetCapabilitiesUrl = $this->getUrlsFromWMSId((int) $subLayers[$rootIndex]['wms_id'])['getCapabilities'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->originalGetCapabilitiesUrl = $this->getUrlsFromWMSId((int) $subLayers[$rootIndex]['wms_id'])['getCapabilities'];
 					$spatialSource = "";
 					$stateOrProvince = $subLayers[$rootIndex]['stateorprovince'];
 					if ($stateOrProvince == "NULL" || $stateOrProvince == "") {
@@ -990,54 +990,54 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					} else {
 						$spatialSource = $subLayers[$rootIndex]['stateorprovince'];
 					}
-					$this->wmsJSON->wms->srv[$j]->iso3166 = $spatialSource;
-					$this->wmsJSON->wms->srv[$j]->respOrg = $subLayers[$rootIndex]['mb_group_name'];
-					$this->wmsJSON->wms->srv[$j]->logoUrl = $subLayers[$rootIndex]['mb_group_logo_path'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->iso3166 = $spatialSource;
+					mb_obj($this->wmsJSON->wms->srv[$j])->respOrg = $subLayers[$rootIndex]['mb_group_name'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->logoUrl = $subLayers[$rootIndex]['mb_group_logo_path'];
 					//check if a disclaimer has to be shown and give the relevant symbol
 					list($hasConstraints, $symbolLink, $termsOfUseId) = $this->hasConstraints("wms", $subLayers[$rootIndex]['wms_id']);
-					$this->wmsJSON->wms->srv[$j]->hasConstraints = $hasConstraints;
-					$this->wmsJSON->wms->srv[$j]->isopen = $subLayers[$rootIndex]['isopen'];
-					$this->wmsJSON->wms->srv[$j]->symbolLink = $symbolLink;
-					$this->wmsJSON->wms->srv[$j]->license_id = $termsOfUseId;
+					mb_obj($this->wmsJSON->wms->srv[$j])->hasConstraints = $hasConstraints;
+					mb_obj($this->wmsJSON->wms->srv[$j])->isopen = $subLayers[$rootIndex]['isopen'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->symbolLink = $symbolLink;
+					mb_obj($this->wmsJSON->wms->srv[$j])->license_id = $termsOfUseId;
 					//TODO check the field accessconstraints - which should be presented?
-					$this->wmsJSON->wms->srv[$j]->status = $subLayers[$rootIndex]['status']; //$wmsMatrix[$i][''];
-					$this->wmsJSON->wms->srv[$j]->avail = $subLayers[$rootIndex]['availability']; //$wmsMatrix[$i][''];
+					mb_obj($this->wmsJSON->wms->srv[$j])->status = $subLayers[$rootIndex]['status']; //$wmsMatrix[$i][''];
+					mb_obj($this->wmsJSON->wms->srv[$j])->avail = $subLayers[$rootIndex]['availability']; //$wmsMatrix[$i][''];
 					//get info about defined price
 					if ($subLayers[$rootIndex]['wms_pricevolume'] == '' or $subLayers[$rootIndex]['wms_pricevolume'] == 0) {
-						$this->wmsJSON->wms->srv[$j]->price = NULL;
+						mb_obj($this->wmsJSON->wms->srv[$j])->price = NULL;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->price = $subLayers[$rootIndex]['wms_pricevolume'];
+						mb_obj($this->wmsJSON->wms->srv[$j])->price = $subLayers[$rootIndex]['wms_pricevolume'];
 					}
 					//get info about logging of resource
 					if ($subLayers[$rootIndex]['wms_proxylog'] == NULL or $subLayers[$rootIndex]['wms_proxylog'] == 0) {
-						$this->wmsJSON->wms->srv[$j]->logged = false;
+						mb_obj($this->wmsJSON->wms->srv[$j])->logged = false;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->logged = true;
+						mb_obj($this->wmsJSON->wms->srv[$j])->logged = true;
 					}
 					//get info about network_accessability
 					if ($subLayers[$rootIndex]['wms_network_access'] == NULL or $subLayers[$rootIndex]['wms_network_access'] == 0) {
-						$this->wmsJSON->wms->srv[$j]->nwaccess = false;
+						mb_obj($this->wmsJSON->wms->srv[$j])->nwaccess = false;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->nwaccess = true;
+						mb_obj($this->wmsJSON->wms->srv[$j])->nwaccess = true;
 					}
-					$this->wmsJSON->wms->srv[$j]->bbox = $subLayers[$rootIndex]['bbox']; //$wmsMatrix[$i][''];
+					mb_obj($this->wmsJSON->wms->srv[$j])->bbox = $subLayers[$rootIndex]['bbox']; //$wmsMatrix[$i][''];
 					//Call recursively the child elements, give and pull $layerIdArray to push the done elements in the array to avoid double results
 					//generate the layer-entry for the so called root layer - maybe this is only a group layer if there is a gap in the layer hierachy
-					$this->wmsJSON->wms->srv[$j]->layer = array();
-					$this->wmsJSON->wms->srv[$j]->layer[0]->id = (int) $subLayers[$rootIndex]['layer_id'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->title = $subLayers[$rootIndex]['layer_title'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->name = $subLayers[$rootIndex]['layer_name'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->abstract = $subLayers[$rootIndex]['layer_abstract'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=layer&layout=tabs&id=" . (int) $subLayers[$rootIndex]['layer_id'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=layer&id=" . (int) $subLayers[$rootIndex]['layer_id'];
+					mb_obj($this->wmsJSON->wms->srv[$j])->layer = array();
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->id = (int) $subLayers[$rootIndex]['layer_id'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->title = $subLayers[$rootIndex]['layer_title'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->name = $subLayers[$rootIndex]['layer_name'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->abstract = $subLayers[$rootIndex]['layer_abstract'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=layer&layout=tabs&id=" . (int) $subLayers[$rootIndex]['layer_id'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=layer&id=" . (int) $subLayers[$rootIndex]['layer_id'];
 					$legendInfo = $this->getInfofromLayerId($this->wmsJSON->wms->srv[$j]->layer[0]->id);
-					$this->wmsJSON->wms->srv[$j]->layer[0]->originalGetCapabilitiesUrl = $legendInfo['originalCapabilitiesUrl'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->getLegendGraphicUrl = $legendInfo['getLegendGraphicUrl'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->getLegendGraphicUrlFormat = $legendInfo['getLegendGraphicUrlFormat'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->legendUrl = $legendInfo['legendUrl'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->getCapabilitiesUrl =  $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . (int) $subLayers[$rootIndex]['layer_id'] . "&INSPIRE=1&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";
-					$this->wmsJSON->wms->srv[$j]->layer[0]->minScale = $legendInfo['minScale'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->maxScale = $legendInfo['maxScale'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->originalGetCapabilitiesUrl = $legendInfo['originalCapabilitiesUrl'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->getLegendGraphicUrl = $legendInfo['getLegendGraphicUrl'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->getLegendGraphicUrlFormat = $legendInfo['getLegendGraphicUrlFormat'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->legendUrl = $legendInfo['legendUrl'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->getCapabilitiesUrl =  $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . (int) $subLayers[$rootIndex]['layer_id'] . "&INSPIRE=1&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS";
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->minScale = $legendInfo['minScale'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->maxScale = $legendInfo['maxScale'];
 					//pull downloadOptions as json with function from other script: php/mod_getDownloadOptions.php
 					$downloadOptionsCs = str_replace("{", "", str_replace("}", "", str_replace("}{", ",", $legendInfo['downloadOptions'])));
 					// begin of performance optimusprime by @lvgl-cs
@@ -1048,34 +1048,34 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 						$downloadOptions =$functionResults[$downloadOptionsCs]; // Retrieve the stored result
 					}
 					// end of performance optimusprime by @lvgl-cs
-					$this->wmsJSON->wms->srv[$j]->layer[0]->downloadOptions = $downloadOptions;
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->downloadOptions = $downloadOptions;
 
 					if ($subLayers[$rootIndex]['layer_name'] == '') {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->loadable = 0;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->loadable = 0;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->loadable = 1;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->loadable = 1;
 					}
 					if ($subLayers[$rootIndex]['layer_pos'] == '0') {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->isRoot = true;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->isRoot = true;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->isRoot = false;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->isRoot = false;
 					}
 					//give info for inspire categories - not relevant for other services or instances of mapbender TODO: comment it if the mapbender installation is not used to generate inspire output
 					if ($subLayers[$rootIndex]['md_inspire_cats'] == '') {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->inspire = 0;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->inspire = 0;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->inspire = 1;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->inspire = 1;
 					}
 					//get info about queryable or not
 					if ($subLayers[$rootIndex]['layer_queryable'] == 1) {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->queryable = 1;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->queryable = 1;
 					} else {
-						$this->wmsJSON->wms->srv[$j]->layer[0]->queryable = 0;
+						mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->queryable = 0;
 					}
 
-					$this->wmsJSON->wms->srv[$j]->layer[0]->loadCount = $subLayers[$rootIndex]['load_count'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->bbox = $subLayers[$rootIndex]['bbox'];
-					$this->wmsJSON->wms->srv[$j]->layer[0]->permission = $this->getPermissionValueForLayer($subLayers[$rootIndex]['layer_id'], $subLayers[$rootIndex]['wms_id']); //TODO: Make this much more faster
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->loadCount = $subLayers[$rootIndex]['load_count'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->bbox = $subLayers[$rootIndex]['bbox'];
+					mb_obj($this->wmsJSON->wms->srv[$j]->layer[0])->permission = $this->getPermissionValueForLayer($subLayers[$rootIndex]['layer_id'], $subLayers[$rootIndex]['wms_id']); //TODO: Make this much more faster
 					//when the entry for the first server has been written, the server entry is fixed and the next one will be a new server or a part of the old one.
 					//Ticket #7889: Optimization of coupled WMS logic to optimize runtime -> Handling coupled layers in a flat structure
 					if (!$this->internalProcessCoupledWMS){
@@ -1099,7 +1099,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$this->generateWMSMetadataJSON($res, $n);
 			$usedTime = $this->microtime_float() - $starttime;
 			//put in the time to generate the data
-			$this->wmsJSON->wms->md->genTime = $usedTime;
+			mb_obj($this->wmsJSON->wms->md)->genTime = $usedTime;
 			$this->wmsJSON = $this->json->encode($this->wmsJSON);
 			if ($this->resultTarget == 'file') {
 				$filename = $this->tempFolder . "/" . $this->searchId . "_" . $this->searchResources . "_" . $this->searchPages . ".json";
@@ -1119,8 +1119,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			}
 			if ($this->resultTarget == 'webclient') {
 				$this->allJSON = new stdClass;
-				$this->allJSON->categories = $this->json->decode($this->catJSON);
-				$this->allJSON->keywords =  $this->json->decode($this->keyJSON);
+				mb_obj($this->allJSON)->categories = $this->json->decode($this->catJSON);
+				mb_obj($this->allJSON)->keywords =  $this->json->decode($this->keyJSON);
 				//load filter from file getFromStorage
 				$admin = new administration();
 				$filename = $this->tempFolder . "/" . $this->searchId . "_filter.json";
@@ -1130,9 +1130,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				} else {
 					$filterJSON = $fileExists;
 					$filterJSON = $this->json->decode($filterJSON);
-					$this->allJSON->filter = $filterJSON;
+					mb_obj($this->allJSON)->filter = $filterJSON;
 				}
-				$this->allJSON->wms = $this->json->decode($this->wmsJSON);
+				mb_obj($this->allJSON)->wms = $this->json->decode($this->wmsJSON);
 				if ($this->originFromHeader != false) {
 					header('Access-Control-Allow-Origin: ' . $this->originFromHeader);
 				}
@@ -1156,7 +1156,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$this->generateWFSMetadataJSON($res, $n);
 			$usedTime = $this->microtime_float() - $starttime;
 			//put in the time to generate the data
-			$this->wfsJSON->wfs->md->genTime = $usedTime;
+			mb_obj($this->wfsJSON->wfs->md)->genTime = $usedTime;
 			$this->wfsJSON = $this->json->encode($this->wfsJSON);
 			if ($this->resultTarget == 'file') {
 				$filename = $this->tempFolder . "/" . $this->searchId . "_" . $this->searchResources . "_" . $this->searchPages . ".json";
@@ -1176,8 +1176,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			}
 			if ($this->resultTarget == 'webclient') {
 				$this->allJSON = new stdClass;
-				$this->allJSON->categories = $this->json->decode($this->catJSON);
-				$this->allJSON->keywords =  $this->json->decode($this->keyJSON);
+				mb_obj($this->allJSON)->categories = $this->json->decode($this->catJSON);
+				mb_obj($this->allJSON)->keywords =  $this->json->decode($this->keyJSON);
 				//load filter from file getFromStorage
 				$admin = new administration();
 				$filename = $this->tempFolder . "/" . $this->searchId . "_filter.json";
@@ -1186,9 +1186,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				} else {
 					$filterJSON = $fileExists;
 					$filterJSON = $this->json->decode($filterJSON);
-					$this->allJSON->filter = $filterJSON;
+					mb_obj($this->allJSON)->filter = $filterJSON;
 				}
-				$this->allJSON->wfs = $this->json->decode($this->wfsJSON);
+				mb_obj($this->allJSON)->wfs = $this->json->decode($this->wfsJSON);
 				if ($this->originFromHeader != false) {
 					header('Access-Control-Allow-Origin: ' . $this->originFromHeader);
 				}
@@ -1211,7 +1211,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$this->generateWMCMetadataJSON($res, $n);
 			$usedTime = $this->microtime_float() - $starttime;
 			//put in the time to generate the data
-			$this->wmcJSON->wmc->md->genTime = $usedTime;
+			mb_obj($this->wmcJSON->wmc->md)->genTime = $usedTime;
 			$this->wmcJSON = $this->json->encode($this->wmcJSON);
 			if ($this->resultTarget == 'file') {
 				$filename = $this->tempFolder . "/" . $this->searchId . "_" . $this->searchResources . "_" . $this->searchPages . ".json";
@@ -1228,8 +1228,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			}
 			if ($this->resultTarget == 'webclient') {
 				$this->allJSON = new stdClass;
-				$this->allJSON->categories = $this->json->decode($this->catJSON);
-				$this->allJSON->keywords =  $this->json->decode($this->keyJSON);
+				mb_obj($this->allJSON)->categories = $this->json->decode($this->catJSON);
+				mb_obj($this->allJSON)->keywords =  $this->json->decode($this->keyJSON);
 				//load filter from file getFromStorage
 				$admin = new administration();
 				$filename = $this->tempFolder . "/" . $this->searchId . "_filter.json";
@@ -1239,9 +1239,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				} else {
 					$filterJSON = $fileExists;
 					$filterJSON = $this->json->decode($filterJSON);
-					$this->allJSON->filter = $filterJSON;
+					mb_obj($this->allJSON)->filter = $filterJSON;
 				}
-				$this->allJSON->wmc = $this->json->decode($this->wmcJSON);
+				mb_obj($this->allJSON)->wmc = $this->json->decode($this->wmcJSON);
 				if ($this->originFromHeader != false) {
 					header('Access-Control-Allow-Origin: ' . $this->originFromHeader);
 				}
@@ -1264,7 +1264,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$this->generateDatasetMetadataJSON($res, $n);
 			$usedTime = $this->microtime_float() - $starttime;
 			//put in the time to generate the data
-			$this->datasetJSON->dataset->md->genTime = $usedTime;
+			mb_obj($this->datasetJSON->dataset->md)->genTime = $usedTime;
 			$this->datasetJSON = $this->json->encode($this->datasetJSON);
 			if ($this->resultTarget == 'file') {
 				$filename = $this->tempFolder . "/" . $this->searchId . "_" . $this->searchResources . "_" . $this->searchPages . ".json";
@@ -1281,8 +1281,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			}
 			if ($this->resultTarget == 'webclient') {
 				$this->allJSON = new stdClass;
-				$this->allJSON->categories = $this->json->decode($this->catJSON);
-				$this->allJSON->keywords =  $this->json->decode($this->keyJSON);
+				mb_obj($this->allJSON)->categories = $this->json->decode($this->catJSON);
+				mb_obj($this->allJSON)->keywords =  $this->json->decode($this->keyJSON);
 				//load filter from file getFromStorage
 				$admin = new administration();
 				$filename = $this->tempFolder . "/" . $this->searchId . "_filter.json";
@@ -1292,9 +1292,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				} else {
 					$filterJSON = $fileExists;
 					$filterJSON = $this->json->decode($filterJSON);
-					$this->allJSON->filter = $filterJSON;
+					mb_obj($this->allJSON)->filter = $filterJSON;
 				}
-				$this->allJSON->dataset = $this->json->decode($this->datasetJSON);
+				mb_obj($this->allJSON)->dataset = $this->json->decode($this->datasetJSON);
 				if ($this->originFromHeader != false) {
 					header('Access-Control-Allow-Origin: ' . $this->originFromHeader);
 				}
@@ -1318,7 +1318,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$this->generateApplicationMetadataJSON($res, $n);
 			$usedTime = $this->microtime_float() - $starttime;
 			//put in the time to generate the data
-			$this->applicationJSON->application->md->genTime = $usedTime;
+			mb_obj($this->applicationJSON->application->md)->genTime = $usedTime;
 			$this->applicationJSON = $this->json->encode($this->applicationJSON);
 			if ($this->resultTarget == 'file') {
 				$filename = $this->tempFolder . "/" . $this->searchId . "_" . $this->searchResources . "_" . $this->searchPages . ".json";
@@ -1335,8 +1335,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			}
 			if ($this->resultTarget == 'webclient') {
 				$this->allJSON = new stdClass;
-				$this->allJSON->categories = $this->json->decode($this->catJSON);
-				$this->allJSON->keywords =  $this->json->decode($this->keyJSON);
+				mb_obj($this->allJSON)->categories = $this->json->decode($this->catJSON);
+				mb_obj($this->allJSON)->keywords =  $this->json->decode($this->keyJSON);
 				//load filter from file getFromStorage
 				$admin = new administration();
 				$filename = $this->tempFolder . "/" . $this->searchId . "_filter.json";
@@ -1346,9 +1346,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				} else {
 					$filterJSON = $fileExists;
 					$filterJSON = $this->json->decode($filterJSON);
-					$this->allJSON->filter = $filterJSON;
+					mb_obj($this->allJSON)->filter = $filterJSON;
 				}
-				$this->allJSON->application = $this->json->decode($this->applicationJSON);
+				mb_obj($this->allJSON)->application = $this->json->decode($this->applicationJSON);
 				if ($this->originFromHeader != false) {
 					header('Access-Control-Allow-Origin: ' . $this->originFromHeader);
 				}
@@ -1664,13 +1664,13 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			if ($fileExists == false  or $this->resultTarget == 'debug') { //TODO at the moment the cat file will be overwritten - change this in production system
 				//open category file for results
 				$this->catJSON = new stdClass;
-				$this->catJSON->searchMD = (object) array(
+				mb_obj($this->catJSON)->searchMD = (object) array(
 					'searchId' => $this->searchId,
 					'n' => $n
 				);
 				//new: also generate a json object for the keyword distribution
 				$this->keyJSON = new stdClass;
-				$this->keyJSON->tagCloud = (object) array(
+				mb_obj($this->keyJSON)->tagCloud = (object) array(
 					'searchId' => $this->searchId,
 					'maxFontSize' => $this->maxFontSize,
 					'maxObjects' => $this->maxObjects,
@@ -1712,8 +1712,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					}
 					shuffle($keywordCounts);
 					for ($j = 0; $j < count($keywordCounts); $j++) {
-						$this->keyJSON->tagCloud->tags[$j]->title = $keywordCounts[$j]['keyword'];
-						$this->keyJSON->tagCloud->tags[$j]->weight = $keywordCounts[$j]['count'];
+						mb_obj($this->keyJSON->tagCloud->tags[$j])->title = $keywordCounts[$j]['keyword'];
+						mb_obj($this->keyJSON->tagCloud->tags[$j])->weight = $keywordCounts[$j]['count'];
 						$paramValue = $this->getValueForParam('searchText', $this->searchURL);
 						//delete resources part from query and set some new one
 						$searchUrlKeywords = $this->delTotalFromQuery('searchResources', $this->searchURL);
@@ -1722,9 +1722,9 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 						$e = new mb_notice("class_metadata.php: value " . $paramValue . " for searchText param found");
 						$paramValue = urldecode($paramValue);
 						if ($paramValue == false || $paramValue == '*') {
-							$this->keyJSON->tagCloud->tags[$j]->url = $searchUrlKeywords . "&searchText=" . $keywordCounts[$j]['keyword'];
+							mb_obj($this->keyJSON->tagCloud->tags[$j])->url = $searchUrlKeywords . "&searchText=" . $keywordCounts[$j]['keyword'];
 						} else {
-							$this->keyJSON->tagCloud->tags[$j]->url = $this->addToQuery('searchText', $searchUrlKeywords, $keywordCounts[$j]['keyword'], $paramValue);
+							mb_obj($this->keyJSON->tagCloud->tags[$j])->url = $this->addToQuery('searchText', $searchUrlKeywords, $keywordCounts[$j]['keyword'], $paramValue);
 						}
 					}
 				}
@@ -1739,10 +1739,10 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 
 				//check if categories are defined for the resource
 				if ($this->resourceClasses != NULL) {
-					$this->catJSON->searchMD->category = array();
+					mb_obj($this->catJSON->searchMD)->category = array();
 					for ($i = 0; $i < count($this->resourceClasses); $i++) {
 						//TODO: not to set the classification?
-						$this->catJSON->searchMD->category[$i]->title = $this->resourceClassifications[$i]['title'];
+						mb_obj($this->catJSON->searchMD->category[$i])->title = $this->resourceClassifications[$i]['title'];
 						$sqlCat[$i] = "SELECT " . $this->resourceClassifications[$i]['tablename'];
 						$sqlCat[$i] .= "." . $this->resourceClassifications[$i]['tablename'] . "_id, ";
 						$sqlCat[$i] .= " " . $this->resourceClassifications[$i]['tablename'] . ".";
@@ -1790,11 +1790,11 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 						if ($categoryCounts) {
 							//write results in json object
 							if (count($categoryCounts) > 0) {
-								$this->catJSON->searchMD->category[$i]->subcat = array();
+								mb_obj($this->catJSON->searchMD->category[$i])->subcat = array();
 								for ($j = 0; $j < count($categoryCounts); $j++) {
-									$this->catJSON->searchMD->category[$i]->subcat[$j]->id = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_id"];
-									$this->catJSON->searchMD->category[$i]->subcat[$j]->title = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_code_" . $this->languageCode];
-									$this->catJSON->searchMD->category[$i]->subcat[$j]->count = $categoryCounts[$j]['count'];
+									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->id = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_id"];
+									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->title = $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_code_" . $this->languageCode];
+									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->count = $categoryCounts[$j]['count'];
 									//delete requestParam for this category and for id - cause a new search is started from searchURL
 									$filteredSearchString = $this->delTotalFromQuery('searchId', $this->searchURL);
 									//uncomment the following line if a or category search is intended
@@ -1808,7 +1808,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 									} else {
 										$filteredSearchString = $this->addToQuery($this->resourceClassifications[$i]['requestName'], $filteredSearchString, $categoryCounts[$j][$this->resourceClassifications[$i]['tablename'] . "_id"], $paramValue);
 									}
-									$this->catJSON->searchMD->category[$i]->subcat[$j]->filterLink = $filteredSearchString;
+									mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->filterLink = $filteredSearchString;
 								}
 							}
 						}
@@ -1819,13 +1819,13 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					$i = 3;
 					switch ($this->languageCode) {
 						case "de":
-							$this->catJSON->searchMD->category[$i]->title = "Organisationen";
+							mb_obj($this->catJSON->searchMD->category[$i])->title = "Organisationen";
 							break;
 						case "en":
-							$this->catJSON->searchMD->category[$i]->title = "Organizations";
+							mb_obj($this->catJSON->searchMD->category[$i])->title = "Organizations";
 							break;
 						default:
-							$this->catJSON->searchMD->category[$i]->title = "Organizations";
+							mb_obj($this->catJSON->searchMD->category[$i])->title = "Organizations";
 							break;
 					}
 					$sqlCat[$i] = "SELECT department AS id, COUNT(department) AS count, mb_group.mb_group_name AS title FROM " . $this->searchView . " INNER JOIN mb_group ON department = mb_group.mb_group_id";
@@ -1854,11 +1854,11 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 					if ($categoryCounts) {
 						//write results in json object
 						if (count($categoryCounts) > 0) {
-							$this->catJSON->searchMD->category[$i]->subcat = array();
+							mb_obj($this->catJSON->searchMD->category[$i])->subcat = array();
 							for ($j = 0; $j < count($categoryCounts); $j++) {
-								$this->catJSON->searchMD->category[$i]->subcat[$j]->id = $categoryCounts[$j]["id"];
-								$this->catJSON->searchMD->category[$i]->subcat[$j]->title = $categoryCounts[$j]["title"];
-								$this->catJSON->searchMD->category[$i]->subcat[$j]->count = $categoryCounts[$j]['count'];
+								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->id = $categoryCounts[$j]["id"];
+								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->title = $categoryCounts[$j]["title"];
+								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->count = $categoryCounts[$j]['count'];
 								//delete requestParam for this category and for id - cause a new search is started from searchURL
 								$filteredSearchString = $this->delTotalFromQuery('searchId', $this->searchURL);
 								//uncomment the following line if a or category search is intended
@@ -1873,7 +1873,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 								} else {
 									$filteredSearchString = $this->addToQuery($this->resourceClassifications[$i]['requestName'], $filteredSearchString, $categoryCounts[$j]["id"], $paramValue);
 								}
-								$this->catJSON->searchMD->category[$i]->subcat[$j]->filterLink = $filteredSearchString;
+								mb_obj($this->catJSON->searchMD->category[$i]->subcat[$j])->filterLink = $filteredSearchString;
 							}
 						}
 					}
@@ -2139,44 +2139,44 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 			$servObject->layer = array();
 		}
 		foreach ($childLayers as $child) {
-			$servObject->layer[$countsublayer]->id = $child['layer_id'];
-			$servObject->layer[$countsublayer]->title = $child['layer_title'];
-			$servObject->layer[$countsublayer]->name = $child['layer_name'];
-			$servObject->layer[$countsublayer]->abstract = $child['layer_abstract'];
-			$servObject->layer[$countsublayer]->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=layer&id=" . $child['layer_id'];
-			$servObject->layer[$countsublayer]->getCapabilitiesUrl = $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . $child['layer_id'] . "&INSPIRE=1&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetCapabilities";
+			mb_obj($servObject->layer[$countsublayer])->id = $child['layer_id'];
+			mb_obj($servObject->layer[$countsublayer])->title = $child['layer_title'];
+			mb_obj($servObject->layer[$countsublayer])->name = $child['layer_name'];
+			mb_obj($servObject->layer[$countsublayer])->abstract = $child['layer_abstract'];
+			mb_obj($servObject->layer[$countsublayer])->previewURL = $this->protocol . "://" . $this->hostName . "/mapbender/geoportal/mod_showPreview.php?resource=layer&id=" . $child['layer_id'];
+			mb_obj($servObject->layer[$countsublayer])->getCapabilitiesUrl = $this->protocol . "://" . $this->hostName . "/mapbender/php/wms.php?layer_id=" . $child['layer_id'] . "&INSPIRE=1&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetCapabilities";
 			$legendInfo = $this->getInfofromLayerId($servObject->layer[$countsublayer]->id);
-			$servObject->layer[$countsublayer]->originalGetCapabilitiesUrl = $legendInfo['originalCapabilitiesUrl'];
-			$servObject->layer[$countsublayer]->getLegendGraphicUrl = $legendInfo['getLegendGraphicUrl'];
-			$servObject->layer[$countsublayer]->getLegendGraphicUrlFormat = $legendInfo['getLegendGraphicUrlFormat'];
-			$servObject->layer[$countsublayer]->legendUrl = $legendInfo['legendUrl'];
-			$servObject->layer[$countsublayer]->minScale = $legendInfo['minScale'];
-			$servObject->layer[$countsublayer]->maxScale = $legendInfo['maxScale'];
+			mb_obj($servObject->layer[$countsublayer])->originalGetCapabilitiesUrl = $legendInfo['originalCapabilitiesUrl'];
+			mb_obj($servObject->layer[$countsublayer])->getLegendGraphicUrl = $legendInfo['getLegendGraphicUrl'];
+			mb_obj($servObject->layer[$countsublayer])->getLegendGraphicUrlFormat = $legendInfo['getLegendGraphicUrlFormat'];
+			mb_obj($servObject->layer[$countsublayer])->legendUrl = $legendInfo['legendUrl'];
+			mb_obj($servObject->layer[$countsublayer])->minScale = $legendInfo['minScale'];
+			mb_obj($servObject->layer[$countsublayer])->maxScale = $legendInfo['maxScale'];
 			$downloadOptionsCs = str_replace("{", "", str_replace("}", "", str_replace("}{", ",", $legendInfo['downloadOptions'])));
 			$downloadOptions = json_decode(getDownloadOptions(explode(',', $downloadOptionsCs), $this->protocol . "://" . $this->hostName . "/mapbender/", $this->protocol . "://" . $this->hostName));
-			$servObject->layer[$countsublayer]->downloadOptions = $downloadOptions;
-			$servObject->layer[$countsublayer]->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=layer&layout=tabs&id=" . $child['layer_id'];
+			mb_obj($servObject->layer[$countsublayer])->downloadOptions = $downloadOptions;
+			mb_obj($servObject->layer[$countsublayer])->mdLink = $this->protocol . "://" . $this->hostName . "/mapbender/php/mod_showMetadata.php?languageCode=" . $this->languageCode . "&resource=layer&layout=tabs&id=" . $child['layer_id'];
 			if ($child['layer_name'] == '') {
-				$servObject->layer[$countsublayer]->loadable = 0;
+				mb_obj($servObject->layer[$countsublayer])->loadable = 0;
 			} else {
-				$servObject->layer[$countsublayer]->loadable = 1;
+				mb_obj($servObject->layer[$countsublayer])->loadable = 1;
 			}
 			//give info for inspire categories - not relevant for other services or instances of mapbender TODO: comment it if the mapbender installation is not used to generate inspire output
 			if ($child['md_inspire_cats'] == '') {
-				$servObject->layer[$countsublayer]->inspire = 0;
+				mb_obj($servObject->layer[$countsublayer])->inspire = 0;
 			} else {
-				$servObject->layer[$countsublayer]->inspire = 1;
+				mb_obj($servObject->layer[$countsublayer])->inspire = 1;
 			}
 			//get info about queryable or not
 			if ($child['layer_queryable'] == 1) {
-				$servObject->layer[$countsublayer]->queryable = 1;
+				mb_obj($servObject->layer[$countsublayer])->queryable = 1;
 			} else {
-				$servObject->layer[$countsublayer]->queryable = 0;
+				mb_obj($servObject->layer[$countsublayer])->queryable = 0;
 			}
 
-			$servObject->layer[$countsublayer]->loadCount = $child['load_count'];
-			$servObject->layer[$countsublayer]->bbox = $child['bbox'];
-			$servObject->layer[$countsublayer]->permission = $this->getPermissionValueForLayer($child['layer_id'], $child['wms_id']); //TODO: make this much faster!!!! - is done by collecting all accessable resources once. Maybe this has to be adopted if the count of the resources become higher
+			mb_obj($servObject->layer[$countsublayer])->loadCount = $child['load_count'];
+			mb_obj($servObject->layer[$countsublayer])->bbox = $child['bbox'];
+			mb_obj($servObject->layer[$countsublayer])->permission = $this->getPermissionValueForLayer($child['layer_id'], $child['wms_id']); //TODO: make this much faster!!!! - is done by collecting all accessable resources once. Maybe this has to be adopted if the count of the resources become higher
 			//call this function itself - search sublayers in the layer object.
 			$layerIdArray = $this->writeWMSChilds($layerIdArray, $child['layer_pos'], $subLayers, $servObject->layer[$countsublayer]); //TODO create a timeout condition !
 			array_push($layerIdArray, $child['layer_id']); //child have been identified and recursively written 

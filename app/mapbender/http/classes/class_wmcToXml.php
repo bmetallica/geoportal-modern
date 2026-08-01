@@ -63,7 +63,7 @@ class WmcToXml {
 	private function toXml () {
 		// generate XML
 		$this->doc = new DOMDocument("1.0", CHARSET);
-		$this->doc->preserveWhiteSpace = false;
+		mb_obj($this->doc)->preserveWhiteSpace = false;
 
 		// ViewContext
 		$e_view_context = $this->doc->createElementNS("http://www.opengis.net/context", "ViewContext");
@@ -257,11 +257,11 @@ class WmcToXml {
 		}
 		
 		// Extension and generalExtensionData 
-		$e = new mb_notice("classes/class_wmcToXml.php write extensions to xml: number of elements for extension: " . count($extensionData) . " number of elements of generalExtensionArray: " . count($this->wmc->generalExtensionArray));
+		$e = new mb_notice("classes/class_wmcToXml.php write extensions to xml: number of elements for extension: " . mb_count($extensionData) . " number of elements of generalExtensionArray: " . count($this->wmc->generalExtensionArray));
 		
-		if ((count($extensionData) + count($this->wmc->generalExtensionArray)) > 0) {
+		if ((mb_count($extensionData) + count($this->wmc->generalExtensionArray)) > 0) {
 		    $e_extensionGeneral = $this->doc->createElement("Extension");
-		    if (count($extensionData) > 0) {
+		    if (mb_count($extensionData) > 0) {
 			    //$e_extensionGeneral = $this->doc->createElement("Extension");
 			    $e = new mb_notice("classes/class_wmcToXml.php write extensionData to xml: " . json_encode($extensionData));
 			    foreach ($extensionData as $keyExtensionData => $valueExtensionData) {
@@ -522,7 +522,7 @@ class WmcToXml {
 			$layerExtensionData["wfsFeatureType"] = $currentLayer->gui_layer_wfs_featuretype;
 		}
 
-		if (count($layerExtensionData) > 0) {
+		if (mb_count($layerExtensionData) > 0) {
 			$e_extension = $this->doc->createElement("Extension");
 			foreach ($layerExtensionData as $keyExtensionData => $valueExtensionData) {
 				$e_currentExtensionTag = $this->addExtension($keyExtensionData, $valueExtensionData);

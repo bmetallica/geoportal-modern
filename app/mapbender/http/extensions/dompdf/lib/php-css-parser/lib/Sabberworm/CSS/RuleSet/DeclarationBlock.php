@@ -169,7 +169,7 @@ class DeclarationBlock extends RuleSet {
 				$aValues = $mRuleValue->getListComponents();
 			}
 			$top = $right = $bottom = $left = null;
-			switch (count($aValues)) {
+			switch (mb_count($aValues)) {
 				case 1:
 					$top = $right = $bottom = $left = $aValues[0];
 					break;
@@ -287,7 +287,7 @@ class DeclarationBlock extends RuleSet {
 		} else {
 			$aValues = $mRuleValue->getListComponents();
 		}
-		if (count($aValues) == 1 && $aValues[0] == 'inherit') {
+		if (mb_count($aValues) == 1 && $aValues[0] == 'inherit') {
 			foreach ($aBgProperties as $sProperty => $mValue) {
 				$oNewRule = new Rule($sProperty, $this->iLineNo);
 				$oNewRule->addValue('inherit');
@@ -357,7 +357,7 @@ class DeclarationBlock extends RuleSet {
 		} else {
 			$aValues = $mRuleValue->getListComponents();
 		}
-		if (count($aValues) == 1 && $aValues[0] == 'inherit') {
+		if (mb_count($aValues) == 1 && $aValues[0] == 'inherit') {
 			foreach ($aListProperties as $sProperty => $mValue) {
 				$oNewRule = new Rule($sProperty, $this->iLineNo);
 				$oNewRule->addValue('inherit');
@@ -409,7 +409,7 @@ class DeclarationBlock extends RuleSet {
 				$this->removeRule($sProperty);
 			}
 		}
-		if (count($aNewValues)) {
+		if (mb_count($aNewValues)) {
 			$oNewRule = new Rule($sShorthand, $this->iLineNo);
 			foreach ($aNewValues as $mValue) {
 				$oNewRule->addValue($mValue);

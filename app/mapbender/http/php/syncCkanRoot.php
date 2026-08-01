@@ -26,7 +26,7 @@ if (isset($_REQUEST["syncDepartment"]) && $_REQUEST["syncDepartment"] !== "" && 
         //$pattern = '/^[0-9]*$/';  	
 	$pattern = '/^[\d,]*$/';
         if (!preg_match($pattern,$testMatch)){
-                $resultObject->error->message = 'Parameter syncDepartment is not valid (integer or csv integer list).';
+                mb_obj($resultObject->error)->message = 'Parameter syncDepartment is not valid (integer or csv integer list).';
                 echo json_encode($resultObject);
 		die();	
         }
@@ -55,12 +55,12 @@ if (isset($_REQUEST["userId"]) & $_REQUEST["userId"] != "") {
         $testMatch = $_REQUEST["userId"];
         $pattern = '/^[0-9]*$/';  
         if (!preg_match($pattern,$testMatch)){
-                $resultObject->error->message = 'Parameter userId is not valid (integer).';
+                mb_obj($resultObject->error)->message = 'Parameter userId is not valid (integer).';
                 echo json_encode($resultObject);
 		die();
         }
 	if ($testMatch !== Mapbender::session()->get("mb_user_id")) {
-		$resultObject->error->message = 'Parameter userId is not equal to the userId from session information - maybe there is no current session!';
+		mb_obj($resultObject->error)->message = 'Parameter userId is not equal to the userId from session information - maybe there is no current session!';
 		echo json_encode($resultObject);
 		die();
 	}
@@ -74,7 +74,7 @@ if (isset($_REQUEST["userId"]) & $_REQUEST["userId"] != "") {
 }
 
 if ($userId !== "1") {
-	$resultObject->error->message = 'Your are not the root user!';
+	mb_obj($resultObject->error)->message = 'Your are not the root user!';
 	echo json_encode($resultObject);
 	die();
 }
@@ -103,7 +103,7 @@ foreach($syncDepartmentArray as $syncDepartmentId) {
 	//$e = new mb_exception("sync department: ".$syncDepartmentId);
 	//$e = new mb_exception("res: ".json_encode($res));
 	if (!$res || is_null($res) || empty($res)) {
-		$resultObject->error->message = 'No user for publishing department data found!';
+		mb_obj($resultObject->error)->message = 'No user for publishing department data found!';
 		echo json_encode($resultObject);
 		die();
 	} else {

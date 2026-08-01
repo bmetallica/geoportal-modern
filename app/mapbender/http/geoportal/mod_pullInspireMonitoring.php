@@ -407,42 +407,42 @@ switch ($outputFormat) {
 					
 					$metadataIndex++;
 					//$e = new mb_exception("index: ".$metadataIndex);
-					$inspireMonitoring['datasets'][$metadataIndex]->datasetid = $sqlTable['datasetid'][$i];
-					$inspireMonitoring['datasets'][$metadataIndex]->title = $sqlTable['title'][$i];
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->datasetid = $sqlTable['datasetid'][$i];
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->title = $sqlTable['title'][$i];
 					//logit($inspireMonitoring['datasets'][$metadataIndex]->title);
-					$inspireMonitoring['datasets'][$metadataIndex]->organization = $sqlTable['organization'][$i];
-					$inspireMonitoring['datasets'][$metadataIndex]->orgaEmail = $sqlTable['orgaEmail'][$i];
-					$inspireMonitoring['datasets'][$metadataIndex]->relevantArea = (string)ceil((double)$sqlTable['inspire_whole_area'][$i]);
-					$inspireMonitoring['datasets'][$metadataIndex]->actualArea = (string)ceil((double)$sqlTable['inspire_actual_coverage'][$i]);
-					$inspireMonitoring['datasets'][$metadataIndex]->metadataExists = "[X]";
-					$inspireMonitoring['datasets'][$metadataIndex]->uuid = $sqlTable['uuid'][$i];
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->organization = $sqlTable['organization'][$i];
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->orgaEmail = $sqlTable['orgaEmail'][$i];
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->relevantArea = (string)ceil((double)$sqlTable['inspire_whole_area'][$i]);
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->actualArea = (string)ceil((double)$sqlTable['inspire_actual_coverage'][$i]);
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->metadataExists = "[X]";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->uuid = $sqlTable['uuid'][$i];
 					//metadata conform
-					$inspireMonitoring['datasets'][$metadataIndex]->metadataConform = "[X]";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->metadataConform = "[X]";
 					//metadata available
-					$inspireMonitoring['datasets'][$metadataIndex]->metadataAvailable = "[X]";
-					$inspireMonitoring['datasets'][$metadataIndex]->viewServiceAvailable = "";
-					$inspireMonitoring['datasets'][$metadataIndex]->viewServiceId = "";
-					$inspireMonitoring['datasets'][$metadataIndex]->downloadServiceAvailable = "";
-					$inspireMonitoring['datasets'][$metadataIndex]->downloadServiceId = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->metadataAvailable = "[X]";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->viewServiceAvailable = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->viewServiceId = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->downloadServiceAvailable = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->downloadServiceId = "";
 					if (isset($sqlTable['inspire_interoperability'][$i]) && $sqlTable['inspire_interoperability'][$i] == "t") {
-						$inspireMonitoring['datasets'][$metadataIndex]->datasetConform = "[X]";
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->datasetConform = "[X]";
 					} else {
-						$inspireMonitoring['datasets'][$metadataIndex]->datasetConform = "";
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->datasetConform = "";
 					}
 					$insCat = '';
-					$inspireMonitoring['datasets'][$metadataIndex]->inspireCategories = '';
-					$inspireMonitoring['datasets'][$metadataIndex]->numberViewServices = 0;
-					$inspireMonitoring['datasets'][$metadataIndex]->numberDownloadServices = 0;
-					$inspireMonitoring['datasets'][$metadataIndex]->report = "";
-					$inspireMonitoring['datasets'][$metadataIndex]->comment = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->inspireCategories = '';
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->numberViewServices = 0;
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->numberDownloadServices = 0;
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->report = "";
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->comment = "";
 				}
 				if ($metadataIndex > -1) { //prohibit indexes which are not real - otherwise the json array will become an object
 					//build view service
 					//$e = new mb_exception("resource type: ".$sqlTable['resource_type'][$i]." - uuid: ".$sqlTable['uuid'][$i]);
 					//build view services - but only once for each view service uuid (layer uuid)
 					if ($sqlTable['resource_type'][$i] == "layer") {
-						$inspireMonitoring['datasets'][$metadataIndex]->viewServiceId = $sqlTable['resource_uuid'][$i];
-						$inspireMonitoring['datasets'][$metadataIndex]->viewServiceId = $sqlTable['resource_uuid'][$i];
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->viewServiceId = $sqlTable['resource_uuid'][$i];
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->viewServiceId = $sqlTable['resource_uuid'][$i];
 						//get inspire categories					
 						$catString = $sqlTable['inspire_cat_monitoring'][$i];
 						$insCat .= $sqlTable['inspire_cat_monitoring'][$i];
@@ -452,33 +452,33 @@ switch ($outputFormat) {
 						$inspireMonitoring['datasets'][$metadataIndex]->numberViewServices++;
 						if (!in_array($sqlTable['resource_uuid'][$i],$alreadyBuildVs)) {
 							//addview view service
-							$inspireMonitoring['services'][$serviceIndex]->id = $sqlTable['resource_uuid'][$i];
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->id = $sqlTable['resource_uuid'][$i];
 							//name
-							$inspireMonitoring['services'][$serviceIndex]->name = "Darstellungsdienst für ".$sqlTable['title'][$i];
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->name = "Darstellungsdienst für ".$sqlTable['title'][$i];
 							//typ
-							$inspireMonitoring['services'][$serviceIndex]->type = "Darstellungsdienst";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->type = "Darstellungsdienst";
 							//url
-							$inspireMonitoring['services'][$serviceIndex]->url = MAPBENDER_PATH."/php/wms.php?layer_id=".$sqlTable['resource_id'][$i]."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS&INSPIRE=1";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->url = MAPBENDER_PATH."/php/wms.php?layer_id=".$sqlTable['resource_id'][$i]."&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS&INSPIRE=1";
 							//orga
-							$inspireMonitoring['services'][$serviceIndex]->organization = $sqlTable['organization'][$i];
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->organization = $sqlTable['organization'][$i];
 							//orga email
-							$inspireMonitoring['services'][$serviceIndex]->orgaEmail = $sqlTable['orgaEmail'][$i];
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->orgaEmail = $sqlTable['orgaEmail'][$i];
 							//metadata exists
-							$inspireMonitoring['services'][$serviceIndex]->metadataExists = "[X]";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataExists = "[X]";
 							//service uuid - view/download difference
-							$inspireMonitoring['services'][$serviceIndex]->serviceUuid = $sqlTable['resource_uuid'][$i];
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->serviceUuid = $sqlTable['resource_uuid'][$i];
 							//metadata conform
-							$inspireMonitoring['services'][$serviceIndex]->metadataConform = "[X]";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataConform = "[X]";
 							//metadata available
-							$inspireMonitoring['services'][$serviceIndex]->metadataAvailable = "[X]";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataAvailable = "[X]";
 							//service conform
-							$inspireMonitoring['services'][$serviceIndex]->serviceConform = "[X]";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->serviceConform = "[X]";
 							//requests per day
-							$inspireMonitoring['services'][$serviceIndex]->requestsPerDay = ceil((integer)$sqlTable['inspire_annual_requests'][$i] / 365);
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->requestsPerDay = ceil((integer)$sqlTable['inspire_annual_requests'][$i] / 365);
 							//comment
-							$inspireMonitoring['services'][$serviceIndex]->report = "";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->report = "";
 							//report
-							$inspireMonitoring['services'][$serviceIndex]->comment = "";
+							mb_obj($inspireMonitoring['services'][$serviceIndex])->comment = "";
 							//increment amount of view services
 					
 							/*if ($sqlTable['inspire_download'][$i] == 1) {
@@ -576,37 +576,37 @@ switch ($outputFormat) {
 								if (!in_array($dlsFileIdentifier,$alreadyBuildDls)) {
 								//generate the rest of the service element
 								//addview view service
-								$inspireMonitoring['services'][$serviceIndex]->id = $dlsFileIdentifier;
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->id = $dlsFileIdentifier;
 								//name
-								$inspireMonitoring['services'][$serviceIndex]->name = "Downloadservice für ".$sqlTable['title'][$i];
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->name = "Downloadservice für ".$sqlTable['title'][$i];
 								//typ
-								$inspireMonitoring['services'][$serviceIndex]->type = "Download-Dienst";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->type = "Download-Dienst";
 								//url
-								$inspireMonitoring['services'][$serviceIndex]->url = $capUrl;
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->url = $capUrl;
 								//orga
-								$inspireMonitoring['services'][$serviceIndex]->organization = $sqlTable['organization'][$i];
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->organization = $sqlTable['organization'][$i];
 								//orga email
-								$inspireMonitoring['services'][$serviceIndex]->orgaEmail = $sqlTable['orgaEmail'][$i];
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->orgaEmail = $sqlTable['orgaEmail'][$i];
 								//metadata exists
-								$inspireMonitoring['services'][$serviceIndex]->metadataExists = "[X]";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataExists = "[X]";
 								//service uuid - view/download difference
-								$inspireMonitoring['services'][$serviceIndex]->serviceUuid = $dlsFileIdentifier;
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->serviceUuid = $dlsFileIdentifier;
 								//metadata conform
-								$inspireMonitoring['services'][$serviceIndex]->metadataConform = "[X]";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataConform = "[X]";
 								//metadata available
-								$inspireMonitoring['services'][$serviceIndex]->metadataAvailable = "[X]";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->metadataAvailable = "[X]";
 								//service conform
-								$inspireMonitoring['services'][$serviceIndex]->serviceConform = "[X]";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->serviceConform = "[X]";
 								//requests per day
-								$inspireMonitoring['services'][$serviceIndex]->requestsPerDay = 0;
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->requestsPerDay = 0;
 								//comment
-								$inspireMonitoring['services'][$serviceIndex]->report = "";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->report = "";
 								//report
-								$inspireMonitoring['services'][$serviceIndex]->comment = "";
+								mb_obj($inspireMonitoring['services'][$serviceIndex])->comment = "";
 								$inspireMonitoring['datasets'][$metadataIndex]->numberDownloadServices++;
 								$serviceIndex++;
 								//add download service to dataset list
-								$inspireMonitoring['datasets'][$metadataIndex]->downloadServiceId = $dlsFileIdentifier; 
+								mb_obj($inspireMonitoring['datasets'][$metadataIndex])->downloadServiceId = $dlsFileIdentifier; 
 								$alreadyBuildDls[] = $dlsFileIdentifier;
 								}
 
@@ -616,26 +616,26 @@ switch ($outputFormat) {
 					//$e = new mb_exception("generate organization entry");
 					if (!in_array($sqlTable['organization'][$i],$alreadyReadOrgas)) {
 						$alreadyReadOrgas[] = $sqlTable['organization'][$i];
-						$inspireMonitoring['organizations'][$orgaIndex]->id = $sqlTable['orgaId'][$i];
-						$inspireMonitoring['organizations'][$orgaIndex]->name = $sqlTable['organization'][$i];
+						mb_obj($inspireMonitoring['organizations'][$orgaIndex])->id = $sqlTable['orgaId'][$i];
+						mb_obj($inspireMonitoring['organizations'][$orgaIndex])->name = $sqlTable['organization'][$i];
 						switch ($sqlTable['adminCode'][$i]) {
 							case "NUTS 1":
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Land";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Land";
 							break;
 							case "NUTS 2":
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Regierungsbezirk";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Regierungsbezirk";
 							break;
 							case "NUTS 3":
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Landkreis";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Landkreis";
 							break;
 							case "LAU 1":
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Verbandsgemeinde/Stadt";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Verbandsgemeinde/Stadt";
 							break;
 							case "LAU 2":
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Gemeinde";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Gemeinde";
 							break;
 							default:
-								$inspireMonitoring['organizations'][$orgaIndex]->adminLevel = "Andere";
+								mb_obj($inspireMonitoring['organizations'][$orgaIndex])->adminLevel = "Andere";
 							break;
 						}
 						
@@ -661,13 +661,13 @@ switch ($outputFormat) {
 							$arrayInspireCat[$j] = "";
 						}
 					}
-					$inspireMonitoring['datasets'][$metadataIndex]->inspireCategories = $arrayInspireCat;
+					mb_obj($inspireMonitoring['datasets'][$metadataIndex])->inspireCategories = $arrayInspireCat;
 					//set view and downloadservice information
 					if ($inspireMonitoring['datasets'][$metadataIndex]->numberViewServices >  0) {
-						$inspireMonitoring['datasets'][$metadataIndex]->viewServiceAvailable = "[X]";	
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->viewServiceAvailable = "[X]";	
 					}
 					if ($inspireMonitoring['datasets'][$metadataIndex]->numberDownloadServices >  0) {
-						$inspireMonitoring['datasets'][$metadataIndex]->downloadServiceAvailable = "[X]";	
+						mb_obj($inspireMonitoring['datasets'][$metadataIndex])->downloadServiceAvailable = "[X]";	
 					}
 					
 					
@@ -788,22 +788,22 @@ switch ($outputFormat) {
 					//new metadataset identified - initialize it
 					$currentUuid = $sqlTable['uuid'][$i];
 					$metadataIndex++;
-					$output['aaData'][$metadataIndex]->detailImage = "<img id=\"expander\" src=\"../img/gnome/stock_zoom-in.png\">";
+					mb_obj($output['aaData'][$metadataIndex])->detailImage = "<img id=\"expander\" src=\"../img/gnome/stock_zoom-in.png\">";
 					//$output['aaData'][$metadataIndex]->title = $sqlTable['title'][$i];
 
-					$output['aaData'][$metadataIndex]->title = "<a href=\"../php/mod_iso19139ToHtml.php?url=".urlencode($mapbenderUrl."/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$sqlTable['uuid'][$i])."\">".$sqlTable['title'][$i]."</a>";
+					mb_obj($output['aaData'][$metadataIndex])->title = "<a href=\"../php/mod_iso19139ToHtml.php?url=".urlencode($mapbenderUrl."/php/mod_dataISOMetadata.php?outputFormat=iso19139&id=".$sqlTable['uuid'][$i])."\">".$sqlTable['title'][$i]."</a>";
 
-					$output['aaData'][$metadataIndex]->uuid = $sqlTable['uuid'][$i];
-					$output['aaData'][$metadataIndex]->organization = $sqlTable['organization'][$i];
+					mb_obj($output['aaData'][$metadataIndex])->uuid = $sqlTable['uuid'][$i];
+					mb_obj($output['aaData'][$metadataIndex])->organization = $sqlTable['organization'][$i];
 					$insCat = '';
-					$output['aaData'][$metadataIndex]->inspireCategories = '';
-					$output['aaData'][$metadataIndex]->numberViewServices = 0;
-					$output['aaData'][$metadataIndex]->numberDownloadServices = 0;
+					mb_obj($output['aaData'][$metadataIndex])->inspireCategories = '';
+					mb_obj($output['aaData'][$metadataIndex])->numberViewServices = 0;
+					mb_obj($output['aaData'][$metadataIndex])->numberDownloadServices = 0;
 				}
 				if ($metadataIndex > -1) { //prohibit indexes which are not real - otherwise the json array will become an object 
 					if ($sqlTable['resource_type'][$i] == "layer") {
 						//addview service element
-						$output['aaData'][$metadataIndex]->viewServices[]->id = $sqlTable['resource_id'][$i];
+						mb_obj($output['aaData'][$metadataIndex]->viewServices[])->id = $sqlTable['resource_id'][$i];
 						$catString = $sqlTable['inspire_cat'][$i];
 						$insCat .= $sqlTable['inspire_cat'][$i];
 						if ($insCat != '') {
@@ -827,7 +827,7 @@ switch ($outputFormat) {
 						//$output['aaData'][$metadataIndex]->downloadServices[]->id = $sqlTable['resource_id'][$i];
 					}
 					//reduce categories if there are double entries
-					$output['aaData'][$metadataIndex]->inspireCategories = implode(',',array_unique(explode(',',(rtrim($insCat,',')))));
+					mb_obj($output['aaData'][$metadataIndex])->inspireCategories = implode(',',array_unique(explode(',',(rtrim($insCat,',')))));
 				}
 			}
 			if (isset($jsonLimit) && $metadataIndex >= $jsonLimit) {

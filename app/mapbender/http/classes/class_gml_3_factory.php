@@ -397,28 +397,28 @@ class Gml_3_Factory extends GmlFactory {
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parsePolygon($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:LineString" :// untested!
 						$feature->geometry = self::parseLine($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseLine($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:Point" :
 						$feature->geometry = self::parsePoint($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parsePoint($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiPoint" :
 						$feature->geometry = self::parseMultiPoint($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiPoint($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiLineString" :
 						new mb_exception("found multilinestring");
@@ -426,21 +426,21 @@ class Gml_3_Factory extends GmlFactory {
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiLine($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiCurve" :
 						$feature->geometry = self::parseMultiCurve($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiLine($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					case "gml:MultiSurface" : 
 						$feature->geometry = self::parseMultiPolygon($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiPolygon($geomNode);
 						}
-						$feature->geometry->srs = $srs;
+						mb_obj($feature->geometry)->srs = $srs;
 						break;
 					default:
 						$feature->properties[$columnName] = $value;

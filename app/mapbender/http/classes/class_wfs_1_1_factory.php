@@ -347,11 +347,11 @@ class Wfs_1_1_Factory extends WfsFactory {
 					$i_mdu = 0;
 					foreach ($metadataURLArray as $metadataURL) {
 						//$e = new mb_exception("other srs: ".$otherSRS);
-						$featuretype_metadataUrl[$i_mdu]->href = $metadataURL;
+						mb_obj($featuretype_metadataUrl[$i_mdu])->href = $metadataURL;
 						$e = new mb_notice("metadataurl: ".$metadataURL);
-						$featuretype_metadataUrl[$i_mdu]->type = $metadataURL->attributes()->type;
+						mb_obj($featuretype_metadataUrl[$i_mdu])->type = $metadataURL->attributes()->type;
 						$e = new mb_notice("type: ".$featuretype_metadataUrl[$i_mdu]->type);
-						$featuretype_metadataUrl[$i_mdu]->format = $metadataURL->attributes()->format;
+						mb_obj($featuretype_metadataUrl[$i_mdu])->format = $metadataURL->attributes()->format;
 						$e = new mb_notice("format: ".$featuretype_metadataUrl[$i_mdu]->format);
 						$i_mdu++;
 					}

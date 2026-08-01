@@ -490,9 +490,9 @@ class PHPMailer
                 $bad_rcpt[] = $this->bcc[$i][0];
         }
 
-        if(count($bad_rcpt) > 0) // Create error message
+        if(mb_count($bad_rcpt) > 0) // Create error message
         {
-            for($i = 0; $i < count($bad_rcpt); $i++)
+            for($i = 0; $i < mb_count($bad_rcpt); $i++)
             {
                 if($i != 0) { $error .= ", "; }
                 $error .= $bad_rcpt[$i];
@@ -526,7 +526,7 @@ class PHPMailer
     function SmtpConnect() {
         if($this->smtp == NULL) { $this->smtp = new SMTP(); }
 
-        $this->smtp->do_debug = $this->SMTPDebug;
+        mb_obj($this->smtp)->do_debug = $this->SMTPDebug;
         $hosts = explode(";", $this->Host);
         $index = 0;
         $connection = ($this->smtp->Connected()); 

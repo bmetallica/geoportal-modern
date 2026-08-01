@@ -148,7 +148,7 @@ else {
 	die;
 }
 
-if (count($userIdArray) === 0) {
+if (mb_count($userIdArray) === 0) {
 	echo _mb("No user found for the given parameters.");
 
 	die;

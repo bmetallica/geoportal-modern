@@ -125,7 +125,7 @@ function display_text($string) {
 	$t_c = "\n\t\t</td>\n\t</tr>\n";
 
 	$keys = array_keys($featuretype);
-	for ($j=0; $j<count($featuretype); $j++) {
+	for ($j=0; $j<mb_count($featuretype); $j++) {
 		echo $t_a . utf8_encode($keys[$j]) . $t_b . display_text($featuretype[$keys[$j]]) . $t_c;
 	}
 	

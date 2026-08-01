@@ -170,7 +170,7 @@ class OutlineSimple extends Outline {
         // closePath
         /** @noinspection PhpMissingBreakStatementInspection */
         case "z":
-          $points[count($points) - 1]["endOfContour"] = true;
+          $points[mb_count($points) - 1]["endOfContour"] = true;
 
         default:
           $i++;
@@ -239,18 +239,18 @@ class OutlineSimple extends Outline {
     $font = $this->getFont();
 
     $l = 0;
-    $l += $font->writeInt16(count($endPtsOfContours)); // endPtsOfContours
+    $l += $font->writeInt16(mb_count($endPtsOfContours)); // endPtsOfContours
     $l += $font->writeFWord(isset($this->xMin) ? $this->xMin : $xMin); // xMin
     $l += $font->writeFWord(isset($this->yMin) ? $this->yMin : $yMin); // yMin
     $l += $font->writeFWord(isset($this->xMax) ? $this->xMax : $xMax); // xMax
     $l += $font->writeFWord(isset($this->yMax) ? $this->yMax : $yMax); // yMax
 
     // Simple glyf
-    $l += $font->w(array(self::uint16, count($endPtsOfContours)), $endPtsOfContours); // endPtsOfContours
+    $l += $font->w(array(self::uint16, mb_count($endPtsOfContours)), $endPtsOfContours); // endPtsOfContours
     $l += $font->writeUInt16(0); // instructionLength
-    $l += $font->w(array(self::uint8, count($flags)), $flags); // flags
-    $l += $font->w(array(self::int16, count($coords_x)), $coords_x); // xCoordinates
-    $l += $font->w(array(self::int16, count($coords_y)), $coords_y); // yCoordinates
+    $l += $font->w(array(self::uint8, mb_count($flags)), $flags); // flags
+    $l += $font->w(array(self::int16, mb_count($coords_x)), $coords_x); // xCoordinates
+    $l += $font->w(array(self::int16, mb_count($coords_y)), $coords_y); // yCoordinates
     return $l;
   }
 
@@ -265,7 +265,7 @@ class OutlineSimple extends Outline {
       $points = $this->points;
     }
 
-    $length     = count($points);
+    $length     = mb_count($points);
     $firstIndex = 0;
     $count      = 0;
 

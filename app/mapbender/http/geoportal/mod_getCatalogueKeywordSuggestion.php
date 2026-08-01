@@ -65,7 +65,10 @@ while($row = db_fetch_array($res)){
 	$lengthOfSearchtext = strlen($searchText);
 //$e = new mb_exception($lengthOfSearchtext);
 //$e = new mb_exception(gettype($searchText));	
-	$lengthOfKeyword = count($row['keyword']);
+	// count() auf eine Zeichenkette ergab bis PHP 7 immer 1 und wirft unter
+	// PHP 8 einen TypeError. Gemeint war die Zeichenlaenge; die Variable wird
+	// im weiteren Verlauf allerdings nirgends benutzt.
+	$lengthOfKeyword = mb_strlen($row['keyword']);
 	$resultList[$i]['keywordHigh'] = trim(substr($row['keyword'], 0, $posOfString)."<b>".substr($row['keyword'], $posOfString, $lengthOfSearchtext)."</b>".substr($row['keyword'], ($posOfString + $lengthOfSearchtext)));
 	//$resultList[$i]['keywordHigh'] = str_replace($searchText, "<b>".$searchText."</b>", $row['keyword']);
 	$i++;

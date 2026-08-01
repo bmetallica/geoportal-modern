@@ -136,7 +136,7 @@ class OwsContext {
 		//see http://www.owscontext.org/owc_user_guide/C0_userGuide.html
         $properties->bbox = $this->bbox;
         $properties->contextMetadata = $this->contextMetadata;
-	    $properties->links->profiles = array("http://www.opengis.net/spec/owc-geojson/1.0/req/core");
+	    mb_obj($properties->links)->profiles = array("http://www.opengis.net/spec/owc-geojson/1.0/req/core");
 	    $properties->extension = $this->extension;
 	    
 	    $owsContextJsonObject->properties = $properties;
@@ -150,7 +150,7 @@ class OwsContext {
 	        $properties->title = (string)$resource->title;
 	        $properties->abstract = (string)$resource->abstract;
 	        $properties->updated = "";
-	        $properties->links->previews = array("href" => $resource->preview[0], "type" => "image/jpeg", "length" => 100 , "title" => "Preview for Layer XY");
+	        mb_obj($properties->links)->previews = array("href" => $resource->preview[0], "type" => "image/jpeg", "length" => 100 , "title" => "Preview for Layer XY");
 	        if (count($resource->resourceMetadata) >= 1) {
 	            $properties->resourceMetadata = $resource->resourceMetadata;
 	        }
@@ -432,9 +432,9 @@ class OwsContext {
 		//define creator
 		$creator = new OwsContextResourceCreator();
 		$creator->creatorApplication = new OwsContextResourceCreatorApplication();
-		$creator->creatorApplication->title = "Mapbender";
-		$creator->creatorApplication->uri = MAPBENDER_PATH;
-		$creator->creatorApplication->version = MB_VERSION_NUMBER . " (" . date('c', MB_RELEASE_DATE) . ")";
+		mb_obj($creator->creatorApplication)->title = "Mapbender";
+		mb_obj($creator->creatorApplication)->uri = MAPBENDER_PATH;
+		mb_obj($creator->creatorApplication)->version = MB_VERSION_NUMBER . " (" . date('c', MB_RELEASE_DATE) . ")";
         $creatorDisplay = new OwsContextResourceCreatorDisplay();
         $creatorDisplay->pixelWidth = $myWmc->mainMap->getWidth();
         $creatorDisplay->pixelHeight = $myWmc->mainMap->getHeight();
@@ -758,7 +758,7 @@ class OwsContext {
 						//Make a copy of the pathArray for searching
 						$e = new mb_notice("classes/class_owsContext.php value to find:  ".$valueToFind);
 						$e = new mb_notice("classes/class_owsContext.php in whole path:  " . '/' . implode('/', $pathArray));
-						$searchArray = array_slice($pathArray, 1, count($pathArray) - 1 , true);
+						$searchArray = array_slice($pathArray, 1, mb_count($pathArray) - 1 , true);
 						$e = new mb_notice("classes/class_owsContext.php searchArray:  " . '/' . implode('/', $searchArray));
 						$arrayKey = array_search($valueToFind, $searchArray);
 						$e = new mb_notice("classes/class_owsContext.php - found key: " . $arrayKey . " for value " . $valueToFind ."" );

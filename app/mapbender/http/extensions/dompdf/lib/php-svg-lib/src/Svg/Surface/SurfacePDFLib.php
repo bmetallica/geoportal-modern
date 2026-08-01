@@ -383,7 +383,7 @@ class SurfacePDFLib implements SurfaceInterface
             }
         }
 
-        if (count($opts)) {
+        if (mb_count($opts)) {
             $gs = $canvas->create_gstate(implode(" ", $opts));
             $canvas->set_gstate($gs);
         }

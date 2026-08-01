@@ -581,31 +581,31 @@ class Feature {
 					switch ($geomType) {
 						case "gml:Polygon" :
 							$this->geometry = new GMLPolygon();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							$this->geometry->parsePolygon($geomNode);
 							break;
 						case "gml:LineString" :
 							$this->geometry = new GMLLine();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							$this->geometry->parseLine($geomNode);
 							break;
 						case "gml:Point" :
 							$this->geometry = new GMLPoint();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							$this->geometry->parsePoint($geomNode);
 							break;
 						case "gml:MultiLineString" :
 							$this->geometry = new GMLMultiLine();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							break;
 						case "gml:MultiSurface" :
 							$this->geometry = new GMLMultiPolygon();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							$this->geometry->parseMultiPolygon($geomNode);
 							break;
 						case "gml:Envelope" :
 							$this->geometry = new GMLEnvelope();
-							$this->geometry->srs = $srs;
+							mb_obj($this->geometry)->srs = $srs;
 							$this->geometry->parseEnvelope($geomNode);
 							break;
 						default:

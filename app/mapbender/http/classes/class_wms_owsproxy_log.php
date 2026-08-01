@@ -136,7 +136,7 @@ class WmsOwsLogCsv {
             if($this->wmsId !== null && intval($this->wmsId)> -1){
                 $v[] = $this->wmsId;
                 $t[] = "i";
-                $wmsIdWhere = " AND m.fkey_wms_id = $".count($v);
+                $wmsIdWhere = " AND m.fkey_wms_id = $".mb_count($v);
             }
             
             $sql  = "SELECT".$selectColumns
@@ -181,13 +181,13 @@ class WmsOwsLogCsv {
             } else {
                 $v[] = $this->userId;
                 $t[] = "i";
-                $userWhere = " AND m.fkey_mb_user_id = $".count($v);
+                $userWhere = " AND m.fkey_mb_user_id = $".mb_count($v);
             }
             $wmsIdWhere = "";
             if($this->wmsId !== null && strlen($this->wmsId)> 0 && intval($this->wmsId)> -1){
                 $v[] = $this->wmsId;
                 $t[] = "i";
-                $wmsIdWhere = " AND m.fkey_wms_id=$".count($v);
+                $wmsIdWhere = " AND m.fkey_wms_id=$".mb_count($v);
             }
             /* GUI end*/
             $sql  = "SELECT ".$selectColumns

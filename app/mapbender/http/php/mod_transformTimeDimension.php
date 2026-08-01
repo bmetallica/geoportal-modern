@@ -32,8 +32,8 @@ $extent = $objDateTime->format($objDateTime::ATOM);
 //http://stackoverflow.com/questions/21686539/regular-expression-for-full-iso-8601-date-syntax
 //http://stackoverflow.com/questions/12756159/regex-and-iso8601-formated-datetime
 function abort($message) {
-	$result->result->error = false;
-	$result->result->message = $message;
+	mb_obj($result->result)->error = false;
+	mb_obj($result->result)->message = $message;
 	header('Content-Type: application/json');
 	echo json_encode($result);
 	die();
@@ -204,12 +204,12 @@ if ($operation == 'snapToGrid') {
 		//ordered??? - define discrete values to be ordered !!	
 		$newValue = getNearestValue($userValue, $discreteValues);
 		if ($fullYearExtent == true) {
-			$result->data[0]->value = $newValue->format('Y');
+			mb_obj($result->data[0])->value = $newValue->format('Y');
 		} else {
-			$result->data[0]->value = $newValue->format('c');
+			mb_obj($result->data[0])->value = $newValue->format('c');
 		}
-		$result->result->error = false;
-		$result->result->message = "All done";
+		mb_obj($result->result)->error = false;
+		mb_obj($result->result)->message = "All done";
 	} else {
 		$interval = explode('/',$extent);
 		$startTime = new DateTime($interval[0]);
@@ -232,12 +232,12 @@ if ($operation == 'snapToGrid') {
 		$newTime = $startTime->add($dateIntervalNew);
 		$newTime = $newTime->setTimezone($defaultTimeZone);
 		if ($fullYearExtent == true) {
-			$result->data[0]->value = $newTime->format('Y');
+			mb_obj($result->data[0])->value = $newTime->format('Y');
 		} else {
-			$result->data[0]->value = $newTime->format('c');
+			mb_obj($result->data[0])->value = $newTime->format('c');
 		}
-		$result->result->error = false;
-		$result->result->message = "All done";
+		mb_obj($result->result)->error = false;
+		mb_obj($result->result)->message = "All done";
 	}
 } else {
 	switch ($kindOfExtent) {
@@ -271,104 +271,104 @@ if ($operation == 'snapToGrid') {
 			if ($numberOfDiscreteValues > $maxEntries) {
 				if ($userValue !== false || $default !== false) {
 					if ($userValue !== false) {
-						$result->data[0]->id = 0;
-						$result->data[0]->content = $userValue;
-						$result->data[0]->start = $userValue;
+						mb_obj($result->data[0])->id = 0;
+						mb_obj($result->data[0])->content = $userValue;
+						mb_obj($result->data[0])->start = $userValue;
 					} else {
-						$result->data[0]->id = 0;
-						$result->data[0]->content = $default;
+						mb_obj($result->data[0])->id = 0;
+						mb_obj($result->data[0])->content = $default;
 						if ($default == 'current') {
-							$result->data[0]->start = $endTime->format('c');
+							mb_obj($result->data[0])->start = $endTime->format('c');
 							if ($fullYearExtent == true) {
-								$result->data[0]->content = $endTime->format('Y');
+								mb_obj($result->data[0])->content = $endTime->format('Y');
 							} else {
-								$result->data[0]->content = $endTime->format('c');
+								mb_obj($result->data[0])->content = $endTime->format('c');
 							}
 						} else {
-							$result->data[0]->start = $default;
+							mb_obj($result->data[0])->start = $default;
 						}
 					}
-					$result->options->editable->updateTime = true;
+					mb_obj($result->options->editable)->updateTime = true;
 				} else {					
-					$result->options->editable->updateTime = true;
+					mb_obj($result->options->editable)->updateTime = true;
 				}
 			} else {
 				//below max entries
 				//check for $maxConcurrentEntries;
-				$result->options->zoomMax = $seconds*$maxConcurrentEntries*1000;	
-				$result->data[0]->id = 0;
+				mb_obj($result->options)->zoomMax = $seconds*$maxConcurrentEntries*1000;	
+				mb_obj($result->data[0])->id = 0;
 				if ($fullYearExtent == true) {
-					$result->data[0]->content = $startTime->format('Y');
+					mb_obj($result->data[0])->content = $startTime->format('Y');
 				} else {
-					$result->data[0]->content = $startTime->format('c');
+					mb_obj($result->data[0])->content = $startTime->format('c');
 				}
-				$result->data[0]->start = $startTime->format('c');
+				mb_obj($result->data[0])->start = $startTime->format('c');
 				for ($i=1; $i < $numberOfDiscreteValues+1; $i++) {
 					$time = $startTime->add($duration);
-					$result->data[$i]->id = $i;
+					mb_obj($result->data[$i])->id = $i;
 					if ($fullYearExtent == true) {
-						$result->data[$i]->content = $time->format('Y');
-						$result->data[$i]->start = $time->format('c');
+						mb_obj($result->data[$i])->content = $time->format('Y');
+						mb_obj($result->data[$i])->start = $time->format('c');
 					} else {
-						$result->data[$i]->content = $time->format('c');
-						$result->data[$i]->start = $time->format('c');
+						mb_obj($result->data[$i])->content = $time->format('c');
+						mb_obj($result->data[$i])->start = $time->format('c');
 					}
 				}	
-				$result->options->editable = false;
+				mb_obj($result->options)->editable = false;
 			}	
 			//re-initialize starttime because in case of a interval the time is incremented in the else loop before	
 			$oldStartTime = new DateTime($interval[0]); 
-			$result->options->min = $oldStartTime->format('c');
-			$result->options->max = $endTime->format('c');
+			mb_obj($result->options)->min = $oldStartTime->format('c');
+			mb_obj($result->options)->max = $endTime->format('c');
 				
-			$result->result->error = false;
-			$result->result->message = "All done";
+			mb_obj($result->result)->error = false;
+			mb_obj($result->result)->message = "All done";
 			break;
 		case "discreteValues":
 			if (count(explode(',',$extent)) > $maxEntries) {
 				$extentArray = explode(',',$extent);
 				if ($userValue !== false || $default !== false) {
 					if ($userValue !== false) {
-						$result->data[0]->id = 0;
-						$result->data[0]->content = $userValue;
-						$result->data[0]->start = $userValue;
+						mb_obj($result->data[0])->id = 0;
+						mb_obj($result->data[0])->content = $userValue;
+						mb_obj($result->data[0])->start = $userValue;
 					} else {
-						$result->data[0]->id = 0;
-						$result->data[0]->content = $default;
+						mb_obj($result->data[0])->id = 0;
+						mb_obj($result->data[0])->content = $default;
 						if ($default == 'current') {
-							$result->data[0]->start = $endTime->format('c');
+							mb_obj($result->data[0])->start = $endTime->format('c');
 							if ($fullYearExtent == true) {
-								$result->data[0]->content = $endTime->format('Y');
+								mb_obj($result->data[0])->content = $endTime->format('Y');
 							} else {
-								$result->data[0]->content = $endTime->format('c');
+								mb_obj($result->data[0])->content = $endTime->format('c');
 							}
 						} else {
-							$result->data[0]->start = $default;
+							mb_obj($result->data[0])->start = $default;
 						}
 					}
-					$result->options->editable->updateTime = true;
+					mb_obj($result->options->editable)->updateTime = true;
 				} else {
-					$result->options->editable->updateTime = true;
+					mb_obj($result->options->editable)->updateTime = true;
 				}
 			} else {
 				$extentArray = explode(',',$extent);
 				for ($i=0; $i < count($extentArray); $i++) {
-					$result->data[$i]->id = $i;
-					$result->data[$i]->content = $extentArray[$i];
-					$result->data[$i]->start = $extentArray[$i];
+					mb_obj($result->data[$i])->id = $i;
+					mb_obj($result->data[$i])->content = $extentArray[$i];
+					mb_obj($result->data[$i])->start = $extentArray[$i];
 				}
-				$result->options->editable = false;
+				mb_obj($result->options)->editable = false;
 			}
-			$result->result->error = false;
-			$result->result->message = "All done";
+			mb_obj($result->result)->error = false;
+			mb_obj($result->result)->message = "All done";
 			break;
 			case "singleValue":
-				$result->data[0]->id = 0;
-				$result->data[0]->content = $extent;
-				$result->data[0]->start = $extent;
-				$result->options->editable->updateTime = false;
-				$result->result->error = false;
-				$result->result->message = "All done";
+				mb_obj($result->data[0])->id = 0;
+				mb_obj($result->data[0])->content = $extent;
+				mb_obj($result->data[0])->start = $extent;
+				mb_obj($result->options->editable)->updateTime = false;
+				mb_obj($result->result)->error = false;
+				mb_obj($result->result)->message = "All done";
 			break;
 	} 
 }

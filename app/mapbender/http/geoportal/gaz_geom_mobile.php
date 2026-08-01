@@ -195,31 +195,31 @@ foreach ($gazetteerObject->features as $feature) {
 	switch ($feature->properties->typ) {
 		//Landkreis/Gemeinde/Wohnplatz/Haus
 		case "Haus":
-			$returnObject->geonames[$countGeonames]->title = $feature->properties->text." ("."Haus".")";	
-			$returnObject->geonames[$countGeonames]->category = "haus";
+			mb_obj($returnObject->geonames[$countGeonames])->title = $feature->properties->text." ("."Haus".")";	
+			mb_obj($returnObject->geonames[$countGeonames])->category = "haus";
 			break;
 		case "Geoname":
-		        $returnObject->geonames[$countGeonames]->title = $feature->properties->text;
+		        mb_obj($returnObject->geonames[$countGeonames])->title = $feature->properties->text;
 			break;
 		case "Strasse":
-			$returnObject->geonames[$countGeonames]->title = $feature->properties->text." ("."Straße".")";
-			$returnObject->geonames[$countGeonames]->category = "str";
+			mb_obj($returnObject->geonames[$countGeonames])->title = $feature->properties->text." ("."Straße".")";
+			mb_obj($returnObject->geonames[$countGeonames])->category = "str";
 			break;
 		case "Ort":
-		        $returnObject->geonames[$countGeonames]->title = $feature->properties->text." ("."Ort".")";
+		        mb_obj($returnObject->geonames[$countGeonames])->title = $feature->properties->text." ("."Ort".")";
 			break;
 		default:
-			$returnObject->geonames[$countGeonames]->title = $feature->properties->text;
+			mb_obj($returnObject->geonames[$countGeonames])->title = $feature->properties->text;
 			break;
 	}
-	$returnObject->geonames[$countGeonames]->category = "haus";
-	$returnObject->geonames[$countGeonames]->minx = str_replace(',', '.', $feature->bbox[0]);
-	$returnObject->geonames[$countGeonames]->miny = str_replace(',', '.',$feature->bbox[1]);
-	$returnObject->geonames[$countGeonames]->maxx = str_replace(',', '.',$feature->bbox[2]);
-	$returnObject->geonames[$countGeonames]->maxy = str_replace(',', '.',$feature->bbox[3]);
+	mb_obj($returnObject->geonames[$countGeonames])->category = "haus";
+	mb_obj($returnObject->geonames[$countGeonames])->minx = str_replace(',', '.', $feature->bbox[0]);
+	mb_obj($returnObject->geonames[$countGeonames])->miny = str_replace(',', '.',$feature->bbox[1]);
+	mb_obj($returnObject->geonames[$countGeonames])->maxx = str_replace(',', '.',$feature->bbox[2]);
+	mb_obj($returnObject->geonames[$countGeonames])->maxy = str_replace(',', '.',$feature->bbox[3]);
     if ($forcePoint){
-	    $returnObject->geonames[$countGeonames]->centerPoint = "POINT(".(double)(($feature->bbox[2] + $feature->bbox[0])/2).",".(double)(($feature->bbox[3] + $feature->bbox[1])/2).")";
-		$returnObject->geonames[$countGeonames]->wkt = "POINT(".(double)(($feature->bbox[2] + $feature->bbox[0])/2)." ".(double)(($feature->bbox[3] + $feature->bbox[1])/2).")";
+	    mb_obj($returnObject->geonames[$countGeonames])->centerPoint = "POINT(".(double)(($feature->bbox[2] + $feature->bbox[0])/2).",".(double)(($feature->bbox[3] + $feature->bbox[1])/2).")";
+		mb_obj($returnObject->geonames[$countGeonames])->wkt = "POINT(".(double)(($feature->bbox[2] + $feature->bbox[0])/2)." ".(double)(($feature->bbox[3] + $feature->bbox[1])/2).")";
 	}
 	//slight adoption of zoombox for addresses - +/- 
 
@@ -234,33 +234,33 @@ foreach ($gazetteerObject->features as $feature) {
 	    $returnObject->geonames[$countGeonames]->maxx = (string)((double)(($feature->bbox[2] + $feature->bbox[0])/2)   + ($distanceInDeegree / 2));
 	    $returnObject->geonames[$countGeonames]->maxy = (string)((double)(($feature->bbox[3] + $feature->bbox[1])/2)   + ($distanceInDeegree / 2));
             */
-            $returnObject->geonames[$countGeonames]->minx = (string)($returnObject->geonames[$countGeonames]->minx - ($distanceInDeegree / 2));
-	    $returnObject->geonames[$countGeonames]->miny = (string)($returnObject->geonames[$countGeonames]->miny - ($distanceInDeegree / 2));
-	    $returnObject->geonames[$countGeonames]->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + ($distanceInDeegree / 2));
-	    $returnObject->geonames[$countGeonames]->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + ($distanceInDeegree / 2));
+            mb_obj($returnObject->geonames[$countGeonames])->minx = (string)($returnObject->geonames[$countGeonames]->minx - ($distanceInDeegree / 2));
+	    mb_obj($returnObject->geonames[$countGeonames])->miny = (string)($returnObject->geonames[$countGeonames]->miny - ($distanceInDeegree / 2));
+	    mb_obj($returnObject->geonames[$countGeonames])->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + ($distanceInDeegree / 2));
+	    mb_obj($returnObject->geonames[$countGeonames])->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + ($distanceInDeegree / 2));
 
 
 	}
         else
 	if ($searchEPSG == "4326" || $searchEPSG == "3857") {
-	    $returnObject->geonames[$countGeonames]->minx = (string)($returnObject->geonames[$countGeonames]->minx - 0.0004);
-	    $returnObject->geonames[$countGeonames]->miny = (string)($returnObject->geonames[$countGeonames]->miny - 0.0004);
-	    $returnObject->geonames[$countGeonames]->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + 0.0004);
-	    $returnObject->geonames[$countGeonames]->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + 0.0004);
+	    mb_obj($returnObject->geonames[$countGeonames])->minx = (string)($returnObject->geonames[$countGeonames]->minx - 0.0004);
+	    mb_obj($returnObject->geonames[$countGeonames])->miny = (string)($returnObject->geonames[$countGeonames]->miny - 0.0004);
+	    mb_obj($returnObject->geonames[$countGeonames])->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + 0.0004);
+	    mb_obj($returnObject->geonames[$countGeonames])->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + 0.0004);
 	} else {
-        $returnObject->geonames[$countGeonames]->minx = (string)($returnObject->geonames[$countGeonames]->minx - 30);
-	    $returnObject->geonames[$countGeonames]->miny = (string)($returnObject->geonames[$countGeonames]->miny - 30);
-	    $returnObject->geonames[$countGeonames]->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + 30);
-	    $returnObject->geonames[$countGeonames]->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + 30);
+        mb_obj($returnObject->geonames[$countGeonames])->minx = (string)($returnObject->geonames[$countGeonames]->minx - 30);
+	    mb_obj($returnObject->geonames[$countGeonames])->miny = (string)($returnObject->geonames[$countGeonames]->miny - 30);
+	    mb_obj($returnObject->geonames[$countGeonames])->maxx = (string)($returnObject->geonames[$countGeonames]->maxx + 30);
+	    mb_obj($returnObject->geonames[$countGeonames])->maxy = (string)($returnObject->geonames[$countGeonames]->maxy + 30);
 	}
 	if ($forceGeonames) {
 		//map to actual geonames objects
-		$returnObject->geonames[$countGeonames]->toponymName = $returnObject->geonames[$countGeonames]->title ;
-		$returnObject->geonames[$countGeonames]->name = $returnObject->geonames[$countGeonames]->toponymName;
-		$returnObject->geonames[$countGeonames]->lng = (double)(($feature->bbox[2] + $feature->bbox[0])/2);
-		$returnObject->geonames[$countGeonames]->lat = (double)(($feature->bbox[3] + $feature->bbox[1])/2);
-		$returnObject->geonames[$countGeonames]->fcodeName = $feature->properties->typ;
-		$returnObject->geonames[$countGeonames]->countryName = $feature->properties->kreis;
+		mb_obj($returnObject->geonames[$countGeonames])->toponymName = $returnObject->geonames[$countGeonames]->title ;
+		mb_obj($returnObject->geonames[$countGeonames])->name = $returnObject->geonames[$countGeonames]->toponymName;
+		mb_obj($returnObject->geonames[$countGeonames])->lng = (double)(($feature->bbox[2] + $feature->bbox[0])/2);
+		mb_obj($returnObject->geonames[$countGeonames])->lat = (double)(($feature->bbox[3] + $feature->bbox[1])/2);
+		mb_obj($returnObject->geonames[$countGeonames])->fcodeName = $feature->properties->typ;
+		mb_obj($returnObject->geonames[$countGeonames])->countryName = $feature->properties->kreis;
 	}
 	$countGeonames++;
 }

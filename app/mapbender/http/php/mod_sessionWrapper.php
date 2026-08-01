@@ -78,8 +78,8 @@ switch ($operation) {
     case "get":
 	$resultObj['success'] = true;
 	$resultObj['message'] = 'Extracted session variable successfully!';
-    	$resultObj['result']->key = $key;
-	$resultObj['result']->value = Mapbender::session()->get($key);
+    	mb_obj($resultObj['result'])->key = $key;
+	mb_obj($resultObj['result'])->value = Mapbender::session()->get($key);
     	echo json_encode($resultObj);
 	die();
 	break;

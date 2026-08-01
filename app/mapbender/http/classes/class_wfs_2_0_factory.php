@@ -122,11 +122,11 @@ class Wfs_2_0_Factory extends WfsFactory {
 		
 		$m = 0;
 		foreach($array['storedQuery'] as $storedQuery) {
-			$storedQueryArray[$m]->id = $storedQuery['Id'];
-			$storedQueryArray[$m]->title = $storedQuery['Title'];
-			$storedQueryArray[$m]->returnFeaturetype = $storedQuery['ReturnFeatureType'];
+			mb_obj($storedQueryArray[$m])->id = $storedQuery['Id'];
+			mb_obj($storedQueryArray[$m])->title = $storedQuery['Title'];
+			mb_obj($storedQueryArray[$m])->returnFeaturetype = $storedQuery['ReturnFeatureType'];
 				
-			$storedQueryArray[$m]->description = $this->createSingleStoredQuery($describeStoredQueries, $storedQueryArray[$m]->id, $aWfs);
+			mb_obj($storedQueryArray[$m])->description = $this->createSingleStoredQuery($describeStoredQueries, $storedQueryArray[$m]->id, $aWfs);
 				
 			$m++;
 		}
@@ -460,11 +460,11 @@ class Wfs_2_0_Factory extends WfsFactory {
 					$i_mdu = 0;
 					foreach ($metadataURLArray as $metadataURL) {
 						//$e = new mb_exception("other srs: ".$otherSRS);
-						$featuretype_metadataUrl[$i_mdu]->href = $this->getValue($xpath, './@xlink:href', $metadataURL);
+						mb_obj($featuretype_metadataUrl[$i_mdu])->href = $this->getValue($xpath, './@xlink:href', $metadataURL);
 						$e = new mb_notice("metadataurl: ".$featuretype_metadataUrl[$i_mdu]->href);
-						$featuretype_metadataUrl[$i_mdu]->type = $this->getValue($xpath, './@type', $metadataURL);
+						mb_obj($featuretype_metadataUrl[$i_mdu])->type = $this->getValue($xpath, './@type', $metadataURL);
 						$e = new mb_notice("type: ".$featuretype_metadataUrl[$i_mdu]->type);
-						$featuretype_metadataUrl[$i_mdu]->format = $this->getValue($xpath, './@format', $metadataURL);
+						mb_obj($featuretype_metadataUrl[$i_mdu])->format = $this->getValue($xpath, './@format', $metadataURL);
 						$e = new mb_notice("format: ".$featuretype_metadataUrl[$i_mdu]->format);
 						$i_mdu++;
 					}
@@ -513,9 +513,9 @@ class Wfs_2_0_Factory extends WfsFactory {
 				foreach ($capOperations as $operation) {
 					//debug
 					#$e = new mb_notice("wfs operation: ".$operation->asXML());
-					$wfsOperations[$k]->name = html_entity_decode($this->getValue($xpath, './@name', $operation));
-					$wfsOperations[$k]->httpGet = html_entity_decode($this->getValue($xpath, './ows:DCP/ows:HTTP/ows:Get/@xlink:href', $operation));
-					$wfsOperations[$k]->httpPost = html_entity_decode($this->getValue($xpath, './ows:DCP/ows:HTTP/ows:Post/@xlink:href', $operation));
+					mb_obj($wfsOperations[$k])->name = html_entity_decode($this->getValue($xpath, './@name', $operation));
+					mb_obj($wfsOperations[$k])->httpGet = html_entity_decode($this->getValue($xpath, './ows:DCP/ows:HTTP/ows:Get/@xlink:href', $operation));
+					mb_obj($wfsOperations[$k])->httpPost = html_entity_decode($this->getValue($xpath, './ows:DCP/ows:HTTP/ows:Post/@xlink:href', $operation));
 					
 					//get url for ListStoredQueries request to go further on with createStoredQueryListFromUrlGet
 					if($wfsOperations[$k]->name == "ListStoredQueries") {

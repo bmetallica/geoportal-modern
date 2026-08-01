@@ -108,7 +108,7 @@ function display_text($string) {
 	$t_c = "\n\t\t</td>\n\t</tr>\n";
 
 	$keys = array_keys($wfs);
-	for ($j=0; $j<count($wfs); $j++) {
+	for ($j=0; $j<mb_count($wfs); $j++) {
 		echo $t_a . utf8_encode($keys[$j]) . $t_b . display_text($wfs[$keys[$j]]) . $t_c;
 	}
 	

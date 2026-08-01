@@ -1320,16 +1320,16 @@ if ($forceCache && $cache->isActive && $cache->cachedVariableExists("mapbender:"
             $featuretypeArray = array();
             $downloadArray = array();
             $package[$j] = new stdClass();
-            $package[$j]->maintainer = $orgaObject->title;
-            $package[$j]->point_of_contact = $orgaObject->title;
-            $package[$j]->point_of_contact_email = str_replace(" (at) ", "@", $orgaObject->department_email);
-            $package[$j]->maintainer_email = str_replace(" (at) ", "@", $orgaObject->department_email);
-            $package[$j]->metadata_modified = $dataset->date;
-            $package[$j]->id = $dataset->uuid;
-            $package[$j]->title = $dataset->title;
-            $package[$j]->description = $dataset->abstract;
-            $package[$j]->license_id = $dataset->license_id;
-            $package[$j]->registerobject_type = "Par_7_1_9";
+            mb_obj($package[$j])->maintainer = $orgaObject->title;
+            mb_obj($package[$j])->point_of_contact = $orgaObject->title;
+            mb_obj($package[$j])->point_of_contact_email = str_replace(" (at) ", "@", $orgaObject->department_email);
+            mb_obj($package[$j])->maintainer_email = str_replace(" (at) ", "@", $orgaObject->department_email);
+            mb_obj($package[$j])->metadata_modified = $dataset->date;
+            mb_obj($package[$j])->id = $dataset->uuid;
+            mb_obj($package[$j])->title = $dataset->title;
+            mb_obj($package[$j])->description = $dataset->abstract;
+            mb_obj($package[$j])->license_id = $dataset->license_id;
+            mb_obj($package[$j])->registerobject_type = "Par_7_1_9";
             //build categories
             $categoryString = "";
             foreach ($dataset->isoCategories as $isoCategory) {
@@ -1340,7 +1340,7 @@ if ($forceCache && $cache->isActive && $cache->cachedVariableExists("mapbender:"
             if (count($categoryArray) == 0) {
                 $categoryArray = array("geography_geology_spatialdata");
             } 
-            $package[$j]->information_category = (array)$categoryArray;
+            mb_obj($package[$j])->information_category = (array)$categoryArray;
             //TODO bbox, license, ...
             //echo $dataset->id . " - " .$dataset->title. "<br>";
             //parse dataset metadata and extract relevant information - keywords/tags, themes and license info, actuality
@@ -1360,7 +1360,7 @@ if ($forceCache && $cache->isActive && $cache->cachedVariableExists("mapbender:"
                 }
             }
             //add first resource - the original metadata for this package
-            $package[$j]->resource = array();
+            mb_obj($package[$j])->resource = array();
             $metadataResource = array("name" => "Originäre Metadaten",
                                       "description" => $dataset->title . " - Anzeige der originären Metadaten",
                                       "format" => "HTML",

@@ -65,8 +65,8 @@ $body_text = _mb("Mapbender was unable to access the services listed above. " .
 // Ihnen beantragt. Diese E-Mail-Benachrichtigung können Sie jederzeit 
 // abbestellen, indem Sie das Abonnement über die Metadatenanzeige im 
 // GeoPortal.rlp deaktivieren.\n http://www.geoportal.rlp.de				
-echo "\n" . $number_of_users_text . ": " . count($user_id_all) . "\n";
-for ($iz = 0; $iz < count($user_id_all); $iz++) {
+echo "\n" . $number_of_users_text . ": " . mb_count($user_id_all) . "\n";
+for ($iz = 0; $iz < mb_count($user_id_all); $iz++) {
 	$userid = $user_id_all[$iz];
 	echo "User: ".$userid."\n";
 	//read out services from mb_user_abo_ows

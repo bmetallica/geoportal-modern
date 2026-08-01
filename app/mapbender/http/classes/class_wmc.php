@@ -177,10 +177,10 @@ class wmc {
 			$this->title = $row['wmc_title'];
 			$this->public = $row['wmc_public'];
 			$this->wmc_srs = $row['srs'];
-			$this->wmc_extent->minx = $row['minx'];
-			$this->wmc_extent->miny = $row['miny'];
-			$this->wmc_extent->maxx = $row['maxx'];
-			$this->wmc_extent->maxy = $row['maxy'];
+			mb_obj($this->wmc_extent)->minx = $row['minx'];
+			mb_obj($this->wmc_extent)->miny = $row['miny'];
+			mb_obj($this->wmc_extent)->maxx = $row['maxx'];
+			mb_obj($this->wmc_extent)->maxy = $row['maxy'];
             $this->local_data_public = $row['wmc_local_data_public'];
             $this->local_data_size = $row['wmc_local_data_size'];
             $this->has_local_data = $row['wmc_has_local_data'];
@@ -216,10 +216,10 @@ class wmc {
 	        $this->title = $row['wmc_title'];
 	        $this->public = $row['wmc_public'];
 	        $this->wmc_srs = $row['srs'];
-	        $this->wmc_extent->minx = $row['minx'];
-	        $this->wmc_extent->miny = $row['miny'];
-	        $this->wmc_extent->maxx = $row['maxx'];
-	        $this->wmc_extent->maxy = $row['maxy'];
+	        mb_obj($this->wmc_extent)->minx = $row['minx'];
+	        mb_obj($this->wmc_extent)->miny = $row['miny'];
+	        mb_obj($this->wmc_extent)->maxx = $row['maxx'];
+	        mb_obj($this->wmc_extent)->maxy = $row['maxy'];
 	        $this->local_data_public = $row['wmc_local_data_public'];
 	        $this->local_data_size = $row['wmc_local_data_size'];
 	        $this->has_local_data = $row['wmc_has_local_data'];
@@ -587,7 +587,7 @@ class wmc {
 	    foreach ($validWmsArray as $wms) {
 	        $validWmsIdArray[] = $wms['id'];
 	    }
-	    if (count($validWmsIdArray) > 0) {
+	    if (mb_count($validWmsIdArray) > 0) {
 	       $sql = "select wms_id, wms_title, availability from wms inner join mb_wms_availability on wms.wms_id = mb_wms_availability.fkey_wms_id where wms_id in (" . implode(',', $validWmsIdArray) . ") and last_status = '-1'";   
 	    } else {
 	        $sql = "select wms_id, wms_title, availability from wms inner join mb_wms_availability on wms.wms_id = mb_wms_availability.fkey_wms_id where last_status = '-1'";
@@ -1127,7 +1127,7 @@ class wmc {
 		if ($checkLayerPermission && gettype($layerIdList) == "array" && count($layerIdList) > 0) {
 			$allowedLayerArray = $currentUser->getAccessableLayers($layerIdList);
 		}
-		if (gettype($allowedLayerArray) == "array" && count($allowedLayerArray) > 0) {
+		if (gettype($allowedLayerArray) == "array" && mb_count($allowedLayerArray) > 0) {
 			
 		} else {
 			$allowedLayerArray = array();

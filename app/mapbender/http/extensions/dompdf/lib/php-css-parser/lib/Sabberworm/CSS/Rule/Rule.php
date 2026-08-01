@@ -103,11 +103,11 @@ class Rule implements Renderable, Commentable {
 				$aResult[] = array($mValue);
 				continue;
 			}
-			if ($this->mValue->getListSeparator() === ' ' || count($aResult) === 0) {
+			if ($this->mValue->getListSeparator() === ' ' || mb_count($aResult) === 0) {
 				$aResult[] = array();
 			}
 			foreach ($mValue->getListComponents() as $mValue) {
-				$aResult[count($aResult) - 1][] = $mValue;
+				$aResult[mb_count($aResult) - 1][] = $mValue;
 			}
 		}
 		return $aResult;

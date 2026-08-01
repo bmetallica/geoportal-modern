@@ -242,7 +242,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->legendgraphic = new LegendGraphic();
+			mb_obj($_SESSION["sld_objects"][$id])->legendgraphic = new LegendGraphic();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletelegendgraphic")
@@ -250,7 +250,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->legendgraphic = "";
+			mb_obj($_SESSION["sld_objects"][$id])->legendgraphic = "";
 		}
 	}
 	
@@ -296,7 +296,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"])) && (isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->graphic = new Graphic();
+			mb_obj($_SESSION["sld_objects"][$id])->graphic = new Graphic();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletegraphic")
@@ -304,7 +304,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"])) && (isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->graphic = "";
+			mb_obj($_SESSION["sld_objects"][$id])->graphic = "";
 		}
 	}
 	
@@ -313,7 +313,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->colormap = new ColorMap();
+			mb_obj($_SESSION["sld_objects"][$id])->colormap = new ColorMap();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletecolormap")
@@ -321,7 +321,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->colormap = "";
+			mb_obj($_SESSION["sld_objects"][$id])->colormap = "";
 		}
 	}
 	
@@ -330,7 +330,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->font = new Font();
+			mb_obj($_SESSION["sld_objects"][$id])->font = new Font();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletefont")
@@ -338,7 +338,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->font = "";
+			mb_obj($_SESSION["sld_objects"][$id])->font = "";
 		}
 	}
 	
@@ -347,7 +347,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->labelplacement = new LabelPlacement();
+			mb_obj($_SESSION["sld_objects"][$id])->labelplacement = new LabelPlacement();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletelabelplacement")
@@ -355,7 +355,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->labelplacement = "";
+			mb_obj($_SESSION["sld_objects"][$id])->labelplacement = "";
 		}
 	}
 
@@ -364,7 +364,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->halo = new Halo();
+			mb_obj($_SESSION["sld_objects"][$id])->halo = new Halo();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletehalo")
@@ -372,7 +372,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->halo = "";
+			mb_obj($_SESSION["sld_objects"][$id])->halo = "";
 		}
 	}
 	
@@ -381,7 +381,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->fill = new Fill();
+			mb_obj($_SESSION["sld_objects"][$id])->fill = new Fill();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletefill")
@@ -389,7 +389,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->fill = "";
+			mb_obj($_SESSION["sld_objects"][$id])->fill = "";
 		}
 	}
 	
@@ -398,7 +398,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->stroke = new Stroke();
+			mb_obj($_SESSION["sld_objects"][$id])->stroke = new Stroke();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletestroke")
@@ -406,7 +406,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->stroke = "";
+			mb_obj($_SESSION["sld_objects"][$id])->stroke = "";
 		}
 	}
 	
@@ -415,7 +415,7 @@ if (isset($_REQUEST["function"]))
 		if ((isset($_REQUEST["id"]))&&(isset($_SESSION["sld"])))
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->graphicfill = new GraphicFill();
+			mb_obj($_SESSION["sld_objects"][$id])->graphicfill = new GraphicFill();
 		}
 	}
 	else if ($_REQUEST["function"] == "deletegraphicfill")
@@ -423,7 +423,7 @@ if (isset($_REQUEST["function"]))
 		if ( isset($_REQUEST["id"]) && isset($_SESSION["sld"]) )
 		{
 			$id = $_REQUEST["id"];
-			$_SESSION["sld_objects"][$id]->graphicfill = "";
+			mb_obj($_SESSION["sld_objects"][$id])->graphicfill = "";
 		}
 	}
 	//TODO:

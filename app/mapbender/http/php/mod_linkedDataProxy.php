@@ -196,7 +196,7 @@ foreach ($acceptHeaderArray as $acceptHeaderFomat) {
 		$acceptedHeaderFormatArray[] = "html";
 	}
 }
-if (is_array($acceptedHeaderFormatArray) && count($acceptedHeaderFormatArray) > 0) {
+if (is_array($acceptedHeaderFormatArray) && mb_count($acceptedHeaderFormatArray) > 0) {
 	$f = $acceptedHeaderFormatArray[0];
 } else {
 	//$f = "html"; //default value
@@ -1585,16 +1585,16 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 			if ($collections == "api") {
 				$apiDescriptionJson = new stdClass ();
 				$apiDescriptionJson->openapi = "3.0.1";
-				$apiDescriptionJson->info->title = $wfs->title;
-				$apiDescriptionJson->info->description = $wfs->summary;
+				mb_obj($apiDescriptionJson->info)->title = $wfs->title;
+				mb_obj($apiDescriptionJson->info)->description = $wfs->summary;
 				
-				$apiDescriptionJson->info->contact->name = $wfs->providerName;
-				$apiDescriptionJson->info->contact->url = $returnObject->providerHomepage;
-				$apiDescriptionJson->info->contact->email = $wfs->electronicMailAddress;
+				mb_obj($apiDescriptionJson->info->contact)->name = $wfs->providerName;
+				mb_obj($apiDescriptionJson->info->contact)->url = $returnObject->providerHomepage;
+				mb_obj($apiDescriptionJson->info->contact)->email = $wfs->electronicMailAddress;
 				
-				$apiDescriptionJson->info->license->name = $wfs->fees;
+				mb_obj($apiDescriptionJson->info->license)->name = $wfs->fees;
 				
-				$apiDescriptionJson->info->version = "1.0.0";
+				mb_obj($apiDescriptionJson->info)->version = "1.0.0";
 				
 				// server url - for the proxy!!!
 				//$apiDescriptionJson->servers [0]->url = $linkedDataProxyUrl . "/" . $wfsid . "/";
@@ -1604,62 +1604,62 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 				$apiDescriptionJson->tags [1]->name = "Features";
 				$apiDescriptionJson->tags [1]->description = "Access to data (features).";
 				// path / ****************************************************************
-				$apiDescriptionJson->paths->{'/'}->get->tags = array (
+				mb_obj($apiDescriptionJson->paths->{'/'}->get)->tags = array (
 						"Capabilities" 
 				);
-				$apiDescriptionJson->paths->{'/'}->get->summary = "landing page of this API";
-				$apiDescriptionJson->paths->{'/'}->get->description = "The landing page provides links to the API definition, the Conformance statements and the metadata about the feature data in this dataset.";
-				$apiDescriptionJson->paths->{'/'}->get->operationId = "getLandingPage";
-				$apiDescriptionJson->paths->{'/'}->get->parameters = array ();
+				mb_obj($apiDescriptionJson->paths->{'/'}->get)->summary = "landing page of this API";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get)->description = "The landing page provides links to the API definition, the Conformance statements and the metadata about the feature data in this dataset.";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get)->operationId = "getLandingPage";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get)->parameters = array ();
 				
-				$apiDescriptionJson->paths->{'/'}->get->responses->{'200'}->description = "links to the API capabilities and the feature collections shared by this API.";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get->responses->{'200'})->description = "links to the API capabilities and the feature collections shared by this API.";
 				$apiDescriptionJson->paths->{'/'}->get->responses->{'200'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/root";
-				$apiDescriptionJson->paths->{'/'}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-				$apiDescriptionJson->paths->{'/'}->get->responses->{'default'}->description = "An error occured.";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+				mb_obj($apiDescriptionJson->paths->{'/'}->get->responses->{'default'})->description = "An error occured.";
 				$apiDescriptionJson->paths->{'/'}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 				$apiDescriptionJson->paths->{'/'}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 				// path / ****************************************************************
 				// path /api ****************************************************************
-				$apiDescriptionJson->paths->{'/api'}->get->tags = array (
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get)->tags = array (
 						"Capabilities" 
 				);
-				$apiDescriptionJson->paths->{'/api'}->get->summary = "the API description - this document";
-				$apiDescriptionJson->paths->{'/api'}->get->operationId = "getApiDescription";
-				$apiDescriptionJson->paths->{'/api'}->get->parameters = array ();
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get)->summary = "the API description - this document";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get)->operationId = "getApiDescription";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get)->parameters = array ();
 				
-				$apiDescriptionJson->paths->{'/api'}->get->responses->{'200'}->description = "The formal documentation of this API according to the OpenAPI specification, version 3.0. I.e., this document.";
-				$apiDescriptionJson->paths->{'/api'}->get->responses->{'200'}->content->{'application/openapi+json;version=3.0'}->schema->type = "object";
-				$apiDescriptionJson->paths->{'/api'}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-				$apiDescriptionJson->paths->{'/api'}->get->responses->{'default'}->description = "An error occured.";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get->responses->{'200'})->description = "The formal documentation of this API according to the OpenAPI specification, version 3.0. I.e., this document.";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get->responses->{'200'}->content->{'application/openapi+json;version=3.0'}->schema)->type = "object";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+				mb_obj($apiDescriptionJson->paths->{'/api'}->get->responses->{'default'})->description = "An error occured.";
 				$apiDescriptionJson->paths->{'/api'}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 				$apiDescriptionJson->paths->{'/api'}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 				// path /api ****************************************************************
 				// path /conformance ****************************************************************
-				$apiDescriptionJson->paths->{'/conformance'}->get->tags = array (
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get)->tags = array (
 						"Capabilities" 
 				);
-				$apiDescriptionJson->paths->{'/conformance'}->get->summary = "information about standards that this API conforms to";
-				$apiDescriptionJson->paths->{'/conformance'}->get->description = "list all requirements classes specified in a standard (e.g., WFS 3.0 Part 1: Core) that the server conforms to";
-				$apiDescriptionJson->paths->{'/conformance'}->get->operationId = "getRequirementsClasses";
-				$apiDescriptionJson->paths->{'/conformance'}->get->parameters = array ();
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get)->summary = "information about standards that this API conforms to";
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get)->description = "list all requirements classes specified in a standard (e.g., WFS 3.0 Part 1: Core) that the server conforms to";
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get)->operationId = "getRequirementsClasses";
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get)->parameters = array ();
 				
-				$apiDescriptionJson->paths->{'/conformance'}->get->responses->{'200'}->description = "the URIs of all requirements classes supported by the server";
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get->responses->{'200'})->description = "the URIs of all requirements classes supported by the server";
 				$apiDescriptionJson->paths->{'/conformance'}->get->responses->{'200'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/req-classes";
-				$apiDescriptionJson->paths->{'/conformance'}->get->responses->{'default'}->description = "An error occured.";
+				mb_obj($apiDescriptionJson->paths->{'/conformance'}->get->responses->{'default'})->description = "An error occured.";
 				$apiDescriptionJson->paths->{'/conformance'}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 				// path /conformance ****************************************************************
 				// path /collections ****************************************************************
-				$apiDescriptionJson->paths->{'/collections'}->get->tags = array (
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get)->tags = array (
 						"Capabilities" 
 				);
-				$apiDescriptionJson->paths->{'/collections'}->get->summary = "describe the feature collections in the dataset";
-				$apiDescriptionJson->paths->{'/collections'}->get->operationId = "describeCollections";
-				$apiDescriptionJson->paths->{'/collections'}->get->parameters = array ();
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get)->summary = "describe the feature collections in the dataset";
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get)->operationId = "describeCollections";
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get)->parameters = array ();
 				
-				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'200'}->description = "Metadata about the feature collections shared by this API.";
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get->responses->{'200'})->description = "Metadata about the feature collections shared by this API.";
 				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'200'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/content";
-				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'default'}->description = "An error occured.";
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+				mb_obj($apiDescriptionJson->paths->{'/collections'}->get->responses->{'default'})->description = "An error occured.";
 				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 				$apiDescriptionJson->paths->{'/collections'}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 				// path /collections ****************************************************************
@@ -1671,27 +1671,27 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 					// path /collections ****************************************************************
 					$featuretypePathPart = '/collections/' . $featureType->name;
 					
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->tags = array (
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->tags = array (
 							"Capabilities" 
 					);
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->summary = "describe the " . $featureType->title . " feature collection";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->operationId = "describeCollection" . $featureType->name;
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->parameters = array ();
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->summary = "describe the " . $featureType->title . " feature collection";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->operationId = "describeCollection" . $featureType->name;
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->parameters = array ();
 					
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->description = "Metadata about the collection shared by this API.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'})->description = "Metadata about the collection shared by this API.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'application/geo+json'}->schema->{'$ref'} = "#/components/schemas/collectionInfo";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->description = "An error occured.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'})->description = "An error occured.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 					// items *************************************************************************
 					$featuretypePathPart = '/collections/' . $featureType->name . '/items';
 					
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->tags = array (
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->tags = array (
 							"Features" 
 					);
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->summary = "retrieve features of " . $featureType->title . " feature collection";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->operationId = "getFeatures" . $featureType->name;
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->summary = "retrieve features of " . $featureType->title . " feature collection";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->operationId = "getFeatures" . $featureType->name;
 					// possible query filters:
 					$queryParams = array (
 							"f",
@@ -1706,21 +1706,21 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 						$apiDescriptionJson->paths->{$featuretypePathPart}->get->parameters []->{'$ref'} = "#/components/parameters/" . $param;
 					}
 					// TODO : funktion ? -https://www.ldproxy.nrw.de/topographie/api/?f=json -$apiDescriptionJson->paths->{$featuretypePathPart}->get->parameters[] =
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->description = "A feature.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'})->description = "A feature.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'application/geo+json'}->schema->{'$ref'} = "#/components/schemas/featureGeoJSON";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->description = "An error occured.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'})->description = "An error occured.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 					// items *************************************************************************
 					// {items}/{featureId} *************************************************************************
 					$featuretypePathPart = '/collections/' . $featureType->name . '/items/{featureId}';
 					
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->tags = array (
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->tags = array (
 							"Features" 
 					);
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->summary = "retrieve a " . $featureType->title;
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->operationId = "getFeature" . $featureType->name;
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->summary = "retrieve a " . $featureType->title;
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get)->operationId = "getFeature" . $featureType->name;
 					// possible query filters:
 					$queryParams = array (
 							"featureId",
@@ -1732,10 +1732,10 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 						$apiDescriptionJson->paths->{$featuretypePathPart}->get->parameters []->{'$ref'} = "#/components/parameters/" . $param;
 					}
 					// TODO : funktion ? -https://www.ldproxy.nrw.de/topographie/api/?f=json -$apiDescriptionJson->paths->{$featuretypePathPart}->get->parameters[] =
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->description = "Information about the feature collection plus the first features matching the selection parameters.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'})->description = "Information about the feature collection plus the first features matching the selection parameters.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'application/geo+json'}->schema->{'$ref'} = "#/components/schemas/featureCollectionGeoJSON";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema->type = "string";
-					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->description = "An error occured.";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'200'}->content->{'text/html'}->schema)->type = "string";
+					mb_obj($apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'})->description = "An error occured.";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'application/json'}->schema->{'$ref'} = "#/components/schemas/exception";
 					$apiDescriptionJson->paths->{$featuretypePathPart}->get->responses->{'default'}->content->{'text/html'}->schema->{'type'} = "string";
 					// {items}/{featureId}*************************************************************************
@@ -1974,8 +1974,8 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 					$returnObject->title = $myFeatureType->title;
 					$returnObject->description = $myFeatureType->abstract;
 					
-					$returnObject->extent->spatial = $myFeatureType->latLonBboxArray;
-					$returnObject->extent->temporal = array ();
+					mb_obj($returnObject->extent)->spatial = $myFeatureType->latLonBboxArray;
+					mb_obj($returnObject->extent)->temporal = array ();
 					$returnObject->links = array ();
 					$returnObject->links [0]->rel = "item";
 					$returnObject->links [0]->type = "application/geo+json";
@@ -1995,8 +1995,8 @@ if (! isset ( $wfsid ) || $wfsid == "") {
 						$returnObject->title = $myFeatureType->title;
 						$returnObject->id = $ftName;
 						$returnObject->description = $myFeatureType->summary;
-						$returnObject->extent->spatial = $myFeatureType->latLonBboxArray;
-						$returnObject->extent->temporal = array ();
+						mb_obj($returnObject->extent)->spatial = $myFeatureType->latLonBboxArray;
+						mb_obj($returnObject->extent)->temporal = array ();
 						
 						$returnObject->type = "FeatureCollection";
 						$returnObject->links = array ();
@@ -2336,10 +2336,10 @@ if (! isset ( $wfsid ) || $wfsid == "") {
     							    $geojsonBbox = array ();
     							    $geojsonBboxIndex = 0;
     							    foreach ($geojsonList->features as $feature) {
-    							        $geojsonBbox[$geojsonBboxIndex]->minx = $feature->bbox[1];
-    							        $geojsonBbox[$geojsonBboxIndex]->miny = $feature->bbox[0];
-    							        $geojsonBbox[$geojsonBboxIndex]->maxx = $feature->bbox[3];
-    							        $geojsonBbox[$geojsonBboxIndex]->maxy = $feature->bbox[2];
+    							        mb_obj($geojsonBbox[$geojsonBboxIndex])->minx = $feature->bbox[1];
+    							        mb_obj($geojsonBbox[$geojsonBboxIndex])->miny = $feature->bbox[0];
+    							        mb_obj($geojsonBbox[$geojsonBboxIndex])->maxx = $feature->bbox[3];
+    							        mb_obj($geojsonBbox[$geojsonBboxIndex])->maxy = $feature->bbox[2];
     							        $geojsonBboxIndex++;
     							    }							    
     							    // TODO write javascript object if to var if html is requested
@@ -3285,7 +3285,7 @@ switch ($f) {
 					$html .= '		    </div>' . $newline;
 					$html .= '          </div>' . $newline;
 					$html .= '	    </form>' . $newline;
-					if (is_array ( $ftAllowedAttributesArray ) && count ( $ftAllowedAttributesArray ) > 0) {
+					if (is_array ( $ftAllowedAttributesArray ) && mb_count($ftAllowedAttributesArray) > 0) {
 						$html .= '<form class="">' . $newline;
 						$html .= '    <p class="text-muted text-uppercase">' . _mb ( 'field' ) . '</p>' . $newline;
 						$html .= '    <div class="row">' . $newline;

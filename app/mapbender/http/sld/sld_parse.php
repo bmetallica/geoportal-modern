@@ -149,13 +149,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new NamedLayer();
+					$objects[mb_count($parent)-1] = new NamedLayer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->layers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->layers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -174,43 +174,43 @@ function parseSld($data)
 					//echo $element["value"]."\n";
 					//$element["value"] = str_replace("<","&lt;",$element["value"]);
 					//$element["value"] = str_replace(">","&gt;",$element["value"]);
-					$objects[$parentactual]->name = $element["value"];
+					mb_obj($objects[$parentactual])->name = $element["value"];
 				}
 				break;
 			case "TITLE":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->title = $element["value"];
+					mb_obj($objects[$parentactual])->title = $element["value"];
 				}break;
 			case "ABSTRACT":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->abstract = $element["value"];
+					mb_obj($objects[$parentactual])->abstract = $element["value"];
 				}
 				break;
 			case "MINSCALEDENOMINATOR":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->minscaledenominator = $element["value"];
+					mb_obj($objects[$parentactual])->minscaledenominator = $element["value"];
 				}
 				break;
 			case "MAXSCALEDENOMINATOR":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->maxscaledenominator = $element["value"];
+					mb_obj($objects[$parentactual])->maxscaledenominator = $element["value"];
 				}
 				break;
 			case "USERSTYLE":
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new UserStyle();
+					$objects[mb_count($parent)-1] = new UserStyle();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->styles[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->styles[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -225,13 +225,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new FeatureTypeStyle();
+					$objects[mb_count($parent)-1] = new FeatureTypeStyle();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->featuretypestyles[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->featuretypestyles[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -246,13 +246,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Rule();
+					$objects[mb_count($parent)-1] = new Rule();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->rules[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->rules[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -267,13 +267,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new LineSymbolizer();
+					$objects[mb_count($parent)-1] = new LineSymbolizer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->symbolizers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->symbolizers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -288,13 +288,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PolygonSymbolizer();
+					$objects[mb_count($parent)-1] = new PolygonSymbolizer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->symbolizers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->symbolizers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -309,13 +309,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PointSymbolizer();
+					$objects[mb_count($parent)-1] = new PointSymbolizer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->symbolizers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->symbolizers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -330,13 +330,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new TextSymbolizer();
+					$objects[mb_count($parent)-1] = new TextSymbolizer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->symbolizers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->symbolizers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -351,13 +351,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new RasterSymbolizer();
+					$objects[mb_count($parent)-1] = new RasterSymbolizer();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->symbolizers[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->symbolizers[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -372,13 +372,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new LegendGraphic();
+					$objects[mb_count($parent)-1] = new LegendGraphic();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->legendgraphic = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->legendgraphic = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -407,14 +407,14 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Graphic();
+					$objects[mb_count($parent)-1] = new Graphic();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
 					
-					$objects[$parentactual]->graphic = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->graphic = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -429,13 +429,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new ExternalGraphic();
+					$objects[mb_count($parent)-1] = new ExternalGraphic();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->externalgraphicsormarks[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->externalgraphicsormarks[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -449,26 +449,26 @@ function parseSld($data)
 			case "ONLINERESOURCE":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->onlineresource = $element["attributes"]["xlink:href"];
+					mb_obj($objects[$parentactual])->onlineresource = $element["attributes"]["xlink:href"];
 				}
 				break;
 			case "FORMAT":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->format = $element["value"];
+					mb_obj($objects[$parentactual])->format = $element["value"];
 				}
 				break;
 			case "STROKE":
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Stroke();
+					$objects[mb_count($parent)-1] = new Stroke();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->stroke = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->stroke = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -484,7 +484,7 @@ function parseSld($data)
 				{
 					$objects[$parentactual]->cssparameters[] = new CssParameter();
 					//Experimental:
-					$objects[$parentactual]->cssparameters[count($objects[$parentactual]->cssparameters)-1]->id = count($parent)-1;
+					$objects[$parentactual]->cssparameters[count($objects[$parentactual]->cssparameters)-1]->id = mb_count($parent)-1;
 					$objects[$parentactual]->cssparameters[count($objects[$parentactual]->cssparameters)-1]->parent = $parentactual;
 					//END Experimental
 					$objects[$parentactual]->cssparameters[count($objects[$parentactual]->cssparameters)-1]->name = $element["attributes"]["name"];
@@ -495,17 +495,17 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new GraphicFill();
+					$objects[mb_count($parent)-1] = new GraphicFill();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
 					
 					
 					//print_r($objects[count($parent)-1]);
 					
-					$objects[$parentactual]->graphicfill = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->graphicfill = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -520,13 +520,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new GraphicStroke();
+					$objects[mb_count($parent)-1] = new GraphicStroke();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->graphicstroke = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->graphicstroke = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -541,13 +541,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Fill();
+					$objects[mb_count($parent)-1] = new Fill();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->fill = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->fill = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -562,13 +562,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Mark();
+					$objects[mb_count($parent)-1] = new Mark();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->externalgraphicsormarks[] = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					$objects[$parentactual]->externalgraphicsormarks[] = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -582,20 +582,20 @@ function parseSld($data)
 			case "WELLKNOWNNAME":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->wellknownname = $element["value"];
+					mb_obj($objects[$parentactual])->wellknownname = $element["value"];
 				}
 				break;
 			case "FONT":
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Font();
+					$objects[mb_count($parent)-1] = new Font();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->font = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->font = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -610,13 +610,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new LabelPlacement();
+					$objects[mb_count($parent)-1] = new LabelPlacement();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->labelplacement = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->labelplacement = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -631,13 +631,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new PointPlacement();
+					$objects[mb_count($parent)-1] = new PointPlacement();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->placement = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->placement = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -652,13 +652,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new AnchorPoint();
+					$objects[mb_count($parent)-1] = new AnchorPoint();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->anchorpoint = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->anchorpoint = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -673,13 +673,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Displacement();
+					$objects[mb_count($parent)-1] = new Displacement();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->displacement = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->displacement = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -694,13 +694,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new Halo();
+					$objects[mb_count($parent)-1] = new Halo();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->halo = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->halo = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -715,13 +715,13 @@ function parseSld($data)
 				if ($element["type"] == "open" || $element["type"] == "complete")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new ColorMap();
+					$objects[mb_count($parent)-1] = new ColorMap();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->colormap = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->colormap = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					if ($element["type"] == "complete")
 					{
 						$parentactual = $parent[$parentactual];
@@ -737,7 +737,7 @@ function parseSld($data)
 				{
 					$objects[$parentactual]->colormapentries[] = new ColorMapEntry();
 					//Experimental:
-					$objects[$parentactual]->colormapentries[count($objects[$parentactual]->colormapentries)-1]->id = count($parent)-1;
+					$objects[$parentactual]->colormapentries[count($objects[$parentactual]->colormapentries)-1]->id = mb_count($parent)-1;
 					$objects[$parentactual]->colormapentries[count($objects[$parentactual]->colormapentries)-1]->parent = $parentactual;
 					//END Experimental
 					$objects[$parentactual]->colormapentries[count($objects[$parentactual]->colormapentries)-1]->color = $element["attributes"]["color"];
@@ -756,26 +756,26 @@ function parseSld($data)
 					//simple case no extra markup ...
 					//the label is instanciated by TextSymbolizer
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new ParameterValue();
+					$objects[mb_count($parent)-1] = new ParameterValue();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
-					$objects[count($parent)-1]->value = $element["value"];
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->value = $element["value"];
 					//END Experimental
-					$objects[$parentactual]->label = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->label = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 					$parentactual = $parent[$parentactual];
 				}				
 				elseif ($element["type"] == "open")
 				{
 					$parent[] = $parentactual;
-					$objects[count($parent)-1] = new ParameterValue();
+					$objects[mb_count($parent)-1] = new ParameterValue();
 					//Experimental:
-					$objects[count($parent)-1]->id = count($parent)-1;
-					$objects[count($parent)-1]->parent = $parentactual;
+					mb_obj($objects[mb_count($parent)-1])->id = mb_count($parent)-1;
+					mb_obj($objects[mb_count($parent)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->label = &$objects[count($parent)-1];
-					$parentactual = count($parent)-1;
+					mb_obj($objects[$parentactual])->label = &$objects[mb_count($parent)-1];
+					$parentactual = mb_count($parent)-1;
 				}
 				elseif ($element["type"] == "close")
 				{
@@ -786,52 +786,52 @@ function parseSld($data)
 				if ($element["type"] == "complete")
 				{
 					//Kl�ren, ob Radius nur so vorkommen kann - TODO
-					$objects[$parentactual]->radius = $element["value"];
+					mb_obj($objects[$parentactual])->radius = $element["value"];
 				}
 				break;
 			case "OPACITY":
 				if ($element["type"] == "complete")
 				{
 					//Kl�ren, ob Opacity nur so vorkommen kann - TODO
-					$objects[$parentactual]->opacity = $element["value"];
+					mb_obj($objects[$parentactual])->opacity = $element["value"];
 				}
 				break;
 			case "SIZE":
 				if ($element["type"] == "complete")
 				{
 					//Kl�ren, ob Size nur so vorkommen kann - TODO
-					$objects[$parentactual]->size = $element["value"];
+					mb_obj($objects[$parentactual])->size = $element["value"];
 				}
 				break;
 			case "ROTATION":
 				if ($element["type"] == "complete")
 				{
 					//Kl�ren, ob Rotation nur so vorkommen kann - TODO
-					$objects[$parentactual]->rotation = $element["value"];
+					mb_obj($objects[$parentactual])->rotation = $element["value"];
 				}
 				break;
 			case "ANCHORPOINTX":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->anchorpointx = $element["value"];
+					mb_obj($objects[$parentactual])->anchorpointx = $element["value"];
 				}
 				break;
 			case "ANCHORPOINTY":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->anchorpointy = $element["value"];
+					mb_obj($objects[$parentactual])->anchorpointy = $element["value"];
 				}
 				break;
 			case "DISPLACEMENTX":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->displacementx = $element["value"];
+					mb_obj($objects[$parentactual])->displacementx = $element["value"];
 				}
 				break;
 			case "DISPLACEMENTY":
 				if ($element["type"] == "complete")
 				{
-					$objects[$parentactual]->displacementy = $element["value"];
+					mb_obj($objects[$parentactual])->displacementy = $element["value"];
 				}
 				break;
 			//TODO: Kl�ren mit sld:parameterValueType
@@ -840,8 +840,8 @@ function parseSld($data)
 				if ($element["type"] == "complete")
 				{
 					if ($temp == "") {
-						$objects[$parentactual]->value = $element["value"];
-						$parentactual = count($parent)-1;
+						mb_obj($objects[$parentactual])->value = $element["value"];
+						$parentactual = mb_count($parent)-1;
 					}
 					else {
 						die($temp);

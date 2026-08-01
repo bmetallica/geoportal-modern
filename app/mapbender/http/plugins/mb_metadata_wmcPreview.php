@@ -44,7 +44,7 @@ switch ($ajaxResponse->getMethod()) {
 			$ajaxResponse->send();
 		} 
 		else {
-			if (count($problemUrls) > 0) {
+			if (mb_count($problemUrls) > 0) {
 				$ajaxResponse->setSuccess(true);
 				$ajaxResponse->setMessage(_mb('Preview saved - but following service urls are not included cause the firewall prevent this!').": ".$listOfProblemUrls);
 				$ajaxResponse->send();

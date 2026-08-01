@@ -284,11 +284,11 @@ WHERE fkey_layer_id = $layerId ) as relation ON
 mb_metadata.metadata_id = relation.fkey_metadata_id WHERE mb_metadata.origin IN ('capabilities','external','metador','upload')
 SQL;
 		$res = db_query($sql);
-		$resultObj["md_metadata"]->metadata_id = array();
-		$resultObj["md_metadata"]->uuid = array();
-		$resultObj["md_metadata"]->origin = array();
-		$resultObj["md_metadata"]->linktype = array();
-		$resultObj["md_metadata"]->link = array();
+		mb_obj($resultObj["md_metadata"])->metadata_id = array();
+		mb_obj($resultObj["md_metadata"])->uuid = array();
+		mb_obj($resultObj["md_metadata"])->origin = array();
+		mb_obj($resultObj["md_metadata"])->linktype = array();
+		mb_obj($resultObj["md_metadata"])->link = array();
 		$i = 0;
 		while ($row = db_fetch_assoc($res)) {
 			$resultObj["md_metadata"]->metadata_id[$i]= $row["metadata_id"];
@@ -361,14 +361,14 @@ SQL;
 				}
 				else {
 					// new sub tree
-					if ($parent === $nodeArray[count($nodeArray)-1]["pos"]) {
+					if ($parent === $nodeArray[mb_count($nodeArray)-1]["pos"]) {
 						$addedNodeArray = addSubTree($rows, $j, ++$left);
 						
-						$nodeArray[count($nodeArray)-1]["right"] = 
-							$nodeArray[count($nodeArray)-1]["left"] + 
+						$nodeArray[mb_count($nodeArray)-1]["right"] = 
+							$nodeArray[mb_count($nodeArray)-1]["left"] + 
 							2 * count($addedNodeArray) + 1;
 						
-						$left = $nodeArray[count($nodeArray)-1]["right"] + 1;
+						$left = $nodeArray[mb_count($nodeArray)-1]["right"] + 1;
 
 						$nodeArray = array_merge($nodeArray, $addedNodeArray);
 						$j += count($addedNodeArray) - 1;
@@ -376,14 +376,14 @@ SQL;
 						
 					}
 					// siblings
-					elseif ($parent === $nodeArray[count($nodeArray)-1]["parent"]) {
-						$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+					elseif ($parent === $nodeArray[mb_count($nodeArray)-1]["parent"]) {
+						$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 						$nodeArray[]= createNode(++$left, null, $row);
 					}
 				}
 			}
-			if (is_null($nodeArray[count($nodeArray)-1]["right"])) {
-				$nodeArray[count($nodeArray)-1]["right"] = ++$left;
+			if (is_null($nodeArray[mb_count($nodeArray)-1]["right"])) {
+				$nodeArray[mb_count($nodeArray)-1]["right"] = ++$left;
 			}
 			return $nodeArray;
 		}

@@ -784,7 +784,7 @@ function ezTable(&$data,$cols='',$title='',$options=''){
           }
         }
         // then figure out what the width of the widest columns would have to be to take up all the slack
-        $newWidestWidth = $widest - ($presentWidth-$neededWidth)/count($aWidest);
+        $newWidestWidth = $widest - ($presentWidth-$neededWidth)/mb_count($aWidest);
         if ($newWidestWidth > $nWidest){
           // then there is space to set them to this
           foreach($aWidest as $colName){
@@ -797,7 +797,7 @@ function ezTable(&$data,$cols='',$title='',$options=''){
           foreach($aWidest as $colName){
             $cols0[$colName] = $nWidest;
           }
-          $presentWidth=$presentWidth-($widest-$nWidest)*count($aWidest);
+          $presentWidth=$presentWidth-($widest-$nWidest)*mb_count($aWidest);
         }
       }
     }

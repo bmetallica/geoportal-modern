@@ -68,7 +68,7 @@ foreach ($ckanObjects->result as $dataset) {
 	$mbDatasetArray[] =  $dataset->name;
 }
 print "<b>Mapbender datasets:</b><br>"; 
-if (count($mbDatasetArray) == 0) {
+if (mb_count($mbDatasetArray) == 0) {
 	$mbDatasetArray = false;
 }
 if ($mbDatasetArray) {
