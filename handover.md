@@ -36,7 +36,6 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
 | Funktionstests | **67 von 67** (`tests/functional_test.py`) |
 | OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
-
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
 | Cronjobs | alle 13 Aufgaben übertragen, einzeln geprüft |
