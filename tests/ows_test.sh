@@ -163,6 +163,29 @@ fi
 
 check_http "Suchschnittstelle (mod_callMetadata)" \
     "$BASE/mapbender/php/mod_callMetadata.php?outputFormat=json&resultTarget=web&searchText=Verwaltungsgebiete&maxResults=5"
+
+# Der Statuscode allein sagt nichts: die Suche antwortet auch mit HTTP 200,
+# wenn der Katalog leer ist. Genau das war der Fall — ein als root
+# registrierter Dienst erscheint nie im Katalog, und die Momentaufnahme
+# wms_search_table muss ausserdem aufgebaut sein (run-cron.sh all-matviews).
+info "Katalog hat einen Bestand"
+CAT_ROWS=$(dbq "SELECT count(*) FROM mapbender.wms_search_table")
+if [ "${CAT_ROWS:-0}" -gt 0 ]; then
+    ok "wms_search_table: $CAT_ROWS Zeilen"
+else
+    bad "wms_search_table ist leer — die Suche findet nichts"
+    echo "        Ursachen: kein Dienst einer Registrierungsstelle zugeordnet," >&2
+    echo "        Ueberwachung nicht gelaufen (run-cron.sh monitor) oder" >&2
+    echo "        Momentaufnahme nicht aufgebaut (run-cron.sh all-matviews)" >&2
+fi
+
+TREFFER=$(curl -s -m 60 "$BASE/mapbender/php/mod_callMetadata.php?outputFormat=json&resultTarget=web&searchText=Verwaltungsgebiete&maxResults=5" \
+          | python3 -c "import sys,json; print(json.load(sys.stdin).get('wms',{}).get('md',{}).get('nresults') or 0)" 2>/dev/null)
+if [ "${TREFFER:-0}" -gt 0 ]; then
+    ok "Suche liefert $TREFFER Treffer"
+else
+    bad "Suche liefert 0 Treffer trotz HTTP 200"
+fi
 check_http "Katalogsuche in Django" \
     "$BASE/search/search/?keywords=Verwaltungsgebiete&page=1" "200,302,400"
 check_http "Autovervollstaendigung" \

@@ -23,6 +23,28 @@ set -uo pipefail
 : "${INITIAL_WMS_URL:=https://sgx.geodatenzentrum.de/wms_topplus_open?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0}"
 : "${REGISTER_INITIAL_SERVICES:=1}"
 
+# Katalogdienst (Suche).
+#
+# install.bash registriert in Zeile 649 einen Dienst mit userId=3 in die
+# Oberflaeche "service_container1_free" — nicht zur Anzeige, sondern damit die
+# Suche ueberhaupt einen Bestand hat.
+#
+# Der Unterschied ist wesentlich: search_wms_view listet nur Dienste, die einer
+# Registrierungsstelle zugeordnet sind — also einem Bereichsadmin (Gruppe
+# MB_SUBADMIN_GROUP_ID) gehoeren oder einer veroeffentlichenden Gruppe
+# zugewiesen sind. Ein als root registrierter Dienst taucht in der Suche
+# NIEMALS auf, egal wie er sonst konfiguriert ist. Zusaetzlich prueft die
+# Ueberwachung (run-cron.sh monitor) nur Dienste von Mitgliedern dieser Gruppe
+# und schreibt nur fuer diese einen Eintrag in mb_wms_availability — den die
+# Suchsicht per Verbund ebenfalls voraussetzt.
+#
+# Der Dienst aus dem Original (gis.mffjiv.rlp.de) ist nicht mehr erreichbar;
+# Vorgabe ist deshalb ein oeffentlicher BKG-Dienst. Ueber
+# INITIAL_CATALOG_WMS_URL einstellbar, mit leerem Wert abschaltbar.
+: "${INITIAL_CATALOG_WMS_URL:=https://sgx.geodatenzentrum.de/wms_vg250?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0}"
+: "${CATALOG_GUI:=service_container1_free}"
+: "${MB_SUBADMIN_USER_ID:=3}"
+
 if [ "$REGISTER_INITIAL_SERVICES" != "1" ] || [ -z "$INITIAL_WMS_URL" ]; then
     ok "Startdienste abgeschaltet (REGISTER_INITIAL_SERVICES=0)"
     exit 0
@@ -100,26 +122,52 @@ for gui in $TARGET_GUIS; do
     fi
 done
 
-[ -n "$needed" ] || exit 0
+# Kein "exit 0", wenn hier nichts zu tun ist: der Katalogdienst weiter unten
+# ist davon unabhaengig und muss auch dann geprueft werden.
+if [ -n "$needed" ]; then
+    # Erreichbarkeit vorab prüfen, damit ein fehlender Internetzugang eine klare
+    # Meldung ergibt und nicht eine halbe Registrierung hinterlässt.
+    if ! curl -sf -o /dev/null --max-time 25 "$INITIAL_WMS_URL"; then
+        warn "Startdienst nicht erreichbar: ${INITIAL_WMS_URL%%\?*}"
+        warn "Die Karten-Oberflaechen bleiben ohne Datenquelle. Nachholen mit:"
+        warn "  scripts/register-initial-services.sh"
+        needed=""
+    fi
 
-# Erreichbarkeit vorab prüfen, damit ein fehlender Internetzugang eine klare
-# Meldung ergibt und nicht eine halbe Registrierung hinterlässt.
-if ! curl -sf -o /dev/null --max-time 25 "$INITIAL_WMS_URL"; then
-    warn "Startdienst nicht erreichbar: ${INITIAL_WMS_URL%%\?*}"
-    warn "Die Karten-Oberflaechen bleiben ohne Datenquelle. Nachholen mit:"
-    warn "  scripts/register-initial-services.sh"
-    exit 0
+    for gui in $needed; do
+        step "Startdienst fuer '$gui' registrieren"
+        out=$(cd "$MB_DIR/tools" && php -f registerOwsCli.php \
+                userId=1 guiId="$gui" serviceType="wms" \
+                serviceAccessUrl="$INITIAL_WMS_URL" 2>&1)
+        if [ $? -eq 0 ] && gui_has_service "$gui" "$INITIAL_WMS_URL"; then
+            ok "'$gui' -> WMS registriert"
+        else
+            warn "'$gui': Registrierung fehlgeschlagen"
+            printf '%s\n' "$out" | grep -iE "fatal|error" | tail -2 | sed 's/^/     /'
+        fi
+    done
 fi
 
-for gui in $needed; do
-    step "Startdienst fuer '$gui' registrieren"
-    out=$(cd "$MB_DIR/tools" && php -f registerOwsCli.php \
-            userId=1 guiId="$gui" serviceType="wms" \
-            serviceAccessUrl="$INITIAL_WMS_URL" 2>&1)
-    if [ $? -eq 0 ] && gui_has_service "$gui" "$INITIAL_WMS_URL"; then
-        ok "'$gui' -> WMS registriert"
+# -----------------------------------------------------------------------------
+# Katalogdienst fuer die Suche
+# -----------------------------------------------------------------------------
+if [ -n "$INITIAL_CATALOG_WMS_URL" ]; then
+    if gui_has_service "$CATALOG_GUI" "$INITIAL_CATALOG_WMS_URL"; then
+        ok "Katalogdienst bereits vorhanden — uebersprungen"
+    elif ! curl -sf -o /dev/null --max-time 25 "$INITIAL_CATALOG_WMS_URL"; then
+        warn "Katalogdienst nicht erreichbar: ${INITIAL_CATALOG_WMS_URL%%\?*}"
     else
-        warn "'$gui': Registrierung fehlgeschlagen"
-        printf '%s\n' "$out" | grep -iE "fatal|error" | tail -2 | sed 's/^/     /'
+        step "Katalogdienst als Bereichsadmin (userId=${MB_SUBADMIN_USER_ID}) registrieren"
+        out=$(cd "$MB_DIR/tools" && php -f registerOwsCli.php \
+                userId="$MB_SUBADMIN_USER_ID" guiId="$CATALOG_GUI" serviceType="wms" \
+                serviceAccessUrl="$INITIAL_CATALOG_WMS_URL" 2>&1)
+        if gui_has_service "$CATALOG_GUI" "$INITIAL_CATALOG_WMS_URL"; then
+            ok "Katalogdienst registriert -> '$CATALOG_GUI'"
+            warn "Die Suche zeigt ihn erst, wenn die Ueberwachung gelaufen ist:"
+            warn "  deploy/cron/run-cron.sh monitor"
+        else
+            warn "Katalogdienst: Registrierung fehlgeschlagen"
+            printf '%s\n' "$out" | grep -iE "fatal|error" | tail -2 | sed 's/^/     /'
+        fi
     fi
-done
+fi

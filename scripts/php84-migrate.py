@@ -245,8 +245,13 @@ def main():
 OBJ_VIVIFY = re.compile(
     r"(\$\w+"                                   # Basisvariable
     r"(?:->(?:\w+|\{[^{}]*\})|\[[^\[\]]*\])+"   # mindestens ein Zugriff
-    r")->(\w+)\s*=(?![=>])"                     # ->eigenschaft =   (kein == oder =>)
+    r")->(\w+|\{[^{}]*\})\s*=(?![=>])"          # ->eigenschaft =   (kein == oder =>)
 )
+# Die abschliessende Eigenschaft kann auch geschweift geschrieben sein:
+#   $out->liste[$i]->{'id'} = ...
+# Diese Schreibweise fehlte zunaechst im Muster. Aufgefallen ist das erst, als
+# die Organisationsliste zum ersten Mal Inhalt hatte — vorher wurde die Schleife
+# nie betreten und der Fehler blieb unsichtbar.
 
 
 def fix_object_vivification(text):

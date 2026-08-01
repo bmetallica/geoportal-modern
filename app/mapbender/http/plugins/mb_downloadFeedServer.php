@@ -425,7 +425,7 @@ switch ($_REQUEST['method']) {
 				}
 				//extract all links
 				for ($j=0; $j<=($links->length-1); $j++) {
-					$feature->properties["link"][$j]->{"@attributes"} = DOMNodeListObjectAttributes($links->item($j));
+					mb_obj($feature->properties["link"][$j])->{"@attributes"} = DOMNodeListObjectAttributes($links->item($j));
 				}
 				//$link = $feedXML->xpath('/defaultns:feed/defaultns:entry/defaultns:link[contains(@rel,\'section\')]/@bbox');
 				//check if polygon is given

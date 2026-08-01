@@ -1213,7 +1213,7 @@ class wms {
 							$optionalElements = array("default", "multipleValues", "nearestValue", "current");
 							foreach ($optionalElements as $optionalElement) {
 								if (isset($element['attributes'][$optionalElement]) && $element['attributes'][$optionalElement] !== "") {
-									$this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension]->{$optionalElement} = $element['attributes'][$optionalElement];
+									mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$cnt_dimension])->{$optionalElement} = $element['attributes'][$optionalElement];
 								}
 							}
 							break; 
@@ -1237,7 +1237,7 @@ class wms {
 						$mandatoryElements = array("default", "nearestValue");	
 						foreach ($mandatoryElements as $mandatoryElement) {
 							if (isset($element['attributes'][$mandatoryElement]) && $element['attributes'][$mandatoryElement] !== "") {
-								$this->objLayer[$cnt_layer]->layer_dimension[$posDimensionName]->{$mandatoryElement} = $element['attributes'][$mandatoryElement];
+								mb_obj($this->objLayer[$cnt_layer]->layer_dimension[$posDimensionName])->{$mandatoryElement} = $element['attributes'][$mandatoryElement];
 							}
 						}
 					}
@@ -1702,7 +1702,7 @@ class wms {
 		for ($i = 0; $i < mb_count($currentLayer['dimension']); $i++) {
 			//$newLayer->layer_dimension[$i] = array();
 			foreach ($dimensionAttributes as $attributeName) {
-				$newLayer->layer_dimension[$i]->{$attributeName} = $currentLayer['dimension'][$i][$attributeName];
+				mb_obj($newLayer->layer_dimension[$i])->{$attributeName} = $currentLayer['dimension'][$i][$attributeName];
 			}
 		}
 	}
@@ -3905,7 +3905,7 @@ SQL;
 			$attributeNames = array('name', 'units', 'unitSymbol', 'default', 'multipleValues', 'nearestValue', 'current', 'extent');
 			while($row_dim = db_fetch_array($res_dimension)) {
 				foreach($attributeNames as $attribute) {
-					$this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension]->{$attribute} = $row_dim[strtolower($attribute)];
+					mb_obj($this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension])->{$attribute} = $row_dim[strtolower($attribute)];
 				}
 				$count_layer_dimension++;
 			}
@@ -4163,7 +4163,7 @@ SQL;
 			while($row_dim = db_fetch_array($res_dimension)) {
 				$attributeNames = array('name', 'units', 'unitSymbol', 'default', 'multipleValues', 'nearestValue', 'current', 'extent');
 				foreach($attributeNames as $attribute) {
-					$this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension]->{$attribute} = $row_dim[strtolower($attribute)];
+					mb_obj($this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension])->{$attribute} = $row_dim[strtolower($attribute)];
 				}
 				//Initialize empty string for userValue from db cause this is only handled by wmc standard
 				mb_obj($this->objLayer[$layer_cnt]->layer_dimension[$count_layer_dimension])->userValue = "";

@@ -787,3 +787,80 @@ Umbau auf `?->`/`??` wäre nicht schädlich, behebt aber kein bestehendes
 Fehlverhalten.
 
 **Stand: 67/67 funktionale Tests, 86/86 Browsertests, 19/19 OWS-Tests.**
+
+---
+
+## Warum die Suche keinen Dienst fand
+
+Ein als `root` registrierter WMS erscheint **niemals** in der Suche. Das ist
+kein Fehler, sondern die Bauart von GeoPortal.rlp — der Katalog listet Dienste
+von *Registrierungsstellen*, nicht die des technischen Superadministrators.
+
+Drei Stufen müssen erfüllt sein, alle drei sind an den **Besitzer** gebunden:
+
+| Stufe | Bedingung | Wer erfüllt sie |
+|---|---|---|
+| `mb_wms_availability` | Eintrag aus der Überwachung. `mod_monitorCapabilities_main.php` läuft mit `group:21` und wählt Dienste über `getWmsByWmsOwner()` | nur Dienste von Mitgliedern der Gruppe 21 („Bereichsadmin") |
+| `search_wms_view` | Dienst gehört einer veröffentlichenden Gruppe **oder** einem Nutzer aus `users_for_publishing` (fest `mb_group_id = 21`) | ebenso |
+| `wms_search_table` | Momentaufnahme, neu aufgebaut durch `run-cron.sh all-matviews` | — |
+
+`root` (Nutzer 1) ist Mitglied der Gruppen 20 und 22, **nicht** 21. Alle 39
+registrierten Dienste gehörten root — der Katalog war deshalb komplett leer.
+
+Nachgewiesen in einer zurückgerollten Transaktion:
+
+```
+A) nur Verfügbarkeit, Besitzer root                ->  0 Treffer
+B) zusätzlich Gruppe 23 zugeordnet                 ->  8 Treffer
+C) Besitzer = bereichsadmin1 (Gruppe 21)           ->  8 Treffer
+```
+
+### Der übersehene Installationsschritt
+
+`install.bash` unterscheidet das ausdrücklich (Zeilen 121-128):
+
+```bash
+wms_1..wms_5   userId=1   -> Karten-Oberflächen   (nur Anzeige)
+wms_6          userId=3   -> service_container1_free  (Katalog)
+```
+
+Zeile 649 führt `wms_6_register_cmd` aus. Diesen Schritt hatte
+`register-initial-services.sh` nicht übernommen — eine Neuinstallation hatte
+deshalb eine funktionierende Karte, aber einen leeren Katalog.
+
+Nachgetragen: der Dienst wird jetzt als `MB_SUBADMIN_USER_ID` (Vorgabe 3) in
+`CATALOG_GUI` (Vorgabe `service_container1_free`) registriert, einstellbar über
+`INITIAL_CATALOG_WMS_URL`. Der Originaldienst `gis.mffjiv.rlp.de` ist nicht mehr
+erreichbar; Vorgabe ist ein öffentlicher BKG-Dienst.
+
+Damit liefert die Suche nach `run-cron.sh monitor` und
+`run-cron.sh all-matviews` 10 Treffer.
+
+### Folgefund: ein echter PHP-8-Fatal
+
+Mit gefülltem Katalog trat sofort ein bis dahin unerreichbarer Fehler auf:
+
+```
+PHP Fatal error: Attempt to assign property "id" on null
+in mod_showOrganizationList.php:86
+```
+
+`$jsonOutput->organizations[$i]->{'id'} = …` — das Array-Element existiert
+nicht, PHP 7 legte dort automatisch ein `stdClass` an, PHP 8 bricht ab.
+
+Ursache war eine Lücke im Migrationswerkzeug: `OBJ_VIVIFY` in
+`php84-migrate.py` erfasste als abschließende Eigenschaft nur `->name`, nicht
+die geschweifte Schreibweise `->{'name'}`. Muster erweitert, erneut angewandt —
+**54 weitere Stellen in 8 Dateien** auf `mb_obj()` umgestellt.
+
+Das ist ein gutes Beispiel für die Art Fehler, die der Auftraggeber gemeint
+hat: die Zeile war seit Beginn defekt, wurde aber erst durchlaufen, als die
+Organisationsliste zum ersten Mal Inhalt hatte.
+
+### Test nachgeschärft
+
+Die Suche wurde bisher nur auf HTTP 200 geprüft — den liefert sie auch bei
+leerem Katalog. `tests/ows_test.sh` prüft jetzt zusätzlich, dass
+`wms_search_table` Zeilen hat und die Suche mehr als 0 Treffer liefert.
+
+**Stand: 67/67 funktionale, 86/86 Browser-, 21/21 OWS-Tests, 0 PHP-Fatals.**
