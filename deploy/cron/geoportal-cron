@@ -1,0 +1,61 @@
+# =============================================================================
+#  GeoPortal.rlp — regelmäßige Aufgaben
+#
+#  Ersetzt die 13 Cronjobs aus resources/maintenance/install.bash (Zeile 843-915).
+#  Zeitpunkte und Aufgaben sind unverändert übernommen.
+#
+#  Installation (native Einrichtung):
+#      cp deploy/cron/geoportal-cron /etc/cron.d/geoportal
+#      chmod 644 /etc/cron.d/geoportal
+#
+#  Im Container: siehe deploy/cron/run-cron.sh — dort laufen dieselben
+#  Aufgaben über einen einzelnen Einstiegspunkt, damit kein cron-Dienst
+#  im Container nötig ist.
+#
+#  ÄNDERUNG GEGENÜBER DER ALTINSTALLATION
+#  Die Datenbankaufrufe liefen dort als "su - postgres -c psql ...". Das setzt
+#  voraus, dass die Datenbank auf demselben Rechner liegt. Da Anwendungs- und
+#  Datenbankserver jetzt getrennt sein dürfen, laufen sie über den normalen
+#  Anwendungsnutzer und die in /etc/geoportal/geoportal.env hinterlegte
+#  Verbindung.
+# =============================================================================
+
+SHELL=/bin/bash
+PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+
+# --- Aufräumen ---------------------------------------------------------------
+# 1. Zwischenergebnisse der Capabilities-Überwachung
+25 1,3,5,7,9,11,13,15,17,19,21,23 * * * www-data  find /data/mapbender/tools/tmp -type f -print0 | xargs -0 -r rm -f
+
+# 2. Temporäre Dateien des Kartenclients (älter als 40 Minuten)
+55 * * * * www-data  find /data/mapbender/http/tmp -maxdepth 1 -name '*.*' -mmin +40 -type f -print0 | xargs -0 -r rm -f
+
+# 3. Zwischengespeicherte Kartenzusammenstellungen
+55 * * * * www-data  find /data/mapbender/http/tmp/wmc -mmin +40 -type f -print0 | xargs -0 -r rm -f
+
+# 4. Protokolldateien
+5 * * * * www-data  find /data/mapbender/log -name '*.log' -mmin +40 -type f -print0 | xargs -0 -r rm -f
+
+# --- Metadaten ---------------------------------------------------------------
+# 5. ISO-Metadatendokumente erzeugen und qualifizieren
+45 23 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh metadata
+
+# 6. Geplante Aufgaben von Mapbender (mod_runScheduler)
+57 23 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh scheduler
+
+# --- Suchindex (materialisierte Sichten) -------------------------------------
+# Ohne diese Aktualisierungen liefert die Suche veraltete oder keine Treffer.
+0,30 * * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh matview application
+0,30 * * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh matview wms
+1,31 * * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh matview dataset
+2,32 * * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh matview wfs
+3,13,23,33,43,53 * * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh matview wmc
+
+# --- Überwachung -------------------------------------------------------------
+# 11. Capabilities der registrierten Dienste prüfen
+7 2,4,6,8,10,12,14,16,18,20,22 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh monitor
+
+# --- Aufräumen in der Datenbank ---------------------------------------------
+# 13. Nicht aktivierte Konten entfernen
+0 0 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh cleanup-users

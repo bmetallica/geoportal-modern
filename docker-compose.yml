@@ -115,6 +115,7 @@ services:
       - ./app/mapbender:/data/mapbender
       - ./app/geoportal:/data/GeoPortal.rlp
       - ./scripts:/opt/geoportal/scripts:ro
+      - ./deploy:/opt/geoportal/deploy:ro
       # PHP- und Apache-Konfiguration ebenfalls eingehaengt, damit Aenderungen
       # ohne Neubau des Images wirken. Im Image sind dieselben Dateien enthalten.
       - ./docker/portal/php/99-geoportal.ini:/etc/php/8.4/apache2/conf.d/99-geoportal.ini:ro

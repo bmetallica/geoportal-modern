@@ -95,9 +95,12 @@ RUN mkdir -p /data/mapbender/http/tmp/wmc \
 
 # Gemeinsame Skripte — identisch mit denen der nativen Debian-Installation
 COPY scripts/                         /opt/geoportal/scripts/
+# Regelmaessige Aufgaben — im Container ueber run-cron.sh ausloesbar,
+# bei nativer Installation ueber /etc/cron.d/geoportal.
+COPY deploy/                          /opt/geoportal/deploy/
 COPY docker/portal/entrypoint.sh      /usr/local/bin/entrypoint.sh
 COPY docker/portal/supervisord.conf   /etc/supervisor/conf.d/geoportal.conf
-RUN chmod +x /usr/local/bin/entrypoint.sh /opt/geoportal/scripts/*.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh /opt/geoportal/scripts/*.sh /opt/geoportal/deploy/cron/*.sh
 
 WORKDIR /data/GeoPortal.rlp
 

@@ -1,0 +1,317 @@
+#!/bin/bash
+# =============================================================================
+#  GeoPortal.rlp — Installation auf Debian 13 ohne Container
+#
+#  Nachfolger von resources/maintenance/install.bash (72 KB, Debian 11).
+#  Deutlich kürzer, weil die eigentliche Arbeit in scripts/ liegt und dort
+#  gemeinsam mit dem Container-Weg benutzt wird — beide können sich dadurch
+#  nicht auseinanderentwickeln.
+#
+#  Anwendungs- und Datenbankserver dürfen getrennt sein: --no-database
+#  überspringt die lokale PostgreSQL-Installation, SQL_HOST zeigt dann auf
+#  den entfernten Server.
+#
+#  Aufruf:
+#      deploy/bare-metal/install.sh --help
+# =============================================================================
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+ENV_FILE=/etc/geoportal/geoportal.env
+
+GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
+step() { printf "\n${BLUE}==>${NC} %s\n" "$*"; }
+ok()   { printf "${GREEN} ok${NC} %s\n" "$*"; }
+warn() { printf "${YELLOW} !!${NC} %s\n" "$*"; }
+fail() { printf "${RED}FEHLER${NC} %s\n" "$*" >&2; exit 1; }
+
+usage() {
+    cat <<'EOF'
+GeoPortal.rlp — Installation auf Debian 13 ohne Container
+
+  deploy/bare-metal/install.sh [Optionen]
+
+Optionen
+  --env DATEI        Umgebungsdatei (Vorgabe: /etc/geoportal/geoportal.env)
+  --no-database      keine lokale PostgreSQL installieren (entfernter Server)
+  --no-wiki          kein MediaWiki installieren
+  --no-packages      Paketinstallation überspringen (bereits erledigt)
+  --skip-bootstrap   Datenbank nicht aufsetzen (z.B. nach einer Migration)
+  --yes              Rückfragen überspringen
+
+Vorbereitung
+  1. Repository nach /opt/geoportal-src klonen
+  2. cp .env.example /etc/geoportal/geoportal.env
+  3. Werte anpassen, mindestens DJANGO_SECRET_KEY und die Passwörter
+  4. Dieses Skript als root ausführen
+
+Ergebnis
+  /data/mapbender          Mapbender 2.8
+  /data/GeoPortal.rlp      Django-Anwendung
+  /opt/venv                Python-Umgebung
+  /etc/apache2/sites-available/geoportal.conf
+  systemd-Unit "geoportal-gunicorn"
+EOF
+}
+
+WITH_DB=1; WITH_WIKI=1; WITH_PACKAGES=1; SKIP_BOOTSTRAP=0; ASSUME_YES=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --env) ENV_FILE="$2"; shift 2 ;;
+        --no-database) WITH_DB=0; shift ;;
+        --no-wiki) WITH_WIKI=0; shift ;;
+        --no-packages) WITH_PACKAGES=0; shift ;;
+        --skip-bootstrap) SKIP_BOOTSTRAP=1; shift ;;
+        --yes|-y) ASSUME_YES=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) fail "Unbekannte Option: $1" ;;
+    esac
+done
+
+[ "$(id -u)" = "0" ] || fail "Dieses Skript muss als root laufen."
+
+# -----------------------------------------------------------------------------
+step "Umgebung laden"
+if [ ! -f "$ENV_FILE" ]; then
+    mkdir -p "$(dirname "$ENV_FILE")"
+    cp "$REPO_DIR/.env.example" "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+    fail "Es wurde eine Vorlage nach $ENV_FILE gelegt.
+       Bitte mindestens DJANGO_SECRET_KEY, SQL_PASSWORD und SQL_ADMIN_PASSWORD
+       setzen und das Skript erneut starten."
+fi
+# Einlesefehler duerfen nicht untergehen: ein unquotierter Wert mit Leerzeichen
+# fuehrt sonst zu "... command not found" und teilweise gesetzten Variablen.
+if ! ( set -a; . "$ENV_FILE" ) 2>/tmp/geoportal-env-check; then
+    fail "$ENV_FILE laesst sich nicht einlesen:
+$(cat /tmp/geoportal-env-check)"
+fi
+if [ -s /tmp/geoportal-env-check ]; then
+    warn "Beim Einlesen von $ENV_FILE:"
+    sed 's/^/     /' /tmp/geoportal-env-check
+    warn "Werte mit Leerzeichen gehoeren in Anfuehrungszeichen."
+fi
+rm -f /tmp/geoportal-env-check
+set -a; . "$ENV_FILE"; set +a
+. "$REPO_DIR/scripts/lib/common.sh"
+
+if [ "$DJANGO_SECRET_KEY" = "bitte-ersetzen-nicht-fuer-produktivbetrieb-geeignet" ]; then
+    fail "DJANGO_SECRET_KEY in $ENV_FILE ist noch der Vorgabewert."
+fi
+ok "Konfiguration aus $ENV_FILE"
+ok "Ziel: $MB_DIR (Mapbender) · $GP_DIR (Django) · Datenbank ${SQL_DATABASE}@${SQL_HOST}"
+
+# -----------------------------------------------------------------------------
+if [ "$WITH_PACKAGES" = "1" ]; then
+    step "Systempakete installieren"
+    # Gegenstueck zu install.bash Zeile 245 + 941, auf Debian 13 / PHP 8.4 gehoben.
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq || fail "apt-get update fehlgeschlagen"
+    apt-get install -y --no-install-recommends \
+        apache2 libapache2-mod-php8.4 libapache2-mod-security2 \
+        php8.4 php8.4-cli php8.4-pgsql php8.4-gd php8.4-curl php8.4-mbstring \
+        php8.4-xml php8.4-zip php8.4-intl php8.4-bcmath php8.4-imagick \
+        php8.4-apcu php8.4-opcache php8.4-soap \
+        python3 python3-venv python3-dev \
+        postgresql-client gdal-bin cgi-mapserver proj-bin imagemagick \
+        gettext zip unzip curl git ca-certificates locales \
+        build-essential libpq-dev ghostscript poppler-utils \
+        || fail "Paketinstallation fehlgeschlagen"
+
+    if [ "$WITH_DB" = "1" ]; then
+        apt-get install -y --no-install-recommends postgresql postgresql-postgis \
+            || warn "PostgreSQL/PostGIS konnte nicht installiert werden"
+    fi
+    if [ "$WITH_WIKI" = "1" ]; then
+        apt-get install -y --no-install-recommends mediawiki mariadb-server php8.4-mysql \
+            || warn "MediaWiki konnte nicht installiert werden"
+    fi
+    ok "Pakete installiert (PHP $(php -r 'echo PHP_VERSION;'), Python $(python3 -V | cut -d' ' -f2))"
+
+    sed -i 's/^# *\(de_DE.UTF-8\|en_US.UTF-8\)/\1/' /etc/locale.gen && locale-gen >/dev/null
+fi
+
+# -----------------------------------------------------------------------------
+step "Anwendungsdateien ausrollen"
+mkdir -p "$MB_DIR" "$GP_DIR"
+# -a erhaelt Rechte und Zeitstempel; --delete bewusst NICHT, damit vorhandene
+# Anpassungen (Branding, Metadaten) nicht verschwinden.
+cp -a "$REPO_DIR/app/mapbender/."  "$MB_DIR/"
+cp -a "$REPO_DIR/app/geoportal/."  "$GP_DIR/"
+mkdir -p /opt/geoportal
+cp -a "$REPO_DIR/scripts" /opt/geoportal/
+cp -a "$REPO_DIR/deploy"  /opt/geoportal/
+chmod +x /opt/geoportal/scripts/*.sh /opt/geoportal/deploy/cron/*.sh
+ok "Dateien unter $INSTALL_ROOT ausgerollt"
+
+step "Laufzeitverzeichnisse anlegen"
+mkdir -p "$SESSION_SAVE_PATH" "$ACCESS_DIR" \
+         "$MB_DIR/http/tmp/wmc" "$MB_DIR/log" "$MB_DIR/metadata" "$MB_DIR/tools/tmp" \
+         "$MB_DIR/http/geoportal/preview" "$MB_DIR/http/geoportal/news" \
+         "$GP_DIR/static"
+touch "$MB_DIR/log/php_error.log"
+chown -R "$WEB_USER:$WEB_GROUP" \
+         "$SESSION_SAVE_PATH" "$MB_DIR/http/tmp" "$MB_DIR/log" "$MB_DIR/metadata" \
+         "$MB_DIR/tools/tmp" "$MB_DIR/http/geoportal" "$GP_DIR/static"
+chmod 1770 "$SESSION_SAVE_PATH"
+ok "Verzeichnisse bereit"
+
+# -----------------------------------------------------------------------------
+step "PHP einrichten"
+cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" /etc/php/8.4/apache2/conf.d/99-geoportal.ini
+cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" /etc/php/8.4/cli/conf.d/99-geoportal.ini
+# Die Kompatibilitaetsschicht wird ueber auto_prepend_file geladen; der Pfad
+# haengt vom Installationsort ab.
+sed -i "s#^auto_prepend_file = .*#auto_prepend_file = ${MB_DIR}/core/php8-compat.php#" \
+    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+sed -i "s#^session.save_path = .*#session.save_path = \"${SESSION_SAVE_PATH}\"#" \
+    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+sed -i "s#^error_log = .*#error_log = ${MB_DIR}/log/php_error.log#" \
+    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+ok "PHP 8.4 eingerichtet (Kompatibilitaetsschicht aktiv)"
+
+# -----------------------------------------------------------------------------
+step "Python-Umgebung"
+[ -d "$VENV_DIR" ] || python3 -m venv "$VENV_DIR"
+"$VENV_DIR/bin/pip" install --quiet --upgrade pip setuptools wheel
+"$VENV_DIR/bin/pip" install --quiet -r "$GP_DIR/requirements.txt" \
+    || fail "Python-Abhaengigkeiten konnten nicht installiert werden"
+ok "Django $("$VENV_DIR/bin/python" -c 'import django;print(django.get_version())')"
+
+# -----------------------------------------------------------------------------
+step "Apache einrichten"
+a2dismod -f mpm_event mpm_worker >/dev/null 2>&1 || true
+a2enmod mpm_prefork php8.4 rewrite proxy proxy_http headers \
+        auth_digest access_compat cgi deflate setenvif expires >/dev/null
+
+# Der VirtualHost enthaelt feste Pfade unter /data; bei abweichendem
+# INSTALL_ROOT werden sie hier angepasst.
+sed -e "s#/data/mapbender#${MB_DIR}#g" \
+    -e "s#/data/GeoPortal.rlp#${GP_DIR}#g" \
+    -e "s#/data/access#${ACCESS_DIR}#g" \
+    "$REPO_DIR/docker/portal/apache/geoportal.conf" > /etc/apache2/sites-available/geoportal.conf
+cp "$REPO_DIR/docker/portal/apache/security-hardening.conf" \
+   /etc/apache2/conf-available/geoportal-security.conf
+
+# Die Platzhalter ${...} im VirtualHost werden von Apache aus der Umgebung
+# gefuellt; envvars ist die dafuer vorgesehene Stelle.
+cat > /etc/apache2/conf-available/geoportal-env.conf <<EOF
+# Von deploy/bare-metal/install.sh erzeugt — nicht von Hand aendern.
+Define GEOPORTAL_SERVERNAME ${GEOPORTAL_SERVERNAME}
+Define GEOPORTAL_ADMIN_EMAIL ${WEBADMIN_EMAIL}
+Define APACHE_LOG_LEVEL ${APACHE_LOG_LEVEL:-warn}
+Define WIKI_UPSTREAM ${WIKI_UPSTREAM:-http://127.0.0.1}
+EOF
+# Die Define-Direktiven muessen VOR dem VirtualHost stehen.
+sed -i '1i IncludeOptional /etc/apache2/conf-available/geoportal-env.conf' \
+    /etc/apache2/sites-available/geoportal.conf
+
+a2dissite 000-default >/dev/null 2>&1 || true
+a2ensite geoportal >/dev/null
+a2enconf geoportal-security >/dev/null
+apache2ctl configtest 2>&1 | grep -qi "syntax ok" \
+    && ok "Apache-Konfiguration gueltig" || fail "Apache-Konfiguration fehlerhaft (apache2ctl configtest)"
+
+# Digest-Auth fuer /tools
+if [ ! -f "$ACCESS_DIR/.mb_tools" ]; then
+    ha1=$(printf '%s:mb_tools:%s' "$MB_TOOLS_USER" "$MB_TOOLS_PASSWORD" | md5sum | cut -d' ' -f1)
+    printf '%s:mb_tools:%s\n' "$MB_TOOLS_USER" "$ha1" > "$ACCESS_DIR/.mb_tools"
+    chmod 640 "$ACCESS_DIR/.mb_tools"; chown "root:$WEB_GROUP" "$ACCESS_DIR/.mb_tools"
+    ok "/tools abgesichert"
+fi
+
+# -----------------------------------------------------------------------------
+if [ "$WITH_DB" = "1" ]; then
+    step "Lokale Datenbank vorbereiten"
+    systemctl enable --now postgresql >/dev/null 2>&1 || true
+    # Passwort des Administrators setzen, damit die Skripte sich verbinden koennen.
+    su - postgres -c "psql -q -c \"ALTER ROLE ${SQL_ADMIN_USER} WITH PASSWORD '${SQL_ADMIN_PASSWORD}'\"" >/dev/null 2>&1
+    su - postgres -c "psql -q -tAc \"SELECT 1 FROM pg_database WHERE datname='${SQL_DATABASE}'\"" 2>/dev/null | grep -q 1 \
+        || su - postgres -c "createdb -E UTF8 -T template0 '${SQL_DATABASE}'" \
+        || warn "Datenbank konnte nicht angelegt werden"
+    ok "PostgreSQL bereit"
+fi
+
+step "Auf die Datenbank warten"
+wait_for_tcp "$SQL_HOST" "$SQL_PORT" 60 "PostgreSQL" || fail "Datenbank nicht erreichbar"
+
+# -----------------------------------------------------------------------------
+step "Mapbender-Konfiguration erzeugen"
+/opt/geoportal/scripts/render-config.sh || fail "Konfiguration konnte nicht erzeugt werden"
+
+step "PHP-Helfer verteilen"
+/opt/geoportal/scripts/install-app-files.sh
+
+if [ "$SKIP_BOOTSTRAP" != "1" ]; then
+    step "Datenbank aufsetzen"
+    /opt/geoportal/scripts/bootstrap-db.sh || fail "Datenbank-Bootstrap fehlgeschlagen"
+fi
+
+# -----------------------------------------------------------------------------
+step "Django vorbereiten"
+cd "$GP_DIR"
+"$VENV_DIR/bin/python" manage.py migrate --noinput || fail "Django-Migration fehlgeschlagen"
+"$VENV_DIR/bin/python" manage.py collectstatic --noinput --clear >/dev/null \
+    || fail "collectstatic fehlgeschlagen"
+"$VENV_DIR/bin/python" manage.py compilemessages >/dev/null 2>&1 \
+    || warn "compilemessages meldete Probleme"
+[ -f "$MB_DIR/tools/i18n_update_mo.sh" ] && \
+    (cd "$MB_DIR/tools" && sh ./i18n_update_mo.sh >/dev/null 2>&1) || true
+chown -R "$WEB_USER:$WEB_GROUP" "$GP_DIR/static"
+ok "Django bereit"
+
+# -----------------------------------------------------------------------------
+step "systemd-Unit fuer gunicorn"
+sed -e "s#@GP_DIR@#${GP_DIR}#g" \
+    -e "s#@VENV_DIR@#${VENV_DIR}#g" \
+    -e "s#@ENV_FILE@#${ENV_FILE}#g" \
+    -e "s#@WEB_USER@#${WEB_USER}#g" \
+    "$SCRIPT_DIR/systemd/geoportal-gunicorn.service" > /etc/systemd/system/geoportal-gunicorn.service
+systemctl daemon-reload
+systemctl enable --now geoportal-gunicorn >/dev/null 2>&1
+sleep 3
+systemctl is-active --quiet geoportal-gunicorn \
+    && ok "gunicorn laeuft" || warn "gunicorn startet nicht (systemctl status geoportal-gunicorn)"
+
+step "Regelmaessige Aufgaben einrichten"
+sed -e "s#/data/mapbender#${MB_DIR}#g" \
+    "$SCRIPT_DIR/../cron/geoportal-cron" > /etc/cron.d/geoportal
+chmod 644 /etc/cron.d/geoportal
+ok "Cronjobs unter /etc/cron.d/geoportal"
+
+step "Apache neu starten"
+systemctl restart apache2 && ok "Apache laeuft" || fail "Apache startet nicht"
+
+# -----------------------------------------------------------------------------
+step "Abschlusspruefung"
+sleep 2
+code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1/" || echo 000)
+if [ "$code" = "200" ]; then
+    ok "Portal antwortet (HTTP $code)"
+else
+    warn "Portal antwortet mit HTTP $code — Protokolle pruefen:"
+    warn "  journalctl -u geoportal-gunicorn -n 50"
+    warn "  tail -50 ${MB_DIR}/log/php_error.log"
+fi
+
+cat <<EOF
+
+==============================================================================
+ Installation abgeschlossen
+==============================================================================
+  Portal        http://${GEOPORTAL_HOSTNAME}/
+  Mapbender     http://${GEOPORTAL_HOSTNAME}/mapbender/frames/login.php
+  Anmeldung     root / root   (bitte sofort aendern)
+
+  Konfiguration ${ENV_FILE}
+  Protokolle    ${MB_DIR}/log/php_error.log
+                journalctl -u geoportal-gunicorn
+
+  Pruefen       python3 ${REPO_DIR}/tests/functional_test.py --base http://${GEOPORTAL_HOSTNAME}
+
+  Nach Aenderungen an ${ENV_FILE}:
+      MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh
+      systemctl restart apache2 geoportal-gunicorn
+==============================================================================
+EOF

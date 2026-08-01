@@ -1,0 +1,53 @@
+# =============================================================================
+#  Django-Anwendungsserver für GeoPortal.rlp
+#
+#  Ersetzt die mod_wsgi-Einbindung der Altinstallation. mod_wsgi ist für
+#  Python 3.13 unter Debian 13 nicht paketiert; Apache reicht stattdessen alle
+#  Anfragen, die nicht zu Mapbender gehören, an diesen Dienst weiter.
+#
+#  Die Platzhalter @...@ werden von deploy/bare-metal/install.sh ersetzt.
+# =============================================================================
+[Unit]
+Description=GeoPortal.rlp — Django (gunicorn)
+Documentation=https://github.com/bmetallica/geoportal-modern
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=@WEB_USER@
+Group=@WEB_USER@
+WorkingDirectory=@GP_DIR@
+
+# Dieselbe Umgebungsdatei wie für alle übrigen Bestandteile — dadurch kann die
+# Konfiguration nicht zwischen Webserver, Cronjobs und Anwendung auseinanderlaufen.
+EnvironmentFile=@ENV_FILE@
+Environment=PATH=@VENV_DIR@/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=@VENV_DIR@/bin/gunicorn \
+    --bind 127.0.0.1:8001 \
+    --workers ${GUNICORN_WORKERS} \
+    --threads 4 \
+    --timeout 300 \
+    --graceful-timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    --log-level ${GUNICORN_LOGLEVEL} \
+    Geoportal.wsgi:application
+
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+Restart=on-failure
+RestartSec=5
+
+# Absicherung. NoNewPrivileges und PrivateTmp sind unkritisch; ProtectSystem
+# bleibt auf "full", weil die Anwendung unterhalb von /data schreiben muss
+# (Sessions, tmp, Metadaten).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
