@@ -2313,7 +2313,7 @@ IF s_ressource_type='metadata' THEN
      END IF;
 ELSIF s_ressource_type='wms' THEN 
      i_resp_orga_id := fkey_mb_group_id FROM wms WHERE wms_id = i_ressource_id;
-     IF i_resp_orga_id IS NULL OR i_resp_orga_id = 0THEN
+     IF i_resp_orga_id IS NULL OR i_resp_orga_id = 0 THEN
         --get primary group for fkey_user_id
 	i_resp_orga_id := fkey_mb_group_id FROM mb_user_mb_group WHERE mb_user_mb_group_type = 2 AND fkey_mb_user_id = (SELECT wms_owner FROM wms WHERE wms_id = i_ressource_id) LIMIT 1;
         --get primary group for fkey_user_id

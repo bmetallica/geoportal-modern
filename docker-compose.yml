@@ -1,0 +1,148 @@
+# =============================================================================
+#  GeoPortal.rlp — Entwicklungs- und Teststack
+#
+#  Hinweis: Docker ist hier der Entwicklungs- und Testweg. Die Anwendung laeuft
+#  genauso ohne Container — siehe deploy/bare-metal/install.sh. Beide Wege
+#  benutzen dieselben Skripte unter scripts/ und dieselben Umgebungsvariablen,
+#  damit sich die Konfiguration nicht auseinanderentwickelt.
+#
+#  Anwendungsserver und Datenbankserver sind entkoppelt: der Portal-Container
+#  spricht die Datenbank ausschliesslich ueber SQL_HOST/SQL_PORT an. Wer eine
+#  externe Datenbank nutzen will, setzt SQL_HOST in .env und startet den
+#  postgis-Dienst einfach nicht mit (--scale postgis=0 bzw. Profil weglassen).
+# =============================================================================
+
+name: geoportal
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 17 / PostGIS 3.5 — haelt die Schemata "mapbender" und "django"
+  # ---------------------------------------------------------------------------
+  postgis:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      # Superuser wie in der Altinstallation: "postgres". Der Anwendungsnutzer
+      # (SQL_USER) wird beim Bootstrap angelegt und bekommt die Objekte
+      # uebereignet. Die mitgelieferten Schema-Dateien enthalten rund 40
+      # "OWNER TO postgres"-Anweisungen und setzen diese Rolle voraus.
+      POSTGRES_DB: ${SQL_DATABASE:-mapbender}
+      POSTGRES_USER: ${SQL_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${SQL_ADMIN_PASSWORD:-mapbenderdbpassword}
+      # Der Alt-Bestand ist durchgaengig UTF-8 (install.bash: createdb -E UTF8).
+      # C.UTF-8 als Kollation macht die Sortierung reproduzierbar und
+      # unabhaengig von den im Image vorhandenen Locales.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_ADMIN_USER:-postgres} -d ${SQL_DATABASE:-mapbender}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    # Nur fuer Fehlersuche von aussen erreichbar machen:
+    # ports: ["127.0.0.1:55432:5432"]
+
+  # ---------------------------------------------------------------------------
+  # MariaDB — ausschliesslich fuer MediaWiki
+  # ---------------------------------------------------------------------------
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${WIKI_DB_NAME:-geoportalwiki}
+      MARIADB_USER: ${WIKI_DB_USER:-geowiki}
+      MARIADB_PASSWORD: ${WIKI_DB_PASSWORD:-geoportal}
+      MARIADB_ROOT_PASSWORD: ${WIKI_DB_ROOT_PASSWORD:-rootwiki}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - wikidata:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # MediaWiki — liefert die Artikel-/Hilfeseiten, die das Portal einbettet
+  # (Django: /article/<name>, mwclient-Zugriff, INTERNAL_PAGES_CATEGORY)
+  # ---------------------------------------------------------------------------
+  mediawiki:
+    build:
+      context: .
+      dockerfile: docker/mediawiki/Dockerfile
+    restart: unless-stopped
+    environment:
+      MEDIAWIKI_DB_HOST: mariadb
+      MEDIAWIKI_DB_NAME: ${WIKI_DB_NAME:-geoportalwiki}
+      MEDIAWIKI_DB_USER: ${WIKI_DB_USER:-geowiki}
+      MEDIAWIKI_DB_PASSWORD: ${WIKI_DB_PASSWORD:-geoportal}
+      MEDIAWIKI_SITENAME: ${WIKI_SITENAME:-GeoPortal Wiki}
+      MEDIAWIKI_SERVER: ${WIKI_SERVER:-http://localhost:8100}
+      MEDIAWIKI_SCRIPTPATH: /mediawiki
+      MEDIAWIKI_ADMIN_USER: ${WIKI_ADMIN_USER:-WikiAdmin}
+      MEDIAWIKI_ADMIN_PASSWORD: ${WIKI_ADMIN_PASSWORD:-change-me-please}
+    volumes:
+      - wikifiles:/var/www/mediawiki/images
+    networks: [backend]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Portal — Apache + PHP 8.4 (Mapbender 2.8) + gunicorn (Django 5.2)
+  # ---------------------------------------------------------------------------
+  portal:
+    build:
+      context: .
+      dockerfile: docker/portal/Dockerfile
+    restart: unless-stopped
+    hostname: geoportal
+    env_file:
+      - .env
+    environment:
+      SQL_HOST: ${SQL_HOST:-postgis}
+      SQL_PORT: ${SQL_PORT:-5432}
+      WIKI_URL: ${WIKI_URL:-http://mediawiki/mediawiki}
+    volumes:
+      # Bind-Mounts fuer die Entwicklung: Aenderungen am Alt-Code wirken sofort,
+      # ohne das Image mit 280 MB Quellcode neu zu bauen.
+      - ./app/mapbender:/data/mapbender
+      - ./app/geoportal:/data/GeoPortal.rlp
+      - ./scripts:/opt/geoportal/scripts:ro
+      # Laufzeitdaten in Volumes, damit sie nicht im Arbeitsbaum landen
+      - sessions:/data/sessions
+      - mbtmp:/data/mapbender/http/tmp
+      - mblog:/data/mapbender/log
+      - mbmeta:/data/mapbender/metadata
+      - static:/data/GeoPortal.rlp/static
+    ports:
+      - "${GEOPORTAL_PORT:-8100}:80"
+    networks: [backend]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+volumes:
+  pgdata:
+  wikidata:
+  wikifiles:
+  sessions:
+  mbtmp:
+  mblog:
+  mbmeta:
+  static:
+
+networks:
+  backend:

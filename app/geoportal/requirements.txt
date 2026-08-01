@@ -1,27 +1,59 @@
-bcrypt==3.2.0
-captcha==0.3
-certifi==2021.10.8
-chardet==4.0.0
-cssselect==1.1.0
-Django==3.2.11
-django-crispy-forms==1.14.0
-django-extensions==3.1.5
+# =============================================================================
+#  GeoPortal.rlp — Python-Abhaengigkeiten
+#  Python 3.13 · Django 5.2 LTS
+#
+#  Vorher: Django 3.2.11 / psycopg2 / Python 3.11.
+#  Begruendung jeder Aenderung siehe aenderungen.md.
+# =============================================================================
+
+# --- Kern ---------------------------------------------------------------------
+# 5.2 ist die aktuelle LTS-Reihe und unterstuetzt Python 3.13.
+Django==5.2.7
+
+# psycopg2 baut unter Python 3.13 nicht mehr zuverlaessig; psycopg 3 ist der
+# Nachfolger und wird von Django ab 4.2 offiziell unterstuetzt.
+psycopg[binary]==3.2.9
+
+# WSGI-Server. Im Original lief Django unter mod_wsgi; das ist fuer Python 3.13
+# unter Debian 13 nicht paketiert. Apache proxied stattdessen auf gunicorn.
+gunicorn==23.0.0
+
+# --- Django-Erweiterungen -----------------------------------------------------
+django-extensions==4.1
+# crispy-forms wird im Projekt nur per {% load crispy_forms_tags %} eingebunden;
+# die Filter und Tags werden in keinem Template tatsaechlich benutzt (geprueft).
+# Der Template-Pack wird trotzdem mitinstalliert, damit die Systempruefung von
+# Django sauber durchlaeuft.
+django-crispy-forms==2.4
+crispy-bootstrap4==2024.10
+django-simple-captcha==0.6.2
 django-ranged-response==0.2.0
-django-simple-captcha==0.5.17
-idna==3.3
-lxml==5.2.0
-mwclient==0.10.1
+django-user-agents==0.4.0
+user-agents==2.2.0
+ua-parser==1.0.1
+
+# --- Bruecke zu Mapbender / PHP ----------------------------------------------
+# Liest die PHP-serialisierten Sessiondaten (Datei- oder memcached-Backend).
 phpserialize==1.3
-Pillow==10.1.0
-psycopg2==2.9.3
-psycopg2-binary==2.9.3
-pymemcache==3.3.0
-pytz==2021.3
-requests==2.27.1
-six==1.16.0
-urllib3==1.26.8
-pyyaml
-ua-parser
-user-agents
-django-user-agents
-debugpy==1.6.6
+# Nur noch noetig, wenn SESSION_BACKEND=memcached gefahren wird.
+pymemcache==4.0.0
+
+# --- Wiki / HTML / Katalog ----------------------------------------------------
+mwclient==0.11.0
+lxml==5.3.0
+cssselect==1.2.0
+requests==2.32.3
+PyYAML==6.0.2
+
+# --- Bilder / Krypto ----------------------------------------------------------
+# bcrypt prueft die Passwort-Hashes aus der Mapbender-Nutzertabelle.
+Pillow==11.0.0
+bcrypt==4.2.1
+
+# Entfallen gegenueber der Altversion:
+#   captcha==0.3        versehentliche Fremdbibliothek; die App "captcha" in
+#                       INSTALLED_APPS stammt aus django-simple-captcha
+#   certifi/chardet/idna/urllib3/six/pytz  transitiv bzw. in Python 3.13 obsolet
+#   psycopg2 + psycopg2-binary            durch psycopg 3 ersetzt
+#   debugpy                               Entwicklungswerkzeug, gehoert nicht
+#                                         in die Laufzeitabhaengigkeiten
