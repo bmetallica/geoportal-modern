@@ -1,0 +1,64 @@
+{% load static i18n %}
+    <div class="search-result-body">
+        <div id="search-categories-sidebar">
+            {% include 'facets.html' %}
+        </div>
+        <div id="search-main-content">
+            {% if not is_info_search %}
+            <div class="area-wrapper">
+                <h2 id="filter-area" class="area-title -js-accordion">
+                    <span class="accordion icon closed"></span>
+                    <i class="fas fa-filter tab-icn" alt="{% trans 'A filter icon' %}" ></i>
+                    {% trans 'Filter' %}
+                </h2>
+                <div class="area-elements">
+                    {% include 'filterarea.html' %}
+                    <div id="mobile-categories">
+                        {% include 'facets.html' %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            <div class="area-wrapper">
+                <h2 id="search-area" class="area-title">
+                    <span class="accordion icon closed"></span>
+                    <i class="fas fa-database tab-icn"></i>
+                    {% trans 'Results' %}
+                </h2>
+                <div class="area-elements">
+                    {% if is_de_search or is_eu_search%}
+                        {% with search_results.dataset.dataset as dataset %}
+                            {% include 'other/dataset/dataset_category.html' %}
+                        {% endwith %}
+                        {% with search_results.series.series as series %}
+                            {% include 'other/series/series_category.html' %}
+                        {% endwith %}
+                        {% with search_results.service.service as service %}
+                            {% include 'other/service/service_category.html' %}
+                        {% endwith %}
+                        {% if is_de_search %}
+                            {% with search_results.application.application as application %}
+                                {% include 'other/application/application_category.html' %}
+                            {% endwith %}
+                            {% with search_results.nonGeographicDataset.nonGeographicDataset as nonGeographicDataset %}
+                                {% include 'other/nonGeographicDataset/nonGeographicDataset_category.html' %}
+                            {% endwith %}
+                        {% endif %}
+                    {% elif is_info_search %}
+                        {% include 'info/info_results.html' %}
+                    {% else %}
+                        {% include 'primary/wms/wms_category.html' %}
+                        {% include 'primary/dataset/dataset_category.html' %}
+                        {% include 'primary/wmc/wmc_category.html' %}
+                        {% include 'primary/wfs/wfs_category.html' %}
+                        {% include 'primary/application/application_category.html' %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if is_info_search %}
+        <div class="mediawiki-article">
+        </div>
+    {% endif %}
+

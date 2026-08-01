@@ -1,0 +1,169 @@
+{% load static i18n %}
+{% if layer.permission is None or layer.permission == 'true' %}
+    <div class="search-result-action-buttons">
+        <!-- WMC and WFS and CSW -->
+        {% if type == 'wmc' or type == 'wfs' or type == 'service_DE' %}
+            {% if type == 'service_DE' %}
+                {% if layer.showMapUrl %}
+                    <a class='button view-button' id="view_{{ layer.id }}">
+                        <i class="fas fa-eye icn-show"></i>
+                        {% trans 'Show' %}
+                    </a>
+                {% endif %}
+                {% if layer.downloadFeedClientUrl %}
+                    <a class='button download-button' target="_blank" href="{{ layer.downloadFeedClientUrl }}">
+                        <i class="fas fa-download icn-download"></i>
+                        {% trans 'Download' %}
+                    </a>
+                {% endif %}
+            {% else %}
+                <a class='button view-button' id="view_{{ layer.id }}">
+                    <i class="fas fa-eye icn-show"></i>
+                    {% trans 'Show' %}
+                </a>
+            {% endif %}
+        {% elif type == 'application' %}
+            <a class='button view-button' target="_blank" href="{{ result.accessURL }}">
+                <i class="fas fa-eye icn-show"></i>
+                {% trans 'Show' %}
+            </a>
+
+        {% else %}
+        <!-- WMS and DATASET -->
+            {% if feeds is not None and feeds|length > 0 %}
+                <a class="button download-button" id="download_{{ result.id }}">
+                    <i class="fas fa-download icn-download"></i>
+                    {% trans 'Download' %} ({{ feeds|length }})
+                </a>
+            {% endif %}
+            {% if layers is not None and layers|length > 0 %}
+                {% if type == 'wms' %}
+                    {% if layer.download_url is not None and layer.download_url|length > 0%}
+                        <a class="button download-button" id="download_{{ layer.id }}">
+                            <i class="fas fa-download icn-download"></i>
+                            {% trans 'Download' %}
+                        </a>
+                    {% endif %}
+                    <a class='button view-button' id="view_{{ layer.id }}">
+                        <i class="fas fa-eye icn-show"></i>
+                        {% trans 'Show' %}
+                    </a>
+                {% elif type == 'dataset' %}
+                    <a class='button view-button' id="view_{{ result.id }}">
+                        <i class="fas fa-eye icn-show"></i>
+                        {% trans 'Show' %} ({{ layers|length }})
+                    </a>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class="search-result-actions">
+        <!-- WMC -->
+        {% if type == 'wmc' or type == 'wfs' or type == 'service_DE' %}
+        <div class="resource-list view_{{ layer.id }}" style="display:none;">
+            <ul style="overflow: hidden;">
+                <li class="resource-category-header">{% trans 'Compilations' %}</li>
+                    {% with layer as layer_data %}
+                        {% with result as layer_info %}
+                            {% include 'search_result_list_entry.html' %}
+                        {% endwith %}
+                    {% endwith %}
+            </ul>
+        </div>
+
+        {% else %}
+        <!-- WMS and DATASET -->
+            <!-- DATASET -->
+            {% if feeds is not None and feeds|length > 0 %}
+            <div class="resource-list download_{{ result.id }}" style="display:none;">
+                <ul style="overflow: hidden;">
+                    {% for feed in feeds|dictsort:"serviceTitle" %}
+                        <li class="resource-element">
+                            <a title="{% trans 'Open metadata in new window' %}" href="{{ feed.htmlLink }}" target="_blank">
+                                <div class="resource-view-title">
+                                    {% if feed.type != 'ogcapifeatures' %}
+                                        {{ feed.serviceTitle }}
+                                    {% else %}
+                                        OGC API-Features Interface - Objektart: {{ feed.resourceName }}
+                                    {% endif %}
+                                </div>
+                            </a>
+                            <div id="download_button_{{ feed.serviceUuid }}" class="feed-download resource-element-data">
+                                <div class="resource-element-info"></div>
+                                <div class="feed-download-wrapper">
+                                    {% if feed.type == 'ogcapifeatures' %}
+                                    {% else %}
+                                    <a class="feed-download-button" href="{{ feed.accessUrl }}" target="_blank" title="{% if feed.type == 'directwfs' %}{% trans 'Show Capabilities' %}{% else %}{% trans 'Original atom feed' %}{% endif %}">
+                                        <i class="fas fa-file-alt icn-file icn-single"></i>
+                                        {% if feed.type == 'directwfs' %}{% trans 'Show Capabilities' %}{% else %}{% trans 'Original atom feed' %}{% endif %}
+                                    </a>
+                                    {% endif %}
+                                    {% if feed.type == 'directwfs' %}
+                                    {% else %}
+                                    <a class="atom-feed-button" href="{{ feed.accessClient }}" target="_blank" title="{% trans 'Open in html client' %}">
+                                        <i class="fas fa-download icn-download icn-single"></i>
+                                        {% trans 'Open in html client' %}
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </li>
+
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <!-- WMS -->
+            {% if layer.download_url is not None and layer.download_url|length > 0%}
+            <div class="resource-list download_{{ layer.id }}" style="display:none;">
+                <ul style="overflow: hidden;">
+                    <li class="resource-category-header">{% trans 'Download services' %}</li>
+                    <li class="resource-element">
+                        <a href="{{ layer.download_url }}" target="_blank" >
+                            <div id="download_button_{{ layer.id }}" class="feed-download">
+                                <img alt="{% trans 'The INSPIRE icon, shaped like a pineapple' %}" src="{% static 'searchCatalogue/images/inspire_pineapple.png' %}" title="Inspire"/>
+                                <strong>{{ layer.name }}</strong>
+                                <i class="fas fa-download icn-download" title="{% trans 'Download' %}"></i>
+                            </div></a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if layers is not None and layers|length > 0 %}
+                <div class="resource-list view_{% if type == 'wms' %}{{ layer.id }}{% elif type == 'dataset' %}{{ result.id }}{% endif %}" style="display:none;">
+                <ul style="overflow: hidden;">
+                    {% if type == 'dataset' %}
+                        {% for layer in layers %}
+                            {% with layer.srv.layer.0 as layer_data %}
+                            {% with layer.srv as layer_info %}
+                                {% include 'search_result_list_entry.html' %}
+                            {% endwith %}
+                            {% endwith %}
+                        {% endfor %}
+                    {% else %}
+                        {% with layer as layer_data %}
+                            {% with result as layer_info %}
+                                {% include 'search_result_list_entry.html' %}
+                            {% endwith %}
+                        {% endwith %}
+                    {% endif %}
+                </ul>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% else %}
+    <div class="flex-row not-allowed-wrapper">
+            <a href="/login" class="metadata-link-element button" title="{% trans 'Only for registered users' %}">
+                <i class="fas fa-eye-slash icn-show"></i>
+                <span>{% trans 'Locked' %}</span>
+            </a>
+            {% if loggedin %}
+            <div id="ask-permission" class="metadata-link-element" data-params="{{ layer.permission }}" data-name="{{ layer.title }}" data-id="{{ layer.id }}" title="{% trans 'Ask data provider for permission' %}">
+                <i class="fas fa-envelope-open-text icn-ask-permission"></i>
+                <span>{% trans 'Request permission' %}</span>
+            </div>
+            {% endif %}
+    </div>
+{% endif %}

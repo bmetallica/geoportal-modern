@@ -1,0 +1,75 @@
+{% load static i18n %}
+    {% if ftype.mdLink is not None %}
+    <a title='zu {{ ftype.title }}' href='{{ ftype.mdLink }}' target="_blank" style="text-decoration: none;">
+        <div class="search-result-title">
+            <!-- {% if parent_result is not None %}{{ parent_result.title }}    ▶   {% endif %}-->{{ ftype.title }}
+        </div> </a>
+    {% endif %}
+<div class="search-result-area">
+
+        <div class="img-area result-overview">
+            <article class="search-result-detail">{{ ftype.abstract }}</article>
+        </div>
+        <hr>
+        <div class="img-area">
+        </div>
+        <div class="flex-row metadata-links">
+            <a class="metadata-link-element" href="{{ result.mdLink }}#tabs-3" target="_blank"><span class="metadata-button" title="{% trans 'Competent authority' %}">
+                <i class="fas fa-city icn-organization" title="{% trans 'Organizations' %}" ></i>
+                {{ result.respOrg }}
+            </span></a>
+            <a class="metadata-link-element"  href="{{ result.mdLink }}#tabs-1" target="_blank"><span class="metadata-button" title="{% trans 'Date of metadata' %}">
+                <i class="fas fa-calendar-alt icn-date"></i>
+                {{ result.date }}
+            </span></a>
+
+            <a class="metadata-link-element"  href="{{ result.mdLink }}#tabs-4" target="_blank" title="{% if result.symbolLink is None %}{% trans 'No licence information found' %}{% else %}{% trans 'The data providers terms of licence applies to this data.' %}{% endif %}">
+                {% if result.symbolLink is None %}
+                    <i class="fas fa-exclamation-triangle icn-licence error"></i>
+                {% endif %}
+                <i class="fas fa-balance-scale icn-licence"></i>
+                <span>{% trans 'Licence' %}</span>
+            </a>
+
+            {% if result.isopen is not None %}
+                <a class="metadata-link-element"  href="{{ OPEN_DATA_URL }}" target="_blank">
+                    <img alt="{% trans 'An open data icon' %}" class="img-open"  src="{% static 'searchCatalogue/images/open-data.jpg' %}" title="Open Data">
+                </a>
+            {% endif %}
+            {% if result.logged is True or result.logged == "1" %}
+            <div class="metadata-link-element" title="{% trans 'Access will be logged' %}">
+                <i class="fas fa-fingerprint icn-logging"></i>
+                <span>{% trans 'Logging' %}</span>
+            </div>
+            {% endif %}
+        </div>
+
+    {% with 'wfs' as type %}
+        {% with ftype as layer %}
+            {% include 'search_result_actions.html' %}
+        {% endwith %}
+    {% endwith %}
+
+{% if ftype.modul is not None %}
+    <!-- There are more children for this result. Make it collapsible! -->
+    <div class="sublayer">
+        <div class="sublayer-more">
+            <div>
+                {% trans 'More' %}
+                <span class="accordion icon closed" title="Ausklappen"></span>
+            </div>
+        </div>
+        {% with ftype as parent_result %}
+            {% for modul in ftype.modul %}
+                {% with modul as ftype %}
+                    <div class="result-item-layer hide">
+                        {% include 'primary/wfs/wfs_search_result.html' %}
+                    </div>
+                {% endwith %}
+            {% endfor %}
+        {% endwith %}
+    </div>
+{% else %}
+    <!-- ToDo: Add to map functionality for lower level  -->
+{% endif %}
+</div>

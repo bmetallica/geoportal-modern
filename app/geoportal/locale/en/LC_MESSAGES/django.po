@@ -1,0 +1,1678 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-02-03 13:25+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Geoportal/geoportalObjects.py:66
+msgid "Modern"
+msgstr ""
+
+#: Geoportal/geoportalObjects.py:67
+msgid "Klassik"
+msgstr ""
+
+#: Geoportal/geoportalObjects.py:68
+msgid "Mobil"
+msgstr ""
+
+#: Geoportal/settings.py:182
+msgid "German"
+msgstr ""
+
+#: Geoportal/settings.py:183
+msgid "English"
+msgstr ""
+
+#: news/templates/twitter.html:13
+msgid "Loading follow button..."
+msgstr ""
+
+#: news/templates/twitter.html:16
+msgid "Loading tweets..."
+msgstr ""
+
+#: resourceManager/views.py:93 resourceManager/views.py:97
+msgid "No space left please try again later!"
+msgstr ""
+
+#: resourceManager/views.py:137
+msgid "Inspire Download"
+msgstr ""
+
+#: resourceManager/views.py:138 useroperations/views.py:362
+#: useroperations/views.py:452 useroperations/views.py:682
+msgid "Hello "
+msgstr ""
+
+#: searchCatalogue/templates/autocompleter/suggestions.html:4
+msgid "Search for:"
+msgstr ""
+
+#: searchCatalogue/templates/autocompleter/suggestions.html:16
+msgid "Locations:"
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:7
+msgid "Search in "
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:22
+msgid "Resource types"
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:41
+#: useroperations/templates/applications.html:25
+#: useroperations/templates/inspire_topics.html:20
+#: useroperations/templates/publishing_organizations.html:21
+msgid "Filter by"
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:42
+msgid "Is filtered"
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:43
+msgid "Open filter"
+msgstr ""
+
+#: searchCatalogue/templates/facets.html:54
+msgid "No Categories found for this search configuration"
+msgstr ""
+
+#: searchCatalogue/templates/filterarea.html:6
+msgid "Filter categories are not supported for this catalogue."
+msgstr ""
+
+#: searchCatalogue/templates/filterarea.html:11
+msgid "Chosen Categories:"
+msgstr ""
+
+#: searchCatalogue/templates/filterarea.html:31
+msgid "Remove all filters"
+msgstr ""
+
+#: searchCatalogue/templates/filterarea.html:50
+msgid "Type of resource:"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:7
+msgid "Hits per page:"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:26
+#: searchCatalogue/templates/search_forms.html:8
+#: searchCatalogue/utils/viewHelper.py:286
+msgid "Sort by:"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:45
+msgid "Only open data"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:49
+#: searchCatalogue/templates/hits_and_sort_option.html:51
+#: searchCatalogue/templates/primary/application/application_search_result.html:47
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:47
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:36
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:44
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:41
+msgid "An open data icon"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:49
+msgid "Active"
+msgstr ""
+
+#: searchCatalogue/templates/hits_and_sort_option.html:51
+msgid "Not active"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:43
+msgid "Insert search term here"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:44
+#: searchCatalogue/templates/search_forms.html:904 searchCatalogue/views.py:88
+msgid "Search"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:49 templates/base.html:54
+msgid "Spatial Filter"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:50 templates/base.html:55
+msgid "Use spatial filter"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:58 templates/base.html:36
+msgid "The german flag, indicating the german language"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:59 templates/base.html:37
+msgid "The United Kingdoms`s flag, indicating the english language"
+msgstr ""
+
+#: searchCatalogue/templates/index.html:87
+msgid "Extended Search"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:13
+msgid "The letter W, as used for wikipedia"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:15
+msgid "All articles"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:28
+msgid "Open page"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:30
+msgid "An arrow pointing out of a box"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:30
+msgid "Link opens in a new tab"
+msgstr ""
+
+#: searchCatalogue/templates/info/info_results.html:46
+msgid "No hits found for this search configuration"
+msgstr ""
+
+#: searchCatalogue/templates/keywords.html:5
+msgid "Search for keywords"
+msgstr ""
+
+#: searchCatalogue/templates/other/application/application_category.html:6
+#: searchCatalogue/templates/other/application/application_category.html:7
+#: searchCatalogue/templates/primary/application/application_category.html:7
+#: searchCatalogue/views.py:302 searchCatalogue/views.py:394
+#: useroperations/templates/applications.html:5
+#: useroperations/templates/applications.html:18
+#: useroperations/templates/landing_page.html:42
+#: useroperations/templates/landing_page.html:43
+msgid "Applications"
+msgstr ""
+
+#: searchCatalogue/templates/other/application/application_category.html:32
+#: searchCatalogue/templates/other/dataset/dataset_category.html:31
+#: searchCatalogue/templates/other/nonGeographicDataset/nonGeographicDataset_category.html:32
+#: searchCatalogue/templates/other/series/series_category.html:32
+#: searchCatalogue/templates/other/service/service_category.html:32
+#: searchCatalogue/templates/primary/application/application_category.html:39
+#: searchCatalogue/templates/primary/dataset/dataset_category.html:39
+#: searchCatalogue/templates/primary/wfs/wfs_category.html:40
+#: searchCatalogue/templates/primary/wmc/wmc_category.html:38
+msgid "No results found, please use another search term..."
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:5
+msgid "An eye icon"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:6
+#: searchCatalogue/templates/search_result_actions.html:10
+#: searchCatalogue/templates/search_result_actions.html:22
+#: searchCatalogue/templates/search_result_actions.html:28
+#: searchCatalogue/templates/search_result_actions.html:49
+#: searchCatalogue/templates/search_result_actions.html:54
+msgid "Show"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:11
+#: searchCatalogue/templates/other/coupled_resources.html:48
+#: searchCatalogue/templates/search_result_actions.html:115
+msgid "A download icon"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:12
+#: searchCatalogue/templates/other/coupled_resources.html:37
+#: searchCatalogue/templates/other/coupled_resources.html:44
+#: searchCatalogue/templates/search_result_actions.html:16
+#: searchCatalogue/templates/search_result_actions.html:36
+#: searchCatalogue/templates/search_result_actions.html:44
+#: searchCatalogue/templates/search_result_actions.html:115
+msgid "Download"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:43
+#: searchCatalogue/templates/search_result_actions.html:91
+msgid "Original atom feed"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:44
+#: useroperations/templates/inspire_topics.html:58
+msgid "A document icon"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:47
+msgid "Open atom feed client"
+msgstr ""
+
+#: searchCatalogue/templates/other/coupled_resources.html:48
+msgid "Open atom client"
+msgstr ""
+
+#: searchCatalogue/templates/other/dataset/dataset_category.html:6
+#: searchCatalogue/templates/other/dataset/dataset_category.html:7
+#: searchCatalogue/templates/primary/dataset/dataset_category.html:7
+#: searchCatalogue/views.py:293 searchCatalogue/views.py:299
+#: searchCatalogue/views.py:390 useroperations/templates/landing_page.html:26
+#: useroperations/templates/landing_page.html:27
+msgid "Datasets"
+msgstr ""
+
+#: searchCatalogue/templates/other/nonGeographicDataset/nonGeographicDataset_category.html:6
+#: searchCatalogue/templates/other/nonGeographicDataset/nonGeographicDataset_category.html:7
+#: searchCatalogue/views.py:303
+msgid "Miscellaneous Datasets"
+msgstr ""
+
+#: searchCatalogue/templates/other/search_result.html:19
+#: searchCatalogue/templates/primary/application/application_search_result.html:24
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:24
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:17
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:25
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:24
+msgid "Competent authority"
+msgstr ""
+
+# Navigation items
+#: searchCatalogue/templates/other/search_result.html:20
+msgid "An organization logo"
+msgstr ""
+
+#: searchCatalogue/templates/other/search_result.html:24
+#: searchCatalogue/templates/primary/application/application_search_result.html:28
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:28
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:21
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:29
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:28
+msgid "Date of metadata"
+msgstr ""
+
+#: searchCatalogue/templates/other/search_result.html:25
+msgid "A calendar icon"
+msgstr ""
+
+#: searchCatalogue/templates/other/series/series_category.html:6
+#: searchCatalogue/templates/other/series/series_category.html:7
+#: searchCatalogue/views.py:294 searchCatalogue/views.py:300
+msgid "Series"
+msgstr ""
+
+#: searchCatalogue/templates/other/service/service_category.html:6
+#: searchCatalogue/templates/other/service/service_category.html:7
+#: searchCatalogue/views.py:295 searchCatalogue/views.py:301
+msgid "Services"
+msgstr ""
+
+#: searchCatalogue/templates/pagination.html:5
+msgid "Pages:"
+msgstr ""
+
+#: searchCatalogue/templates/pagination.html:7
+msgid "Back"
+msgstr ""
+
+#: searchCatalogue/templates/pagination.html:18
+msgid "Next"
+msgstr ""
+
+#: searchCatalogue/templates/permission_email_form.html:11
+msgctxt "email"
+msgid "To:"
+msgstr ""
+
+#: searchCatalogue/templates/permission_email_form.html:19
+msgctxt "email"
+msgid "Subject:"
+msgstr ""
+
+#: searchCatalogue/templates/permission_email_form.html:32
+msgid "Cancel"
+msgstr ""
+
+#: searchCatalogue/templates/permission_email_form.html:35
+#: useroperations/views.py:960 useroperations/views.py:971
+msgid "Send"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:3
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:3
+msgid "Open metadata for"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:16
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:16
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:17
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:16
+msgid "Total view count"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:25
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:25
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:18
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:26
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:25
+#: useroperations/templates/applications.html:86
+#: useroperations/templates/landing_page.html:35
+#: useroperations/templates/landing_page.html:36
+msgid "Organizations"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:32
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:32
+msgid "Time of metadata"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:34
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:34
+msgid "to"
+msgstr ""
+
+# Navigation items
+#: searchCatalogue/templates/primary/application/application_search_result.html:37
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:37
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:26
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:34
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:32
+#, fuzzy
+#| msgid "More information"
+msgid "No licence information found"
+msgstr "Mehr Information"
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:37
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:37
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:26
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:34
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:32
+msgid "The data providers terms of licence applies to this data."
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:42
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:42
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:31
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:39
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:37
+msgid "Licence"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:51
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:52
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:40
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:49
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:45
+#: searchCatalogue/templates/search_result_list_entry.html:16
+msgid "Access will be logged"
+msgstr ""
+
+#: searchCatalogue/templates/primary/application/application_search_result.html:53
+#: searchCatalogue/templates/primary/dataset/dataset_search_result.html:54
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:42
+#: searchCatalogue/templates/primary/wmc/wmc_search_result.html:51
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:47
+msgid "Logging"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wfs/wfs_search_result.html:58
+msgid "More"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wmc/wmc_category.html:6
+#: useroperations/templates/landing_page.html:12
+msgid "Web Map Context"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_category.html:7
+#: templates/base.html:140 useroperations/templates/landing_page.html:19
+msgid "A lying map"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_category.html:7
+#: searchCatalogue/views.py:391 useroperations/templates/landing_page.html:19
+msgid "Web Map Services"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:11
+msgid "Smaller version of map preview"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:11
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:12
+msgid "Click for large image"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:12
+msgid "Bounding box around area of interest on a map"
+msgstr ""
+
+#: searchCatalogue/templates/primary/wms/wms_search_result.html:64
+msgid "Sublayers"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:11
+msgid "Demand"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:15 useroperations/views.py:136
+#: useroperations/views.py:169 useroperations/views.py:198
+msgid "Alphabetically"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:19
+msgid "Identification number"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:23
+msgid "Last Change"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:26
+msgid "Where?"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:27
+msgid "When?"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:28
+#: useroperations/templates/inspire_topics.html:13
+msgid "Topics"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:29
+msgid "Provider"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:30
+msgid "What?"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:33
+msgid "Spatial Restriction"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:36
+msgid "activate spacial limitation"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:40
+msgid "cut off"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:44
+msgid "outside"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:48
+msgid "completely within"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:60
+msgid "time restriction"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:62
+msgid "Release date"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:64
+#: searchCatalogue/templates/search_forms.html:75
+msgid "From:"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:68
+#: searchCatalogue/templates/search_forms.html:79
+msgid "To:"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:73
+msgid "Actuality of data"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:86
+msgid "Classification"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:90
+msgid "INSPIRE"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:127
+#: searchCatalogue/templates/search_forms.html:152
+#: searchCatalogue/templates/search_forms.html:160
+msgid "Undo selection"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:130
+msgid "ISO19115"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:155
+msgid "Other Topics"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:165
+msgid "Provider:"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:879
+msgid "Reset selection"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:884
+msgid "Type of Ressources:"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:887
+msgid "Interactive Maps"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:891
+msgid "Search/Download/Gathering modules"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:895
+#: useroperations/templates/landing_page.html:13
+msgid "Map collections"
+msgstr ""
+
+#: searchCatalogue/templates/search_forms.html:899
+msgid "GeoRSS Newsfeeds"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:65
+msgid "Compilations"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:83
+#: searchCatalogue/templates/search_result_list_entry.html:4
+#: useroperations/templates/applications.html:94
+#: useroperations/templates/applications.html:96
+msgid "Metadata"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:94
+msgid "Open in atom feed viewer"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:109
+msgid "Download services"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:113
+#: useroperations/templates/inspire_topics.html:63
+msgid "The INSPIRE icon, shaped like a pineapple"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:148
+msgid "A key above an envelope"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:148
+msgid "Ask data provider for permission"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:151
+msgid "A black closed padlock"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_actions.html:151
+msgid "Only for registered users"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:19
+msgid "Access is network dependent"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:22
+msgid "Chargeable"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:25
+msgid "Layer has information"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:28
+msgid "Avg. availability"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:33
+msgid "Last monitoring state"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:45
+#: searchCatalogue/templates/search_result_list_entry.html:61
+#: searchCatalogue/templates/search_result_list_entry.html:93
+msgid "Capabilities"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:50
+#: searchCatalogue/templates/search_result_list_entry.html:66
+#: searchCatalogue/templates/search_result_list_entry.html:77
+#: searchCatalogue/templates/search_result_list_entry.html:83
+#: searchCatalogue/templates/search_result_list_entry.html:98
+msgid "Add to mapviewer"
+msgstr ""
+
+#: searchCatalogue/templates/search_result_list_entry.html:55
+#: searchCatalogue/templates/search_result_list_entry.html:71
+msgid "Add to mapviewer with zoom"
+msgstr ""
+
+#: searchCatalogue/templates/search_results.html:11
+#: useroperations/templates/landing_page.html:49
+msgid "A filter icon"
+msgstr ""
+
+#: searchCatalogue/templates/search_results.html:12
+msgid "Filter"
+msgstr ""
+
+#: searchCatalogue/templates/search_results.html:26
+msgid "Results"
+msgstr ""
+
+#: searchCatalogue/templates/spatial/spatial_search_results.html:7
+msgid "No descriptor given (e.g. environment protection, minig, ...)"
+msgstr ""
+
+#: searchCatalogue/templates/spatial/spatial_search_results.html:12
+msgid "Spatial search - select a usable combination"
+msgstr ""
+
+#: searchCatalogue/templates/spatial/spatial_search_results.html:37
+msgid "No results found."
+msgstr ""
+
+#: searchCatalogue/templates/spatial/spatial_search_results.html:46
+msgid "No hits for spatial search"
+msgstr ""
+
+#: searchCatalogue/templates/terms_of_use.html:10
+msgid "Accept"
+msgstr ""
+
+#: searchCatalogue/templates/terms_of_use.html:14
+msgid "Decline"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:48
+msgid "Own catalogue"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:53
+msgid "Germany"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:57
+msgid "Europe"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:61 useroperations/forms.py:45
+msgid "Info"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:62
+msgid "Info pages"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:280
+msgid "Search terms(e):"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:282
+msgid "Spatial Restriction:"
+msgstr ""
+
+#: searchCatalogue/utils/viewHelper.py:284
+msgid "Hits per Page:"
+msgstr ""
+
+#: searchCatalogue/views.py:392
+msgid "Search-, Download-,Gathering-modules"
+msgstr ""
+
+#: searchCatalogue/views.py:393
+msgid "Map Combinations"
+msgstr ""
+
+#: searchCatalogue/views.py:628
+msgid "Send permission request"
+msgstr ""
+
+#: searchCatalogue/views.py:629
+msgid "[Geoportal.RLP] Permission request for "
+msgstr ""
+
+#: searchCatalogue/views.py:630
+msgid ""
+"Please give me permission to view the resource \n"
+"'"
+msgstr ""
+
+#: searchCatalogue/views.py:631
+msgid ""
+"'\n"
+" It has the ID "
+msgstr ""
+
+#: searchCatalogue/views.py:632
+msgid ""
+".\n"
+"\n"
+" Thank you very much\n"
+"\n"
+msgstr ""
+
+#: templates/404.html:11
+msgid "A warning triangle with an exclamation mark inside"
+msgstr ""
+
+#: templates/404.html:12
+msgid "Something went wrong..."
+msgstr ""
+
+#: templates/404.html:15
+msgid ""
+"The page you requested does not seem to exist. Please inform an "
+"administrator."
+msgstr ""
+
+#: templates/500.html:12
+msgid "Maintenance ongoing"
+msgstr ""
+
+#: templates/500.html:14 templates/unsupported_browser.html:13
+msgid "Dear Visitor,"
+msgstr ""
+
+#: templates/500.html:15
+msgid "we are currently working on the Geoportal."
+msgstr ""
+
+#: templates/500.html:16
+msgid "The service will be back as fast as possible."
+msgstr ""
+
+#: templates/500.html:18
+msgid "Helpdesk contact:"
+msgstr ""
+
+#: templates/500.html:20 templates/unsupported_browser.html:20
+msgid "Thank you for your understanding!"
+msgstr ""
+
+#: templates/500.html:25 templates/base.html:235
+#: templates/unsupported_browser.html:25
+msgid "The logo of Geoportal Rhineland-Palatinate"
+msgstr ""
+
+#: templates/base.html:42 useroperations/templates/landing_page.html:95
+msgid "Logo of the spatial data infrastructure organization"
+msgstr ""
+
+#: templates/base.html:46
+msgid "Search term"
+msgstr ""
+
+#: templates/base.html:71
+msgid "A lying map icon"
+msgstr ""
+
+#: templates/base.html:71
+msgid "Open and close map viewer"
+msgstr ""
+
+#: templates/base.html:77
+msgid "Three horizontal lines, one below the other"
+msgstr ""
+
+#: templates/base.html:77
+msgid "Open and close menu"
+msgstr ""
+
+#: templates/base.html:81
+msgid "Menu"
+msgstr ""
+
+#: templates/base.html:87
+msgid "A stylized house"
+msgstr ""
+
+#: templates/base.html:90
+msgid "Home"
+msgstr ""
+
+#: templates/base.html:98
+msgid "A filled stylized person shape in a circle"
+msgstr ""
+
+#: templates/base.html:100
+msgid "An empty stylized person shape in a circle"
+msgstr ""
+
+#: templates/base.html:107
+msgid "My Profile"
+msgstr ""
+
+#: templates/base.html:113
+msgid "Hello"
+msgstr ""
+
+#: templates/base.html:114
+msgid "Change Profile"
+msgstr ""
+
+#: templates/base.html:115 useroperations/templates/show_abo.html:5
+msgid "Show subscription"
+msgstr ""
+
+#: templates/base.html:116
+msgid "Logout"
+msgstr ""
+
+#: templates/base.html:118
+msgid "Not signed in"
+msgstr ""
+
+#: templates/base.html:119 useroperations/views.py:229
+#: useroperations/views.py:235
+msgid "Login"
+msgstr ""
+
+#: templates/base.html:120 useroperations/views.py:259
+#: useroperations/views.py:271 useroperations/views.py:331
+#: useroperations/views.py:393
+msgid "Registration"
+msgstr ""
+
+#: templates/base.html:129
+msgid "A newspaper"
+msgstr ""
+
+#: templates/base.html:131
+msgid "News"
+msgstr ""
+
+#: templates/base.html:143
+msgid "Mapviewer"
+msgstr ""
+
+#: templates/base.html:152
+msgid "A navigation menu icon"
+msgstr ""
+
+#: templates/base.html:209
+msgid "State coat of arms of Rhineland-Palatinate"
+msgstr ""
+
+#: templates/base.html:214
+msgid "Contact"
+msgstr ""
+
+#: templates/base.html:215
+msgid "Legal Disclosure"
+msgstr ""
+
+#: templates/base.html:216
+msgid "Privacy"
+msgstr ""
+
+#: templates/base.html:217
+msgid "Legal Notice"
+msgstr ""
+
+#: templates/base.html:218
+msgid "Transparency law"
+msgstr ""
+
+#: templates/base.html:224
+msgid "Signal waves emerging from a single point"
+msgstr ""
+
+#: templates/base.html:224 templates/base.html:225
+msgid "RSS Newsfeed"
+msgstr ""
+
+#: templates/base.html:228
+msgid "A white stylized bird in front of a blue background"
+msgstr ""
+
+#: templates/base.html:228 templates/base.html:229
+msgid "Twitter"
+msgstr ""
+
+#: templates/cookie_banner.html:7
+msgid ""
+"\n"
+"        You are using a mobile device. Not all functions of this webpage can "
+"be used on mobile devices.\n"
+"        For full functionality please visit us using a desktop browser.\n"
+"        <br>\n"
+"        Thank you very much.\n"
+"        "
+msgstr ""
+
+#: templates/cookie_banner.html:17
+msgid ""
+"\n"
+"        This webpage uses cookies to provide you the best user experience. "
+"<br>\n"
+"        On further questions regarding personal data security, please read "
+"our\n"
+"        "
+msgstr ""
+
+#: templates/cookie_banner.html:21
+msgid "data policy"
+msgstr ""
+
+#: templates/cookie_banner.html:23
+msgid "I understand!"
+msgstr ""
+
+#: templates/unsupported_browser.html:11
+msgid "Unsupported browser detected"
+msgstr ""
+
+#: templates/unsupported_browser.html:14
+msgid ""
+"you are using a not supported browser. For the best user experience and for "
+"reasons of data security it is recommended to use a modern browser,"
+msgstr ""
+
+#: templates/unsupported_browser.html:15
+msgid "such as Microsoft Edge, Mozilla Firefox, Google Chrome or Opera."
+msgstr ""
+
+#: templates/unsupported_browser.html:16
+msgid "Additional information can be found on the following page:"
+msgstr ""
+
+#: templates/unsupported_browser.html:17
+msgid "Compatibility"
+msgstr ""
+
+#: useroperations/forms.py:9
+msgid "First name"
+msgstr ""
+
+#: useroperations/forms.py:9
+msgid "Please enter your first name."
+msgstr ""
+
+#: useroperations/forms.py:10
+msgid "Family name"
+msgstr ""
+
+#: useroperations/forms.py:10
+msgid "Please enter your last name."
+msgstr ""
+
+#: useroperations/forms.py:11
+msgid "E-Mail address"
+msgstr ""
+
+#: useroperations/forms.py:11 useroperations/forms.py:20
+#: useroperations/forms.py:40 useroperations/forms.py:54
+msgid "Please enter your email."
+msgstr ""
+
+#: useroperations/forms.py:12
+msgid "Your Message"
+msgstr ""
+
+#: useroperations/forms.py:12
+msgid "Please enter your message."
+msgstr ""
+
+#: useroperations/forms.py:14 useroperations/forms.py:29
+msgid "I'm not a robot"
+msgstr ""
+
+#: useroperations/forms.py:17 useroperations/forms.py:32
+#: useroperations/forms.py:53
+msgid "Username"
+msgstr ""
+
+#: useroperations/forms.py:17 useroperations/forms.py:32
+#: useroperations/forms.py:53
+msgid "Please enter your username."
+msgstr ""
+
+#: useroperations/forms.py:18 useroperations/forms.py:38
+msgid "Please enter your password with at least 9 characters."
+msgstr ""
+
+#: useroperations/forms.py:18
+msgid "Please use at least 9 characters."
+msgstr ""
+
+#: useroperations/forms.py:18 useroperations/forms.py:33
+msgid "Password"
+msgstr ""
+
+# Navigation items
+#: useroperations/forms.py:19 useroperations/forms.py:39
+msgid "Password confirmation."
+msgstr "Information"
+
+#: useroperations/forms.py:19
+msgid "PasswordConfirmation"
+msgstr ""
+
+#: useroperations/forms.py:21 useroperations/forms.py:41
+msgid "Organization"
+msgstr ""
+
+#: useroperations/forms.py:21 useroperations/forms.py:41
+msgid "Please enter the organization you are working for."
+msgstr ""
+
+#: useroperations/forms.py:22 useroperations/forms.py:42
+msgid "Departement"
+msgstr ""
+
+#: useroperations/forms.py:22 useroperations/forms.py:42
+msgid "Please enter the departement you are working in."
+msgstr ""
+
+#: useroperations/forms.py:23
+msgid "Phone"
+msgstr ""
+
+#: useroperations/forms.py:23 useroperations/forms.py:43
+msgid "Please enter your phone number."
+msgstr ""
+
+#: useroperations/forms.py:24 useroperations/forms.py:44
+msgid "Description"
+msgstr ""
+
+#: useroperations/forms.py:24 useroperations/forms.py:44
+msgid "Please enter a description."
+msgstr ""
+
+#: useroperations/forms.py:25 useroperations/forms.py:46
+msgid "I want to sign up for the newsletter"
+msgstr ""
+
+#: useroperations/forms.py:25 useroperations/forms.py:46
+msgid "Sign up for the newsletter."
+msgstr ""
+
+#: useroperations/forms.py:26 useroperations/forms.py:47
+msgid "I want to participate in surveys"
+msgstr ""
+
+#: useroperations/forms.py:26 useroperations/forms.py:47
+msgid "Participate in surveys."
+msgstr ""
+
+#: useroperations/forms.py:27 useroperations/forms.py:49
+msgid ""
+"I understand and accept that my data will be automatically processed and "
+"securely stored, as it is stated in the general data protection regulation "
+"(GDPR)."
+msgstr ""
+
+#: useroperations/forms.py:27 useroperations/forms.py:49
+msgid "Accept privacy policy."
+msgstr ""
+
+#: useroperations/forms.py:33 useroperations/forms.py:37
+#: useroperations/forms.py:57
+msgid "Please enter your password."
+msgstr ""
+
+#: useroperations/forms.py:37
+msgid "Current password"
+msgstr ""
+
+#: useroperations/forms.py:38
+msgid "New password "
+msgstr ""
+
+#: useroperations/forms.py:39
+msgid "Password confirmation"
+msgstr ""
+
+#: useroperations/forms.py:43
+msgid "Phone "
+msgstr ""
+
+#: useroperations/forms.py:45
+msgid "Preferred viewer"
+msgstr ""
+
+#: useroperations/forms.py:48
+msgid "Use HTTP Digest Authentication for secured Services"
+msgstr ""
+
+#: useroperations/forms.py:48
+msgid "Use HTTP Digest Authentication for secured Services."
+msgstr ""
+
+#: useroperations/forms.py:49
+msgid "privacy policy"
+msgstr ""
+
+#: useroperations/forms.py:57
+msgid "Confirm with password"
+msgstr ""
+
+#: useroperations/templates/activation.html:13
+msgid "Account successfully activated!"
+msgstr ""
+
+#: useroperations/templates/activation.html:15
+msgid "Activation failed. Please contact an administrator!"
+msgstr ""
+
+#: useroperations/templates/applications.html:30
+msgid "Switch between list or tile view"
+msgstr ""
+
+#: useroperations/templates/applications.html:38
+#: useroperations/templates/inspire_topics.html:33
+#: useroperations/templates/publishing_organizations.html:34
+msgid "Order by"
+msgstr ""
+
+#: useroperations/templates/applications.html:52
+msgid "Powered by GeoPortal.RLP"
+msgstr ""
+
+#: useroperations/templates/applications.html:61
+msgid "No preview available"
+msgstr ""
+
+#: useroperations/templates/applications.html:71
+msgid "Times used"
+msgstr ""
+
+#: useroperations/templates/applications.html:77
+msgid "Published on"
+msgstr ""
+
+#: useroperations/templates/applications.html:85
+msgid "Published by"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:11
+msgid "Why should I create an account?"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:12
+msgid "A short explanation of the benefits of an account for Geoportal.rlp!"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:21
+msgid "Password must contain the following:"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:22
+msgid "A lowercase letter"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:23
+msgid "A uppercase letter"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:24
+msgid "A number"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:25
+msgid "Minimum 9 characters"
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:46
+msgid "* The field is required."
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:50
+msgid ""
+"For additional information regarding your privacy and the GDPR, please read "
+"our "
+msgstr ""
+
+#: useroperations/templates/crispy_form_no_action.html:51
+#: useroperations/templates/feedback_form.html:36
+msgid "privacy rules"
+msgstr ""
+
+#: useroperations/templates/feedback_form.html:5
+msgid "Feedback form"
+msgstr ""
+
+#: useroperations/templates/feedback_form.html:30
+msgid "Remaining characters: "
+msgstr ""
+
+#: useroperations/templates/geoportal.html:8
+#: useroperations/templates/geoportal.html:9
+msgid ""
+"A mapviewer switcher icon, shaped as two arrows pointing in opposite "
+"directions"
+msgstr ""
+
+#: useroperations/templates/geoportal.html:8
+#: useroperations/templates/geoportal.html:9
+msgid "Switch between mapviewers"
+msgstr ""
+
+#: useroperations/templates/geoportal.html:19
+msgid "Select other map application"
+msgstr ""
+
+#: useroperations/templates/inspire_topics.html:48
+msgid "An INSPIRE topic symbol"
+msgstr ""
+
+#: useroperations/templates/inspire_topics.html:50
+msgid "Placeholder INSPIRE topic symbol, since no topic symbol is available"
+msgstr ""
+
+#: useroperations/templates/inspire_topics.html:57
+msgid "Number of data"
+msgstr ""
+
+#: useroperations/templates/inspire_topics.html:62
+msgid "INSPIRE Topic"
+msgstr ""
+
+# Navigation items
+#: useroperations/templates/inspire_topics.html:67
+msgid "More information"
+msgstr "Mehr Information"
+
+#: useroperations/templates/inspire_topics.html:68
+msgid "An information icon, shaped like the letter i"
+msgstr ""
+
+# Navigation items
+#: useroperations/templates/inspire_topics.html:69
+msgid "Information"
+msgstr "Information"
+
+#: useroperations/templates/landing_page.html:10
+msgid "Search for all map collections"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:12
+msgid "A lying map in the background. A large plus in the foreground."
+msgstr ""
+
+#: useroperations/templates/landing_page.html:17
+msgid "Search for all map layers"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:20
+msgid "Map layers"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:24
+msgid "Search for all datasets"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:33
+msgid "Show all organizations"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:35
+msgid "An organization icon"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:40
+msgid "Show all applications"
+msgstr ""
+
+# Navigation items
+#: useroperations/templates/landing_page.html:42
+msgid "An application icon"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:47
+msgid "Show all topics"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:49
+msgid "Filter by categories and topics"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:50
+msgid "Categories and topics"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:57
+msgid "Most frequently used map combinations"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:67
+msgid "Preview of the map combination"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:73
+msgid "Total views this week"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:77
+msgid "Open in mobile viewer"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:78
+msgid "A stylized mobile phone"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:78
+msgid "Open directly in the mobile map viewer"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:83
+msgid "No description available"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:93
+msgid "Show all"
+msgstr ""
+
+#: useroperations/templates/landing_page.html:101
+msgid "Start a search and explore all results. Let's go!"
+msgstr ""
+
+#: useroperations/templates/open_linked_data.html:5
+msgid "LinkedOpenData"
+msgstr ""
+
+#: useroperations/templates/publishing_organizations.html:14
+msgid "Publishing Organizations"
+msgstr ""
+
+#: useroperations/templates/publishing_organizations.html:58
+msgid "Published datasets"
+msgstr ""
+
+#: useroperations/templates/publishing_organizations.html:62
+msgid "Published layers"
+msgstr ""
+
+#: useroperations/templates/publishing_organizations.html:68
+msgid "Published featuretypes"
+msgstr ""
+
+#: useroperations/templates/publishing_organizations.html:72
+msgid "Published wmcs"
+msgstr ""
+
+#: useroperations/views.py:75
+msgid "Login failed"
+msgstr ""
+
+#: useroperations/views.py:78
+msgid "Successfully logged in"
+msgstr ""
+
+#: useroperations/views.py:81
+msgid "Account not active"
+msgstr ""
+
+#: useroperations/views.py:84
+msgid ""
+"Password failed too many times! Account is deactivated! Activation mail was "
+"sent to you!"
+msgstr ""
+
+#: useroperations/views.py:135 useroperations/views.py:168
+#: useroperations/views.py:197
+msgid "Relevance"
+msgstr ""
+
+#: useroperations/views.py:228
+msgid "Forgot Password?"
+msgstr ""
+
+#: useroperations/views.py:267
+msgid ""
+"Personal data will not be transmitted to other parties or services. Further "
+"information can be found in our "
+msgstr ""
+
+#: useroperations/views.py:284
+msgid "Log out to register a new user"
+msgstr ""
+
+#: useroperations/views.py:301 useroperations/views.py:930
+msgid "Invalid reCAPTCHA. Please try again."
+msgstr ""
+
+#: useroperations/views.py:306
+msgid "The Username"
+msgstr ""
+
+#: useroperations/views.py:306
+msgid "is already taken"
+msgstr ""
+
+#: useroperations/views.py:310
+msgid ""
+"Password does not meet specified criteria, you need at least one uppercase "
+"letter, one lowercase letter, one number, you should have at least 9 "
+"characters, allowed special chars are: @#$%&+=!:"
+msgstr ""
+
+#: useroperations/views.py:339 useroperations/views.py:558
+msgid "Passwords do not match"
+msgstr ""
+
+#: useroperations/views.py:361
+msgid "Activation Mail"
+msgstr ""
+
+#: useroperations/views.py:364
+msgid ""
+"This is your activation link. It will be valid until the end of the day, "
+"please click it!"
+msgstr ""
+
+#: useroperations/views.py:385
+msgid ""
+"Account creation was successful. You have to activate your account via email "
+"before you can login!"
+msgstr ""
+
+#: useroperations/views.py:399 useroperations/views.py:956
+msgid "Captcha was wrong! Please try again"
+msgstr ""
+
+#: useroperations/views.py:423
+msgid "Submit"
+msgstr ""
+
+#: useroperations/views.py:439
+msgid "No Account with this Username or Email found"
+msgstr ""
+
+#: useroperations/views.py:451
+msgid "Lost Password"
+msgstr ""
+
+#: useroperations/views.py:454
+msgid ""
+"This is your new password, please change it immediately!\n"
+" Password: "
+msgstr ""
+
+#: useroperations/views.py:461
+msgid "Password reset was successful, check your mails."
+msgstr ""
+
+#: useroperations/views.py:501
+msgid "The user could not be found. Please contact an administrator!"
+msgstr ""
+
+#: useroperations/views.py:525
+msgid ""
+"Please accept the General Data Protection Regulation or delete your account!"
+msgstr ""
+
+#: useroperations/views.py:536
+msgid "Your old Password was wrong"
+msgstr ""
+
+#: useroperations/views.py:551
+msgid "Your current password was wrong"
+msgstr ""
+
+#: useroperations/views.py:562
+msgid ""
+"For changing your password, you have to enter your current password as well."
+msgstr ""
+
+#: useroperations/views.py:589
+msgid "Successfully changed data"
+msgstr ""
+
+#: useroperations/views.py:598
+msgid "Save"
+msgstr ""
+
+#: useroperations/views.py:599
+msgid "Delete Profile"
+msgstr ""
+
+#: useroperations/views.py:606
+msgid "Change data"
+msgstr ""
+
+#: useroperations/views.py:638
+msgid "Delete Profile!"
+msgstr ""
+
+#: useroperations/views.py:642
+msgid "Delete Profile?"
+msgstr ""
+
+#: useroperations/views.py:655 useroperations/views.py:731
+msgid "You are not logged in"
+msgstr ""
+
+#: useroperations/views.py:665
+msgid ""
+"You are owner of registrated services - please delete them or give the "
+"ownership to another user."
+msgstr ""
+
+#: useroperations/views.py:668
+msgid ""
+"You are owner of guis/applications - please delete them or give the "
+"ownership to another user."
+msgstr ""
+
+#: useroperations/views.py:671
+msgid ""
+"There are logged service accesses for this user profile. Please connect the "
+"service administrators for the billing first."
+msgstr ""
+
+#: useroperations/views.py:681
+msgid "Reactivation Mail"
+msgstr ""
+
+#: useroperations/views.py:684
+msgid ""
+"In case the deletion of your account was a mistake, you can reactivate it by "
+"clicking this link!"
+msgstr ""
+
+#: useroperations/views.py:692
+msgid "Successfully deleted the user:"
+msgstr ""
+
+#: useroperations/views.py:694
+msgid ""
+". In case this was an accident, we sent you a link where you can reactivate "
+"your account for 24 hours!"
+msgstr ""
+
+#: useroperations/views.py:699
+msgid "Password invalid. Profile not deleted."
+msgstr ""
+
+#: useroperations/views.py:728
+msgid "Successfully logged out"
+msgstr ""
+
+#: useroperations/views.py:867
+msgid "Account already active"
+msgstr ""
+
+#: useroperations/views.py:872
+msgid "Invalid data"
+msgstr ""
+
+#: useroperations/views.py:884
+msgid "Account activation"
+msgstr ""
+
+#: useroperations/views.py:912
+msgid ""
+"Personal data will not be transmitted to other parties or services. The "
+"data, you provided during the feedback process, will only be used to stay in "
+"contact regarding your feedback.\n"
+"Further information can be found in our "
+msgstr ""
+
+#: useroperations/views.py:934
+msgid "Feedback sent. Thank you!"
+msgstr ""
+
+#: useroperations/views.py:943
+msgid "Geoportal Feedback"
+msgstr ""
+
+#: useroperations/views.py:944
+msgid "Feedback from "
+msgstr ""
+
+#: useroperations/views.py:953
+msgid "An error occured during sending. Please inform an administrator."
+msgstr ""
+
+# Navigation items
+#~ msgid "Karten"
+#~ msgstr "Maps"
+
+# Navigation items
+#~ msgid "Hilfe"
+#~ msgstr "Help"
+
+# Navigation items
+#~ msgid "Meldungen"
+#~ msgstr "News"
+
+# Navigation items
+#~ msgid "Informationen"
+#~ msgstr "Information"
+
+# Navigation items
+#~ msgid "Das Geoportal RLP"
+#~ msgstr "Geoportal RLP"

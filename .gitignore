@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+/app/geoportal/static/
+*.log
+db.sqlite3
+
+# lokale Konfiguration (Secrets) — Vorlage ist .env.example
+.env
+docker/**/*.local.env
+
+# Laufzeitdaten (liegen in Docker-Volumes, nicht im Repo)
+/runtime/
+/app/mapbender/http/tmp/*
+!/app/mapbender/http/tmp/.gitkeep
+/app/mapbender/log/*
+!/app/mapbender/log/.gitkeep
+/app/mapbender/conf/*.conf
+/app/mapbender/conf/*.json
+!/app/mapbender/conf/*-dist
+!/app/mapbender/conf/mimetype.conf
+!/app/mapbender/conf/session.conf
+!/app/mapbender/conf/altered_axis_epsg.php
+!/app/mapbender/conf/excludeFromMonitoring.json
+!/app/mapbender/conf/geoJsonDefaultStyle.json
+!/app/mapbender/conf/isoMetadata.conf
+
+# Sphinx-Build
+/app/geoportal/documentation/_build/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp

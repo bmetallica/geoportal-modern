@@ -1,0 +1,134 @@
+{% load static i18n %}
+<li class="resource-element">
+    <a href="{{ layer_data.mdLink }}" target="_blank">
+        <div class="resource-view-title" title="{% trans 'Metadata' %}">
+            {{ layer_data.title }}
+        </div></a>
+    <div class="resource-element-data">
+        {% if type != 'wfs' and type != 'service_DE' %}
+        <div class="resource-element-map-thumbnails">
+            <img title="Preview" class="thumbnail-preview" src="{% if layer_data.previewURL|length > 0 %}{{ layer_data.previewURL }}{% else %}{% static 'searchCatalogue/images/no_image.png' %}{% endif %}" width="40px" height="40px">
+            <img title="Extent" class="thumbnail-extent" src="{% if layer_data.extent_url|length > 0 %}{{ layer_data.extent_url }}{% else %}{% static 'searchCatalogue/images/no_image.png' %}{% endif %}" width="40px" height="40px">
+        </div>
+        {% endif %}
+        <div class="resource-element-info">
+            {% if layer_info.logged is True or layer_info.logged == "1" %}
+                <i class="fas fa-fingerprint icn-logging" title="{% trans 'Access will be logged' %}" ></i>
+            {% endif %}
+            {% if layer_info.nwaccess is True %}
+                <i class="fas fa-network-wired icn-network-restricted" title="{% trans 'Access is network dependent' %}" ></i>
+            {% endif %}
+            {% if layer_info.price is not None %}
+                <i class="fas fa-euro-sign icn-price" title="{% trans 'Chargeable' %}"></i>
+            {% endif %}
+            {% if layer_data.queryable == 1 %}
+                <i class="fas fa-question-circle icn-queryable" title="{% trans 'Layer has information' %}"></i>
+            {% endif %}
+            {% if layer_info.avail is not None %}
+                <a class="icn-availability" title="{% trans 'Avg. availability' %}" href="{{ layer_data.mdLink }}#tabs-5" target="_blank">
+                    <i class="fas fa-signal"></i>
+                    <span>{{ layer_info.avail }}%</span>
+                </a>
+            {% endif %}
+            {% if layer_info.status is not None %}
+                <a class="icn-status" title="{% trans 'Last monitoring state' %}" href="{{ layer_data.mdLink }}#tabs-5" target="_blank">
+                    {% if layer_info.status == '-1' %}
+                        <i class="fas fa-times-circle error"></i>
+                    {% elif layer_info.status == '0' %}
+                        <i class="fas fa-exclamation-circle warn"></i>
+                    {% elif layer_info.status == '1' %}
+                        <i class="fas fa-check-circle success"></i>
+                    {% else %}
+
+                    {% endif %}
+                </a>
+            {% endif %}
+            {% if layer_info.iso3166 is not None %}
+                <div class="resource-element-info-state">
+                    <img src="{% static 'searchCatalogue/images/' %}{{ layer_info.iso3166_path }}" title="{{ layer_info.iso3166 }}"></div>
+            {% endif %}
+        </div>
+        {% if type != 'service_DE' %}
+        <div id="{{layer.srv.id}}" class="resource-element-actions" data-id="{% if type == 'wfs' or type == 'wms' %}{{ result.id }}{% else %}{{ layer.srv.id }}{% endif %}" data-resource="{{ type }}">
+            {% if type == 'wms' %}
+
+                <div class="resource-element-action share-button popup-search" data-id="WMS={{ layer_data.id }}" target="_blank" title="{% trans 'Share' %}">
+                    <div id="share-button-div" >
+                      <span class="popuptext-search {{ layer_data.id }}" name="sharepopup{{ layer_data.id }}">{% trans 'Map URL copied to clipboard' %}</span>
+                        <i class="fa fa-share-alt"></i>
+                    </div>
+                </div>
+
+                <a class="resource-element-action" href="{{ wms_action_url }}layer_id={{ layer_data.id }}&INSPIRE=1&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS" target="_blank" title="{% trans 'Capabilities' %}">
+                    <div id="capabilities-button-div" >
+                        <i class="fas fa-file-alt icn-file icn-single"></i>
+                    </div>
+                </a>
+                <a class="resource-element-action icn-add-map" href="LAYER[id]={{ layer_data.id }}" id="add-map-button" target="_blank" title="{% trans 'Add to mapviewer' %}">
+                    <div id="add-map-button-div">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </a>
+                <a class="resource-element-action icn-add-map" href="LAYER[zoom]=1&LAYER[id]={{ layer_data.id }}" id="add-map-and-zoom-button" target="_blank" title="{% trans 'Add to mapviewer with zoom' %}" >
+                    <div id="add-map-and-zoom-button-div" >
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </a>
+            {% elif type == 'dataset' %}
+                <div class="resource-element-action share-button popup-search" data-id="WMS={{ layer_data.id }}" target="_blank" title="{% trans 'Share' %}">
+                    <div id="share-button-div" >
+                      <span class="popuptext-search {{ layer_data.id }}" name="sharepopup{{ layer_data.id }}">{% trans 'Map URL copied to clipboard' %}</span>
+                        <i class="fa fa-share-alt"></i>
+                    </div>
+                </div>
+                <a class="resource-element-action" href="{{ wms_action_url }}layer_id={{ layer_data.id }}&INSPIRE=1&REQUEST=GetCapabilities&VERSION=1.1.1&SERVICE=WMS" target="_blank" title="{% trans 'Capabilities' %}">
+                    <div id="capabilities-button-div" >
+                        <i class="fas fa-file-alt icn-file icn-single"></i>
+                    </div>
+                </a>
+                <a class="resource-element-action icn-add-map" href="LAYER[id]={{ layer_data.id }}" id="add-map-button" target="_blank" title="{% trans 'Add to mapviewer' %}">
+                    <div id="add-map-button-div" >
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </a>
+                <a class="resource-element-action icn-add-map" href="LAYER[zoom]=1&LAYER[id]={{ layer_data.id }}" id="add-map-and-zoom-button" target="_blank" title="{% trans 'Add to mapviewer with zoom' %}">
+                    <div id="add-map-and-zoom-button-div" >
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </a>
+            {% elif type == 'wmc' %}
+                <div class="resource-element-action share-button popup-search" data-id="WMC={{ result.id }}" target="_blank" title="{% trans 'Share' %}">
+                    <div id="share-button-div" >
+                      <span class="popuptext-search" name="sharepopup{{ result.id }}">{% trans 'Map URL copied to clipboard' %}</span>
+                        <i class="fa fa-share-alt"></i>
+                    </div>
+                </div>
+                <a class="resource-element-action icn-add-map" href="WMC={{ layer_data.id }}" id="add-map-button" target="_blank" title="{% trans 'Add to mapviewer' %}">
+                    <div id="add-map-button-div" >
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </a>
+            {% else %}
+                <a class="resource-element-action icn-add-map" href="FEATURETYPE[id]={{ layer_data.id }}" id="add-map-button" title="{% trans 'Add to mapviewer' %}">
+                    <div >
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div id="{{ layer.id }}" class="resource-element-actions" data-resource="other-catalogue">
+            <a href="{{ layer_data.uri }}" target="_blank">
+                <div id="capabilities-button-div" class="resource-element-action" title="{% trans 'Capabilities' %}">
+                    <i class="fas fa-file-alt icn-file icn-single"></i>
+                </div>
+            </a>
+            <a href="WMS={{ layer_data.showMapUrl }}&DATASETID={{ layer_data.datasetId }}" id="add-map-button" target="_blank">
+                <div id="add-map-button-div" class="resource-element-action icn-add-map" title="{% trans 'Add to mapviewer' %}">
+                    <i class="fas fa-plus"></i>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</li>

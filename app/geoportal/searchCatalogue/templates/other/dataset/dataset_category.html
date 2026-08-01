@@ -1,0 +1,50 @@
+{% load static humanize i18n %}
+<div class="search-cat {% if 'dataset' in search_results %} active {% endif %}">
+    <div class="search-header">
+        <div class="source--title -js-title -js-accordion resources-coupled">
+            <span class="accordion icon closed"></span>
+            <i class="fas fa-globe tab-icn" title="{% trans 'Datasets' %}"></i>
+            {% trans 'Datasets' %}
+            ({{ dataset.md.nresults|intcomma }})
+        </div>
+    </div><!-- end .search-header -->
+
+    <div class="dataset search--body hide">
+        <div>
+            <div class="center">
+                {% if dataset.md.nresults|add:0 > 0 %}
+                {% with pages.dataset as page_data %}
+                    {% with 'dataset' as resource_name %}
+                        {% include 'pagination.html' %}
+
+                    {% endwith %}
+                {% endwith %}
+            </div>
+            <div class="search-results">
+                {% for result in dataset.srv %}
+                    {% include 'other/search_result.html' %}
+                {% endfor %}
+            </div><!-- end .search-results -->
+
+            {% else %}
+            <p>
+                {% trans 'No results found, please use another search term...' %}
+
+            </p>
+            </div>
+            {% endif %}
+
+            <div class="center">
+                {% if dataset.md.nresults|add:0 > 0 %}
+                {% with pages.dataset as page_data %}
+                    {% with 'dataset' as resource_name %}
+
+                        {% include 'pagination.html' %}
+
+                    {% endwith %}
+                {% endwith %}
+                {% endif %}
+            </div>
+        </div><!-- end .div -->
+    </div><!-- end .dataset .search--body -->
+</div>

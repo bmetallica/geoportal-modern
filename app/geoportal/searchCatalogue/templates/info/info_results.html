@@ -1,0 +1,53 @@
+{% load i18n static search_tags %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{% static '/useroperations/css/mediawiki.css' %}" media="all" />
+{% endblock %}
+
+{% for search_result_key, search_result_val in search_results.items %}
+
+<div class="search-cat active">
+    <div class="search-header">
+        <div class="source--title -js-title -js-accordion">
+            <span class="accordion icon closed"></span>
+            <i class="fab fa-wikipedia-w tab-icn"></i>
+            {% if list_all %}
+            {% trans 'All articles' %} ({{ search_result_val|length }})
+            {% else %}
+            "{{ search_result_key }}"
+            {% endif %}
+        </div>
+    </div><!-- end .search-header -->
+    <div class="dataset search--body hide">
+        <div class="search-results">
+            {% for result in search_result_val %}
+                {% if not result.is_intern %}
+                <a href="/mediawiki/index.php/{{ result.title }}" target="_blank">
+                {% endif %}
+                <div class="">
+                    <div class="result--item info-result-header {% if result.is_intern %}info-search-result{% endif %}" data-target="{{ result.title|drop_translation:lang }}" title="{% trans 'Open page' %}">
+                        {% if not result.is_intern %}
+                            <i class="fas fa-external-link-alt external-link-img" title="{% trans 'Link opens in a new tab' %}"></i>
+                        {% endif %}
+                        <span class="info-result-title">{{ result.title|drop_translation:lang }}</span>
+                    </div>
+                </div>
+                {% if not result.is_intern %}
+                </a>
+                {% endif %}
+            {% if result.snippet|length > 0 %}
+                <div class="search-result-area">
+                    {% autoescape off %}
+                    "{{ result.snippet|bold:search_result_key|safe }}"
+                    {% endautoescape %}
+                </div>
+            {% endif %}
+            {% empty %}
+                {% trans 'No hits found for this search configuration' %}
+            {% endfor %}
+        </div>
+    </div>
+
+
+</div>
+{% endfor %}
