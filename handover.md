@@ -37,11 +37,22 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | Funktionstests | **67 von 67** (`tests/functional_test.py`) |
 | OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
 
+| Migrationswerkzeuge | fertig, real geprüft |
+| Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
+| Cronjobs | alle 13 Aufgaben übertragen, einzeln geprüft |
+| Dokumentation | fertig |
+
+Der gesamte Stack wurde zuletzt **von leeren Volumes aus neu aufgebaut** und
+beide Testsuiten liefen danach fehlerfrei durch.
+
 ### Offen
 
-- Migrationswerkzeuge Altinstanz → Neuinstanz (Phase 10)
-- Native Installation ohne Docker (`deploy/bare-metal/`)
-- Abschließende Codedokumentation
+Nichts Blockierendes. Sinnvolle nächste Schritte, falls gewünscht:
+
+- TLS einrichten (im VHost vorgesehen, aber nicht Teil des Auftrags)
+- Deprecation-Meldungen abarbeiten (siehe Abschnitt 9) — betrifft die
+  Fachlogik und war deshalb ausgenommen
+- `SESSION_BACKEND=memcached` testen, falls mehrere Anwendungsserver geplant sind
 
 ---
 
@@ -72,6 +83,23 @@ Standardzugänge (nach Erstinstallation ändern):
 python3 tests/functional_test.py          # alle Oberflächen und Routen
 python3 tests/functional_test.py --group guis
 ./tests/ows_test.sh                       # echte externe WMS/WFS (braucht Internet)
+```
+
+### Migration einer Altinstanz
+
+```bash
+migration/migrate-application.sh analyze --src-ssh root@altserver:/data
+migration/migrate-database.sh    full --src-host altserver --dst-docker postgis --drop
+migration/migrate-application.sh full --src-ssh root@altserver:/data --dst-docker portal
+```
+
+Ausführlich in `migration/MIGRATION.md`. Die Altinstanz wird nicht verändert.
+
+### Ohne Docker installieren
+
+```bash
+cp .env.example /etc/geoportal/geoportal.env    # Werte anpassen
+sudo deploy/bare-metal/install.sh               # --no-database bei externem DB-Server
 ```
 
 ### Fehlersuche

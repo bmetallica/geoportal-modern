@@ -146,7 +146,47 @@ liest dieselben Dateien. memcached entfällt als Abhängigkeit vollständig.
 gebraucht, wenn mehrere Anwendungsserver dieselbe Session sehen müssen. Dann
 kommt `php8.4-memcached` zum Einsatz, nicht die tote `memcache`-Extension.
 
-*(Umsetzungsdetails folgen in Abschnitt 6, sobald die Phase abgeschlossen ist.)*
+### 4.1 Ein dritter Grund, den der Upstream-Ansatz nicht erfasst hätte
+
+PHP kennt zwei Sessionformate, und sie sind **nicht** austauschbar:
+
+**`php` (Voreinstellung):**
+
+```
+mb_user_id|s:1:"2";mb_user_name|s:4:"root";
+```
+
+**`php_serialize`:**
+
+```
+a:2:{s:10:"mb_user_id";s:1:"2";s:12:"mb_user_name";s:4:"root";}
+```
+
+Nur das zweite ist ein serialisiertes Array, das `phpserialize.loads()` lesen
+kann. Der Alt-Code rief unbesehen `loads()` auf — und funktionierte nur, weil
+`install.bash` (Zeile ~975) heimlich `session.serialize_handler` auf
+`php_serialize` umstellte. Wer das übersieht, bekommt eine Anmeldung, die das
+Portal nicht anzeigt, ohne jede Fehlermeldung.
+
+Der unmergte Upstream-Zweig hätte daran ebenfalls gescheitert: er liest die
+Datei und übergibt sie direkt an `loads()`.
+
+`php_session_data.parse_php_session()` erkennt jetzt **beide** Formate und ist
+damit unabhängig von dieser Einstellung. Nachgewiesen gegen von PHP 8.4
+erzeugte Dateien beider Formate, einschließlich verschachtelter Arrays und
+`null`-Werten.
+
+### 4.2 Umgebaute Stellen
+
+| Datei | Änderung |
+|---|---|
+| `Geoportal/utils/php_session_data.py` | vollständig neu: Parser für beide Formate, Datei- und memcached-Backend hinter einer gemeinsamen Schnittstelle, Pfadprüfung gegen Ausbrüche aus dem Sessionverzeichnis |
+| `lib/class_Mapbender_session.php` | `Memcache` entfernt, `session_start()`-Semantik, Set-Cookie-Häufung behoben (siehe 7.3) |
+| `useroperations/views.py` | Aufrufe auf die backend-unabhängige Schnittstelle umgestellt |
+| `docker/portal/php/99-geoportal.ini` | `session.save_handler = files`, gemeinsames Verzeichnis |
+
+**Ende-zu-Ende geprüft:** Anmeldung als `root` → Sessiondatei entsteht → Django
+zeigt den angemeldeten Nutzer → Oberflächenwechsel → Abmeldung.
 
 ---
 
@@ -195,12 +235,261 @@ Geändert:
 
 ---
 
-## 7. Noch offen
+## 7. Mapbender-Quelltext auf PHP 8.4
 
-Die folgenden Phasen laufen; dieses Dokument wird fortgeschrieben.
+Vorgehen: erst messen, dann gezielt beheben, dann zur Laufzeit prüfen. Die
+Messwerkzeuge liegen im Repo und lassen sich gegen einen künftigen
+Upstream-Stand erneut anwenden.
 
-- Mapbender-Quelltext auf PHP 8.4 (Phase 4)
-- Django-Quelltext auf 5.2 (Phase 5)
-- MediaWiki-Integration (Phase 6)
-- Funktionstests (Phasen 7–9)
-- Migrationswerkzeuge (Phase 10)
+| Werkzeug | Aufgabe |
+|---|---|
+| `scripts/php84-scan.py` | Bestandsaufnahme je Kategorie |
+| `scripts/php84-migrate.py` | mechanische Korrekturen (`--objects`, `--counts`) |
+| `scripts/php84-find-uninit-arrays.py` | `count()` auf nie angelegten Arrays |
+
+Alle drei arbeiten **string- und kommentarbewusst**. Ohne das hätte der erste
+Lauf zwei Dateien zerstört:
+
+- `"@{$this->sType}$sArgs{$fmt->space()}{"` — String-Interpolation, kein
+  Offset-Zugriff
+- `function ($p, $n, $a) use (&$rootAttributes)` — erlaubte Referenzbindung
+  einer Closure, kein verbotenes call-time pass-by-reference
+
+### 7.1 Die Kompatibilitätsschicht
+
+`app/mapbender/core/php8-compat.php`, eingebunden über `auto_prepend_file`.
+
+**Warum nachbauen statt umschreiben:** Betroffen sind rund 230 Aufrufstellen in
+90 Dateien, vor allem `split()` (171) und `each()` (52). Jede einzeln
+umzuschreiben hieße, 230-mal eine POSIX-Regex nach PCRE zu übersetzen oder eine
+`while`/`each`-Schleife in ein `foreach` umzubauen — jedes Mal mit der
+Möglichkeit, eine Verhaltensänderung einzuschleusen, die erst im Betrieb
+auffällt. Eine Stelle, die genau das alte Verhalten nachbildet, ist
+überprüfbar; 230 verstreute Eingriffe sind es nicht.
+
+`auto_prepend_file` statt eines `include`: damit gilt die Schicht auch für alle
+Kommandozeilenwerkzeuge und Cronjobs, ohne dass eine der 1.124 Dateien
+vergessen werden kann.
+
+Bereitgestellt werden: `each()`, `split()`, `spliti()`, die `ereg`-Familie,
+`create_function()`, `get_magic_quotes_*()`, `money_format()`, ein
+`Memcache`-Platzhalter mit verständlicher Meldung, `$_SERVER`-Vorgaben für den
+Kommandozeilenbetrieb sowie `mb_count()` und `mb_obj()` (siehe 7.4 und 7.5).
+
+### 7.2 Syntaktische Brüche
+
+Diese kann eine Kompatibilitätsschicht nicht auffangen — eine Datei mit
+Parse-Fehler wird nie ausgeführt.
+
+| Konstrukt | Stellen | Behandlung |
+|---|---|---|
+| `$s{0}` (geschweifte Offsets) | 66 | → `$s[0]` |
+| `(real)`-Cast | 5 | → `(float)` |
+| `function __autoload` | 2 | → `spl_autoload_register()` |
+| `$HTTP_POST_VARS` u.ä. | 6 | → `$_POST` u.ä. |
+| call-time pass-by-reference | 6 | Referenz an der Aufrufstelle entfernt |
+| unquotierte Array-Schlüssel | 461 + 34 | in Anführungszeichen gesetzt |
+
+**Ergebnis: 9 → 0 Dateien mit Syntaxfehler** von 1.124.
+
+Zu den unquotierten Schlüsseln: `isoMetadata.conf` enthielt 461 davon
+(`array(ibus => "...", iso19139 => "...")`). PHP deutete solche Bezeichner bis
+Version 7.2 als Konstanten und wandelte sie, wenn keine existierte,
+stillschweigend in die gleichnamige Zeichenkette um. Seit PHP 8.0 ist das
+fatal. Geprüft: keiner der 17 verwendeten Namen ist als Konstante definiert.
+
+Weitere 34 fanden sich im Programmcode, darunter im **WMS-Capabilities-Parser**
+(`class_wms.php`: `$element['attributes'][onlineResource]`). Die Suche musste
+dafür PHP-Code von eingebettetem JavaScript unterscheiden — eine naive Suche
+lieferte 3.582 Treffer, von denen fast alle JavaScript-Ausdrücke wie `arr[i]`
+in Dateien waren, die JavaScript erzeugen.
+
+### 7.3 Die Session-Klasse
+
+| Problem | Ursache | Behandlung |
+|---|---|---|
+| `Declaration of Mapbender_session::singleton() must be compatible with Singleton::singleton($classname)` | PHP 8 prüft Signaturen statischer Methoden streng | Parameter optional gemacht, in Basis- **und** Unterklassen |
+| **88 `Set-Cookie`-Header in einer Antwort** | `get()`/`set()` schließen die Session nach jedem Zugriff und öffnen sie neu; jedes `session_start()` hängt einen Cookie an | Cookie nur beim ersten Öffnen je Antwort. Ergebnis: 88 → 0 |
+| `session_start(): Ignoring session_start()` | `globalSettings.php` startet die Session bereits | Zustand vorher prüfen |
+| `Array to string conversion` | Sessionwerte sind teils Arrays | typbewusste Darstellung für Protokollmeldungen |
+
+Die Set-Cookie-Häufung war kein Schönheitsfehler: Clients mit einer
+Header-Obergrenze — darunter Pythons `http.client` mit 100 — brechen die
+Verbindung ab.
+
+Nebenbei behoben: `Singleton` hielt **eine** Instanz für alle Unterklassen.
+`Mapbender` und `Mapbender_session` erben beide davon; wer zuerst `singleton()`
+aufrief, bestimmte den Typ für alle weiteren Aufrufe. Ausgelöst wurde das nie,
+weil `Mapbender::singleton()` im gesamten Bestand nirgends aufgerufen wird.
+Ebenfalls entfernt: der Konstruktor gab `I am constructed` aus — bei einer
+Klasse, die von 185 Dateien benutzt wird und deren Ausgaben oft XML, JSON oder
+Bilder sind.
+
+### 7.4 `count()` auf null — 961 Stellen
+
+Bis PHP 7 galt `count(null) === 0` und `count("Text") === 1` (jeweils mit
+Meldung). Der Bestand verlässt sich darauf, etwa um ein leeres
+Abfrageergebnis zu erkennen:
+
+```php
+while ($row = db_fetch_array($res)) { $logId[] = $row['log_id']; }
+if (count($logId) > 0) { … }        // $logId ist undefiniert, wenn nichts kam
+```
+
+Seit PHP 8 ist das ein `TypeError`, der die gesamte Anfrage abbricht — **und
+zwar nur bei leerem Ergebnis.** Bei oberflächlichen Tests bleibt er unsichtbar.
+
+| Fundart | Stellen | Werkzeug |
+|---|---|---|
+| nie angelegte Arrays | 379 | `php84-find-uninit-arrays.py --apply` |
+| Eigenschaften und Array-Elemente | 582 | `php84-migrate.py --counts --apply` |
+
+Ersetzt durch `mb_count()`, das für Arrays und `Countable` deckungsgleich mit
+`count()` ist. Ein Fehlalarm der Heuristik bleibt dadurch folgenlos — das war
+die Bedingung, unter der eine automatische Ersetzung überhaupt vertretbar ist.
+
+Drei Stellen wurden **nicht** automatisch ersetzt, weil dort die genaue
+PHP-7-Semantik nachgebildet werden musste:
+
+- `mb_listGUIs.php`: `count($row['category_name']) === 0`. `category_name`
+  stammt aus einem `LEFT JOIN` und ist NULL, wenn die Anwendung keiner
+  Kategorie zugeordnet ist. `count(NULL) === 0` war **true**,
+  `count("Text") === 0` **false** — die Bedingung fragte also „wurde eine
+  Kategorie gefunden?". Durch einen NULL-Test ersetzt.
+- `class_map.php` und `frames/index.php`: `count($row['var_name']) == 1`
+  fragte „wurde eine Zeile gefunden?". Durch `is_array($row) && isset(...)`
+  ersetzt.
+
+### 7.5 Objekterzeugung aus null — 1.583 Stellen
+
+```php
+$queryJSON->searchFilter->classes[$i]->title = "…";
+```
+
+Bis PHP 7 legte PHP die Zwischenebene stillschweigend als `stdClass` an. Seit
+PHP 8.0 ist das ein Fehler.
+
+**Empirisch geprüft, nicht angenommen:** PHP 8.4 erzeugt Objekte weder aus
+Array-Elementen noch aus undefinierten Eigenschaften. Beide Fälle brechen ab.
+Ebenfalls geprüft: die Übergabe per Referenz legt genau **eine** Ebene an —
+`mb_obj($a->b->c)` scheitert, wenn schon `$a->b` fehlt.
+
+Ersetzt durch `mb_obj()`, das die Ebene per Referenz anlegt und bei bereits
+vorhandenen Objekten wirkungslos ist. 1.206 Stellen mit Array-Zugriff, 377 mit
+mehrstufigem Eigenschaftszugriff.
+
+### 7.6 Datenbankschicht
+
+`lib/database-pgsql.php` — jeder Datenbankzugriff läuft hier durch.
+
+| Problem | Wirkung | Behandlung |
+|---|---|---|
+| `pg_query`/`pg_prepare`/`pg_execute` ohne Verbindung | PHP 8.4 verwirft das implizite Heranziehen der zuletzt geöffneten Verbindung — **5.632 Meldungen je Testlauf** | Verbindung ausdrücklich übergeben |
+| `db_fetch_array(false)` | Bei fehlgeschlagener Abfrage `TypeError` statt `false` | `db_valid_result()` vorgeschaltet, 14 Funktionen abgesichert |
+
+Die zweite Änderung ist die wichtigere: der Alt-Code reicht das Ergebnis einer
+fehlgeschlagenen Abfrage vielfach ungeprüft weiter. Bis PHP 7 gab es dafür eine
+Warnung und `false`; seit PHP 8 bricht die Anfrage ab.
+
+### 7.7 Einzelne Fundstellen
+
+| Datei | Problem |
+|---|---|
+| `class_xml_parser.php` | Klasse hieß `XMLParser` — **PHP 8 bringt eine eingebaute Klasse gleichen Namens mit** (xml-Erweiterung). Sobald die Datei geladen wurde, brach alles mit „Cannot redeclare class XMLParser" ab. Umbenannt in `MbXmlParser` |
+| `class_wfsToDb.php` | `insertOrUpdate()` war als einzige Methode nicht `static`, wurde aber nur statisch aufgerufen |
+| `class_wfs_*_factory.php` | Unterklassen ergänzten Pflichtparameter gegenüber der Basisklasse — in PHP 8 verboten |
+| `class_wms.php` | `array_unique(false)` bei nicht auswertbaren Capabilities |
+| `class_crs.php` | `$jsonCrsInfo` nie angelegt |
+| `class_wfs_2_0_factory.php` | `$storedQuery['Id']` auf einer Zeichenkette |
+| `httpRequestSecurity.php` | `end(explode(…))` — Referenz auf ein Funktionsergebnis. Betrifft den XSS-Schutz |
+| `mod_poi.php` | einziges `<?` ohne `php` im Bestand |
+
+---
+
+## 8. Django-Quelltext
+
+| Stelle | Änderung |
+|---|---|
+| `Geoportal/settings.py` | vollständig auf Umgebungsvariablen umgestellt; `SECRET_KEY` nicht mehr im Quelltext, `DEBUG` abschaltbar (stand fest auf `True`) |
+| `geoportalObjects.py` | `ugettext_lazy` → `gettext_lazy`; `LANGUAGE_SESSION_KEY` in Django 4.0 ersatzlos entfernt → `activate()` plus Sprach-Cookie |
+| `searchCatalogue/views.py` | `request.is_ajax()` in Django 4.0 entfernt → Prüfung auf `X-Requested-With` |
+| `searchCatalogue/utils/url_conf.py` | fest verdrahtete Docker-Bridge-Adresse `172.17.0.1:8001` durch `INTERNAL_BASE_URL` ersetzt — die Adresse war weder in der Altinstallation noch im jetzigen Aufbau richtig |
+| `resourceManager/views.py` | Regex-Literale als Rohstrings; Zeichenklasse `[A-Za-z0-9.-_]` war ein Bereich von `0x2E`–`0x5F` und erlaubte `/` und `\` |
+| `useroperations/views.py` | Sessionzugriffe auf die backend-unabhängige Schnittstelle umgestellt |
+
+`STORAGES` ersetzt `STATICFILES_STORAGE`, `USE_L10N` entfällt (in Django 5.0
+entfernt), `DEFAULT_AUTO_FIELD` auf `AutoField` gesetzt — `BigAutoField` hätte
+die Primärschlüssel der beiden verwalteten Tabellen geändert.
+
+---
+
+## 9. Webserver und Betrieb
+
+Zusätzlich zu Abschnitt 6:
+
+- **Persistente URIs lieferten 404.** Dem internen Rewrite fehlte das
+  `[PT]`-Flag; ohne das behandelt Apache das Ergebnis als Dateipfad statt als
+  URL. Das Original benutzte stattdessen absolute URLs, wodurch die persistente
+  URI durch eine sichtbare Weiterleitung ersetzt wurde.
+- **`guiapi.php` fehlte.** `install.bash` kopiert die Datei aus GeoPortal.rlp
+  nach `mapbender/http/local/`. Ohne sie sehen angemeldete Nutzer nur die
+  Standardoberfläche statt ihrer eigenen. Jetzt in
+  `scripts/install-app-files.sh`.
+- **Cronjobs.** Alle 13 Aufgaben aus `install.bash` (Zeile 843–915) sind in
+  `deploy/cron/` abgebildet und über `run-cron.sh` gebündelt — dadurch auch im
+  Container ohne cron-Dienst auslösbar. Die Datenbankaufrufe liefen im Original
+  als `su - postgres -c psql`, was einen lokalen Datenbankserver voraussetzt;
+  sie gehen jetzt über die konfigurierte Verbindung.
+
+---
+
+## 10. Fehler, die schon vor der Migration bestanden
+
+Diese sind **keine** Folge der Modernisierung. Sie fielen dabei auf und sind
+behoben:
+
+| Fundstelle | Fehler | Auswirkung |
+|---|---|---|
+| `mapbender.conf-dist` Z. 66 | `LOGIN` fest auf `https://`, von `install.bash` nie ersetzt (`use_ssl` blieb wirkungslos) | Eine HTTP-Installation leitete bei jedem Zugriff auf eine geschützte Oberfläche ins Leere |
+| `mapbender.conf-dist` Z. 84 | Platzhalter `<ip or name>` in `OWSPROXY` nie ersetzt | Jede aus `OWSPROXY` gebaute URL unbrauchbar |
+| `wms.php`, `wfs.php` | `SERVERIP`/`SERVERNAME` benutzt, nie definiert | Bis PHP 7 als gleichnamige Zeichenkette gedeutet — die Ersetzung lief ins Leere |
+| `class_Singleton.php` | eine Instanz für alle Unterklassen; Konstruktor gab Text aus | latent |
+| `update_2.7.4_to_2.8_pgsql_UTF-8.sql` Z. 2316 | `0THEN` statt `0 THEN` | Ab PostgreSQL 15 wird `f_get_responsible_organization_for_ressource` nicht angelegt |
+| `mapbender.conf-dist` Z. 413 | `OWSPROXY_ALLOW_SESSION_GRABBING` doppelt definiert | Warnung bei jedem Aufruf |
+| `resourceManager/views.py` Z. 53 | Zeichenklasse war ein Bereich `0x2E`–`0x5F` | erlaubte `/` und `\` (nicht ausnutzbar, da der Wert unbenutzt bleibt) |
+| `mod_getCatalogueKeywordSuggestion.php` | `count()` auf einer Zeichenkette; Ergebnis unbenutzt | — |
+
+---
+
+## 11. Prüfstand
+
+| Suite | Umfang | Ergebnis |
+|---|---|---|
+| `tests/functional_test.py` | 67 Prüfungen: alle Django-Routen, 12 Mapbender-Oberflächen, PHP-Module, persistente URIs, OWS-Proxy, Wiki — mit und ohne Anmeldung | **67 / 67** |
+| `tests/ows_test.sh` | 19 Prüfungen: Registrierung echter externer WMS und WFS, Auswertung der Capabilities, abgeleitete Funktionen | **19 / 19** |
+
+Beide Suiten prüfen mehr als Statuscodes: Eine Antwort mit HTTP 200, die in
+Wahrheit eine PHP-Fehlermeldung enthält, gilt als Fehlschlag, und nach jedem
+Aufruf wird das PHP-Fehlerprotokoll ausgewertet.
+
+Gegen echte Dienste geprüft (Bundesamt für Kartographie und Geodäsie):
+
+- **WMS** TopPlusOpen 1.3.0 — 7 Layer, 168 Koordinatensysteme
+- **WFS** Verwaltungsgebiete 1:250.000, Version 2.0.0 — 8 Featuretypes,
+  187 Attribute
+
+Die native Installation wurde in einem frischen `debian:trixie` geprüft:
+Portal, Anmeldeseite, Kartenoberfläche und statische Dateien liefern HTTP 200,
+keine PHP-Fatals.
+
+---
+
+## 12. Bewusst nicht geändert
+
+| Was | Warum |
+|---|---|
+| Aufteilung Django / PHP | Auch die HTTP-Aufrufe zwischen beiden Teilen bleiben, obwohl ein direkter Datenbankzugriff naheliegend wäre — das wäre ein Umbau der Fachlogik |
+| Verzeichnislayout `/data/…` | Der Alt-Code setzt es voraus (`PROJECT_DIR`, relative Includes) |
+| Mapbender-Version | Bleibt 2.8, wie festgelegt |
+| Deprecation-Meldungen ohne Verhaltensänderung | dynamische Eigenschaften (~1.055), `SID` (~290), undefinierte Array-Schlüssel. Ein Umbau wäre ein Eingriff in die Fachlogik; die Meldungen bleiben sichtbar, damit echte Fehler nicht untergehen |
+| Mitgelieferte Fremdbibliotheken | Beispiel- und Testverzeichnisse von DataTables und PHPMailer werden nie ausgeführt; nur ihre Syntaxfehler wurden behoben, damit im Baum keine kaputte Datei zurückbleibt |
