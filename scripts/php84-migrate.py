@@ -172,10 +172,15 @@ def main():
     parser.add_argument("--include-vendor-demos", action="store_true")
     parser.add_argument("--objects", action="store_true",
                         help="nur die Objekt-Autovivifikation umstellen")
+    parser.add_argument("--counts", action="store_true",
+                        help="nur count() auf zusammengesetzten Ausdruecken umstellen")
     args = parser.parse_args()
 
     if args.objects:
         return run_objects(args.root, args.apply, args.include_vendor_demos)
+
+    if args.counts:
+        return run_counts(args.root, args.apply, args.include_vendor_demos)
 
     root = Path(args.root)
     totals = {name: 0 for name, _ in FIXERS}
@@ -276,6 +281,61 @@ def run_objects(root, apply, include_vendor):
     if not apply:
         print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")
     return 0
+
+# =============================================================================
+#  Zusatzschritt: count() auf zusammengesetzten Ausdrücken
+#
+#      count($obj->prop)      count($row['spalte'])      count($a->b[0]->c)
+#
+#  Solche Ausdrücke sind null, solange die Eigenschaft bzw. das Element nicht
+#  befüllt wurde — bei Diensten, die ein optionales Element nicht mitliefern,
+#  ist das der Normalfall. Bis PHP 7 ergab count(null) den Wert 0 und die
+#  zugehörige Schleife lief schlicht nicht an. Seit PHP 8 ist es ein TypeError,
+#  der die gesamte Anfrage abbricht — und zwar nur bei genau diesen Daten,
+#  weshalb er bei oberflächlichen Tests unsichtbar bleibt.
+#
+#  Ersetzt wird durch mb_count() (core/php8-compat.php), das für Arrays und
+#  Countable-Objekte deckungsgleich mit count() ist. Ein Fehlalarm der Heuristik
+#  bleibt deshalb folgenlos.
+#
+#  Reine lokale Variablen — count($liste) — bleiben unangetastet; die werden
+#  von scripts/php84-find-uninit-arrays.py gesondert untersucht.
+#
+#      scripts/php84-migrate.py app/mapbender --counts
+#      scripts/php84-migrate.py app/mapbender --counts --apply
+# =============================================================================
+
+COUNT_COMPOUND = re.compile(
+    r"(?<![\w>])count\s*\(\s*"
+    r"(\$\w+(?:->(?:\w+|\{[^{}]*\})|\[[^\[\]]*\])+)"
+    r"\s*\)"
+)
+
+
+def fix_compound_counts(text):
+    return sub_outside_strings(COUNT_COMPOUND, r"mb_count(\1)", text)
+
+
+def run_counts(root, apply, include_vendor):
+    total, changed = 0, []
+    for path in sorted(Path(root).rglob("*.php")):
+        if not include_vendor and SKIP.search("/" + str(path)):
+            continue
+        original = path.read_text(encoding="utf-8", errors="ignore")
+        text, n = fix_compound_counts(original)
+        if n:
+            total += n
+            changed.append((path, n))
+            if apply:
+                path.write_text(text, encoding="utf-8")
+    verb = "geändert" if apply else "zu ändern"
+    print(f"{len(changed)} Dateien {verb}, {total} Stellen")
+    for path, n in sorted(changed, key=lambda x: -x[1])[:10]:
+        print(f"  {n:>4}  {path.relative_to(Path(root))}")
+    if not apply:
+        print("\n(Vorschau — mit --apply werden die Änderungen geschrieben)")
+    return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

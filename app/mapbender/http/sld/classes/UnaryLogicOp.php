@@ -110,7 +110,7 @@ class UnaryLogicOp
 		$temp .= $offset." </td>\n";
 		$temp .= $offset." <td colspan=\"3\" valign=\"top\">\n";
 		//Only 1 operation
-		if (count($this->operations) < 1)
+		if (mb_count($this->operations) < 1)
 		{
 			$addOperationModule = new AddOperationModule($this->id, $id);
 			$temp .= $addOperationModule->generateHtmlForm($offset."   ");

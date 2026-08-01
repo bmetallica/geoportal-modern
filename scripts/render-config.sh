@@ -63,6 +63,11 @@ sed -i "s#define(\"NOT_PROXY_HOSTS\", \"<ip>,<ip>,<ip>\");#define(\"NOT_PROXY_HO
 # war unbrauchbar. Wird jetzt aus SERVER_URL abgeleitet.
 sed -i "s#define(\"OWSPROXY\", \"http://<ip or name>/owsproxy\");#define(\"OWSPROXY\", \"${SERVER_URL}/owsproxy\");#g" "$MBCONF"
 
+# SERVERIP/SERVERNAME: siehe Erlaeuterung in mapbender.conf-dist. Leer bedeutet
+# "keine Ersetzung" und entspricht dem bisherigen Verhalten.
+sed -i "s#%%SERVERIP%%#${MB_SERVER_IP:-}#g"                            "$MBCONF"
+sed -i "s#%%SERVERNAME%%#${MB_SERVER_NAME:-${GEOPORTAL_SERVERNAME}}#g" "$MBCONF"
+
 # LOGIN: In der Vorlage steht das Schema fest als "https://" im Quelltext, und
 # install.bash hat es nicht angepasst — die Variable use_ssl blieb dort ohne
 # Wirkung. Eine reine HTTP-Installation leitete dadurch bei jedem Zugriff auf

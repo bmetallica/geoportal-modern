@@ -35,7 +35,7 @@ class KMLLinearRing extends KMLLine {
 	 * @return string a geoJSON string representation of the object.
 	 */
 	public function toGeoJSON () {
-		$numberOfPoints = count($this->pointArray);
+		$numberOfPoints = mb_count($this->pointArray);
 		if ($numberOfPoints > 0) {
 			$str = "";
 			for ($i=0; $i < $numberOfPoints; $i++) {
@@ -57,7 +57,7 @@ class KMLLinearRing extends KMLLine {
 	}
 	
     public function transform($targetEpsg){
-        $numberOfPoints = count($this->pointArray);
+        $numberOfPoints = mb_count($this->pointArray);
 		if ($numberOfPoints > 0) {
 		    for ($i=0; $i < $numberOfPoints; $i++) {
 			    $pt = new Mapbender_point($this->pointArray[$i]["x"], $this->pointArray[$i]["y"], $this->pointArray[$i]["z"], 4326);

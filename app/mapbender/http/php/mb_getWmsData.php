@@ -94,7 +94,7 @@ if ($command == "getWmsData") {
 	}
 	
 	$changedLayerArray = array();
-	for ($i=0; $i<count($_POST['dbOldNames']); $i++) {
+	for ($i=0; $i<mb_count($_POST['dbOldNames']); $i++) {
 	    $changedLayerArray[] = array(
 	        "oldLayerName" => $_POST['dbOldNames'][$i],
 	        "newLayerName" => $_POST['dbCurrentNames'][$i]

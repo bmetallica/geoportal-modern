@@ -198,7 +198,7 @@ class JS extends Minify
         // PHP only supports $this inside anonymous functions since 5.4
         $minifier = $this;
         $callback = function ($match) use ($minifier) {
-            $count = count($minifier->extracted);
+            $count = mb_count($minifier->extracted);
             $placeholder = '/*'.$count.'*/';
             $minifier->extracted[$placeholder] = $match[0];
 
@@ -234,7 +234,7 @@ class JS extends Minify
         // PHP only supports $this inside anonymous functions since 5.4
         $minifier = $this;
         $callback = function ($match) use ($minifier) {
-            $count = count($minifier->extracted);
+            $count = mb_count($minifier->extracted);
             $placeholder = '"'.$count.'"';
             $minifier->extracted[$placeholder] = $match[0];
 

@@ -335,8 +335,8 @@ class wms {
 		$this->wms_getlegendurl = 
 			$this->updateOwsProxyUrl($this->wms_getlegendurl);
 		
-		for ($i = 0; $i < count($this->objLayer); $i++) {
-			for ($j = 0; $j < count($this->objLayer[$i]->layer_style); $j++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
+			for ($j = 0; $j < mb_count($this->objLayer[$i]->layer_style); $j++) {
 				$this->objLayer[$i]->layer_style[$j]["legendurl"] = 
 					$this->updateOwsProxyUrl($this->objLayer[$i]->layer_style[$j]["legendurl"]);
 			}
@@ -363,7 +363,7 @@ class wms {
 	//TODO: Problem layer_name is not always given - use other possibility to gain access - think deeper
 	public function getLayerById ($id) {
 		$adm = new administration();
-		for ($i = 0; $i < count($this->objLayer); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
 			if (strval($this->objLayer[$i]->layer_uid) === strval($id)) {
 				if ($adm->getLayerPermission(
 							$this->wms_id, 
@@ -382,7 +382,7 @@ class wms {
 	//TODO: Problem layer_name is not always given - use other possibility to gain access - think deeper
 	public function &getLayerReferenceById ($id) {//this is done to update one layer with the metadata editor!
 		$adm = new administration();
-		for ($i = 0; $i < count($this->objLayer); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
 			if (strval($this->objLayer[$i]->layer_uid) === strval($id)) {
 				if ($adm->getLayerPermission(
 							$this->wms_id, 
@@ -402,7 +402,7 @@ class wms {
 
 
 	public function getLayerByPos ($pos) {
-		for ($i = 0; $i < count($this->objLayer); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
 			if (strval($this->objLayer[$i]->layer_pos) === strval($pos)) {
 				return $this->objLayer[$i];
 			}
@@ -425,9 +425,9 @@ class wms {
 		$add_wms_string .= "'" . $this->wms_getmap ."',";
 		// Additional URL params
 		$add_wms_string .= "{layers:'";
-		for($i=1;$i<count($this->objLayer);$i++){
+		for($i=1;$i<mb_count($this->objLayer);$i++){
 			$add_wms_string .= addslashes($this->objLayer[$i]->layer_name);
-			if($i!=count($this->objLayer)-1) {
+			if($i!=mb_count($this->objLayer)-1) {
 				$add_wms_string .= ",";
 			}
 		}
@@ -454,7 +454,7 @@ class wms {
 		}
 
 		// max extent
-		for ($i = 0; $i < count($this->objLayer[0]->layer_epsg); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer[0]->layer_epsg); $i++) {
 			$rootLayerEpsg = $this->objLayer[0]->layer_epsg[$i];
 			if ($rootLayerEpsg["epsg"] === "EPSG:4326") {
 				$add_wms_string .= "maxExtent: new OpenLayers.Bounds(" .
@@ -473,7 +473,7 @@ class wms {
 		$add_wms_string .= ");";
 		
 		$queryLayers = array();
-		for ($i = 0; $i < count($this->objLayer); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
 			$layer = $this->objLayer[$i];
 			if ($layer->layer_queryable 
 				&& $layer->gui_layer_queryable 
@@ -508,7 +508,7 @@ class wms {
 		}
 
 		// If the layer count is different, the WMS are not equal.
-		if (count($this->objLayer) != count($anotherWms->objLayer)) {
+		if (mb_count($this->objLayer) != mb_count($anotherWms->objLayer)) {
 //			$e = new mb_notice($this . " != " . $anotherWms . " (layer count: " . count($this->objLayer) . ":" . count($anotherWms->objLayer). ")");
 // removing this check because you can also load single layers of WMS!
 // so you might load different layers of the WMS at different times,
@@ -517,7 +517,7 @@ class wms {
 		}
 		
 		// If the layer names are different, the WMS are not equal.
-		for ($i = 0; $i < count($this->objLayer); $i++) {
+		for ($i = 0; $i < mb_count($this->objLayer); $i++) {
 			$name1 = $this->objLayer[$i]->layer_name;
 			$name2 = $anotherWms->objLayer[$i]->layer_name;
 			if ($name1 != $name2) {
@@ -576,11 +576,11 @@ class wms {
 				else {
 					$existingWms = $newWmsArray[$index];
 
-					$len = count($currentWms->objLayer);
+					$len = mb_count($currentWms->objLayer);
 					for ($i = 0; $i < $len; $i++) {
 						$currentWmsLayer = $currentWms->objLayer[$i];
 						$found = false;
-						$lenExist = count($existingWms->objLayer);
+						$lenExist = mb_count($existingWms->objLayer);
 						for ($j = 0; $j < $lenExist; $j++) {
 							$existingWmsLayer = $existingWms->objLayer[$j];
 							if ($currentWmsLayer->equals($existingWmsLayer)) {
@@ -605,7 +605,7 @@ class wms {
 	}
 
 	private function formatExists ($type, $format) {
-		for ($i = 0; $i < count($this->data_type); $i++) {
+		for ($i = 0; $i < mb_count($this->data_type); $i++) {
 			if ($type == $this->data_type[$i] && $format == $this->data_format[$i]) {
 				$e = new mb_warning("WMS format already exists ($type, $format). Violation of WMS spec. Ignoring this WMS format.");
 				return true;
@@ -752,7 +752,7 @@ class wms {
 				$this->contactelectronicmailaddress = $element['value'];
 			}
 	  		if(mb_strtolower($element['tag']) == "keyword" && $section != 'layer'){
-				$this->wms_keyword[count($this->wms_keyword)] = $element['value'];
+				$this->wms_keyword[mb_count($this->wms_keyword)] = $element['value'];
 			}
 			
 			/*map section*/
@@ -761,7 +761,7 @@ class wms {
 					$section = "map";
 				}
 				if($section == "map" && mb_strtoupper($element['tag']) == "GET"){
-					$this->wms_getmap = $element['attributes'][onlineResource];
+					$this->wms_getmap = $element['attributes']['onlineResource'];
 				}
 				if($section == "map" && mb_strtoupper($element['tag']) == "FORMAT" && $element['type'] == "open"){
 					$format = "map";
@@ -810,7 +810,7 @@ class wms {
 					$section = "capabilities";
 				}
 				if($section == "capabilities" && mb_strtoupper($element['tag']) == "GET"){
-					$this->wms_getcapabilities = $element['attributes'][onlineResource];
+					$this->wms_getcapabilities = $element['attributes']['onlineResource'];
 				}
 				if(mb_strtoupper($element['tag']) == "CAPABILITIES" && $element['type'] == "close"){
 					$section = "";
@@ -839,7 +839,7 @@ class wms {
 					$section = "featureinfo";
 				}
 				if($section == "featureinfo" && mb_strtoupper($element['tag']) == "GET"){
-					$this->wms_getfeatureinfo = $element['attributes'][onlineResource];
+					$this->wms_getfeatureinfo = $element['attributes']['onlineResource'];
 				}
 				if($section == "featureinfo" && mb_strtoupper($element['tag']) == "FORMAT" && $element['type'] == "open"){
 					$format = "featureinfo";
@@ -1098,14 +1098,14 @@ class wms {
 				}   
 				
 				if(mb_strtoupper($element['tag']) == "SRS"){
-					if(count($this->wms_srs) < 1000){ //workaround: only import up to 1000 srs
+					if(mb_count($this->wms_srs) < 1000){ //workaround: only import up to 1000 srs
 					// unique srs only, see http://www.mapbender.org/index.php/Arrays_with_unique_entries
 					$this->wms_srs = array_keys(array_flip(array_merge($this->wms_srs, explode(" ", strtoupper($element['value'])))));
 					}
 				}
 				#WMS 1.3.0
 				if(mb_strtoupper($element['tag']) == "CRS"){
-					if(count($this->wms_srs) < 1000){ //workaround: only import up to 1000 srs
+					if(mb_count($this->wms_srs) < 1000){ //workaround: only import up to 1000 srs
 					// unique srs only, see http://www.mapbender.org/index.php/Arrays_with_unique_entries
 					$this->wms_srs = array_keys(array_flip(array_merge($this->wms_srs, explode(" ", strtoupper($element['value'])))));	}
 				}
@@ -1305,7 +1305,7 @@ class wms {
 
 	function getLayerInfo() {
 	    $resultArray = array();
-	    for($i=0; $i<count($this->objLayer); $i++){
+	    for($i=0; $i<mb_count($this->objLayer); $i++){
 	        $resultArray[] = array (
                 //"id" => $this->objLayer[$i]->layer_id,
                 "pos" => $this->objLayer[$i]->layer_pos,
@@ -1346,8 +1346,8 @@ class wms {
 		$testVar = $this->objLayer[0]->layer_epsg[0]["epsg"];
 		if($this->objLayer[0]->layer_epsg[0]["epsg"] == "" || empty($testVar)){
 			mb_obj($this->objLayer[0])->layer_epsg = $this->objLayer[1]->layer_epsg;
-			for($i=0;$i<count($this->objLayer[0]->layer_epsg);$i++){
-				for($j=1; $j<count($this->objLayer); $j++){
+			for($i=0;$i<mb_count($this->objLayer[0]->layer_epsg);$i++){
+				for($j=1; $j<mb_count($this->objLayer); $j++){
 					if($this->objLayer[0]->layer_epsg[$i]["epsg"] == $this->objLayer[$j]->layer_epsg[$i]["epsg"]){
 						if($this->objLayer[$j]->layer_epsg[$i]["minx"]<$this->objLayer[0]->layer_epsg[$i]["minx"]){
 							$this->objLayer[0]->layer_epsg[$i]["minx"] = $this->objLayer[$j]->layer_epsg[$i]["minx"];
@@ -1365,13 +1365,13 @@ class wms {
 				}
 			}
 		}
-		for($i=0;$i<count($this->objLayer);$i++){
-			if(count($this->objLayer[$i]->layer_epsg) == 0 && count($this->objLayer[0]->layer_epsg) > 0){
+		for($i=0;$i<mb_count($this->objLayer);$i++){
+			if(mb_count($this->objLayer[$i]->layer_epsg) == 0 && mb_count($this->objLayer[0]->layer_epsg) > 0){
 				mb_obj($this->objLayer[$i])->layer_epsg = $this->objLayer[0]->layer_epsg; 
 			}
 			if(!is_int($this->objLayer[$i]->layer_parent)){
 				mb_obj($this->objLayer[$i])->layer_abstract = $this->wms_abstract;
-				for ($r = 0; $r < count($this->wms_keyword); $r++) {
+				for ($r = 0; $r < mb_count($this->wms_keyword); $r++) {
 					array_push($this->objLayer[$i]->layer_keyword, trim($this->wms_keyword[$r]));
 				}
 			}
@@ -1398,7 +1398,7 @@ class wms {
 			    mb_obj($this->objLayer[$i])->layer_searchable = 1;
 			}
 		}
-		for($i=0;$i<count($this->data_format);$i++){
+		for($i=0;$i<mb_count($this->data_format);$i++){
 			if(mb_strtolower($this->data_type[$i]) == 'map' && mb_strtoupper($this->data_format[$i]) == mb_strtoupper($map_default)){
 				$this->gui_wms_mapformat = mb_strtolower($map_default);
 				$map_default_ok = true;
@@ -1413,29 +1413,29 @@ class wms {
 			}		
 		}
 		if($map_default_ok == false){
-			for($i=0;$i<count($this->data_format);$i++){
+			for($i=0;$i<mb_count($this->data_format);$i++){
 				if(mb_strtolower($this->data_type[$i]) == "map" ){$this->gui_wms_mapformat = $this->data_format[$i]; break;}
 			}
 		}
 		if($featureinfo_default_ok == false){
-			for($i=0;$i<count($this->data_format);$i++){
+			for($i=0;$i<mb_count($this->data_format);$i++){
 				if(mb_strtolower($this->data_type[$i]) == "featureinfo" ){$this->gui_wms_featureinfoformat = $this->data_format[$i]; break;}
 			}
 		}
 		if($exception_default_ok == false){
-			for($i=0;$i<count($this->data_format);$i++){
+			for($i=0;$i<mb_count($this->data_format);$i++){
 				if(mb_strtolower($this->data_type[$i]) == "exception" ){$this->gui_wms_exceptionformat = $this->data_format[$i]; break;}
 			}
 		}
 		
-		if(count($this->objLayer[0]->layer_epsg)>1){
+		if(mb_count($this->objLayer[0]->layer_epsg)>1){
 			$this->gui_wms_epsg = $this->objLayer[0]->layer_epsg[$this->default_epsg]['epsg'];
 		}
 		else{
 			$this->gui_wms_epsg = $this->objLayer[0]->layer_epsg[0]['epsg'];
 		}
 		/*the queryable layers*/
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			if($this->objLayer[$i]->layer_queryable == 1){
 				mb_obj($this->objLayer[$i])->gui_layer_queryable = 1;
 			}
@@ -1443,12 +1443,12 @@ class wms {
 				mb_obj($this->objLayer[$i])->gui_layer_queryable = 0;
 			}
 		}
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 				mb_obj($this->objLayer[$i])->layer_pos =$i;
 		}
 		
 		// check if gui_layer_title isset
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			mb_obj($this->objLayer[$i])->gui_layer_title = $this->objLayer[$i]->gui_layer_title != "" ?
 				$this->objLayer[$i]->gui_layer_title :
 				$this->objLayer[$i]->layer_title;
@@ -1491,10 +1491,10 @@ class wms {
 		echo "gui_wms_opacity: " . $this->gui_wms_opacity . " <br>";
 		echo "support_sld: " . $this->wms_supportsld . " <br>";
 		
-		for($i=0; $i<count($this->data_type);$i++){
+		for($i=0; $i<mb_count($this->data_type);$i++){
 			echo $this->data_type[$i]. " -> ".$this->data_format[$i]. "<br>";
 		}
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			echo "<hr>";
 			echo "id: <b>".$this->objLayer[$i]->layer_id ."</b> parent: <b>".$this->objLayer[$i]->layer_parent."</b> name: <b>".$this->objLayer[$i]->layer_name;
 			echo "</b> title: <b>".$this->objLayer[$i]->layer_title. "</b> queryable: <b>".$this->objLayer[$i]->layer_queryable."</b> minScale: <b>". $this->objLayer[$i]->layer_minscale."</b> maxScale: <b>".$this->objLayer[$i]->layer_maxscale."</b>";
@@ -1502,20 +1502,20 @@ class wms {
 			echo "<br>DataUrl(s):<br>";
 			echo "<table border='1'>";
 			echo "<tr><td>link</td><td>format</td></tr>";
-			for($j=0; $j<count($this->objLayer[$i]->layer_dataurl);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_dataurl);$j++){
 				echo "<tr><td>".$this->objLayer[$i]->layer_dataurl[$j]->href."</td><td>".$this->objLayer[$i]->layer_dataurl[$j]->format."</td></tr>";
 			}
 			echo "</table>";
 			echo "<br>MetadataUrls:<br>";
 			echo "<table border='1'>";
 			echo "<tr><td>link</td><td>type</td><td>format</td></tr>";
-			for($j=0; $j<count($this->objLayer[$i]->layer_metadataurl);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_metadataurl);$j++){
 				echo "<tr><td>".$this->objLayer[$i]->layer_metadataurl[$j]->href."</td><td>".$this->objLayer[$i]->layer_metadataurl[$j]->type."</td><td>".$this->objLayer[$i]->layer_metadataurl[$j]->format."</td></tr>";
 			}
 			echo "</table>";
 			echo "<br>BBOXes:<br>";
 			echo "<table border='1'>";
-			for($j=0; $j<count($this->objLayer[$i]->layer_epsg);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_epsg);$j++){
 				echo "<tr><td>".$this->objLayer[$i]->layer_epsg[$j]['epsg']."</td><td>".$this->objLayer[$i]->layer_epsg[$j]['minx']."</td>";
 				echo "<td>".$this->objLayer[$i]->layer_epsg[$j]['miny']."</td><td>".$this->objLayer[$i]->layer_epsg[$j]['maxx']."</td>";
 				echo "<td>".$this->objLayer[$i]->layer_epsg[$j]['maxy']."</td></tr>";
@@ -1524,7 +1524,7 @@ class wms {
 			echo "layerstyle:";
 			echo "<table border='1'>";
 			echo "<tr><td>name</td><td>title</td><td>legendurl</td><td>legendurlformat</td></tr>";
-			for($j=0; $j<count($this->objLayer[$i]->layer_style);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_style);$j++){
 				echo "<tr><td>".$this->objLayer[$i]->layer_style[$j]['name']."</td><td>".$this->objLayer[$i]->layer_style[$j]['title']."</td><td>".$this->objLayer[$i]->layer_style[$j]['legendurl']."</td><td>".$this->objLayer[$i]->layer_style[$j]['legendurlformat']."</td></tr>";
 			}
 			echo "</table>";
@@ -1533,7 +1533,7 @@ class wms {
 		}
 	} 
 	  function addLayer($id,$parent){	
-		$this->objLayer[count($this->objLayer)] = new layer($id,$parent);
+		$this->objLayer[mb_count($this->objLayer)] = new layer($id,$parent);
 	  }
 	  /**
 	   * private function
@@ -1555,7 +1555,7 @@ class wms {
 		$this->addLayer($pos, $parent); 
 
 		// set layer data
-		$layerIndex = count($this->objLayer) - 1;
+		$layerIndex = mb_count($this->objLayer) - 1;
 		$newLayer = $this->objLayer[$layerIndex];
 		$newLayer->layer_uid = $currentLayer["extension"]["LAYER_ID"];
 		$newLayer->layer_name = $currentLayer["name"];
@@ -1586,7 +1586,7 @@ class wms {
 		/*if ($styleIndex >= 0 && $styleIndex < count($currentLayer["style"]) && $currentLayer["style"][$styleIndex]["name"] != "") {
 		  $e = new mb_exception("class_wms.php: current layer style name: " . $currentLayer["style"][$styleIndex]["name"]);
 		}*/
-		if ($styleIndex >= 0 && $styleIndex < count($currentLayer["style"])) {
+		if ($styleIndex >= 0 && $styleIndex < mb_count($currentLayer["style"])) {
 			$newLayer->gui_layer_style = $currentLayer["style"][$styleIndex]["name"];
 		}
 		else {
@@ -1663,7 +1663,7 @@ class wms {
 				array_push($newLayer->layer_epsg, $currentLayerEpsg);
 			}
 		}
-		for ($i = 0; $i < count($currentLayer["epsg"]); $i++) {
+		for ($i = 0; $i < mb_count($currentLayer["epsg"]); $i++) {
 			if (!in_array($currentLayer["epsg"][$i], $tmpEpsgArray)) {
 				$newLayer->layer_epsg[]= array(
 					"epsg" => $currentLayer["epsg"][$i],
@@ -1677,7 +1677,7 @@ class wms {
 		/*
 		 * set layer style
 		 */
-		for ($i = 0; $i < count($currentLayer["style"]); $i++) {
+		for ($i = 0; $i < mb_count($currentLayer["style"]); $i++) {
 			$newLayer->layer_style[$i] = array();
 			$newLayer->layer_style[$i]["name"] = $currentLayer["style"][$i]["name"];
 			$newLayer->layer_style[$i]["title"] = $currentLayer["style"][$i]["title"];
@@ -1699,7 +1699,7 @@ class wms {
 		}*/
 		//2016-08-31 add dimension - user value come from wmc standard and client mapobject
 		$dimensionAttributes = array('name', 'units', 'unitSymbol', 'default', 'multipleValues', 'nearestValue', 'current', 'extent','userValue');
-		for ($i = 0; $i < count($currentLayer['dimension']); $i++) {
+		for ($i = 0; $i < mb_count($currentLayer['dimension']); $i++) {
 			//$newLayer->layer_dimension[$i] = array();
 			foreach ($dimensionAttributes as $attributeName) {
 				$newLayer->layer_dimension[$i]->{$attributeName} = $currentLayer['dimension'][$i][$attributeName];
@@ -1740,14 +1740,14 @@ class wms {
 				"');";
 		$str .=  $add_wms_string;
 		//add possible data formats
-		for($i=0;$i<count($this->data_format);$i++){
+		for($i=0;$i<mb_count($this->data_format);$i++){
 			if($parent){
 				$str .=  "parent.";
 			}		
 			$str .= "wms_add_data_type_format('". $this->data_type[$i] ."','". $this->data_format[$i] ."');";		
 		}
 		//do the things for each layer
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 //debug
 //$e = new mb_exception("layer: ".$this->objLayer[$i]->layer_title." - layer_featuretype_coupling: ". $this->objLayer[$i]->layer_featuretype_coupling);
 			if($parent){
@@ -1780,7 +1780,7 @@ class wms {
 			$this->objLayer[$i]->layer_dataurl[0]->href ."','".
 			$this->objLayer[$i]->layer_featuretype_coupling ."');";
 				
-			for($j=0; $j<count($this->objLayer[$i]->layer_epsg);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_epsg);$j++){
 				$currentEpsg = $this->objLayer[$i]->layer_epsg[$j];
 				if($i==0){
 					if($parent){
@@ -1805,9 +1805,9 @@ class wms {
 						(is_null($currentEpsg["maxy"]) ? "null" : $currentEpsg["maxy"]) .");";
 				}
 			}
-			for($j=0; $i==0 && $j<count($this->wms_srs);$j++){
+			for($j=0; $i==0 && $j<mb_count($this->wms_srs);$j++){
 				$found = false;
-				for ($k = 0; $k < count($this->objLayer[$i]->layer_epsg); $k++){
+				for ($k = 0; $k < mb_count($this->objLayer[$i]->layer_epsg); $k++){
 					if ($this->objLayer[$i]->layer_epsg[$k]["epsg"] === $this->wms_srs[$j]) {
 						$found = true;
 						break;
@@ -1824,7 +1824,7 @@ class wms {
 				$this->wms_srs[$j] ."', null, null, null, null);\n";
 			}
 			//layer styles
-			for($j=0; $j<count($this->objLayer[$i]->layer_style);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_style);$j++){
 				if($parent){
 					$str .= "parent.";
 				}
@@ -1836,7 +1836,7 @@ class wms {
 					"', '".$this->objLayer[$i]->layer_style[$j]["legendurlformat"]."');";
 			}
 			//layer identifiers since 2023-11-21
-			for($j=0; $j<count($this->objLayer[$i]->layer_identifier);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_identifier);$j++){
 			    if($parent){
 			        $str .= "parent.";
 			    }
@@ -1848,7 +1848,7 @@ class wms {
 			}
 			//2016 - new for dimension (time and elevation)
 			//$e = new mb_exception("class_wms.php: test for dimension in layer object: count of dimension: ".count($this->objLayer[$i]->layer_dimension));
-			for($j=0; $j<count($this->objLayer[$i]->layer_dimension);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_dimension);$j++){
 				if($parent){
 					$str .= "parent.";
 				}
@@ -1890,13 +1890,13 @@ class wms {
 			$this->gui_wms_dimension_time ."','".
 			$this->gui_wms_dimension_elevation ."');");
 			
-		for($i=0;$i<count($this->data_format);$i++){
+		for($i=0;$i<mb_count($this->data_format);$i++){
 			if($parent){
 				echo "parent.";
 			}		
 			echo "wms_add_data_type_format('". $this->data_type[$i] ."','". $this->data_format[$i] ."');";		
 		}
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			if($this->objLayer[$i]->layer_name == $layer_name || $this->objLayer[$i]->layer_pos == 0){
 				if($parent){
 					echo "parent.";
@@ -1928,7 +1928,7 @@ class wms {
 				$this->objLayer[$i]->layer_dataurl[0]->href ."','".
 				$this->objLayer[$i]->layer_featuretype_coupling ."');");
 
-			for($j=0; $j<count($this->objLayer[$i]->layer_epsg);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_epsg);$j++){
 				if($i==0){
 					if($parent){
 					echo "parent.";
@@ -1951,7 +1951,7 @@ class wms {
 					$this->objLayer[$i]->layer_epsg[$j]["maxy"] ."');");
 			}
 			//begin with the default style if it does exist
-			for($j=0; $j<count($this->objLayer[$i]->layer_style);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_style);$j++){
 				if($parent){
 				 echo "parent.";
 				}
@@ -1960,7 +1960,7 @@ class wms {
 				}
 			}
 			//layer styles	
-			for($j=0; $j<count($this->objLayer[$i]->layer_style);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_style);$j++){
 				if($parent){
 					echo "parent.";
 				}
@@ -1969,7 +1969,7 @@ class wms {
 				}
 			}
 			//layer identifiers since 2021-11-21 - to have a list of identifiers in map js object
-			for($j=0; $j<count($this->objLayer[$i]->layer_identifier);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_identifier);$j++){
 			    if($parent){
 			        echo "parent.";
 			    }
@@ -1980,7 +1980,7 @@ class wms {
 			    ");");
 			}
 			//2016 - new for dimension (time and elevation)
-			for($j=0; $j<count($this->objLayer[$i]->layer_dimension);$j++){
+			for($j=0; $j<mb_count($this->objLayer[$i]->layer_dimension);$j++){
 				if($parent){
 				    echo "parent.";
 				}
@@ -2092,7 +2092,7 @@ class wms {
 
 		# TABLE layer and gui_layer
 		
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			$this->insertLayer($i,$myWMS,$gui_id);
 			$this->insertGuiLayer($i,$myWMS,$gui_id);
 		}	
@@ -2151,7 +2151,7 @@ class wms {
 			$geoRssItem->setUrl(self::getWmsMetadataUrl($myWMS));
 			$geoRssItem->setPubDate(self::rssDate());
 
-			for ($j = 0; $j < count($this->objLayer[0]->layer_epsg); $j++) {
+			for ($j = 0; $j < mb_count($this->objLayer[0]->layer_epsg); $j++) {
 				$currentEpsg = $this->objLayer[0]->layer_epsg[$j];
 				if ($currentEpsg["epsg"] === "EPSG:4326") {
 					$currentBbox = new Mapbender_bbox(
@@ -2266,7 +2266,7 @@ SQL;
 				$geoRssItemNewLayer->setDescription($currentLayer->layer_abstract);
 				$geoRssItemNewLayer->setUrl(self::getLayerMetadataUrl($currentLayer->db_id));
 				$geoRssItemNewLayer->setPubDate(self::rssDate());
-				for ($j = 0; $j < count($currentLayer->layer_epsg); $j++) {
+				for ($j = 0; $j < mb_count($currentLayer->layer_epsg); $j++) {
 					$currentEpsg = $currentLayer->layer_epsg[$j];
 					if ($currentEpsg["epsg"] === "EPSG:4326") {
 						$currentBbox = new Mapbender_bbox(
@@ -2403,7 +2403,7 @@ SQL;
 		$sql .= "gui_layer_status, gui_layer_selectable, gui_layer_visible, gui_layer_queryable, ";
 		$sql .= "gui_layer_querylayer,gui_layer_minscale,gui_layer_maxscale, gui_layer_priority, gui_layer_style, gui_layer_title) ";
 		$sql .= "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)";
-		if(count($this->objLayer[$i]->layer_style)>0){
+		if(mb_count($this->objLayer[$i]->layer_style)>0){
 			$layer_style_name = $this->objLayer[$i]->layer_style[0]["name"];
 		}
 		else{
@@ -2425,7 +2425,7 @@ SQL;
 		$sql .= "gui_layer_status, gui_layer_selectable, gui_layer_visible, gui_layer_queryable, ";
 		$sql .= "gui_layer_querylayer,gui_layer_minscale,gui_layer_maxscale, gui_layer_priority, gui_layer_style, gui_layer_title) ";
 		$sql .= "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)";
-		if(count($this->objLayer[$i]->layer_style)>0){
+		if(mb_count($this->objLayer[$i]->layer_style)>0){
 			$layer_style_name = $this->objLayer[$i]->layer_style[0]["name"];
 		}
 		else{
@@ -2441,7 +2441,7 @@ SQL;
 	}
 	
 	function insertSRS($myWMS){
-		for($i=0; $i<count($this->wms_srs);$i++){
+		for($i=0; $i<mb_count($this->wms_srs);$i++){
 			$sql ="INSERT INTO wms_srs (fkey_wms_id, wms_srs) values($1,$2)";		
 			$v = array($myWMS,mb_strtoupper($this->wms_srs[$i]));
 			$t = array('i','s');		
@@ -2468,7 +2468,7 @@ SQL;
 	}
 	
 	function insertFormat($myWMS){
-		for($i=0; $i<count($this->data_type);$i++){
+		for($i=0; $i<mb_count($this->data_type);$i++){
 			$sql ="INSERT INTO wms_format (fkey_wms_id, data_type, data_format) ";
 			$sql .= " VALUES($1,$2,$3)";
 			$v = array($myWMS,$this->data_type[$i],$this->data_format[$i]);
@@ -2639,7 +2639,7 @@ SQL;
 		$v = array($this->objLayer[$i]->db_id);
 		$t = array('i');
 		$res = db_prep_query($sql,$v,$t);
-		for($j=0; $j<count($this->objLayer[$i]->layer_dimension);$j++){
+		for($j=0; $j<mb_count($this->objLayer[$i]->layer_dimension);$j++){
 			$sql = "INSERT INTO layer_dimension (fkey_layer_id, name, units, unitSymbol,\"default\", multipleValues, nearestValue, current, extent, inherited) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false);";
 			$v = array($this->objLayer[$i]->db_id,
 			$this->objLayer[$i]->layer_dimension[$j]->name, $this->objLayer[$i]->layer_dimension[$j]->units, $this->objLayer[$i]->layer_dimension[$j]->unitSymbol, $this->objLayer[$i]->layer_dimension[$j]->default, $this->objLayer[$i]->layer_dimension[$j]->multipleValues, $this->objLayer[$i]->layer_dimension[$j]->nearestValue, $this->objLayer[$i]->layer_dimension[$j]->current, $this->objLayer[$i]->layer_dimension[$j]->extent);
@@ -2669,7 +2669,7 @@ SQL;
 		$t = array('i');
 		$res = db_prep_query($sql,$v,$t);
 		//1. fill in srs from layers with given bboxes from capabilities
-		for($j=0; $j<count($this->objLayer[$i]->layer_epsg);$j++){
+		for($j=0; $j<mb_count($this->objLayer[$i]->layer_epsg);$j++){
 			$sql = "INSERT INTO layer_epsg (fkey_layer_id, epsg, minx, miny, maxx, maxy) ";
 			$sql .= "VALUES($1,$2,$3,$4,$5,$6)";
 			$v = array($this->objLayer[$i]->db_id,$this->objLayer[$i]->layer_epsg[$j]['epsg'],
@@ -2724,7 +2724,15 @@ SQL;
 		//get all srs which are supported by the parent layer and in array SRS_ARRAY from mapbender.conf
 		//TODO: not only for the root layer but read also all srs from all parent layers!!!
 		$supportedSrs = $this->getSupportedSRS($this->objLayer[$i]->db_id, $confSrsArray);
-		$supportedSrs = array_unique($supportedSrs);
+		// getSupportedSRS() liefert false, wenn das Capabilities-Dokument nicht
+		// ausgewertet werden kann. Bis PHP 7 ergab array_unique(false) den Wert
+		// null, die folgende Schleife lief nicht an und der Abschnitt blieb
+		// wirkungslos. Unter PHP 8 ist array_unique(false) ein TypeError, der
+		// die Registrierung eines Dienstes abbricht.
+		// $supportedSrsNew wird zusaetzlich ausdruecklich angelegt — sonst
+		// uebernaehme die Variable ihren Wert aus dem vorherigen Schleifendurchlauf.
+		$supportedSrs = is_array($supportedSrs) ? array_unique($supportedSrs) : array();
+		$supportedSrsNew = array();
     	foreach ($supportedSrs as $srs) {
         	$supportedSrsNew[] = $srs;
     	}
@@ -2759,7 +2767,7 @@ SQL;
 		$v = array($this->objLayer[$i]->db_id);
 		$t = array('i');
 		$res = db_prep_query($sql,$v,$t);
-		for($j=0; $j<count($this->objLayer[$i]->layer_style);$j++){
+		for($j=0; $j<mb_count($this->objLayer[$i]->layer_style);$j++){
 			$sql = "INSERT INTO layer_style (fkey_layer_id, name, title, legendurl, legendurlformat) ";
 			$sql .= "VALUES($1,$2,$3,$4,$5)";
 			$v = array($this->objLayer[$i]->db_id,$this->objLayer[$i]->layer_style[$j]["name"],
@@ -2860,9 +2868,9 @@ SQL;
 		$v = array($this->objLayer[$i]->db_id);
 		$t = array('i');
 		$res = db_prep_query($sql,$v,$t);
-		$e = new mb_notice("class_wms.php:  count dataurl: ".count($this->objLayer[$i]->layer_dataurl));
+		$e = new mb_notice("class_wms.php:  count dataurl: ".mb_count($this->objLayer[$i]->layer_dataurl));
 		//for each dataurl entry do something
-		for($j=0; $j<count($this->objLayer[$i]->layer_dataurl);$j++){
+		for($j=0; $j<mb_count($this->objLayer[$i]->layer_dataurl);$j++){
 			//push single elements into database
 			//generate random number
 			$randomId = new Uuid();
@@ -2919,7 +2927,7 @@ SQL;
 		$mbMetadata_1 = new Iso19139();
 		$mbMetadata_1->deleteMetadataRelation("layer", $this->objLayer[$i]->db_id, "capabilities");
 		//delete object?
-		for($j=0; $j<count($this->objLayer[$i]->layer_metadataurl);$j++){
+		for($j=0; $j<mb_count($this->objLayer[$i]->layer_metadataurl);$j++){
 			$mbMetadata = new Iso19139();
 			$randomid = new Uuid();
 			if (!isset($this->owner)) {
@@ -2984,7 +2992,7 @@ SQL;
 			$authType = ''; 
 		} 
 		//new 2023-07-20 - check existence of layers!
-		if (count($this->objLayer) < 1) {
+		if (mb_count($this->objLayer) < 1) {
 		    //wms has no layers - there maybe some problem 
 		    return false;
 		}
@@ -3197,7 +3205,7 @@ SQL;
 		$t = array('i');
 		$c = 2;
 		$sql = "SELECT layer_id, layer_name, layer_title, layer_abstract, inspire_download, uuid FROM layer WHERE fkey_wms_id = $1 AND layer_pos > 0 AND NOT layer_name IN(";
-		for($i=1; $i<count($this->objLayer); $i++){
+		for($i=1; $i<mb_count($this->objLayer); $i++){
 			if($i>1){$sql .= ',';}
 			$sql .= "$".$c;
 			array_push($v,$this->objLayer[$i]->layer_name);
@@ -3227,7 +3235,7 @@ SQL;
 				$c = 2;
 		$sql = "DELETE FROM ows_relation_metadata WHERE fkey_layer_id IN " ;
 		$sql .= "(SELECT layer_id FROM layer WHERE fkey_wms_id = $1 AND layer_pos > 0 AND NOT layer_name IN (";
-		for($i=1; $i<count($this->objLayer); $i++){
+		for($i=1; $i<mb_count($this->objLayer); $i++){
 				if($i>1){$sql .= ',';}
 				$sql .= "$".$c;
 				array_push($v,$this->objLayer[$i]->layer_name);
@@ -3246,7 +3254,7 @@ SQL;
 		$t = array('i');
 		$c = 2;
 		$sql = "DELETE FROM layer WHERE fkey_wms_id = $1 AND layer_pos > 0 AND NOT layer_name IN(";
-		for($i=1; $i<count($this->objLayer); $i++){
+		for($i=1; $i<mb_count($this->objLayer); $i++){
 			if($i>1){$sql .= ',';}
 			$sql .= "$".$c;
 			array_push($v,$this->objLayer[$i]->layer_name);
@@ -3280,7 +3288,7 @@ SQL;
 			array_push($exGui,$row["fkey_gui_id"]);
 		}
 		$newLayerArray = array();
-		for($i=0; $i<count($this->objLayer); $i++){
+		for($i=0; $i<mb_count($this->objLayer); $i++){
 			if(in_array($this->objLayer[$i]->layer_name,$exLayer)){
 				#echo "<br>update: ".$this->objLayer[$i]->layer_name;
 				$e = new mb_notice("update layer of wms: ".$myWMS);
@@ -3327,7 +3335,7 @@ SQL;
 			$geoRssItem->setDescription($this->wms_abstract);
 			$geoRssItem->setUrl(self::getWmsMetadataUrl($myWMS));
 			$geoRssItem->setPubDate(self::rssDate());
-			for ($j = 0; $j < count($this->objLayer[0]->layer_epsg); $j++) {
+			for ($j = 0; $j < mb_count($this->objLayer[0]->layer_epsg); $j++) {
 				$currentEpsg = $this->objLayer[0]->layer_epsg[$j];
 				if ($currentEpsg["epsg"] === "EPSG:4326") {
 					$currentBbox = new Mapbender_bbox(
@@ -3502,7 +3510,7 @@ SQL;
 			$t = array();
 			$paramCount = 0;		
 
-			for($i=0; $i<count($this->data_type); $i++){
+			for($i=0; $i<mb_count($this->data_type); $i++){
 				# gui_wms_mapformat
 				if(mb_strtolower($this->data_type[$i]) == "map" && mb_strtolower($this->data_format[$i]) == mb_strtolower($row["gui_wms_mapformat"])){
 					$myMapFormat = true;
@@ -3541,7 +3549,7 @@ SQL;
 			}
 				
 			# gui_wms_epsg
-			for($j=0; $j<count($this->objLayer[0]->layer_epsg);$j++){
+			for($j=0; $j<mb_count($this->objLayer[0]->layer_epsg);$j++){
 				if($this->objLayer[0]->layer_epsg[$j]['epsg'] == mb_strtoupper($row["gui_wms_epsg"])){
 					$myGUI_EPSG = true;
 				}
@@ -3713,7 +3721,7 @@ SQL;
 			$count_layer=0;
 			while($row2 = db_fetch_array($res_layer)){
 				$this->addLayer($row2["layer_pos"],$row2["layer_parent"]);
-				$layer_cnt=count($this->objLayer)-1;
+				$layer_cnt=mb_count($this->objLayer)-1;
 				mb_obj($this->objLayer[$layer_cnt])->layer_uid = $layer_id;
 				mb_obj($this->objLayer[$layer_cnt])->layer_name = administration::convertIncomingString($row2["layer_name"]);
 				mb_obj($this->objLayer[$layer_cnt])->layer_title = administration::convertIncomingString($row2["layer_title"]);			
@@ -4028,7 +4036,7 @@ SQL;
 		$count_layer=0;
 		while($row2 = db_fetch_array($res_layer)){
 			$this->addLayer($row2["layer_pos"],$row2["layer_parent"]);
-			$layer_cnt=count($this->objLayer)-1;
+			$layer_cnt=mb_count($this->objLayer)-1;
 			mb_obj($this->objLayer[$layer_cnt])->layer_uid = $row2["layer_id"];
 			mb_obj($this->objLayer[$layer_cnt])->layer_name = administration::convertIncomingString($row2["layer_name"]);
 			mb_obj($this->objLayer[$layer_cnt])->layer_title = administration::convertIncomingString($row2["layer_title"]);
@@ -4474,7 +4482,7 @@ class layer extends wms {
 			catch (Exception $e) {
 				return $children;
 			}
-			for ($i = 0; $i < count($wms->objLayer); $i++) {
+			for ($i = 0; $i < mb_count($wms->objLayer); $i++) {
 				$l = $wms->objLayer[$i];
 				if ($l->layer_parent === $currentLayer->layer_pos) {
 					// add this layer and add its children recursively

@@ -608,7 +608,7 @@ class pdf_parser {
     	// on the stack, pop it out and
     	// return it.
 
-    	if (count($c->stack)) {
+    	if (mb_count($c->stack)) {
     		return array_pop($c->stack);
     	}
 

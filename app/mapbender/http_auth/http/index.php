@@ -988,9 +988,9 @@ function getWfsFeaturesFromTransaction($data)
         //features touched by insert
         if (strtoupper($element['tag']) == "WFS:INSERT" && $element['type'] == "open") {
             $insert = true;
-            $insertlevel = $element[level];
+            $insertlevel = $element['level'];
         }
-        if ($insert && $element[level] == $insertlevel + 1 && $element['type'] == "open") {
+        if ($insert && $element['level'] == $insertlevel + 1 && $element['type'] == "open") {
             array_push($features, $element['tag']);
         }
         if (strtoupper($element['tag']) == "WFS:INSERT" && $element['type'] == "close") {
@@ -1048,7 +1048,7 @@ function matchUrls($content)
     }
     $pattern = "/[\"|\'](https*:\/\/[^\"|^\']*)[\"|\']/";
     preg_match_all($pattern, $content, $matches);
-    for ($i = 0; $i < count($matches[1]); $i++) {
+    for ($i = 0; $i < mb_count($matches[1]); $i++) {
         $req = $matches[1][$i];
         $e = new mb_notice("Gefundene URL " . $i . ": " . $req);
         if (in_array($req, $urlsToExclude)) {
@@ -1070,7 +1070,7 @@ function setExternalRequest($id)
 
 function getExternalRequest($id)
 {
-    for ($i = 0; $i < count($_SESSION["owsproxyUrls"]["url"]); $i++) {
+    for ($i = 0; $i < mb_count($_SESSION["owsproxyUrls"]["url"]); $i++) {
         if ($id == $_SESSION["owsproxyUrls"]["id"][$i]) {
             $cUrl = $_SESSION["owsproxyUrls"]["url"][$i];
             $query_string = removeOWSGetParams($_SERVER["QUERY_STRING"]);
@@ -1120,7 +1120,7 @@ function registerUrl($url)
         array_push($_SESSION["owsproxyUrls"]["url"], $url);
         array_push($_SESSION["owsproxyUrls"]["id"], $id);
     } else {
-        for ($i = 0; $i < count($_SESSION["owsproxyUrls"]["url"]); $i++) {
+        for ($i = 0; $i < mb_count($_SESSION["owsproxyUrls"]["url"]); $i++) {
             if ($url == $_SESSION["owsproxyUrls"]["url"][$i]) {
                 $id = $_SESSION["owsproxyUrls"]["id"][$i];
             }

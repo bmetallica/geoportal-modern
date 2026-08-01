@@ -58,7 +58,7 @@ class KMLPolygon extends KMLGeometry {
 		if ($this->outerBoundary !== null) {
 			$str = $this->outerBoundary->toGeoJSON();
 			
-			$numberOfInnerBoundaries = count($this->innerBoundaryArray);
+			$numberOfInnerBoundaries = mb_count($this->innerBoundaryArray);
 			if ($numberOfInnerBoundaries > 0) {
 				$str .= ", ";
 				for ($i=0; $i < $numberOfInnerBoundaries; $i++) {
@@ -94,7 +94,7 @@ class KMLPolygon extends KMLGeometry {
         if ($this->outerBoundary !== null) {
 			$str = $this->outerBoundary->transform($targetEpsg);
 			
-			$numberOfInnerBoundaries = count($this->innerBoundaryArray);
+			$numberOfInnerBoundaries = mb_count($this->innerBoundaryArray);
 			if ($numberOfInnerBoundaries > 0) {
 				for ($i=0; $i < $numberOfInnerBoundaries; $i++) {
 					$this->innerBoundaryArray[$i]->transform($targetEpsg);

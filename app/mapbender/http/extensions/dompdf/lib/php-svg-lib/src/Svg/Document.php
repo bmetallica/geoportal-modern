@@ -256,7 +256,7 @@ class Document extends AbstractTag
                 return;
 
             case 'svg':
-                if (count($this->attributes)) {
+                if (mb_count($this->attributes)) {
                     $tag = new Group($this, $name);
                 }
                 else {

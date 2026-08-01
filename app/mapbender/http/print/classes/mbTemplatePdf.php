@@ -121,7 +121,7 @@ class mbTemplatePdf extends mbPdf
             $this->objPdf->setSourceFile(dirname(__FILE__) . "/../" . $pageConf->tpl);
             $tplidx = $this->objPdf->importPage($pageConf->useTplPage);
 
-            if (count($pageConf->elements) == 1 && $this->printLegend == 'false' && $this->pageElementsContainsType($pageConf, "legend")) {
+            if (mb_count($pageConf->elements) == 1 && $this->printLegend == 'false' && $this->pageElementsContainsType($pageConf, "legend")) {
                 break;
             } else if ($pageConf->featureInfo) {
                 $this->renderFeatureInfos($tplidx, $pageConf);

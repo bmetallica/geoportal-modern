@@ -757,7 +757,7 @@ class wmc {
 						$downloadOptionsUrl = "../php/mod_getDownloadOptions.php?outputFormat=html&id=".str_replace('{','',str_replace('}','',str_replace('}{',',',$row["downloadoptions"])));
 					}
 					//check if layer has a DataURL element
-					if (count($layer->DataURL) > 0) {
+					if (mb_count($layer->DataURL) > 0) {
 						//found DataURL element
 						$e = new mb_notice("class_wmc.php - updateUrlsFromDb - found existing DataURL Element!");
 						//check if OnlineResource is already filled
@@ -799,7 +799,7 @@ class wmc {
 
 						*/
 						//check if Abstract exists - if it does DataURL came after Abstract, if not DataURL will be after Title Element
-						if (count($layer->Abstract) > 0) {
+						if (mb_count($layer->Abstract) > 0) {
 							$e = new mb_notice("class_wmc.php - updateUrlsInDb - Abstract found!");
 							//put it after Abstract Element
 							//New element to be inserted
@@ -835,7 +835,7 @@ class wmc {
 				if (defined("SHOW_INSPIRE_DOWNLOAD_IN_TREE") && SHOW_INSPIRE_DOWNLOAD_IN_TREE == true && $row["downloadoptions"] == ""){
 					$e = new mb_notice("class_wmc.php - updateUrlsInDb: empty INSPIRE download option found!");
 					//delete an given DataURL element, cause INSPIRE options should be used
-					if (count($layer->DataURL) > 0) {
+					if (mb_count($layer->DataURL) > 0) {
 						$e = new mb_notice("class_wmc.php - updateUrlsInDb: unset DataURL element cause there is no INSPIRE download option!");
 						unset($layer->DataURL);
 					}
@@ -1798,7 +1798,7 @@ SQL;
 		$wmcJsArray = array();
 
 		// set general extension data
-		if (count($this->generalExtensionArray) > 0) {
+		if (mb_count($this->generalExtensionArray) > 0) {
 		    //TODO - check base64
 			//$json = new Mapbender_JSON();
 			//test decode base 64
@@ -1871,7 +1871,7 @@ SQL;
 		);
 		// set visibility of ov map WMS (may be different from main)
 		if ($this->overviewMap !== null) {
-			for ($i = 0; $i < count($ovWmsArray[$wmsIndexOverview]->objLayer); $i++) {
+			for ($i = 0; $i < mb_count($ovWmsArray[$wmsIndexOverview]->objLayer); $i++) {
 				$visStr = "try { Mapbender.modules['".$this->overviewMap->getFrameName().
 					//					"'].wms[" .$wmsIndexOverview . "].handleLayer(" .
 					// The above doesn't work.
@@ -2335,7 +2335,7 @@ SQL;
 					if ($layer_dimensionlist) {
 						if ($tag == "DIMENSION") {
 							//main problem: currentLayer is not an object but an array :-(
-							$dimensionIndex = count($currentLayer['dimension']);
+							$dimensionIndex = mb_count($currentLayer['dimension']);
 							if ($dimensionIndex <= 0) {
 								$dimensionIndex = 0;
 								$dimensionAttributes = array();
@@ -2353,7 +2353,7 @@ SQL;
 						if ($tag == "FORMAT") {
 							array_push($currentLayer["format"], array("current" => $attributes["current"], "name" => $value));
 							if ($attributes["current"] == "1") {
-								$currentLayer["formatIndex"] = count($currentLayer["format"]) - 1;
+								$currentLayer["formatIndex"] = mb_count($currentLayer["format"]) - 1;
 							}
 						}
 						if ($tag == "FORMATLIST" && $type == "close") {
@@ -2378,7 +2378,7 @@ SQL;
 					}
 					elseif ($stylelist) {
 						if ($style) {
-							$index = count($currentLayer["style"]) - 1;
+							$index = mb_count($currentLayer["style"]) - 1;
 							if ($tag == "STYLE" && $type == "close") {
 								$style = false;
 							}
@@ -2426,7 +2426,7 @@ SQL;
 							$style = true;
 							array_push($currentLayer["style"], array("current" => $attributes["current"]));
 							if ($attributes["current"] == "1") {
-								$currentLayer["styleIndex"] = count($currentLayer["style"]) - 1;
+								$currentLayer["styleIndex"] = mb_count($currentLayer["style"]) - 1;
 								//$currentLayer["extension"]["gui_layer_style"] = $currentLayer["style"][$index]["name"];
 							}
 						}
@@ -2639,7 +2639,7 @@ SQL;
 			//
 			// set data formats
 			//
-			for ($i = 0; $i < count($currentLayer["format"]); $i++) {
+			for ($i = 0; $i < mb_count($currentLayer["format"]); $i++) {
 				array_push($wms->data_type, "map");
 				array_push($wms->data_format, $currentLayer["format"][$i]["name"]);
 			}

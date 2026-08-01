@@ -143,7 +143,7 @@ select service_id, resource_id, service_uuid, resource_type, fkey_datalink_id as
 				case "wfs":
 					if ($row['inspire_download'] == 1) {
 						$serviceIdIndex = false;
-						for ($k = 0; $k < count($downloadOptions->{$idList[$i]}->option); $k++) {
+						for ($k = 0; $k < mb_count($downloadOptions->{$idList[$i]}->option); $k++) {
 							//echo "k: ".$k."<br>";
 							//echo "service_id: ".$row['service_id']." - searched Id: ".$downloadOptions->{$idList[$i]}->option[$k]->serviceId."<br>";
 							if ($row['service_id'] == $downloadOptions->{$idList[$i]}->option[$k]->serviceId) {
@@ -156,7 +156,7 @@ select service_id, resource_id, service_uuid, resource_type, fkey_datalink_id as
 							//echo "Add featuretype to given service: ".$serviceIdIndex."<br>";
 							//old wfs has been found
 							//get count of current fts
-							$m = count($downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType);
+							$m = mb_count($downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType);
 							//echo "m: ".$m."<br>";
 							$downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType[$m] = $row['resource_id'];
 						} else {

@@ -1257,19 +1257,19 @@ $bboxFilter = '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:BBOX>
 		$wfsString .= "getfeature: " . $this->getFeature . " <br>";
 		$wfsString .= "transaction: " . $this->transaction . " <br>";
 
-		for ($i = 0; $i < count($this->featureTypeArray); $i++) {
+		for ($i = 0; $i < mb_count($this->featureTypeArray); $i++) {
 			$currentFeatureType = $this->featureTypeArray[$i];
 			$wfsString .= $currentFeatureType->toHtml();
 		}
 		
-		for ($i = 0; $i < count($this->storedQueriesArray); $i++) {
+		for ($i = 0; $i < mb_count($this->storedQueriesArray); $i++) {
 			$currentQuery = $this->storedQueriesArray[$i];
 			$wfsString .= "<hr>";
 			$wfsString .= "Stored Query ID: ". $currentQuery->description['Id'] . " <br>";
 			$wfsString .= "title: ".$currentQuery->description['Title']. " <br>";
 			$wfsString .= "returnFeaturetype: ".$currentQuery->returnFeaturetype. " <br>";
 			if(gettype($aWfsStoredQuery->description['Parameter'][0]) == "array") {
-				for ($i = 0; $i < count($currentQuery->description['Parameter']); $i++) {
+				for ($i = 0; $i < mb_count($currentQuery->description['Parameter']); $i++) {
 					$param = $currentQuery->description['Parameter'][$i];
 					$name = $param['name'];
 					$type = $param['type'];
@@ -1330,7 +1330,7 @@ $bboxFilter = '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:BBOX>
 			"');";
 			
 	
-		for ($i = 0; $i < count($this->featureTypeArray); $i++) {
+		for ($i = 0; $i < mb_count($this->featureTypeArray); $i++) {
 			$currentFeatureType = $this->featureTypeArray[$i];
 			
 			$jsString .= $parent . "wfs_add_featuretype('". 
@@ -1341,7 +1341,7 @@ $bboxFilter = '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:BBOX>
 				$currentFeatureType->geomtype .
 				"');";
 				
-			for ($j = 0; $j < count($currentFeatureType->elementArray); $j++) {
+			for ($j = 0; $j < mb_count($currentFeatureType->elementArray); $j++) {
 				$currentElement = $currentFeatureType->elementArray[$j];
 				
 				$jsString .= $parent . "wfs_add_featuretype_element('" . 
@@ -1352,7 +1352,7 @@ $bboxFilter = '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:BBOX>
 					");";
 			}
 			
-			for ($j = 0; $j < count($currentFeatureType->namespaceArray); $j++) {
+			for ($j = 0; $j < mb_count($currentFeatureType->namespaceArray); $j++) {
 				$currentNamespace = $currentFeatureType->namespaceArray[$j];
 				
 				$jsString .= $parent . "wfs_add_featuretype_namespace('" . 

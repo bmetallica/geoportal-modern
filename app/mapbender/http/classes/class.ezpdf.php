@@ -293,7 +293,7 @@ function ezStartPageNumbers($x,$y,$size,$pos='left',$pattern='{PAGENUM} of {TOTA
   if (!isset($this->ez['pageNumbering'])){
     $this->ez['pageNumbering']=array();
   }
-  $i = count($this->ez['pageNumbering']);
+  $i = mb_count($this->ez['pageNumbering']);
   $this->ez['pageNumbering'][$i][$this->ezPageCount]=array('x'=>$x,'y'=>$y,'pos'=>$pos,'pattern'=>$pattern,'num'=>$num,'size'=>$size);
   return $i;
 }

@@ -86,7 +86,7 @@ abstract class Minify
 
             // load data
             $value = $this->load($data);
-            $key = ($data != $value) ? $data : count($this->data);
+            $key = ($data != $value) ? $data : mb_count($this->data);
 
             // replace CR linefeeds etc.
             // @see https://github.com/matthiasmullie/minify/pull/139
@@ -231,7 +231,7 @@ abstract class Minify
     protected function replace($content)
     {
         $processed = '';
-        $positions = array_fill(0, count($this->patterns), -1);
+        $positions = array_fill(0, mb_count($this->patterns), -1);
         $matches = array();
 
         while ($content) {
@@ -356,7 +356,7 @@ abstract class Minify
                 return $match[0];
             }
 
-            $count = count($minifier->extracted);
+            $count = mb_count($minifier->extracted);
             $placeholder = $match[1].$placeholderPrefix.$count.$match[1];
             $minifier->extracted[$placeholder] = $match[1].$match[2].$match[1];
 

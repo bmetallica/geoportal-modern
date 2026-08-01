@@ -202,7 +202,7 @@ function getAssignedConfs($obj){
 
 function addConfsToGui($obj){
 	global $con;
-	for($i=0; $i<count($obj->confs); $i++){
+	for($i=0; $i<mb_count($obj->confs); $i++){
 		$sql = "SELECT * FROM gui_wfs_conf WHERE fkey_gui_id = $1 AND fkey_wfs_conf_id = $2";
 		$v = array($obj->gui,$obj->confs->$i);
 		$t = array('s','i');
@@ -218,7 +218,7 @@ function addConfsToGui($obj){
 
 function removeConfsFromGui($obj){
 	global $con;
-	for($i=0; $i<count($obj->confs); $i++){
+	for($i=0; $i<mb_count($obj->confs); $i++){
 		$sql = "DELETE FROM gui_wfs_conf  WHERE fkey_gui_id = $1 AND fkey_wfs_conf_id = $2";
 		$v = array($obj->gui, $obj->confs->$i);
 		$t = array('s', 'i');

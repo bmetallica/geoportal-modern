@@ -79,7 +79,7 @@ class fpdi_pdf_parser extends pdf_parser {
         $this->read_pages($this->c, $pages, $this->pages);
         
         // count pages;
-        $this->page_count = count($this->pages);
+        $this->page_count = mb_count($this->pages);
     }
     
     /**

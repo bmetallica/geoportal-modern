@@ -69,11 +69,11 @@ class GMLMultiLine extends GmlGeometry {
 	}
 
 	public function isEmpty () {
-		return !(count($this->lineArray) > 0);
+		return !(mb_count($this->lineArray) > 0);
 	}
 	
 	public function toGeoJSON () {
-		$numberlineArray = count($this->lineArray);
+		$numberlineArray = mb_count($this->lineArray);
 		$str = "";
 		$isLatLonSrs = $this->isLatLonSrs($this->srs);
 		if ($numberlineArray > 0) {
@@ -85,7 +85,7 @@ class GMLMultiLine extends GmlGeometry {
 					}
 					$str .="[";
 			
-				for ($i=0; $i < count($this->lineArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->lineArray[$cnt]); $i++) {
 					if ($i > 0) {
 						$str .= ",";
 					}

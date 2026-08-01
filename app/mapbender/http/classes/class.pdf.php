@@ -384,7 +384,7 @@ function o_pages($id,$action,$options=''){
                 break;
             }
             if ($k>=0){
-              for ($j=count($o['info']['pages'])-1;$j>=$k;$j--){
+              for ($j=mb_count($o['info']['pages'])-1;$j>=$k;$j--){
                 $o['info']['pages'][$j+1]=$o['info']['pages'][$j];
               }
               $o['info']['pages'][$k]=$options['id'];
@@ -406,25 +406,25 @@ function o_pages($id,$action,$options=''){
       $o['info']['xObjects'][]=array('objNum'=>$options['objNum'],'label'=>$options['label']);
       break;
     case 'out':
-      if (count($o['info']['pages'])){
+      if (mb_count($o['info']['pages'])){
         $res="\n".$id." 0 obj\n<< /Type /Pages\n/Kids [";
         foreach($o['info']['pages'] as $k=>$v){
           $res.=$v." 0 R\n";
         }
-        $res.="]\n/Count ".count($this->objects[$id]['info']['pages']);
-        if ((isset($o['info']['fonts']) && count($o['info']['fonts'])) || isset($o['info']['procset'])){
+        $res.="]\n/Count ".mb_count($this->objects[$id]['info']['pages']);
+        if ((isset($o['info']['fonts']) && mb_count($o['info']['fonts'])) || isset($o['info']['procset'])){
           $res.="\n/Resources <<";
           if (isset($o['info']['procset'])){
             $res.="\n/ProcSet ".$o['info']['procset']." 0 R";
           }
-          if (isset($o['info']['fonts']) && count($o['info']['fonts'])){
+          if (isset($o['info']['fonts']) && mb_count($o['info']['fonts'])){
             $res.="\n/Font << ";
             foreach($o['info']['fonts'] as $finfo){
               $res.="\n/F".$finfo['fontNum']." ".$finfo['objNum']." 0 R";
             }
             $res.=" >>";
           }
-          if (isset($o['info']['xObjects']) && count($o['info']['xObjects'])){
+          if (isset($o['info']['xObjects']) && mb_count($o['info']['xObjects'])){
             $res.="\n/XObject << ";
             foreach($o['info']['xObjects'] as $finfo){
               $res.="\n/".$finfo['label']." ".$finfo['objNum']." 0 R";
@@ -462,12 +462,12 @@ function o_outlines($id,$action,$options=''){
       $o['info']['outlines'][]=$options;
       break;
     case 'out':
-      if (count($o['info']['outlines'])){
+      if (mb_count($o['info']['outlines'])){
         $res="\n".$id." 0 obj\n<< /Type /Outlines /Kids [";
         foreach($o['info']['outlines'] as $k=>$v){
           $res.=$v." 0 R ";
         }
-        $res.="] /Count ".count($o['info']['outlines'])." >>\nendobj";
+        $res.="] /Count ".mb_count($o['info']['outlines'])." >>\nendobj";
       } else {
         $res="\n".$id." 0 obj\n<< /Type /Outlines /Count 0 >>\nendobj";
       }
@@ -875,7 +875,7 @@ function o_page($id,$action,$options=''){
         }
         $res.=" ]";
       }
-      $count = count($o['info']['contents']);
+      $count = mb_count($o['info']['contents']);
       if ($count==1){
         $res.="\n/Contents ".$o['info']['contents'][0]." 0 R";
       } else if ($count>1){

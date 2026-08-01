@@ -46,7 +46,7 @@ class UniversalWfsFactory extends WfsFactory {
 		
 		foreach ($values as $element) {
 			if($this->sepNameSpace(strtoupper($element['tag'])) == "WFS_CAPABILITIES" && $element['type'] == "open"){
-				return $element['attributes'][version];
+				return $element['attributes']['version'];
 			}
 		}
 		throw new Exception("WFS version could not be determined from XML.");

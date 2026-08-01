@@ -1364,7 +1364,7 @@ class PDFLib implements Canvas
      */
     protected function _add_page_text()
     {
-        if (!count($this->_page_text)) {
+        if (!mb_count($this->_page_text)) {
             return;
         }
 

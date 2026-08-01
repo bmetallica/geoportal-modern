@@ -24,7 +24,7 @@ foreach ($orgaListObject->organizations as $orga) {
         $jsonObject = json_decode($json);
         if ($jsonObject != false) {
             echo "SUCCESS: Successfully read json object for organisation: " . $orga->id . "\n";
-            if (count($jsonObject->result) > 0) {
+            if (mb_count($jsonObject->result) > 0) {
                 foreach ($jsonObject->result as $package) {
                     $returnObject->result[] = $package;
                     $mergedPackages++;
@@ -59,7 +59,7 @@ if($h = fopen($metadataDir . "/" . $today . "_" . $fileNameMerged, "w")){
 if($oldMergedPackages !== false){
     //try to count packages
     $oldMergedPackagesObject = json_decode($oldMergedPackages);
-    $oldNumberOfPackages = count($oldMergedPackagesObject->result);
+    $oldNumberOfPackages = mb_count($oldMergedPackagesObject->result);
     //compare
     echo "New number of packages: " . $mergedPackages . " - Previous number of packages: " . $oldNumberOfPackages. "\n";
     if ((((float)$mergedPackages / (float)$oldNumberOfPackages) < 0.9) || (((float)$mergedPackages / (float)$oldNumberOfPackages) > 1.1)) {

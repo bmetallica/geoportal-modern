@@ -31,17 +31,17 @@ class GMLMultiPolygon extends GmlGeometry {
 	}
 
 	public function addPointToRing ($i, $j, $x, $y) {
-		while (count($this->innerRingArray) <= $i) {
+		while (mb_count($this->innerRingArray) <= $i) {
 			array_push($this->innerRingArray, array());
 		}
-		while (count($this->innerRingArray[$i]) <= $j) {
+		while (mb_count($this->innerRingArray[$i]) <= $j) {
 			array_push($this->innerRingArray[$i], array());
 		}
 		array_push($this->innerRingArray[$i][$j], array("x" => $x, "y" => $y));
 	}
 	
 	public function addPoint ($x, $y, $i) {
-		while (count($this->polygonArray) <= $i) {
+		while (mb_count($this->polygonArray) <= $i) {
 			array_push($this->polygonArray, array());
 		}
 		array_push($this->polygonArray[$i], array("x" => $x, "y" => $y));
@@ -49,7 +49,7 @@ class GMLMultiPolygon extends GmlGeometry {
 
 	public function toGml2 () {
 		$str = "<gml:MultiPolygon srsName='$this->srs'>";
-		for ($i = 0; $i < count($this->polygonArray); $i++) {
+		for ($i = 0; $i < mb_count($this->polygonArray); $i++) {
 			$str .= "<gml:polygonMember><gml:Polygon>" . 
 				"<gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>";
 
@@ -64,9 +64,9 @@ class GMLMultiPolygon extends GmlGeometry {
 			$str .= "</gml:coordinates></gml:LinearRing></gml:outerBoundaryIs>";
 			
 			// interior rings exist
-			if (count($this->innerRingArray) > $i && count($this->innerRingArray[$i]) > 0) {
+			if (mb_count($this->innerRingArray) > $i && mb_count($this->innerRingArray[$i]) > 0) {
 
-				for ($j = 0; $j < count($this->innerRingArray[$i]); $j++) {
+				for ($j = 0; $j < mb_count($this->innerRingArray[$i]); $j++) {
 					$currentInteriorRing = $this->innerRingArray[$i][$j];
 					$str .= "<gml:innerBoundaryIs><gml:LinearRing><gml:coordinates>";
 					$ptArray = array();
@@ -88,7 +88,7 @@ class GMLMultiPolygon extends GmlGeometry {
 	
 	public function toGml3 () {
 		$str = "<gml:MultiSurface srsName='$this->srs'>";
-		for ($i = 0; $i < count($this->polygonArray); $i++) {
+		for ($i = 0; $i < mb_count($this->polygonArray); $i++) {
 			$str .= "<gml:surfaceMember><gml:Polygon>" . 
 				"<gml:exterior><gml:LinearRing>";
 
@@ -103,9 +103,9 @@ class GMLMultiPolygon extends GmlGeometry {
 			$str .= "</gml:LinearRing></gml:exterior>";
 			
 			// interior rings exist
-			if (count($this->innerRingArray) > $i && count($this->innerRingArray[$i]) > 0) {
+			if (mb_count($this->innerRingArray) > $i && mb_count($this->innerRingArray[$i]) > 0) {
 
-				for ($j = 0; $j < count($this->innerRingArray[$i]); $j++) {
+				for ($j = 0; $j < mb_count($this->innerRingArray[$i]); $j++) {
 					$currentInteriorRing = $this->innerRingArray[$i][$j];
 					$str .= "<gml:interior><gml:LinearRing>";
 					$ptArray = array();
@@ -127,11 +127,11 @@ class GMLMultiPolygon extends GmlGeometry {
 	}
 
 	public function isEmpty () {
-		return !(count($this->polygonArray) > 0);
+		return !(mb_count($this->polygonArray) > 0);
 	}
 	
 	public function toGeoJSON () {
-		$numberPolygonArray = count($this->polygonArray);
+		$numberPolygonArray = mb_count($this->polygonArray);
 		$str = "";
 		$isLatLonSrs = $this->isLatLonSrs($this->srs);
 		if ($numberPolygonArray > 0) {
@@ -144,7 +144,7 @@ class GMLMultiPolygon extends GmlGeometry {
 				$str .= "[";
 
 				$str .= "[";
-				for ($i=0; $i < count($this->polygonArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->polygonArray[$cnt]); $i++) {
 					if ($i > 0) {
 						$str .= ",";
 					}
@@ -158,9 +158,9 @@ class GMLMultiPolygon extends GmlGeometry {
 				}
 				$str .= "]";
 				
-				for ($i=0; $i < count($this->innerRingArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->innerRingArray[$cnt]); $i++) {
 					$str .= ",[";
-					for ($j=0; $j < count($this->innerRingArray[$cnt][$i]); $j++) {
+					for ($j=0; $j < mb_count($this->innerRingArray[$cnt][$i]); $j++) {
 						if ($j > 0) {
 							$str .= ",";
 						}
@@ -187,10 +187,10 @@ class GMLMultiPolygon extends GmlGeometry {
 	
 		public function getBbox () {
                 $bboxArray = array();
-                $numberPolygonArray = count($this->polygonArray);
+                $numberPolygonArray = mb_count($this->polygonArray);
                 if ($numberPolygonArray > 0) {
                         for ($cnt =0; $cnt < $numberPolygonArray; $cnt++){
-                                for ($i=0; $i < count($this->polygonArray[$cnt]); $i++) {
+                                for ($i=0; $i < mb_count($this->polygonArray[$cnt]); $i++) {
                                         if($this->polygonArray[$cnt][$i]["x"] && $this->polygonArray[$cnt][$i]["y"]) {
                                                 $p = new Mapbender_point(
                                                                 $this->polygonArray[$cnt][$i]["x"],
@@ -201,8 +201,8 @@ class GMLMultiPolygon extends GmlGeometry {
                                         }       
                                 }
                                 
-                                for ($i=0; $i < count($this->innerRingArray[$cnt]); $i++) {
-                                        for ($j=0; $j < count($this->innerRingArray[$cnt][$i]); $j++) {
+                                for ($i=0; $i < mb_count($this->innerRingArray[$cnt]); $i++) {
+                                        for ($j=0; $j < mb_count($this->innerRingArray[$cnt][$i]); $j++) {
                                                 if($this->innerRingArray[$cnt][$i][$j]["x"] && $this->innerRingArray[$cnt][$i][$j]["y"]) {
                                                         $p = new Mapbender_point(
                                                                         $this->innerRingArray[$cnt][$i][$j]["x"],

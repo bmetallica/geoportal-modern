@@ -115,7 +115,7 @@ if ($handle = opendir($metadataDir)) {
 				    $metadataXml = addKeywords($metadataXml, $keywordsArray, $inspireCatArray);
 							logMessages("Keywords will be injected without test before - debug mode!");
 				} else {
-					if (count($keywordsArray) > 0 && count($metadataObject->keywords) > 0) {
+					if (count($keywordsArray) > 0 && mb_count($metadataObject->keywords) > 0) {
 					    $metadataXml = addKeywords($metadataXml, $keywordsArray, $inspireCatArray);
 								logMessages("Keywords will be injected!");
 					} else {

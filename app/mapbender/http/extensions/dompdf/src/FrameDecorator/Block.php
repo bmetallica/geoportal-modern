@@ -87,7 +87,7 @@ class Block extends AbstractFrameDecorator
      */
     function set_current_line_number($line_number)
     {
-        $line_boxes_count = count($this->_line_boxes);
+        $line_boxes_count = mb_count($this->_line_boxes);
         $cl = max(min($line_number, $line_boxes_count), 0);
         return ($this->_cl = $cl);
     }

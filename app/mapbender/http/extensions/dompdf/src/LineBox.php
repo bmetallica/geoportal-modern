@@ -284,7 +284,7 @@ class LineBox
         foreach ($props as $prop) {
             $s .= "$prop: " . $this->$prop . "\n";
         }
-        $s .= count($this->_frames) . " frames\n";
+        $s .= mb_count($this->_frames) . " frames\n";
 
         return $s;
     }

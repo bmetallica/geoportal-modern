@@ -118,7 +118,7 @@ class BinaryLogicOp
 		$displayOperationModule = new DisplayOperationModule();
 		$temp .= $displayOperationModule->generateHtmlForm($offset."   ", $this->operations, $id);
 		
-		if(count($this->operations) == 1)
+		if(mb_count($this->operations) == 1)
 		{
 			$temp .= $offset."<tr>\n";
 			$temp .= $offset." <td colspan=\"4\">\n";

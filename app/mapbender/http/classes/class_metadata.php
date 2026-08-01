@@ -123,10 +123,10 @@ class searchMetadata
 		if (file_exists ( dirname ( __FILE__ ) . "/../../conf/hvd_cats.json" )) {
 			$configObject = json_decode ( file_get_contents ( "../../conf/hvd_cats.json" ) );
 		}
-		if (isset ( $configObject ) && isset ( $configObject->hvd_inspire_cat ) && count($configObject->hvd_inspire_cat) > 0 ) {
+		if (isset ( $configObject ) && isset ( $configObject->hvd_inspire_cat ) && mb_count($configObject->hvd_inspire_cat) > 0 ) {
 			$this->hvdInspireCats = $configObject->hvd_inspire_cat;
 		}
-		if (isset ( $configObject ) && isset ( $configObject->hvd_custom_cat ) && count($configObject->hvd_custom_cat) > 0 ) {
+		if (isset ( $configObject ) && isset ( $configObject->hvd_custom_cat ) && mb_count($configObject->hvd_custom_cat) > 0 ) {
 			$this->hvdCustomCats = $configObject->hvd_custom_cat;
 		}
 
@@ -1740,7 +1740,7 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 				//check if categories are defined for the resource
 				if ($this->resourceClasses != NULL) {
 					mb_obj($this->catJSON->searchMD)->category = array();
-					for ($i = 0; $i < count($this->resourceClasses); $i++) {
+					for ($i = 0; $i < mb_count($this->resourceClasses); $i++) {
 						//TODO: not to set the classification?
 						mb_obj($this->catJSON->searchMD->category[$i])->title = $this->resourceClassifications[$i]['title'];
 						$sqlCat[$i] = "SELECT " . $this->resourceClassifications[$i]['tablename'];

@@ -93,8 +93,8 @@ class WmsOwsLogCsv {
         $this->getServiceLogs();
 
         if(!empty($this->resultData)) {
-            $rowCount = count($this->resultData[0]);
-            $maxRows = (count($this->resultData) -1);
+            $rowCount = mb_count($this->resultData[0]);
+            $maxRows = (mb_count($this->resultData) -1);
             $offset = array();
             $data = array();
 

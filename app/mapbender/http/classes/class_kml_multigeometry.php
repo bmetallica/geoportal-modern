@@ -47,7 +47,7 @@ class KMLMultiGeometry extends KMLGeometry {
 	 * @return string a geoJSON string representation of the object.
 	 */
 	public function toGeoJSON () {
-		$numberOfGeometries = count($this->geometryArray);
+		$numberOfGeometries = mb_count($this->geometryArray);
 		if ($numberOfGeometries > 0) {
 			$str = "";
 			for ($i=0; $i < $numberOfGeometries; $i++) {

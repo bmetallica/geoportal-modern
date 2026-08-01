@@ -107,7 +107,7 @@ class Filter extends Rule
 		$displayOperationModule = new DisplayOperationModule();
 		$temp .= $displayOperationModule->generateHtmlForm($offset." ", $this->operations, $id);
 		
-		if (count($this->operations) == 0)
+		if (mb_count($this->operations) == 0)
 		{
 			$temp .= $offset." <tr>\n";
 			$temp .= $offset."  <td colspan=\"4\">\n";

@@ -80,7 +80,7 @@ class Filter {
 					$currentSqlObject->sql;
 				$sqlObject->v = array_merge($sqlObject->v, $currentSqlObject->v);
 				$sqlObject->t = array_merge($sqlObject->t, $currentSqlObject->t);
-				$i += count($currentSqlObject->v);
+				$i += mb_count($currentSqlObject->v);
 			}
 			$sqlObject->sql = $sqlObject->sql !== "" ?
 				"(" . $sqlObject->sql . ")" : $sqlObject->sql;

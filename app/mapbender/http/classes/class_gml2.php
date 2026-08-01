@@ -345,7 +345,7 @@ class gml2 {
 	 * @deprecated
 	 */
 	function getValueBySeparatedKey($memberCount,$keyName){
-		for($i=0; $i<count($this->keys[$memberCount]); $i++){
+		for($i=0; $i<mb_count($this->keys[$memberCount]); $i++){
 			if($this->sepNameSpace($this->keys[$memberCount][$i]) == $keyName){
 				return $this->values[$memberCount][$i];
 			}	
@@ -356,7 +356,7 @@ class gml2 {
 	 * @deprecated
 	 */
 	function getValueByKey($memberCount,$keyName){
-		for($i=0; $i<count($this->keys[$memberCount]); $i++){
+		for($i=0; $i<mb_count($this->keys[$memberCount]); $i++){
 			if($this->keys[$memberCount][$i] == $keyName){
 				return $this->values[$memberCount][$i];
 			}	
@@ -411,7 +411,7 @@ class gml2 {
 		}
 		$js = "";
 		$js .= "var geom = new ".$prefix."GeometryArray();\n";
-		for ($i=0; $i<count($this->geometry); $i++) {
+		for ($i=0; $i<mb_count($this->geometry); $i++) {
 			$js .= $this->exportMemberToJS($i, $isInFrame);
 			$js .= "geom.addCopy(q);\n";
 		}
@@ -443,7 +443,7 @@ class gml2 {
 		
 		$js .= "var q = new ".$prefix."MultiGeometry(current_geomtype);\n";
 		
-		for ($j=0; $j<count($this->geometry[$i]); $j++) {
+		for ($j=0; $j<mb_count($this->geometry[$i]); $j++) {
 			$js .= "q.addGeometry(current_geomtype);\n";
 			
 			$x_array = explode(",", $this->getXfromMemberAsString($i, $j));
@@ -478,7 +478,7 @@ class FeatureCollection {
 	
 	public function toGeoJSON () {
 		$str = "";
-		$len = count($this->featureArray); 
+		$len = mb_count($this->featureArray); 
 		if ($len > 0) {
 			$str .= "{\"type\": \"FeatureCollection\", \"features\": [";
 			for ($i=0; $i < $len; $i++) {
@@ -672,7 +672,7 @@ class GMLLine {
 	}
 	
 	public function toGeoJSON () {
-		$numberOfPoints = count($this->pointArray);
+		$numberOfPoints = mb_count($this->pointArray);
 		$str = "";
 		if ($numberOfPoints > 0) {
 			$str .= "{\"type\": \"LineString\", \"coordinates\":[";
@@ -786,16 +786,16 @@ class GMLPolygon {
 	}
 	
 	protected function addPointToRing ($i, $x, $y) {
-		if (count($this->innerRingArray) <= $i) {
+		if (mb_count($this->innerRingArray) <= $i) {
 			array_push($this->innerRingArray, array());
 		}
-		$index = count($this->innerRingArray);
+		$index = mb_count($this->innerRingArray);
 		$currentIndex = ($i < $index ? $i : $index);
 		array_push($this->innerRingArray[$currentIndex], array("x" => $x, "y" => $y));
 	}
 	
 	public function toGeoJSON () {
-		$numberOfPoints = count($this->pointArray);
+		$numberOfPoints = mb_count($this->pointArray);
 		$str = "";
 		if ($numberOfPoints > 0) {
 			$str .= "{\"type\": \"Polygon\", \"coordinates\":[[";
@@ -807,9 +807,9 @@ class GMLPolygon {
 			}
 			$str .= "]";
 			
-			for ($i=0; $i < count($this->innerRingArray); $i++) {
+			for ($i=0; $i < mb_count($this->innerRingArray); $i++) {
 				$str .= ",[";
-				for ($j=0; $j < count($this->innerRingArray[$i]); $j++) {
+				for ($j=0; $j < mb_count($this->innerRingArray[$i]); $j++) {
 					if ($j > 0) {
 						$str .= ",";
 					}
@@ -890,7 +890,7 @@ class GMLMultiLine {
 	}
 	
 	public function toGeoJSON () {
-		$numberlineArray = count($this->lineArray);
+		$numberlineArray = mb_count($this->lineArray);
 		$str = "";
 		if ($numberlineArray > 0) {
 			$str .= "{\"type\": \"MultiLineString\", \"coordinates\":[";
@@ -901,7 +901,7 @@ class GMLMultiLine {
 					}
 					$str .="[";
 			
-				for ($i=0; $i < count($this->lineArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->lineArray[$cnt]); $i++) {
 					if ($i > 0) {
 						$str .= ",";
 					}
@@ -929,7 +929,7 @@ class GMLMultiPolygon {
 	}
 
 	protected function addPointToRing ($i, $j, $x, $y) {
-		if (count($this->innerRingArray[$i]) <= $j) {
+		if (mb_count($this->innerRingArray[$i]) <= $j) {
 			array_push($this->innerRingArray[$i], array());
 		}
 		array_push($this->innerRingArray[$i][$j], array("x" => $x, "y" => $y));
@@ -992,7 +992,7 @@ class GMLMultiPolygon {
 	}
 	
 	public function toGeoJSON () {
-		$numberPolygonArray = count($this->polygonArray);
+		$numberPolygonArray = mb_count($this->polygonArray);
 		$str = "";
 		if ($numberPolygonArray > 0) {
 			$str .= "{\"type\": \"MultiPolygon\", \"coordinates\":[";
@@ -1004,7 +1004,7 @@ class GMLMultiPolygon {
 				$str .= "[";
 
 				$str .= "[";
-				for ($i=0; $i < count($this->polygonArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->polygonArray[$cnt]); $i++) {
 					if ($i > 0) {
 						$str .= ",";
 					}
@@ -1012,9 +1012,9 @@ class GMLMultiPolygon {
 				}
 				$str .= "]";
 				
-				for ($i=0; $i < count($this->innerRingArray[$cnt]); $i++) {
+				for ($i=0; $i < mb_count($this->innerRingArray[$cnt]); $i++) {
 					$str .= ",[";
-					for ($j=0; $j < count($this->innerRingArray[$cnt][$i]); $j++) {
+					for ($j=0; $j < mb_count($this->innerRingArray[$cnt][$i]); $j++) {
 						if ($j > 0) {
 							$str .= ",";
 						}

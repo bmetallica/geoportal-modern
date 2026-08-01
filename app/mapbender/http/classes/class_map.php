@@ -233,7 +233,7 @@ class Map {
 	public function getWms ($index) {
 		if (is_numeric($index)) {
 			$i = intval($index, 10);
-			if ($i < count($this->wmsArray) && count($this->wmsArray) > 0 && $i >= 0) {
+			if ($i < mb_count($this->wmsArray) && mb_count($this->wmsArray) > 0 && $i >= 0) {
 				return $this->wmsArray[$i];
 			}
 		}
@@ -247,7 +247,7 @@ class Map {
 		sort($indices, SORT_NUMERIC);
 		$indices = array_reverse($indices);
 		foreach ($indices as $index)  {
-			if ($index >= 0 && $index < count($this->wmsArray)) {
+			if ($index >= 0 && $index < mb_count($this->wmsArray)) {
 				array_splice($this->wmsArray, $index, 1);
 			}
 		}
@@ -457,7 +457,7 @@ class Map {
 			if ($options["zoom"]) {
 				$currentWms = $wmsArray[0];
 				$bboxArray = array();
-				for ($i = 0; $i < count($currentWms->objLayer[0]->layer_epsg); $i++) {
+				for ($i = 0; $i < mb_count($currentWms->objLayer[0]->layer_epsg); $i++) {
 					$bboxArray[]= Mapbender_bbox::createFromLayerEpsg(
 						$currentWms->objLayer[0]->layer_epsg[$i]
 					);
@@ -470,7 +470,7 @@ class Map {
 				if ($options["visible"]) {
 					// set all layers of WMS to visible
 					for ($i = 0; $i < count($wmsArray); $i++) {
-						$numLayers = count($wmsArray[$i]->objLayer);
+						$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 						// using option show is dependent to option visible = true
 						if ($options["show"] && is_numeric($options["show"])) {
@@ -488,7 +488,7 @@ class Map {
 				else {
 					// set all layers of WMS to visible
 					for ($i = 0; $i < count($wmsArray); $i++) {
-						$numLayers = count($wmsArray[$i]->objLayer);
+						$numLayers = mb_count($wmsArray[$i]->objLayer);
 						for ($j = 0; $j < $numLayers; $j++) {
 							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 0;
 							//layer which has defined a identifier (this came from the search) and should be visible
@@ -511,7 +511,7 @@ class Map {
 
 				// set all queryable layers of WMS to querylayer
 				for ($i = 0; $i < count($wmsArray); $i++) {
-					$numLayers = count($wmsArray[$i]->objLayer);
+					$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 					for ($j = 0; $j < $numLayers; $j++) {
 						$currentLayer = $wmsArray[$i]->objLayer[$j];
@@ -526,7 +526,7 @@ class Map {
 				$e = new mb_exception("show");
 				// set all layers of WMS to visible
 				for ($i = 0; $i < count($wmsArray); $i++) {
-					$numLayers = count($wmsArray[$i]->objLayer);
+					$numLayers = mb_count($wmsArray[$i]->objLayer);
 
 					// do not display if layer count is too big
 					if ($numLayers > intval($options["show"])) {
@@ -591,7 +591,7 @@ class Map {
 			$this->isOverview = true;
 		}
 
-		for ($i=0; $i < count($jsMapObject->wms); $i++){
+		for ($i=0; $i < mb_count($jsMapObject->wms); $i++){
 
 			$currentWms = $jsMapObject->wms[$i];
 			//$e = new mb_exception("class_map.php: json map object: ".json_encode($jsMapObject));
@@ -630,7 +630,7 @@ class Map {
 			$wms->data_type = $currentWms->data_type;
 			$wms->data_format = $currentWms->data_format;
 
-			for ($k = 0; $k < count($currentWms->objLayer); $k++){
+			for ($k = 0; $k < mb_count($currentWms->objLayer); $k++){
 				// the current layer of the JSON map object
 				$currentLayer = $currentWms->objLayer[$k];
 
@@ -639,7 +639,7 @@ class Map {
 				$parent = $currentLayer->layer_parent;
 				$wms->addLayer($pos, $parent);
 
-				$newLayerIndex = count($wms->objLayer) - 1;
+				$newLayerIndex = mb_count($wms->objLayer) - 1;
 				// $newLayer is a short cut to the layer we just added
 				$newLayer = $wms->objLayer[$newLayerIndex];
 
@@ -683,7 +683,7 @@ class Map {
 
 				// BEWARE THIS IS SUPER UGLY CODE
 				$newLayer->layer_epsg = array();
-				for ($z = 0; $z < count($currentLayer->layer_epsg); $z++) {
+				for ($z = 0; $z < mb_count($currentLayer->layer_epsg); $z++) {
 					$newLayer->layer_epsg[$z] = array();
 					$newLayer->layer_epsg[$z]["epsg"] = $currentLayer->layer_epsg[$z]->epsg;
 					$newLayer->layer_epsg[$z]["minx"] = $currentLayer->layer_epsg[$z]->minx;
@@ -693,7 +693,7 @@ class Map {
 				}
 				// BEWARE THIS IS SUPER UGLY CODE
 				$newLayer->layer_style = array();
-				for ($z = 0; $z < count($currentLayer->layer_style); $z++) {
+				for ($z = 0; $z < mb_count($currentLayer->layer_style); $z++) {
 					$newLayer->layer_style[$z] = array();
 					$newLayer->layer_style[$z]["name"] = $currentLayer->layer_style[$z]->name ? $currentLayer->layer_style[$z]->name : "default";
 					$newLayer->layer_style[$z]["title"] = $currentLayer->layer_style[$z]->title ? $currentLayer->layer_style[$z]->title : "default";
@@ -703,7 +703,7 @@ class Map {
 				// BEWARE THIS IS SUPER UGLY CODE TOO
 				//new 2023 - handling of layer_identifiers
 				$newLayer->layer_identifier = array();
-				for ($z = 0; $z < count($currentLayer->layer_identifier); $z++) {
+				for ($z = 0; $z < mb_count($currentLayer->layer_identifier); $z++) {
 				    $newLayer->layer_identifier[$z] = array();
 				    if (isset($currentLayer->layer_identifier[$z]->identifier)) {
 				        //$e = new mb_exception('classes/class_map.php: createFromJs: read found layer identifier: ' . json_encode($currentLayer->layer_identifier));
@@ -716,7 +716,7 @@ class Map {
 				}
 				//
 				$newLayer->layer_dimension = array();
-				$indexDimension = count($newLayer->layer_dimension);
+				$indexDimension = mb_count($newLayer->layer_dimension);
 				
 				foreach($currentLayer->layer_dimension as $dimension) {
 					foreach(get_object_vars($dimension) as $key=>$value) {

@@ -1354,7 +1354,7 @@ if ($forceCache && $cache->isActive && $cache->cachedVariableExists("mapbender:"
             //echo "Keywords: " . json_encode($iso19139Md->keywords)."<br>";
             //echo "ISO Categories: " . json_encode($iso19139Md->isoCategoryKeys)."<br>";
             //"groups":[{"name":"gdi-rp"},{"name":"geo"},{"name":"infrastruktur_bauen_wohnen"},{"name":"transport_verkehr"},{"name":"gesetze_justiz"}],"tags":[{"name":"Bauleitplan"},{"name":"Bebauungsplan"},{"name":"Bplan"},{"name":"Simmern (Hunsr\u00fcck)"}]
-            if (is_array($iso19139Md->keywords) && count($iso19139Md->keywords) > 0) {
+            if (is_array($iso19139Md->keywords) && mb_count($iso19139Md->keywords) > 0) {
                 foreach ($iso19139Md->keywords as $key => $value) {
                     $package[$j]->tags[] = array("name" => (string)$value);
                 }

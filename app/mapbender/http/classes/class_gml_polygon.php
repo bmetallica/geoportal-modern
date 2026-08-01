@@ -44,7 +44,7 @@ class GMLPolygon extends GmlGeometry {
 	 *
 	 */
 	public function addPointToRing ($i, $x, $y) {
-		if (count($this->innerRingArray) < $i) {
+		if (mb_count($this->innerRingArray) < $i) {
 			array_push($this->innerRingArray, array());
 		}
 		array_push($this->innerRingArray[$i-1], array("x" => $x, "y" => $y));
@@ -105,12 +105,12 @@ class GMLPolygon extends GmlGeometry {
 	}
 	
 	public function isEmpty () {
-		return !(count($this->pointArray) > 0);
+		return !(mb_count($this->pointArray) > 0);
 	}
 	
 	public function toGeoJSON () {
 		
-		$numberOfPoints = count($this->pointArray);
+		$numberOfPoints = mb_count($this->pointArray);
 		$str = "";
 		$isLatLonSrs = $this->isLatLonSrs($this->srs);
 		if ($numberOfPoints > 0) {
@@ -129,9 +129,9 @@ class GMLPolygon extends GmlGeometry {
 			}
 			$str .= "]";
 			
-			for ($i=0; $i < count($this->innerRingArray); $i++) {
+			for ($i=0; $i < mb_count($this->innerRingArray); $i++) {
 				$str .= ",[";
-				for ($j=0; $j < count($this->innerRingArray[$i]); $j++) {
+				for ($j=0; $j < mb_count($this->innerRingArray[$i]); $j++) {
 					if ($j > 0) {
 						$str .= ",";
 					}
@@ -154,7 +154,7 @@ class GMLPolygon extends GmlGeometry {
 	
 	public function getBbox () {
 		$bboxArray = array();
-        for ($i = 0; $i < count($this->pointArray); $i++) {
+        for ($i = 0; $i < mb_count($this->pointArray); $i++) {
         	if($this->pointArray[$i]["x"] && $this->pointArray[$i]["y"]) {
             	$p = new Mapbender_point(
                 	$this->pointArray[$i]["x"],

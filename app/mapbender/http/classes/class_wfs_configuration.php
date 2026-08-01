@@ -265,7 +265,7 @@ class WfsConfiguration {
 		$wfsConf->abstr = $obj->abstr;
 		$wfsConf->description = $obj->description;
 
-		for ($i = 0; $i < count($obj->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($obj->elementArray); $i++) {
 			$element = WfsConfigurationElement::createFromObject($obj->elementArray[$i]);
 			$wfsConf->elementArray[]= $element;
 		}
@@ -304,7 +304,7 @@ class WfsConfiguration {
 		//
 		// Update WFS featuretype conf elements
 		//
-		for ($i = 0; $i < count($wfsConf->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($wfsConf->elementArray); $i++) {
 			$el = $wfsConf->elementArray[$i];
 			$success = WfsConfigurationElement::updateInDb($wfsConf->id, $el);
 			if (!$success) {
@@ -366,7 +366,7 @@ class WfsConfiguration {
 		//
 		// insert WFS conf elements
 		//
-		for ($i = 0; $i < count($wfsConf->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($wfsConf->elementArray); $i++) {
 			$el = $wfsConf->elementArray[$i];
 			$success = WfsConfigurationElement::insertIntoDb($id, $el);
 			if (!$success) {

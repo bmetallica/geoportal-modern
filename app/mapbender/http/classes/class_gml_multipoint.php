@@ -59,11 +59,11 @@ class GMLMultiPoint extends GmlGeometry {
 	}
 
 	public function isEmpty () {
-		return !(count($this->pointArray) > 0);
+		return !(mb_count($this->pointArray) > 0);
 	}
 	
 	public function toGeoJSON () {
-		$numberlineArray = count($this->pointArray);
+		$numberlineArray = mb_count($this->pointArray);
 		$str = "";
 		$isLatLonSrs = $this->isLatLonSrs($this->srs);
 		if ($numberlineArray > 0) {

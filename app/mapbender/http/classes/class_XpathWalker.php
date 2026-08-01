@@ -14,7 +14,7 @@ class XpathWalker
     public function __construct($xpath)
     {
         $this->xpath   = explode(XmlBuilder::SLASH, $xpath);
-        $this->pointer = count($this->xpath) - 1;
+        $this->pointer = mb_count($this->xpath) - 1;
         $this->added   = false;
     }
 
@@ -35,7 +35,7 @@ class XpathWalker
 
     public function fromRoot()
     {
-        if ($this->pointer === count($this->xpath) - 1) {
+        if ($this->pointer === mb_count($this->xpath) - 1) {
             return false;
         } else {
             $this->pointer++;
@@ -45,7 +45,7 @@ class XpathWalker
 
     public function isLastNode()
     {
-        return count($this->xpath) - 1 === $this->pointer;
+        return mb_count($this->xpath) - 1 === $this->pointer;
     }
 
     public function getNext()
@@ -55,7 +55,7 @@ class XpathWalker
 
     public function isNextLast()
     {
-        return count($this->xpath) - 1 === $this->pointer + 1;
+        return mb_count($this->xpath) - 1 === $this->pointer + 1;
     }
 
     public function setAdded()

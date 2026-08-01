@@ -115,7 +115,7 @@ class EpiOAuth
 
   protected function httpGet($url, $params = null)
   {
-    if(count($params['request']) > 0)
+    if(mb_count($params['request']) > 0)
     {
       $url .= '?';
       foreach($params['request'] as $k => $v)

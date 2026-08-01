@@ -103,15 +103,15 @@ switch ($command) {
 		$aWFS = new wfs_conf();
 		$aWFS->getallwfs(Mapbender::session()->get("mb_user_id"));
 		$result = array();
-		for ($i = 0; $i < count($aWFS->wfs_id); $i++) {
+		for ($i = 0; $i < mb_count($aWFS->wfs_id); $i++) {
 			// featuretypes
 			$featuretypeArray = array();
 			$aWFS->getfeatures($aWFS->wfs_id[$i]);
-			for ($j = 0; $j < count($aWFS->features->featuretype_id); $j++) {
+			for ($j = 0; $j < mb_count($aWFS->features->featuretype_id); $j++) {
 				// featuretype elements
 				$ftElementArray = array();
        			$aWFS->getelements($aWFS->features->featuretype_id[$j]);
-				for ($k = 0; $k < count($aWFS->elements->element_id); $k++) {
+				for ($k = 0; $k < mb_count($aWFS->elements->element_id); $k++) {
 					$ftElementArray[]= array(
 						"id" => $aWFS->elements->element_id[$k],
 						"name" => $aWFS->elements->element_name[$k],

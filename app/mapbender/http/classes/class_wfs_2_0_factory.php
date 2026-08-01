@@ -32,7 +32,11 @@ require_once(dirname(__FILE__)."/../classes/class_xml_parser.php");
  */
 class Wfs_2_0_Factory extends WfsFactory {
 
-	protected function createFeatureTypeFromUrl ($aWfs, $featureTypeName, $featureTypeNsArray) {
+		// Die Basisklasse deklariert createFeatureTypeFromUrl() ohne Parameter.
+	// PHP 8 verbietet es einer Unterklasse, PFLICHT-Parameter hinzuzufuegen —
+	// optionale sind erlaubt. Die Parameter sind deshalb mit Vorgabewerten
+	// versehen; alle Aufrufstellen uebergeben sie ohnehin.
+	protected function createFeatureTypeFromUrl ($aWfs = null, $featureTypeName = null, $featureTypeNsArray = null) {
 		$postData = "<?xml version=\"1.0\"?>\n".
 				"<DescribeFeatureType version=\"" . $aWfs->getVersion() . "\" " .
 				"service=\"WFS\" xmlns=\"http://www.opengis.net/wfs\" ";
@@ -97,7 +101,7 @@ class Wfs_2_0_Factory extends WfsFactory {
 		
 		#$e = new mb_notice("class_wfs_2_0_factory.php: Got following StoredQuery XML: ".$xml);
 		
-		$parser = new XMLParser();
+		$parser = new MbXmlParser();
 		$parser->loadXMLFromString($xml);
 		$parser->loadJsonSchemaFromString('{
 		    "cmd": {
@@ -121,7 +125,20 @@ class Wfs_2_0_Factory extends WfsFactory {
 		$storedQueryArray = array();
 		
 		$m = 0;
-		foreach($array['storedQuery'] as $storedQuery) {
+		// Je nach Dienst liefert ListStoredQueries keine, eine oder mehrere
+		// Abfragen. Der Parser gibt dann statt einer Liste von Datensaetzen auch
+		// mal eine Zeichenkette zurueck. Bis PHP 7 ergab $string['Id'] das erste
+		// Zeichen (mit Warnung "Illegal string offset"), das Ergebnis war also
+		// ohnehin unbrauchbar; unter PHP 8 bricht der Zugriff mit einem TypeError
+		// ab und verhindert die Registrierung des gesamten Dienstes.
+		// Nicht auswertbare Eintraege werden daher uebersprungen.
+		$storedQueryList = isset($array['storedQuery']) && is_array($array['storedQuery'])
+			? $array['storedQuery'] : array();
+		foreach($storedQueryList as $storedQuery) {
+			if (!is_array($storedQuery)) {
+				new mb_notice("class_wfs_2_0_factory: StoredQuery ohne auswertbare Struktur uebersprungen");
+				continue;
+			}
 			mb_obj($storedQueryArray[$m])->id = $storedQuery['Id'];
 			mb_obj($storedQueryArray[$m])->title = $storedQuery['Title'];
 			mb_obj($storedQueryArray[$m])->returnFeaturetype = $storedQuery['ReturnFeatureType'];
@@ -265,7 +282,7 @@ class Wfs_2_0_Factory extends WfsFactory {
 		//parse result to get storedQuery attributes
 		$e = new mb_notice("class_wfs_2_0_factory.php: Got following StoredQuery DescribeStoredQueries XML: ".$xml);
 		
-		$parser = new XMLParser();
+		$parser = new MbXmlParser();
 		$parser->loadXMLFromString($xml);
 		$parser->loadJsonSchemaFromString('{
 		    "cmd": {

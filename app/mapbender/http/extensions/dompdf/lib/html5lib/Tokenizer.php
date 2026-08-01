@@ -741,7 +741,7 @@ class HTML5_Tokenizer {
                         state. */
                         $chars = $this->stream->charsWhile(self::UPPER_ALPHA);
 
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['name'] .= strtolower($char . $chars);
 
                         $state = 'attribute name';
@@ -775,7 +775,7 @@ class HTML5_Tokenizer {
                         Stay in the attribute name state. */
                         $chars = $this->stream->charsUntil("\t\n\x0C /=>\"'" . self::UPPER_ALPHA);
 
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['name'] .= $char . $chars;
 
                         $state = 'attribute name';
@@ -935,7 +935,7 @@ class HTML5_Tokenizer {
                         /* Anything else
                         Append the current input character to the current attribute's value.
                         Switch to the attribute value (unquoted) state. */
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['value'] .= $char;
 
                         $state = 'attribute value (unquoted)';
@@ -975,7 +975,7 @@ class HTML5_Tokenizer {
                         Stay in the attribute value (double-quoted) state. */
                         $chars = $this->stream->charsUntil('"&');
 
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['value'] .= $char . $chars;
 
                         $state = 'attribute value (double-quoted)';
@@ -1013,7 +1013,7 @@ class HTML5_Tokenizer {
                         Stay in the attribute value (single-quoted) state. */
                         $chars = $this->stream->charsUntil("'&");
 
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['value'] .= $char . $chars;
 
                         $state = 'attribute value (single-quoted)';
@@ -1074,7 +1074,7 @@ class HTML5_Tokenizer {
                         Stay in the attribute value (unquoted) state. */
                         $chars = $this->stream->charsUntil("\t\n\x0c &>\"'=");
 
-                        $last = count($this->token['attr']) - 1;
+                        $last = mb_count($this->token['attr']) - 1;
                         $this->token['attr'][$last]['value'] .= $char . $chars;
 
                         $state = 'attribute value (unquoted)';
@@ -2403,7 +2403,7 @@ class HTML5_Tokenizer {
             ? '&'
             : $entity;
 
-        $last = count($this->token['attr']) - 1;
+        $last = mb_count($this->token['attr']) - 1;
         $this->token['attr'][$last]['value'] .= $char;
 
         /* Finally, switch back to the attribute value state that you
@@ -2425,7 +2425,7 @@ class HTML5_Tokenizer {
             }
         }
         if ($token['type'] === self::ENDTAG && !empty($token['attr'])) {
-            for ($i = 0; $i < count($token['attr']); $i++) {
+            for ($i = 0; $i < mb_count($token['attr']); $i++) {
                 $this->emitToken(array(
                     'type' => self::PARSEERROR,
                     'data' => 'attributes-in-end-tag'

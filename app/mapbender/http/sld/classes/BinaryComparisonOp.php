@@ -98,7 +98,7 @@ class BinaryComparisonOp
 		
 		$temp .= $offset."  <input type=\"hidden\" name=\"".$id."\" value=\"binaryComparisonOp\">\n";
 		$temp .= $offset."  <input type=\"hidden\" name=\"".$id."_name\" value=\"".$this->name."\">\n";
-		if (count($_SESSION["sld_objects"][3]->attrs)>0) {
+		if (mb_count($_SESSION["sld_objects"][3]->attrs)>0) {
 			$temp .= $offset."  <input type=\"hidden\" id=\"".$id."_ogcpropertyname\" name=\"".$id."_ogcpropertyname\" value=\"".$this->ogcPropertyName."\">\n";
 			$temp_elements = $_SESSION["sld_objects"][3]->generateElementsHtml($id."_ogcpropertyname",$this->ogcPropertyName);
 			$temp .= $offset.$temp_elements;

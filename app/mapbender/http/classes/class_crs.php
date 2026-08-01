@@ -232,6 +232,11 @@ class Crs {
 		}
 		$this->gmlRepresentation = $crsConnector->file;
 		//generate separate jsonObject
+		// $jsonCrsInfo wurde nirgends angelegt. Bis PHP 7 erzeugte PHP bei der
+		// ersten Zuweisung stillschweigend ein stdClass; seit PHP 8 ist das ein
+		// Fehler ("Attempt to assign property ... on null"). Das Objekt wird
+		// deshalb ausdruecklich erzeugt — Ergebnis und Inhalt bleiben gleich.
+		$jsonCrsInfo = new stdClass();
 		$jsonCrsInfo->gmlRepresentation = $this->gmlRepresentation;
 		//parse relevant information
 		libxml_use_internal_errors(true);

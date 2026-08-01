@@ -139,7 +139,7 @@ class Skos {
         foreach ($array as $concept) {
             $result[] = $concept->identifier;
             //$e = new mb_exception("type of conceptArray: ".gettype($concept->conceptArray)." - count: ".count($concept->conceptArray));
-            if (is_array($concept->conceptArray) && count($concept->conceptArray) > 0) {
+            if (is_array($concept->conceptArray) && mb_count($concept->conceptArray) > 0) {
                 foreach($this->identifiersToArray($concept->conceptArray) as $identifier){
                     $result[] = $identifier;
                 }
@@ -328,7 +328,7 @@ SQL;
     }
     public function insertConceptObjectToDb($conceptObject, $categoryOriginId, $categoryParentUri) {
         $this->insertSkosCategoryEntry ( $conceptObject, $categoryOriginId, $categoryParentUri );
-        if (count ( $conceptObject->conceptArray ) > 0) {
+        if (mb_count($conceptObject->conceptArray) > 0) {
             foreach ( $conceptObject->conceptArray as $concept ) {
                 $this->insertConceptObjectToDb ( $concept, $categoryOriginId, $conceptObject->identifier );
             }

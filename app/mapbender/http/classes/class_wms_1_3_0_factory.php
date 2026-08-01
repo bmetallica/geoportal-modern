@@ -99,7 +99,7 @@ class Wms_1_3_0_Factory extends WmsFactory {
 		// 2. delete layers not for keeping
 		//
 		$i = 0;
-		while ($i < count($myWms->objLayer)) {
+		while ($i < mb_count($myWms->objLayer)) {
 			$l = $myWms->objLayer[$i];
 			if (in_array($l->layer_uid, $keep)) {
 				$i++;

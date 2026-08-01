@@ -2027,7 +2027,7 @@ if (!class_exists('QRcode', false)) {
 			$total = 0;
 			foreach ($items as $key => $item) {
 				$items[$key] = $this->encodeBitStream($item, $this->version);
-				$bits = count($items[$key]['bstream']);
+				$bits = mb_count($items[$key]['bstream']);
 				$total += $bits;
 			}
 			return array($items, $total);

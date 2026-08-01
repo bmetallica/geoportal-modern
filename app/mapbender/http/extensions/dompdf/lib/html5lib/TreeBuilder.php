@@ -813,7 +813,7 @@ class HTML5_TreeBuilder {
                             elements is not a body element, or, if the stack of open
                             elements has only one node on it, then ignore the token.
                             (fragment case) */
-                            if (count($this->stack) === 1 || $this->stack[1]->tagName !== 'body') {
+                            if (mb_count($this->stack) === 1 || $this->stack[1]->tagName !== 'body') {
                                 $this->ignored = true;
                                 // Ignore
 
@@ -837,7 +837,7 @@ class HTML5_TreeBuilder {
                              * not a body element, or, if the stack of open elements
                              * has only one node on it, then ignore the token.
                              * (fragment case) */
-                            if (count($this->stack) === 1 || $this->stack[1]->tagName !== 'body') {
+                            if (mb_count($this->stack) === 1 || $this->stack[1]->tagName !== 'body') {
                                 $this->ignored = true;
                                 // Ignore
                             } elseif (!$this->flag_frameset_ok) {
@@ -958,7 +958,7 @@ class HTML5_TreeBuilder {
                             /* 1. Set the frameset-ok flag to "not ok". */
                             $this->flag_frameset_ok = false;
 
-                            $stack_length = count($this->stack) - 1;
+                            $stack_length = mb_count($this->stack) - 1;
                             for($n = $stack_length; 0 <= $n; $n--) {
                                 /* 2. Initialise node to be the current node (the
                                 bottommost node of the stack). */
@@ -1044,7 +1044,7 @@ class HTML5_TreeBuilder {
                             of active formatting elements and the stack of open
                             elements if the end tag didn't already remove it (it
                             might not have if the element is not in table scope). */
-                            $leng = count($this->a_formatting);
+                            $leng = mb_count($this->a_formatting);
 
                             for ($n = $leng - 1; $n >= 0; $n--) {
                                 if ($this->a_formatting[$n] === self::MARKER) {
@@ -1709,7 +1709,7 @@ class HTML5_TreeBuilder {
                                 * has the same tag name as the token.
                             */
                             while (true) {
-                                for ($a = count($this->a_formatting) - 1; $a >= 0; $a--) {
+                                for ($a = mb_count($this->a_formatting) - 1; $a >= 0; $a--) {
                                     if ($this->a_formatting[$a] === self::MARKER) {
                                         break;
                                     } elseif ($this->a_formatting[$a]->tagName === $token['name']) {
@@ -1756,7 +1756,7 @@ class HTML5_TreeBuilder {
                                 the phrasing or formatting categories. There might
                                 not be one. */
                                 $fe_s_pos = array_search($formatting_element, $this->stack, true);
-                                $length = count($this->stack);
+                                $length = mb_count($this->stack);
 
                                 for ($s = $fe_s_pos + 1; $s < $length; $s++) {
                                     $category = $this->getElementCategory($this->stack[$s]);
@@ -1952,7 +1952,7 @@ class HTML5_TreeBuilder {
                                 $keys = array_keys($this->a_formatting, self::MARKER, true);
                                 $marker = end($keys);
 
-                                for ($n = count($this->a_formatting) - 1; $n > $marker; $n--) {
+                                for ($n = mb_count($this->a_formatting) - 1; $n > $marker; $n--) {
                                     array_pop($this->a_formatting);
                                 }
                             }
@@ -1971,7 +1971,7 @@ class HTML5_TreeBuilder {
 
                         /* An end tag token not covered by the previous entries */
                         default:
-                            for ($n = count($this->stack) - 1; $n >= 0; $n--) {
+                            for ($n = mb_count($this->stack) - 1; $n >= 0; $n--) {
                                 /* Initialise node to be the current node (the bottommost
                                 node of the stack). */
                                 $node = $this->stack[$n];
@@ -2716,7 +2716,7 @@ class HTML5_TreeBuilder {
                     immediately before it in the stack of open elements is an optgroup
                     element, then act as if an end tag with the tag name "option" had
                     been seen. */
-                    $elements_in_stack = count($this->stack);
+                    $elements_in_stack = mb_count($this->stack);
 
                     if ($this->stack[$elements_in_stack - 1]->tagName === 'option' &&
                     $this->stack[$elements_in_stack - 2]->tagName === 'optgroup') {
@@ -2889,7 +2889,7 @@ class HTML5_TreeBuilder {
                     if ($this->mode === self::IN_FOREIGN_CONTENT) {
                         $found = false;
                         // this basically duplicates elementInScope()
-                        for ($i = count($this->stack) - 1; $i >= 0; $i--) {
+                        for ($i = mb_count($this->stack) - 1; $i >= 0; $i--) {
                             // XDOM
                             $node = $this->stack[$i];
                             if ($node->namespaceURI !== self::NS_HTML) {
@@ -3276,7 +3276,7 @@ class HTML5_TreeBuilder {
             return false;
         }
 
-        $leng = count($this->stack);
+        $leng = mb_count($this->stack);
 
         for ($n = 0; $n < $leng; $n++) {
             /* 1. Initialise node to be the current node (the bottommost node of
@@ -3324,7 +3324,7 @@ class HTML5_TreeBuilder {
     private function reconstructActiveFormattingElements() {
         /* 1. If there are no entries in the list of active formatting elements,
         then there is nothing to reconstruct; stop this algorithm. */
-        $formatting_elements = count($this->a_formatting);
+        $formatting_elements = mb_count($this->a_formatting);
 
         if ($formatting_elements === 0) {
             return false;
@@ -3481,7 +3481,7 @@ class HTML5_TreeBuilder {
     private function resetInsertionMode($context = null) {
         /* 1. Let last be false. */
         $last = false;
-        $leng = count($this->stack);
+        $leng = mb_count($this->stack);
 
         for ($n = $leng - 1; $n >= 0; $n--) {
             /* 2. Let node be the last node in the stack of open elements. */
@@ -3663,7 +3663,7 @@ class HTML5_TreeBuilder {
          * elements, if there is one. If there is no table element in the stack
          * of open elements (fragment case), then the current table is the
          * first element in the stack of open elements (the html element). */
-        for ($i = count($this->stack) - 1; $i >= 0; $i--) {
+        for ($i = mb_count($this->stack) - 1; $i >= 0; $i--) {
             if ($this->stack[$i]->tagName === 'table') {
                 return $this->stack[$i];
             }
@@ -3686,7 +3686,7 @@ class HTML5_TreeBuilder {
         its parent node is not an element, then the foster parent
         element is the element before the last table element in the
         stack of open elements. */
-        for ($n = count($this->stack) - 1; $n >= 0; $n--) {
+        for ($n = mb_count($this->stack) - 1; $n >= 0; $n--) {
             if ($this->stack[$n]->tagName === 'table') {
                 $table = $this->stack[$n];
                 break;

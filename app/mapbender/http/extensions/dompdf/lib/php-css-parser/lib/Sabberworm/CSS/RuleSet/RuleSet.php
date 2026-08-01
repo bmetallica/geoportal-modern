@@ -35,7 +35,7 @@ abstract class RuleSet implements Renderable, Commentable {
 			$this->aRules[$sRule] = array();
 		}
 
-		$iPosition = count($this->aRules[$sRule]);
+		$iPosition = mb_count($this->aRules[$sRule]);
 
 		if ($oSibling !== null) {
 			$iSiblingPos = array_search($oSibling, $this->aRules[$sRule], true);

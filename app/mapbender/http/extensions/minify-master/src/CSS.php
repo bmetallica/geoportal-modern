@@ -630,7 +630,7 @@ class CSS extends Minify
         // PHP only supports $this inside anonymous functions since 5.4
         $minifier = $this;
         $callback = function ($match) use ($minifier) {
-            $count = count($minifier->extracted);
+            $count = mb_count($minifier->extracted);
             $placeholder = '/*'.$count.'*/';
             $minifier->extracted[$placeholder] = $match[0];
 
@@ -701,7 +701,7 @@ class CSS extends Minify
             $rest = str_replace($expr, '', $match[1]);
             $expr = trim(substr($expr, 1, -1));
 
-            $count = count($minifier->extracted);
+            $count = mb_count($minifier->extracted);
             $placeholder = 'calc('.$count.')';
             $minifier->extracted[$placeholder] = 'calc('.$expr.')';
 

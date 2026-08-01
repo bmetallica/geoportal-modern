@@ -129,7 +129,7 @@ class Table extends AbstractFrameDecorator
 
         // If $child is a header or if it is the first non-header row, do
         // not duplicate headers, simply move the table to the next page.
-        if (count($this->_headers) && !in_array($child, $this->_headers, true) &&
+        if (mb_count($this->_headers) && !in_array($child, $this->_headers, true) &&
             !in_array($child->get_prev_sibling(), $this->_headers, true)
         ) {
             $first_header = null;

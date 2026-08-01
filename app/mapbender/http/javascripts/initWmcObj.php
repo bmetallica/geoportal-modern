@@ -531,7 +531,7 @@ if ($inputLayerArray) {
 				$bboxArray = array();
 				try {
 					$layer = $wms->getLayerById(intval($input["id"]));
-					for ($i = 0; $i < count($layer->layer_epsg); $i++) {
+					for ($i = 0; $i < mb_count($layer->layer_epsg); $i++) {
 						$bboxArray[]= Mapbender_bbox::createFromLayerEpsg(
 							$layer->layer_epsg[$i]
 						);
@@ -1191,9 +1191,9 @@ if (count($zoom) == 4 || count($zoom) == 5) {
 }
 // check if something have to be shown in disclaimer
 if (
-	count($resultObj["withoutId"]["wms"]) === 0 &&
-	count($resultObj["invalidId"]["wms"]) === 0 &&
-	count($resultObj["unavailable"]["wms"]) === 0 ||
+	mb_count($resultObj["withoutId"]["wms"]) === 0 &&
+	mb_count($resultObj["invalidId"]["wms"]) === 0 &&
+	mb_count($resultObj["unavailable"]["wms"]) === 0 ||
 	!$isSessionWmcModuleLoaded
 ) {
 	//put them into the session to pull them later on

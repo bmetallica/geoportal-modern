@@ -52,7 +52,7 @@ class FrameTreeIterator implements Iterator
      */
     public function valid()
     {
-        return count($this->_stack) > 0;
+        return mb_count($this->_stack) > 0;
     }
 
     /**

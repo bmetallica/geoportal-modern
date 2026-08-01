@@ -745,7 +745,7 @@ class Cellmap
                     unset($this->_cells[$r][$c]);
 
                     // has multiple rows?
-                    if (isset($this->_frames[$id]) && count($this->_frames[$id]["rows"]) > 1) {
+                    if (isset($this->_frames[$id]) && mb_count($this->_frames[$id]["rows"]) > 1) {
                         // remove just the desired row, but leave the frame
                         if (($row_key = array_search($r, $this->_frames[$id]["rows"])) !== false) {
                             unset($this->_frames[$id]["rows"][$row_key]);

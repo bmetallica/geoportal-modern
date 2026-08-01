@@ -45,7 +45,7 @@ if (isset($configObject->metadataGenerationUri) && $configObject->metadataGenera
 }
 
 $sql = "update mb_metadata set export2csw = false where position('GetRecordById' in data) <> 0 and position('GetRecordById' in data) is not null";
-if (isset($configObject->excludeFromCswExportRule) && count($configObject->excludeFromCswExportRule) > 0) {
+if (isset($configObject->excludeFromCswExportRule) && mb_count($configObject->excludeFromCswExportRule) > 0) {
     $sql .= " AND metadata_id NOT IN (".implode(",", $configObject->excludeFromCswExportRule).")";
 }
 $res = db_query($sql);

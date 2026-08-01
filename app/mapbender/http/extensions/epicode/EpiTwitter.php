@@ -66,7 +66,7 @@ class EpiTwitterJson implements ArrayAccess, Countable,  IteratorAggregate
   // Implementation of Countable::count() to support count($this)
   public function count ()
   {
-    return count($this->__obj);
+    return mb_count($this->__obj);
   }
   
   // Next four functions are to support ArrayAccess interface

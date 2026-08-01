@@ -1063,7 +1063,7 @@ XML;
 					break;
 			}
 			//$html .= '<p>';
-			if (count($serviceInformation->service) > 0) {
+			if (mb_count($serviceInformation->service) > 0) {
 				//new for coupled services if they exists:
 				$html .= '<fieldset><legend>'._mb("Access via services").'</legend>';
 				$html .= $tableBegin;
@@ -1437,7 +1437,7 @@ XML;
 			//push xml instead of html? But there is no real url
 			$html .= $tableEnd;
 			$html .= '</fieldset>';
-			if (count($serviceInformation->service) > 0) {
+			if (mb_count($serviceInformation->service) > 0) {
 				//new for coupled services if they exists:
 				$html .= '<fieldset><legend>'._mb("Available Services").'</legend>';
 				$html .= $tableBegin;
@@ -2171,8 +2171,8 @@ SQL;
 		}
 		//map keys into relevant ids
 		$sqlInsert = "";
-		if (count($this->isoCategories) > 0 && $this->customCategories[0] !== 0) {
-			if (count($this->isoCategories) == 1) {
+		if (mb_count($this->isoCategories) > 0 && $this->customCategories[0] !== 0) {
+			if (mb_count($this->isoCategories) == 1) {
 				$sqlInsert .= "(".(integer)$metadataId.",".(integer)$this->isoCategories[0].")";
 			} else {
 				foreach ($this->isoCategories as $isoCategory) {
@@ -2188,8 +2188,8 @@ SQL;
 			}
 		}
 		$sqlInsert = "";
-		if (count($this->inspireCategories) > 0 && $this->inspireCategories[0] !== 0) {
-			if (count($this->inspireCategories) == 1) {
+		if (mb_count($this->inspireCategories) > 0 && $this->inspireCategories[0] !== 0) {
+			if (mb_count($this->inspireCategories) == 1) {
 				$sqlInsert .= "(".(integer)$metadataId.",".(integer)$this->inspireCategories[0].")";
 			} else {
 				foreach ($this->inspireCategories as $inspireCategory) {
@@ -2205,8 +2205,8 @@ SQL;
 			}
 		}
 		$sqlInsert = "";
-		if (count($this->customCategories) > 0 && $this->customCategories[0] !== 0) {
-			if (count($this->customCategories) == 1) {
+		if (mb_count($this->customCategories) > 0 && $this->customCategories[0] !== 0) {
+			if (mb_count($this->customCategories) == 1) {
 				$sqlInsert .= "(".(integer)$metadataId.",".(integer)$this->customCategories[0].")";
 			} else {
 				foreach ($this->customCategories as $customCategory) {
@@ -2446,8 +2446,8 @@ SQL;
 				break;
 			}
 			$sqlInsertCoupledResource = "";
-			if (count($this->{$objectPrefix."Categories"}) > 0 && $this->{$objectPrefix."Categories"}[0] !== 0) {
-				if (count($this->{$objectPrefix."Categories"}) == 1) {
+			if (mb_count($this->{$objectPrefix."Categories"}) > 0 && $this->{$objectPrefix."Categories"}[0] !== 0) {
+				if (mb_count($this->{$objectPrefix."Categories"}) == 1) {
 					$sqlInsertCoupledResource .= "(".(integer)$metadataId.",".(integer)$this->{$objectPrefix."Categories"}[0].",".$resourceId.")";
 				} else {
 					foreach ($this->{$objectPrefix."Categories"} as ${$objectPrefix."Category"}) {

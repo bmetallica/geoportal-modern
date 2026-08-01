@@ -845,9 +845,9 @@ function getWfsFeaturesFromTransaction($data)
         //features touched by insert
         if (strtoupper($element['tag']) == "WFS:INSERT" && $element['type'] == "open") {
             $insert = true;
-            $insertlevel = $element[level];
+            $insertlevel = $element['level'];
         }
-        if ($insert && $element[level] == $insertlevel + 1 && $element['type'] == "open") {
+        if ($insert && $element['level'] == $insertlevel + 1 && $element['type'] == "open") {
             array_push($features, $element['tag']);
         }
         if (strtoupper($element['tag']) == "WFS:INSERT" && $element['type'] == "close") {
@@ -951,7 +951,7 @@ function getExternalRequest($id)
 {
 	//get owsproxyUrls from session
 	$owsproxyUrls = Mapbender::session()->get('owsproxyUrls');
-	for ($i = 0; $i < count($owsproxyUrls["url"]); $i++) {
+	for ($i = 0; $i < mb_count($owsproxyUrls["url"]); $i++) {
         	if ($id == $owsproxyUrls["id"][$i]) {
             		$cUrl = $owsproxyUrls["url"][$i];
             		$query_string = removeOWSGetParams($_SERVER["QUERY_STRING"]);
@@ -1005,7 +1005,7 @@ function registerUrl($url)
         	array_push($owsproxyUrls["url"], $url);
         	array_push($owsproxyUrls["id"], $id);
     	} else {
-       		for ($i = 0; $i < count($owsproxyUrls["url"]); $i++) {
+       		for ($i = 0; $i < mb_count($owsproxyUrls["url"]); $i++) {
             		if ($url == $owsproxyUrls["url"][$i]) {
                 		$id = $owsproxyUrls["id"][$i];
             		}

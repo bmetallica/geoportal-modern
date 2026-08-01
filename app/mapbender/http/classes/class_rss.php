@@ -153,7 +153,7 @@ class Rss {
 			return null;
 		}
 		$i = intval($index);
-		if ($i >= 0 && $i < count($this->items)) {
+		if ($i >= 0 && $i < mb_count($this->items)) {
 			return $this->items[$i];
 		}
 		return null;

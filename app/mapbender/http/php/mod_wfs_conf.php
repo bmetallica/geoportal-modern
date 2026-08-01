@@ -110,7 +110,7 @@ Select WFS:&nbsp;
 $aWFS = new wfs_conf();
 $aWFS->getallwfs(Mapbender::session()->get("mb_user_id"));
 //$e = new mb_exception(json_encode($aWFS));
-if (count($aWFS->wfs_id) == 0) {
+if (mb_count($aWFS->wfs_id) == 0) {
 		$resultObj['message'] ='User owns no wfs - module not available!'; 
 		$resultObj['result'] = null;
 		echo json_encode($resultObj);
@@ -236,7 +236,7 @@ if(isset($_POST["wfs"]) && $_POST["wfs"] == ""){
 
 echo "<select name='wfs' onchange='selectWFS()'>";
 echo "<option value=''>...</option>";
-for($i=0; $i<count($aWFS->wfs_id);$i++){
+for($i=0; $i<mb_count($aWFS->wfs_id);$i++){
         echo "<option value='".$aWFS->wfs_id[$i]."' ";
         if(isset($_POST["wfs"]) && $aWFS->wfs_id[$i] == $_POST["wfs"]){
                 echo "selected";
@@ -253,7 +253,7 @@ echo "";
 
 if(isset($_POST["wfs"])){
 
-        for($i=0; $i<count($aWFS->wfs_id);$i++){
+        for($i=0; $i<mb_count($aWFS->wfs_id);$i++){
                 if($aWFS->wfs_id[$i] == $_POST["wfs"]){
                         echo "<table>";
                         echo "<tr><td>ID:</td><td>".$aWFS->wfs_id[$i]."</td></tr>";
@@ -269,7 +269,7 @@ if(isset($_POST["wfs"])){
 
         $aWFS->getfeatures($_POST["wfs"]);
         echo "<table>";
-        for($i=0; $i<count($aWFS->features->featuretype_id); $i++){
+        for($i=0; $i<mb_count($aWFS->features->featuretype_id); $i++){
                 echo "<tr>";
                 echo "<td><input type='radio' name='featuretype' value='".$aWFS->features->featuretype_id[$i]."' onclick='submit()' ";
                 if(isset($_POST["featuretype"]) && $_POST["featuretype"] == $aWFS->features->featuretype_id[$i]){
@@ -288,7 +288,7 @@ if(isset($_POST["wfs"])){
 if(isset($_POST["featuretype"])){
 
 
-        for($i=0; $i<count($aWFS->features->featuretype_id); $i++){
+        for($i=0; $i<mb_count($aWFS->features->featuretype_id); $i++){
                 if($_POST["featuretype"] == $aWFS->features->featuretype_id[$i]){
                         echo "<hr>SRS: ".$aWFS->features->featuretype_srs[$i];
                 }
@@ -334,7 +334,7 @@ if(isset($_POST["featuretype"])){
                 
         echo "</tr>";
 
-        for($i=0; $i<count($aWFS->elements->element_id); $i++){
+        for($i=0; $i<mb_count($aWFS->elements->element_id); $i++){
                 echo "<tr>";
                 echo "<td>".$aWFS->elements->element_id[$i]."<input type='hidden' name='f_id".$i."' value='".$aWFS->elements->element_id[$i]."'></td>";
                 echo "<td>".$aWFS->elements->element_name[$i]."<br><div style='font-size:10'>".$aWFS->elements->element_type[$i]."</div></td>";

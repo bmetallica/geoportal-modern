@@ -67,7 +67,7 @@ if(isset($_REQUEST["save"])){
 	$t = array("s", "s", "s", "s", "s", "s", "s", "i");
 	$res = db_prep_query($sql, $v, $t);		
 
-	for ($i = 0; $i < count($_REQUEST["f_id"]); $i++){
+	for ($i = 0; $i < mb_count($_REQUEST["f_id"]); $i++){
 		$sql = "UPDATE gazetteer_element SET ";		
 		$sql .= "f_search = $1, ";
 		$sql .= "f_pos = $2, ";

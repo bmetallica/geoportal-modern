@@ -446,7 +446,7 @@ SQL;
 			foreach ($wms->objLayer as &$layer) {
 				$layer->layer_searchable = 0;//why
 				$e = new mb_notice("mb_metadata_server.php: Check layer with id ".$layer->layer_uid." to be searchable");
-				for ($i = 0; $i < count($data->wms->layer_searchable); $i++) {
+				for ($i = 0; $i < mb_count($data->wms->layer_searchable); $i++) {
 					//$e = new mb_exception("mb_metadata_server.php: Layer with id ".$id." found to be searchable");
 					$id = $data->wms->layer_searchable[$i];
 					$e = new mb_notice("mb_metadata_server.php: Layer with id ".$id." found to be searchable");

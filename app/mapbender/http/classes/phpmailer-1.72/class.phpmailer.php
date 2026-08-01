@@ -284,7 +284,7 @@ class PHPMailer
      * @return void
      */
     function AddAddress($address, $name = "") {
-        $cur = count($this->to);
+        $cur = mb_count($this->to);
         $this->to[$cur][0] = trim($address);
         $this->to[$cur][1] = $name;
     }
@@ -298,7 +298,7 @@ class PHPMailer
      * @return void
     */
     function AddCC($address, $name = "") {
-        $cur = count($this->cc);
+        $cur = mb_count($this->cc);
         $this->cc[$cur][0] = trim($address);
         $this->cc[$cur][1] = $name;
     }
@@ -312,7 +312,7 @@ class PHPMailer
      * @return void
      */
     function AddBCC($address, $name = "") {
-        $cur = count($this->bcc);
+        $cur = mb_count($this->bcc);
         $this->bcc[$cur][0] = trim($address);
         $this->bcc[$cur][1] = $name;
     }
@@ -324,7 +324,7 @@ class PHPMailer
      * @return void
      */
     function AddReplyTo($address, $name = "") {
-        $cur = count($this->ReplyTo);
+        $cur = mb_count($this->ReplyTo);
         $this->ReplyTo[$cur][0] = trim($address);
         $this->ReplyTo[$cur][1] = $name;
     }
@@ -345,7 +345,7 @@ class PHPMailer
         $body = "";
         $result = true;
 
-        if((count($this->to) + count($this->cc) + count($this->bcc)) < 1)
+        if((mb_count($this->to) + mb_count($this->cc) + mb_count($this->bcc)) < 1)
         {
             $this->SetError($this->Lang("provide_address"));
             return false;
@@ -420,7 +420,7 @@ class PHPMailer
      */
     function MailSend($header, $body) {
         $to = "";
-        for($i = 0; $i < count($this->to); $i++)
+        for($i = 0; $i < mb_count($this->to); $i++)
         {
             if($i != 0) { $to .= ", "; }
             $to .= $this->to[$i][0];
@@ -474,17 +474,17 @@ class PHPMailer
         }
 
         // Attempt to send attach all recipients
-        for($i = 0; $i < count($this->to); $i++)
+        for($i = 0; $i < mb_count($this->to); $i++)
         {
             if(!$this->smtp->Recipient($this->to[$i][0]))
                 $bad_rcpt[] = $this->to[$i][0];
         }
-        for($i = 0; $i < count($this->cc); $i++)
+        for($i = 0; $i < mb_count($this->cc); $i++)
         {
             if(!$this->smtp->Recipient($this->cc[$i][0]))
                 $bad_rcpt[] = $this->cc[$i][0];
         }
-        for($i = 0; $i < count($this->bcc); $i++)
+        for($i = 0; $i < mb_count($this->bcc); $i++)
         {
             if(!$this->smtp->Recipient($this->bcc[$i][0]))
                 $bad_rcpt[] = $this->bcc[$i][0];
@@ -771,11 +771,11 @@ class PHPMailer
         // To be created automatically by mail()
         if($this->Mailer != "mail")
         {
-            if(count($this->to) > 0)
+            if(mb_count($this->to) > 0)
                 $result .= $this->AddrAppend("To", $this->to);
-            else if (count($this->cc) == 0)
+            else if (mb_count($this->cc) == 0)
                 $result .= $this->HeaderLine("To", "undisclosed-recipients:;");
-            if(count($this->cc) > 0)
+            if(mb_count($this->cc) > 0)
                 $result .= $this->AddrAppend("Cc", $this->cc);
         }
 
@@ -785,10 +785,10 @@ class PHPMailer
         $result .= $this->AddrAppend("From", $from); 
 
         // sendmail and mail() extract Bcc from the header before sending
-        if((($this->Mailer == "sendmail") || ($this->Mailer == "mail")) && (count($this->bcc) > 0))
+        if((($this->Mailer == "sendmail") || ($this->Mailer == "mail")) && (mb_count($this->bcc) > 0))
             $result .= $this->AddrAppend("Bcc", $this->bcc);
 
-        if(count($this->ReplyTo) > 0)
+        if(mb_count($this->ReplyTo) > 0)
             $result .= $this->AddrAppend("Reply-to", $this->ReplyTo);
 
         // mail() sets the subject itself
@@ -806,7 +806,7 @@ class PHPMailer
         }
 
         // Add custom headers
-        for($index = 0; $index < count($this->CustomHeader); $index++)
+        for($index = 0; $index < mb_count($this->CustomHeader); $index++)
         {
             $result .= $this->HeaderLine(trim($this->CustomHeader[$index][0]), 
                        $this->EncodeHeader(trim($this->CustomHeader[$index][1])));
@@ -948,15 +948,15 @@ class PHPMailer
      * @return void
      */
     function SetMessageType() {
-        if(count($this->attachment) < 1 && strlen($this->AltBody) < 1)
+        if(mb_count($this->attachment) < 1 && strlen($this->AltBody) < 1)
             $this->message_type = "plain";
         else
         {
-            if(count($this->attachment) > 0)
+            if(mb_count($this->attachment) > 0)
                 $this->message_type = "attachments";
-            if(strlen($this->AltBody) > 0 && count($this->attachment) < 1)
+            if(strlen($this->AltBody) > 0 && mb_count($this->attachment) < 1)
                 $this->message_type = "alt";
-            if(strlen($this->AltBody) > 0 && count($this->attachment) > 0)
+            if(strlen($this->AltBody) > 0 && mb_count($this->attachment) > 0)
                 $this->message_type = "alt_attachments";
         }
     }
@@ -1005,7 +1005,7 @@ class PHPMailer
         if($name == "")
             $name = $filename;
 
-        $cur = count($this->attachment);
+        $cur = mb_count($this->attachment);
         $this->attachment[$cur][0] = $path;
         $this->attachment[$cur][1] = $filename;
         $this->attachment[$cur][2] = $name;
@@ -1029,7 +1029,7 @@ class PHPMailer
         $mime = array();
 
         // Add all attachments
-        for($i = 0; $i < count($this->attachment); $i++)
+        for($i = 0; $i < mb_count($this->attachment); $i++)
         {
             // Check for string attachment
             $bString = $this->attachment[$i][5];
@@ -1244,7 +1244,7 @@ class PHPMailer
     function AddStringAttachment($string, $filename, $encoding = "base64", 
                                  $type = "application/octet-stream") {
         // Append to $attachment array
-        $cur = count($this->attachment);
+        $cur = mb_count($this->attachment);
         $this->attachment[$cur][0] = $string;
         $this->attachment[$cur][1] = $filename;
         $this->attachment[$cur][2] = $filename;
@@ -1282,7 +1282,7 @@ class PHPMailer
             $name = $filename;
 
         // Append to $attachment array
-        $cur = count($this->attachment);
+        $cur = mb_count($this->attachment);
         $this->attachment[$cur][0] = $path;
         $this->attachment[$cur][1] = $filename;
         $this->attachment[$cur][2] = $name;
@@ -1302,7 +1302,7 @@ class PHPMailer
      */
     function InlineImageExists() {
         $result = false;
-        for($i = 0; $i < count($this->attachment); $i++)
+        for($i = 0; $i < mb_count($this->attachment); $i++)
         {
             if($this->attachment[$i][6] == "inline")
             {
@@ -1455,7 +1455,7 @@ class PHPMailer
      * @return string
      */
     function Lang($key) {
-        if(count($this->language) < 1)
+        if(mb_count($this->language) < 1)
             $this->SetLanguage("en"); // set the default language
     
         if(isset($this->language[$key]))

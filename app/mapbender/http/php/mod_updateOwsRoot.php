@@ -252,13 +252,13 @@ switch ($serviceType) {
         mb_obj($resultObject->result)->resources_searchable = $schedulerSearchable;
         mb_obj($resultObject->result)->overwrite_categories = $updateWms->overwriteCategories;
         mb_obj($resultObject->result)->publish = $schedulerPublish;
-        mb_obj($resultObject->result)->number_of_resources = count($updateWms->objLayer);
+        mb_obj($resultObject->result)->number_of_resources = mb_count($updateWms->objLayer);
         break;
     case "WFS":
         mb_obj($resultObject->result)->service_title = $updateWfs->title;
         mb_obj($resultObject->result)->service_id = $updateWfs->id;
         mb_obj($resultObject->result)->overwrite = $updateWfs->overwrite;
-        mb_obj($resultObject->result)->number_of_resources = count($updateWfs->featureTypeArray);
+        mb_obj($resultObject->result)->number_of_resources = mb_count($updateWfs->featureTypeArray);
         break;
 }
 mb_obj($resultObject->result)->service_type = $serviceType;

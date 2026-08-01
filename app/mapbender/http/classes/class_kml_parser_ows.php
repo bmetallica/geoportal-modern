@@ -46,8 +46,8 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 				$epsg = $geometryFromGeoJSON->crs->properties->code;
 			}
 			// create Placemarks for each feature object
-			for ($i = 0; $i < count($geometryFromGeoJSON->features); $i++) {
-				$e = new mb_notice("parsing plm #" . $i . "...length of placemarkArray: " . count($this->placemarkArray));
+			for ($i = 0; $i < mb_count($geometryFromGeoJSON->features); $i++) {
+				$e = new mb_notice("parsing plm #" . $i . "...length of placemarkArray: " . mb_count($this->placemarkArray));
 				$feature = $geometryFromGeoJSON->features[$i];
 				if (gettype($feature) == "object" && $feature->type == "Feature") {
 					if ($feature->geometry->crs->type == "EPSG") {
@@ -63,12 +63,12 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 					switch ($geometry->type) {
 						case "LineString" :
 							$coordinateList = "";
-							for ($j = 0; $j < count($geometry->coordinates); $j++) {
+							for ($j = 0; $j < mb_count($geometry->coordinates); $j++) {
 								if ($j > 0) {
 									$coordinateList .= " ";
 								}
 								//add zero altitude if only two dimensions are given
-								if (count($geometry->coordinates[$j]) == 2) {
+								if (mb_count($geometry->coordinates[$j]) == 2) {
 									$geometry->coordinates[$j][] = 0;
 								}
 								$coordinateList .= implode(",", $geometry->coordinates[$j]);
@@ -77,7 +77,7 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 							break;
 						case "Point" :
 							//add zero altitude if only two dimensions are given
-							if (count($geometry->coordinates) == 2) {
+							if (mb_count($geometry->coordinates) == 2) {
 								$geometry->coordinates[] = 0;
 							}
 							$coordinateList = implode(",", $geometry->coordinates);
@@ -86,16 +86,16 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 						case "Polygon" :
 							//
 							$coordinateList = "";
-							$countLinearRings = count($geometry->coordinates);
+							$countLinearRings = mb_count($geometry->coordinates);
 							if ($countLinearRings == 0) {
 
 							} elseif ($countLinearRings == 1) {
-								for ($j = 0; $j < count($geometry->coordinates[0]); $j++) {
+								for ($j = 0; $j < mb_count($geometry->coordinates[0]); $j++) {
 									if ($j > 0) {
 										$coordinateList .= " ";
 									}
 									//add zero altitude if only two dimensions are given
-									if (count($geometry->coordinates[0][$j]) == 2) {
+									if (mb_count($geometry->coordinates[0][$j]) == 2) {
 										$geometry->coordinates[0][$j][] = 0;
 									}
 									$coordinateList .= implode(",", $geometry->coordinates[0][$j]);
@@ -103,12 +103,12 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 								$outerRing = new KMLLinearRing($coordinateList, $epsg);
 								$currentGeometry = new KMLPolygon($outerRing);
 							} elseif ($countLinearRings > 1) {
-								for ($j = 0; $j < count($geometry->coordinates[0]); $j++) {
+								for ($j = 0; $j < mb_count($geometry->coordinates[0]); $j++) {
 									if ($j > 0) {
 										$coordinateList .= " ";
 									}
 									//add zero altitude if only two dimensions are given
-									if (count($geometry->coordinates[0][$j]) == 2) {
+									if (mb_count($geometry->coordinates[0][$j]) == 2) {
 										$geometry->coordinates[0][$j][] = 0;
 									}
 									$coordinateList .= implode(",", $geometry->coordinates[0][$j]);
@@ -116,12 +116,12 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 								$outerRing = new KMLLinearRing($coordinateList, $epsg);
 								$currentGeometry = new KMLPolygon($outerRing);
 								for ($k = 1; $k < $countLinearRings; $k++) {
-									for ($j = 0; $j < count($geometry->coordinates[$k]); $j++) {
+									for ($j = 0; $j < mb_count($geometry->coordinates[$k]); $j++) {
 										if ($j > 0) {
 											$coordinateList .= " ";
 										}
 										//add zero altitude if only two dimensions are given
-										if (count($geometry->coordinates[$k][$j]) == 2) {
+										if (mb_count($geometry->coordinates[$k][$j]) == 2) {
 											$geometry->coordinates[$k][$j][] = 0;
 										}
 										$coordinateList .= implode(",", $geometry->coordinates[$k][$j]);
@@ -144,9 +144,9 @@ require_once(dirname(__FILE__)."/../classes/class_kml_placemark.php");
 							$currentPlacemark->setProperty("Mapbender:name", "unknown");
 							$currentPlacemark->setProperty("Mapbender:id", $kmlId);
 							$currentPlacemark->setProperty("Mapbender:placemarkId", $id);
-							$e = new mb_notice("adding to placemarkArray (current length: " . count($this->placemarkArray) . ")");
+							$e = new mb_notice("adding to placemarkArray (current length: " . mb_count($this->placemarkArray) . ")");
 							array_push($this->placemarkArray, $currentPlacemark);
-							$e = new mb_notice("added...new length: " . count($this->placemarkArray));
+							$e = new mb_notice("added...new length: " . mb_count($this->placemarkArray));
 							$id ++;
 						}
 					}

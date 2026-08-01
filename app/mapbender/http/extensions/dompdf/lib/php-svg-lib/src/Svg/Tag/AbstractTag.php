@@ -2,7 +2,7 @@
 /**
  * @package php-svg-lib
  * @link    http://github.com/PhenX/php-svg-lib
- * @author  Fabien Ménager <fabien.menager@gmail.com>
+ * @author  Fabien Mnager <fabien.menager@gmail.com>
  * @license GNU LGPLv3+ http://www.gnu.org/copyleft/lesser.html
  */
 
@@ -143,7 +143,7 @@ abstract class AbstractTag
             );
 
             $transformations = array();
-            if (count($match[0])) {
+            if (mb_count($match[0])) {
                 foreach ($match as $_match) {
                     $arguments = preg_split('/[ ,]+/', $_match[2]);
                     array_unshift($arguments, $_match[1]);

@@ -305,21 +305,21 @@ class FPDF_TPL extends FPDF {
             $this->_out('/Resources ');
 
             $this->_out('<</ProcSet [/PDF /Text /ImageB /ImageC /ImageI]');
-        	if (isset($this->_res['tpl'][$tplidx]['fonts']) && count($this->_res['tpl'][$tplidx]['fonts'])) {
+        	if (isset($this->_res['tpl'][$tplidx]['fonts']) && mb_count($this->_res['tpl'][$tplidx]['fonts'])) {
             	$this->_out('/Font <<');
                 foreach($this->_res['tpl'][$tplidx]['fonts'] as $font)
             		$this->_out('/F'.$font['i'].' '.$font['n'].' 0 R');
             	$this->_out('>>');
             }
-        	if(isset($this->_res['tpl'][$tplidx]['images']) && count($this->_res['tpl'][$tplidx]['images']) || 
-        	   isset($this->_res['tpl'][$tplidx]['tpls']) && count($this->_res['tpl'][$tplidx]['tpls']))
+        	if(isset($this->_res['tpl'][$tplidx]['images']) && mb_count($this->_res['tpl'][$tplidx]['images']) || 
+        	   isset($this->_res['tpl'][$tplidx]['tpls']) && mb_count($this->_res['tpl'][$tplidx]['tpls']))
         	{
                 $this->_out('/XObject <<');
-                if (isset($this->_res['tpl'][$tplidx]['images']) && count($this->_res['tpl'][$tplidx]['images'])) {
+                if (isset($this->_res['tpl'][$tplidx]['images']) && mb_count($this->_res['tpl'][$tplidx]['images'])) {
                     foreach($this->_res['tpl'][$tplidx]['images'] as $image)
               			$this->_out('/I'.$image['i'].' '.$image['n'].' 0 R');
                 }
-                if (isset($this->_res['tpl'][$tplidx]['tpls']) && count($this->_res['tpl'][$tplidx]['tpls'])) {
+                if (isset($this->_res['tpl'][$tplidx]['tpls']) && mb_count($this->_res['tpl'][$tplidx]['tpls'])) {
                     foreach($this->_res['tpl'][$tplidx]['tpls'] as $i => $tpl)
                         $this->_out($this->tplprefix.$i.' '.$tpl['n'].' 0 R');
                 }
@@ -379,7 +379,7 @@ class FPDF_TPL extends FPDF {
     function _putxobjectdict() {
         parent::_putxobjectdict();
         
-        if (count($this->tpls)) {
+        if (mb_count($this->tpls)) {
             foreach($this->tpls as $tplidx => $tpl) {
                 $this->_out($this->tplprefix.$tplidx.' '.$tpl['n'].' 0 R');
             }

@@ -68,7 +68,7 @@ class Ogr {
             //using driver `GeoJSON' successful
             preg_match_all('#using driver `(.*?)\' successful#', $result, $match);
             $e = new mb_exception("classes/class_ogr.php: match: " . json_encode($match));
-            if (count($match[1]) == 1) {
+            if (mb_count($match[1]) == 1) {
                 return $match[1][0];
             } else {
                 return false;

@@ -948,7 +948,7 @@ SQL;
 					foreach ($wms->objLayer as &$layer) {
 						$layer->layer_searchable = 0;//why
 						$e = new mb_notice("mb_metadata_server.php: Check layer with id ".$layer->layer_uid." to be searchable");
-						for ($i = 0; $i < count($data->wms->layer_searchable); $i++) {
+						for ($i = 0; $i < mb_count($data->wms->layer_searchable); $i++) {
 							//$e = new mb_exception("mb_metadata_server.php: Layer with id ".$id." found to be searchable");
 							$id = $data->wms->layer_searchable[$i];
 							$e = new mb_notice("mb_metadata_server.php: Layer with id ".$id." found to be searchable");
@@ -1132,7 +1132,7 @@ SQL;
 					foreach ($wfs->featureTypeArray as &$featuretype) {//for each existing featuretype
 						$featuretype->searchable = 0;//initialize new
 						$e = new mb_notice("mb_metadata_server.php: Check ft with id ".$featuretype->id." to be searchable");
-						for ($i = 0; $i < count($data->wfs->featuretype_searchable); $i++) {
+						for ($i = 0; $i < mb_count($data->wfs->featuretype_searchable); $i++) {
 							$id = $data->wfs->featuretype_searchable[$i];
 							$e = new mb_notice("mb_metadata_server.php: ft with id ".$id." found to be searchable");
 							if ($id == intval($featuretype->id)) {
@@ -1340,8 +1340,8 @@ SQL;
 			$resultObj["update_frequency"] = $mbMetadata->updateFrequency; //text
 			//check for existing polygon
 			//$e = new mb_exception("mb_metadata_server.php: count of polygon points ".count($mbMetadata->polygonalExtentExterior));
-			if (count($mbMetadata->polygonalExtentExterior) >= 1) {
-				$e = new mb_notice("mb_metadata_server.php: count of polygon points ".count($mbMetadata->polygonalExtentExterior));
+			if (mb_count($mbMetadata->polygonalExtentExterior) >= 1) {
+				$e = new mb_notice("mb_metadata_server.php: count of polygon points ".mb_count($mbMetadata->polygonalExtentExterior));
 				$resultObj["has_polygon"] = true;
 			} else {
 				$resultObj["has_polygon"] = false;
@@ -1414,7 +1414,7 @@ SQL;
 			$resultObj["md_custom_category_id"] = $mbMetadata->customCategories;
 			$resultObj["md_inspire_category_id"] = $mbMetadata->inspireCategories;
 			//only pull keywords without a thesaurus name!!
-			for ($i = 0; $i < count($mbMetadata->keywords); $i++) {
+			for ($i = 0; $i < mb_count($mbMetadata->keywords); $i++) {
 				if ($mbMetadata->keywordsThesaurusName[$i] == "" or $mbMetadata->keywordsThesaurusName[$i] == "none") {
 					$resultObj["keywords"][] = $mbMetadata->keywords[$i];
 				}
@@ -1477,8 +1477,8 @@ SQL;
 			$resultObj["update_frequency"] = $mbMetadata->updateFrequency; //text
 			//check for existing polygon
 			//$e = new mb_exception("mb_metadata_server.php: count of polygon points ".count($mbMetadata->polygonalExtentExterior));
-			if (count($mbMetadata->polygonalExtentExterior) >= 1) {
-				$e = new mb_notice("mb_metadata_server.php: count of polygon points ".count($mbMetadata->polygonalExtentExterior));
+			if (mb_count($mbMetadata->polygonalExtentExterior) >= 1) {
+				$e = new mb_notice("mb_metadata_server.php: count of polygon points ".mb_count($mbMetadata->polygonalExtentExterior));
 				$resultObj["has_polygon"] = true;
 			} else {
 				$resultObj["has_polygon"] = false;
@@ -1551,7 +1551,7 @@ SQL;
 			$resultObj["md_custom_category_id"] = $mbMetadata->customCategories;
 			$resultObj["md_inspire_category_id"] = $mbMetadata->inspireCategories;
 			//only pull keywords without a thesaurus name!!
-			for ($i = 0; $i < count($mbMetadata->keywords); $i++) {
+			for ($i = 0; $i < mb_count($mbMetadata->keywords); $i++) {
 				if ($mbMetadata->keywordsThesaurusName[$i] == "" or $mbMetadata->keywordsThesaurusName[$i] == "none") {
 					$resultObj["keywords"][] = $mbMetadata->keywords[$i];
 				}

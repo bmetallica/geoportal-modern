@@ -66,11 +66,11 @@ class GMLLine extends GmlGeometry {
 	}
 
 	public function isEmpty () {
-		return !(count($this->pointArray) > 0);
+		return !(mb_count($this->pointArray) > 0);
 	}
 
 	public function toGeoJSON () {
-		$numberOfPoints = count($this->pointArray);
+		$numberOfPoints = mb_count($this->pointArray);
 		$str = "";
 		$isLatLonSrs = $this->isLatLonSrs($this->srs);
 		if ($numberOfPoints > 0) {
@@ -96,7 +96,7 @@ class GMLLine extends GmlGeometry {
 	
 	public function getBbox () {
 		$bboxArray = array();
-		for ($i = 0; $i < count($this->pointArray); $i++) {
+		for ($i = 0; $i < mb_count($this->pointArray); $i++) {
 			$p = new Mapbender_point(
 				$this->pointArray[$i]["x"],
 				$this->pointArray[$i]["y"],

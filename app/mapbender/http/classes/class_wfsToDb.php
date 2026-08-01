@@ -43,7 +43,12 @@ class WfsToDb {
 	 * @return Boolean
 	 * @param $aWfs Wfs
 	 */
-	public function insertOrUpdate ($aWfs, $owner=false) {
+	// Als einzige Methode dieser Klasse war insertOrUpdate() nicht als static
+	// deklariert, wurde aber ausschliesslich statisch aufgerufen
+	// (class_wfs.php:1393). Bis PHP 7 war das eine Verwarnung, seit PHP 8 ein
+	// Fehler: "Non-static method WfsToDb::insertOrUpdate() cannot be called
+	// statically". Die Methode benutzt kein $this.
+	public static function insertOrUpdate ($aWfs, $owner=false) {
 		if (WfsToDb::exists($aWfs)) {
 			return WfsToDb::update($aWfs);
 		}
@@ -134,7 +139,7 @@ class WfsToDb {
 		$aWfs->id = db_insert_id($con, 'wfs', 'wfs_id');
 		
 		// Insert the WFS operations
-		for ($i = 1; $i < count($aWfs->operationsArray); $i++) {
+		for ($i = 1; $i < mb_count($aWfs->operationsArray); $i++) {
 			$currentOp = $aWfs->operationsArray[$i];
 			if (!WfsToDb::insertOperation($aWfs->id, $currentOp)) {
 				db_rollback();
@@ -142,7 +147,7 @@ class WfsToDb {
 			}
 		}
 		//TODO Insert outputFormats
-		for ($i = 0; $i < count($aWfs->wfsOutputFormatArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfs->wfsOutputFormatArray); $i++) {
 			$currentOutputFormat = $aWfs->wfsOutputFormatArray[$i];
 			if (!WfsToDb::insertOutputFormat($aWfs->id, $currentOutputFormat)) {
 				db_rollback();
@@ -151,7 +156,7 @@ class WfsToDb {
 		}
 
 		// Insert the feature types
-		for ($i = 0; $i < count($aWfs->featureTypeArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfs->featureTypeArray); $i++) {
 			$currentFeatureType = $aWfs->featureTypeArray[$i];
 			if (!WfsToDb::insertFeatureType($currentFeatureType)) {
 				db_rollback();
@@ -162,7 +167,7 @@ class WfsToDb {
 		
 		//This can only be done when WFS is already inserted into DB, because we need the db featuretype id for inserting
 		// Insert the WFS StoredQueries as wfs confs into DB
-		for ($i = 0; $i < count($aWfs->storedQueriesArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfs->storedQueriesArray); $i++) {
 			$currentStoredQuery = $aWfs->storedQueriesArray[$i];
 			if (!WfsToDb::insertStoredQuery($aWfs->id, $currentStoredQuery)) {
 				$e = new mb_exception("class_wfsToDb.php: StoredQuery could not be inserted into DB.");
@@ -342,7 +347,7 @@ class WfsToDb {
         		if(!$res){
         			db_rollback();
         		}
-        		for ($i = 0; $i < count($aWfs->operationsArray); $i++) {
+        		for ($i = 0; $i < mb_count($aWfs->operationsArray); $i++) {
         			$currentOp = $aWfs->operationsArray[$i];
         			if (!WfsToDb::insertOperation($aWfs->id, $currentOp)) {
         				db_rollback();
@@ -358,7 +363,7 @@ class WfsToDb {
 		if(!$res){
 			db_rollback();
 		}
-		for ($i = 0; $i < count($aWfs->wfsOutputFormatArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfs->wfsOutputFormatArray); $i++) {
 			$currentOutputFormat = $aWfs->wfsOutputFormatArray[$i];
 			if (!WfsToDb::insertOutputFormat($aWfs->id, $currentOutputFormat)) {
 				db_rollback();
@@ -384,8 +389,8 @@ class WfsToDb {
 		$t = array('i');
 		$c = 2;
 		$sql = "SELECT featuretype_id, featuretype_name, featuretype_title, featuretype_abstract, inspire_download, featuretype_schema, featuretype_schema_problem FROM wfs_featuretype WHERE fkey_wfs_id = $1 AND NOT featuretype_name IN(";
-		$e = new mb_notice("class_wfsToDb.php: WFS_UPDATE: count featuretypeArray: ".count($aWfs->featureTypeArray));	
-		for($i=0; $i<count($aWfs->featureTypeArray); $i++){
+		$e = new mb_notice("class_wfsToDb.php: WFS_UPDATE: count featuretypeArray: ".mb_count($aWfs->featureTypeArray));	
+		for($i=0; $i<mb_count($aWfs->featureTypeArray); $i++){
 			if($i>0){$sql .= ',';}
 			$sql .= "$".$c;
 			array_push($v,$aWfs->featureTypeArray[$i]->name);
@@ -407,7 +412,7 @@ class WfsToDb {
 	
 		$featureTypeNameArray = array();
 	
-		for ($i = 0; $i < count($aWfs->featureTypeArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfs->featureTypeArray); $i++) {
 			$currentFeatureType = $aWfs->featureTypeArray[$i];
 			array_push($featureTypeNameArray, $currentFeatureType);
 			if (WfsToDb::featureTypeExists($currentFeatureType)) {
@@ -454,10 +459,10 @@ class WfsToDb {
 		$e = new mb_notice("class_wfsToDb.php: Number of featuretypes not to delete: ".count($featureTypeNameArray));
 		
 		//if WFS has storedQueries, check them for insert and update
-		if(count($aWfs->storedQueriesArray) > 0) {
+		if(mb_count($aWfs->storedQueriesArray) > 0) {
 			if (!$updateMetadataOnly) {
 				$storedQueryIdArray = array();
-				for ($i = 0; $i < count($aWfs->storedQueriesArray); $i++) {
+				for ($i = 0; $i < mb_count($aWfs->storedQueriesArray); $i++) {
 					$currentStoredQuery = $aWfs->storedQueriesArray[$i];
 					array_push($storedQueryIdArray, $currentStoredQuery);
 					$storedQueryWfsConfId = WfsToDb::storedQueryExists($aWfs->id, $currentStoredQuery->description['Id']);
@@ -1020,7 +1025,7 @@ class WfsToDb {
 		}
 		
 		if(gettype($aWfsStoredQuery->description['Parameter'][0]) == "array") {
-			for ($i = 0; $i < count($aWfsStoredQuery->description['Parameter']); $i++) {
+			for ($i = 0; $i < mb_count($aWfsStoredQuery->description['Parameter']); $i++) {
 				$param = $aWfsStoredQuery->description['Parameter'][$i];
 			
 				$name = $param['name'];
@@ -1159,7 +1164,7 @@ class WfsToDb {
 		}
 			
 		if(gettype($aWfsStoredQuery->description['Parameter'][0]) == "array") {
-			for ($i = 0; $i < count($aWfsStoredQuery->description['Parameter']); $i++) {
+			for ($i = 0; $i < mb_count($aWfsStoredQuery->description['Parameter']); $i++) {
 				$param = $aWfsStoredQuery->description['Parameter'][$i];
 			
 				$name = $param['name'];
@@ -1315,7 +1320,7 @@ class WfsToDb {
 		$aWfsFeatureType->id = db_insert_id("", "wfs_featuretype", "featuretype_id");
 
 		// insert feature type elements
-		for ($i = 0; $i < count($aWfsFeatureType->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->elementArray); $i++) {
 			$element = $aWfsFeatureType->elementArray[$i];
 			if (!WfsToDb::insertFeatureTypeElement($aWfsFeatureType->id, $element)) {
 				return false;	
@@ -1323,7 +1328,7 @@ class WfsToDb {
 		}
 
 		// insert feature type crs
-		for ($i = 0; $i < count($aWfsFeatureType->crsArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->crsArray); $i++) {
 			$crs = $aWfsFeatureType->crsArray[$i];
 			if (!WfsToDb::insertFeatureTypeCrs($aWfsFeatureType->id, $crs)) {
 				return false;	
@@ -1331,7 +1336,7 @@ class WfsToDb {
 		}
 
 		// insert feature type outputFormats
-		for ($i = 0; $i < count($aWfsFeatureType->featuretypeOutputFormatArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->featuretypeOutputFormatArray); $i++) {
 			$outputFormat = $aWfsFeatureType->featuretypeOutputFormatArray[$i];
 			if (!WfsToDb::insertFeatureTypeOutputFormat($aWfsFeatureType->id, $outputFormat)) {
 				return false;	
@@ -1339,15 +1344,15 @@ class WfsToDb {
 		}
 
 		// insert feature type MetadataURL
-		$e = new mb_notice("Number of metadataurls for featuretype ".$aWfsFeatureType->id." : ".count($aWfsFeatureType->metadataUrlArray));
-		for ($i = 0; $i < count($aWfsFeatureType->metadataUrlArray); $i++) {
+		$e = new mb_notice("Number of metadataurls for featuretype ".$aWfsFeatureType->id." : ".mb_count($aWfsFeatureType->metadataUrlArray));
+		for ($i = 0; $i < mb_count($aWfsFeatureType->metadataUrlArray); $i++) {
 			$metadataUrl = $aWfsFeatureType->metadataUrlArray[$i];
 			if (!WfsToDb::insertFeatureTypeMetadataUrl($aWfsFeatureType->id, $metadataUrl)) {
 				return false;	
 			}
 		}
 		// insert feature type namespaces
-		for ($i = 0; $i < count($aWfsFeatureType->namespaceArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->namespaceArray); $i++) {
 			$namespace = $aWfsFeatureType->namespaceArray[$i];
 			if (!WfsToDb::insertFeatureTypeNamespace($aWfsFeatureType->wfs->id, $aWfsFeatureType->id, $namespace)) {
 				return false;
@@ -1439,7 +1444,7 @@ class WfsToDb {
 		
 		// update existing WFS feature type elements
 		$featureTypeElementNameArray = array();
-		for ($i = 0; $i < count($aWfsFeatureType->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->elementArray); $i++) {
 			$currentElement = $aWfsFeatureType->elementArray[$i];
 			array_push($featureTypeElementNameArray, $currentElement);
 			if (WfsToDb::featureTypeElementExists($aWfsFeatureType, $currentElement->name)) {
@@ -1492,7 +1497,7 @@ class WfsToDb {
 		}		
 		
 		// insert feature type namespaces
-		for ($i = 0; $i < count($aWfsFeatureType->namespaceArray); $i++) {
+		for ($i = 0; $i < mb_count($aWfsFeatureType->namespaceArray); $i++) {
 			$namespace = $aWfsFeatureType->namespaceArray[$i];
 			if (!WfsToDb::insertFeatureTypeNamespace ($aWfsFeatureType->wfs->id, $aWfsFeatureType->id, $namespace)) {
 				$e = new mb_exception("Error while inserting WFS feature type namespaces into the database.");
@@ -1541,7 +1546,7 @@ class WfsToDb {
 			$t = array('i');
 			$res = db_prep_query($sql,$v,$t);
 			//insert new supported CRS
-			for ($i = 0; $i < count($aWfsFeatureType->crsArray); $i++) {
+			for ($i = 0; $i < mb_count($aWfsFeatureType->crsArray); $i++) {
 				$crs = $aWfsFeatureType->crsArray[$i];
 				if (!WfsToDb::insertFeatureTypeCrs($aWfsFeatureType->id, $crs)) {
 					return false;	
@@ -1559,7 +1564,7 @@ SQL;
 			$res = db_prep_query($sql,$v,$t);*/
 			// insert feature type MetadataURL from caps
 			//$e = new mb_exception("metadataUrls: ".count($aWfsFeatureType->metadataUrlArray));
-			for ($i = 0; $i < count($aWfsFeatureType->metadataUrlArray); $i++) {
+			for ($i = 0; $i < mb_count($aWfsFeatureType->metadataUrlArray); $i++) {
 				$metadataUrl = $aWfsFeatureType->metadataUrlArray[$i];
 				//$e = new mb_exception("metadataUrl: ".json_encode($aWfsFeatureType->metadataUrlArray[$i]));
 				if (!WfsToDb::insertFeatureTypeMetadataUrl($aWfsFeatureType->id, $metadataUrl)) {
@@ -1572,7 +1577,7 @@ SQL;
 			$t = array('i');
 			$res = db_prep_query($sql,$v,$t);
 			//insert current outputFormats
-			for ($i = 0; $i < count($aWfsFeatureType->featuretypeOutputFormatArray); $i++) {
+			for ($i = 0; $i < mb_count($aWfsFeatureType->featuretypeOutputFormatArray); $i++) {
 				$outputFormat = $aWfsFeatureType->featuretypeOutputFormatArray[$i];
 				if (!WfsToDb::insertFeatureTypeOutputFormat($aWfsFeatureType->id, $outputFormat)) {
 					return false;	

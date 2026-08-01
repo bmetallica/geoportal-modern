@@ -31,7 +31,11 @@ require_once(dirname(__FILE__)."/../classes/class_administration.php");
  */
 class Wfs_1_1_Factory extends WfsFactory {
 
-	protected function createFeatureTypeFromUrl ($aWfs, $featureTypeName, $featureTypeNsArray) {
+		// Die Basisklasse deklariert createFeatureTypeFromUrl() ohne Parameter.
+	// PHP 8 verbietet es einer Unterklasse, PFLICHT-Parameter hinzuzufuegen —
+	// optionale sind erlaubt. Die Parameter sind deshalb mit Vorgabewerten
+	// versehen; alle Aufrufstellen uebergeben sie ohnehin.
+	protected function createFeatureTypeFromUrl ($aWfs = null, $featureTypeName = null, $featureTypeNsArray = null) {
 		$postData = "<?xml version=\"1.0\"?>\n".
 				"<DescribeFeatureType version=\"" . $aWfs->getVersion() . "\" " .
 				"service=\"WFS\" xmlns=\"http://www.opengis.net/wfs\" ";

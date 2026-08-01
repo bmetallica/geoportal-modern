@@ -26,10 +26,10 @@ $wmsToExclude = [];
 if (file_exists ( dirname ( __FILE__ ) . "/../conf/excludeFromMonitoring.json" )) {
 	$configObject = json_decode ( file_get_contents ( "../conf/excludeFromMonitoring.json" ) );
 }
-if (isset ( $configObject ) && isset ( $configObject->wms ) && count($configObject->wms) > 0 ) {
+if (isset ( $configObject ) && isset ( $configObject->wms ) && mb_count($configObject->wms) > 0 ) {
 	$wmsToExclude = $configObject->wms;
 }
-if (isset ( $configObject ) && isset ( $configObject->wfs ) && count($configObject->wfs) > 0 ) {
+if (isset ( $configObject ) && isset ( $configObject->wfs ) && mb_count($configObject->wfs) > 0 ) {
 	$wfsToExclude = $configObject->wfs;
 }
 

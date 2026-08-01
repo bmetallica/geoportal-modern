@@ -241,8 +241,8 @@ else if($command == "getFeature"){
 	$featureNameToUpper = mb_strtoupper($wfsGetFeatureAttr); 
 	$featureValuesArray = array(); 
 	foreach ($values as $element) { 
-		if(mb_strtoupper($element[tag]) == $featureNameToUpper || sepNameSpace(mb_strtoupper($element[tag])) == $featureNameToUpper){ 
-	 		array_push($featureValuesArray, $element[value]); 
+		if(mb_strtoupper($element['tag']) == $featureNameToUpper || sepNameSpace(mb_strtoupper($element['tag'])) == $featureNameToUpper){ 
+	 		array_push($featureValuesArray, $element['value']); 
 	 	    } 
 	}          
 	//$featureValues = join("|", $featureValuesArray);         

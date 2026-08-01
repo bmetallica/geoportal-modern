@@ -69,7 +69,7 @@ class Parser {
 	public function setCharset($sCharset) {
 		$this->sCharset = $sCharset;
 		$this->aText = $this->strsplit($this->sText);
-		$this->iLength = count($this->aText);
+		$this->iLength = mb_count($this->aText);
 	}
 
 	public function getCharset() {

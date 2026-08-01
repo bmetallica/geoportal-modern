@@ -77,6 +77,26 @@ define("MAPBENDER_PATH", "http://".$_SERVER['HTTP_HOST']."/mapbender");
 define("MAXLOGIN", 3);
 
 # --------------------------------------------
+# SERVERIP / SERVERNAME
+#
+# wms.php und wfs.php ersetzen in den OnlineResource-Angaben der
+# durchgereichten Capabilities die Server-IP durch den Servernamen:
+#   $tmpOR = str_replace(SERVERIP, SERVERNAME, $tmpOR);
+#
+# Beide Konstanten waren in dieser Vorlage nie definiert. Bis PHP 7 deutete PHP
+# undefinierte Konstanten als gleichnamige Zeichenkette — ersetzt wurde also
+# "SERVERIP" durch "SERVERNAME", was in echten URLs nie vorkommt: die Funktion
+# war wirkungslos. Seit PHP 8.0 ist eine undefinierte Konstante ein fataler
+# Fehler, wodurch wms.php und wfs.php gar nicht mehr ausgeliefert wurden.
+#
+# Die Konstanten sind deshalb ergaenzt. Bleibt SERVERIP leer, ist str_replace()
+# wirkungslos — das entspricht genau dem bisherigen Verhalten. Wer die
+# Ersetzung nutzen will, traegt hier IP und Namen des Servers ein.
+# --------------------------------------------
+define("SERVERIP", "%%SERVERIP%%");
+define("SERVERNAME", "%%SERVERNAME%%");
+
+# --------------------------------------------
 # URL to owsproxy
 # (no terminating slash)
 # OWSPROXY_USE_LOCALHOST - use 127.0.0.1 and http for the requests if possible

@@ -56,7 +56,7 @@ class mb_fpdi extends FPDI {
 	        if ($isMask){
 	      $info['cs']="DeviceGray"; // try to force grayscale (instead of indexed)
 	    }
-	        $info['i']=count($this->images)+1;
+	        $info['i']=mb_count($this->images)+1;
 	        if ($maskImg>0) $info['masked'] = $maskImg;###
 	        $this->images[$file]=$info;
 	    }
@@ -217,7 +217,7 @@ class mb_fpdi extends FPDI {
 	        if(isset($info['trns']) && is_array($info['trns']))
 	        {
 	            $trns='';
-	            for($i=0;$i<count($info['trns']);$i++)
+	            for($i=0;$i<mb_count($info['trns']);$i++)
 	                $trns.=$info['trns'][$i].' '.$info['trns'][$i].' ';
 	            $this->_out('/Mask ['.$trns.']');
 	        }

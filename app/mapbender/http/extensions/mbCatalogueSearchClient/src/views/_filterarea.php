@@ -27,7 +27,7 @@ $types = array(
     'Datenaktualität bis:' => 'timeEnd'
 );
 foreach ($types as $typeName => $type) {
-    if (count($filters[$type]['item']) > 0) {
+    if (mb_count($filters[$type]['item']) > 0) {
         ?>
         <div>
         <h4><?= $typeName ?></h4>

@@ -60,7 +60,7 @@ class KML {
 		$doc->appendChild($e_kml);
 
 		// attach placemarks
-		$e = new mb_notice("to string: #placemarks: " . count($this->placemarkArray));
+		$e = new mb_notice("to string: #placemarks: " . mb_count($this->placemarkArray));
 
 		$lineStyleNode = $doc->createElement("Style");
 		$lineStyleNode->setAttribute("id", "linestyleExample");
@@ -75,9 +75,9 @@ class KML {
 		//
 		$coordinates = "";
 
-		for ($i = 0; $i < count($this->placemarkArray); $i++) {
+		for ($i = 0; $i < mb_count($this->placemarkArray); $i++) {
 			$currentPlacemark = $this->placemarkArray[$i];
-			$e = new mb_notice("now: " . $i . " of " . (count($this->placemarkArray)-1) . " (is a " . get_class($currentPlacemark) . ")");
+			$e = new mb_notice("now: " . $i . " of " . (mb_count($this->placemarkArray)-1) . " (is a " . get_class($currentPlacemark) . ")");
 
 			switch ($currentPlacemark->getGeometryType()) {
 				case "KMLLine" :
@@ -200,11 +200,11 @@ class KML {
 			$styleArray = array();
 			$placemarkArray = array();
 			//attach placemarks
-			$e = new mb_notice("to string: #placemarks: " . count($this->placemarkArray));
-			for ($i = 0; $i < count($this->placemarkArray); $i++) {
+			$e = new mb_notice("to string: #placemarks: " . mb_count($this->placemarkArray));
+			for ($i = 0; $i < mb_count($this->placemarkArray); $i++) {
 				$currentPlacemark = $this->placemarkArray[$i];
 
-				$e = new mb_notice("now: " . $i . " of " . (count($this->placemarkArray)-1) . " (is a " . get_class($currentPlacemark) . ")");
+				$e = new mb_notice("now: " . $i . " of " . (mb_count($this->placemarkArray)-1) . " (is a " . get_class($currentPlacemark) . ")");
 
 				$pl_instructions = $currentPlacemark->getProperty("instruction");
 				$pl_name_array = array();
@@ -566,7 +566,7 @@ class KML {
 	}
 
 	public function transform($targetEpsg){
-	    $numberOfPlacemarks = count($this->placemarkArray);
+	    $numberOfPlacemarks = mb_count($this->placemarkArray);
 		if ($numberOfPlacemarks > 0) {
 			for ($i=0; $i < $numberOfPlacemarks; $i++) {
 			    $this->placemarkArray[$i]->transform($targetEpsg);
@@ -591,7 +591,7 @@ class KML {
 		}
 		$parser = new KmlOwsParser();
 		$parser->parseGeoJSON($geoJSON, $this->id);
-		$e = new mb_notice("parsing finished...#placemarks: " . count($this->placemarkArray) . " (" . count($parser->placemarkArray) . ")");
+		$e = new mb_notice("parsing finished...#placemarks: " . mb_count($this->placemarkArray) . " (" . mb_count($parser->placemarkArray) . ")");
 		$this->placemarkArray = $parser->placemarkArray;
 
 		return true;
@@ -601,7 +601,7 @@ class KML {
 	 * @return string the geoJSON representation of the KML.
 	 */
 	public function toGeoJSON($str) {
-		$numberOfPlacemarks = count($this->placemarkArray);
+		$numberOfPlacemarks = mb_count($this->placemarkArray);
 
 		if ($numberOfPlacemarks > 0) {
 			$str .= "\"features\": [";

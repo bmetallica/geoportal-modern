@@ -69,7 +69,7 @@ class gui implements RPCObject{
 	}
 
 	public function getElementByName ($id) {
-		for ($i = 0; $i < count($this->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($this->elementArray); $i++) {
 			$e = $this->elementArray[$i];
 			if ($e->id === $id) {
 				return $e;
@@ -298,7 +298,7 @@ class gui implements RPCObject{
 
 	public function getJavaScriptModules () {
 		$jsArray = array();
-		for ($i = 0; $i < count($this->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($this->elementArray); $i++) {
 			$currentElement = $this->elementArray[$i];
 			array_merge($jsArray, $currentElement->getJavaScriptModules());			
 		}
@@ -517,7 +517,7 @@ class gui implements RPCObject{
 	private function elementsToHtml () {
 		$bodyStringArray = array();
 		$elementString = "";
-		for ($i = 0; $i < count($this->elementArray); $i++) {
+		for ($i = 0; $i < mb_count($this->elementArray); $i++) {
 			$currentElement = $this->elementArray[$i];
 			if ($currentElement->id != "body") {
 				$elementString .= $currentElement->toHtml();

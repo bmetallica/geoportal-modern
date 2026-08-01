@@ -64,7 +64,7 @@ if (isset ( $configObject ) && isset ( $configObject->allowed_limits ) && is_arr
 			"200" 
 	);
 }
-if (isset ( $configObject ) && isset ( $configObject->initial_bbox ) && is_array ( $configObject->initial_bbox ) && count ( $configObject->initial_bbox ) == 4) {
+if (isset ( $configObject ) && isset ( $configObject->initial_bbox ) && is_array ( $configObject->initial_bbox ) && mb_count($configObject->initial_bbox) == 4) {
 	$minxFC = $configObject->initial_bbox [0];
 	$minyFC = $configObject->initial_bbox [1];
 	$maxxFC = $configObject->initial_bbox [2];
@@ -2320,7 +2320,7 @@ if (! isset ( $wfsid ) || $wfsid == "") {
                                        local ground or sea level.
     							     */
     							    //$e = new mb_exception("php/mod_linkedDataProxy.php: count objects: ".count($geojsonList->features));
-    							    $geojsonIndex = count($geojsonList->features);
+    							    $geojsonIndex = mb_count($geojsonList->features);
     							    $e = new mb_notice("php/mod_linkedDataProxy.php: gdal geojson result, crs of fc: ".json_encode($geojsonList->crs));
     							    $e = new mb_notice("php/mod_linkedDataProxy.php: gdal geojson result, bbox of fc: ".json_encode($geojsonList->bbox));
     							    //lonlat - for urn.....
@@ -2628,8 +2628,8 @@ if (! isset ( $wfsid ) || $wfsid == "") {
     					        $maxyFC = $geojsonList->bbox[2];
     					        
     					        $geomType = $geojsonList->geometry->type;
-    					        $e = new mb_notice("php/mod_linkedDataProxy.php: count objects: ".count($geojsonList->features));
-    					        $geojsonIndex = count($geojsonList->features);
+    					        $e = new mb_notice("php/mod_linkedDataProxy.php: count objects: ".mb_count($geojsonList->features));
+    					        $geojsonIndex = mb_count($geojsonList->features);
     					        $timeAfterBuildGeojson = microtime(true);
     					        $e = new mb_notice("php/mod_linkedDataProxy.php: time for build geojson by ogr2ogr: ". ($timeAfterBuildGeojson - $timeAfterWfsRequest));
     					        $e = new mb_notice("php/mod_linkedDataProxy.php: memory usage with ogr2ogr: ".memory_get_usage() / 1000000 );

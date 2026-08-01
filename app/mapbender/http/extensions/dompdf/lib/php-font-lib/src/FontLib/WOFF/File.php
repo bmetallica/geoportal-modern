@@ -31,7 +31,7 @@ class File extends \FontLib\TrueType\File {
     parent::load($file);
 
     $this->parseTableEntries();
-    $dataOffset = $this->pos() + count($this->directory) * 20;
+    $dataOffset = $this->pos() + mb_count($this->directory) * 20;
 
     $fw = $this->getTempFile(false);
     $fr = $this->f;

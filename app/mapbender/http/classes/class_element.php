@@ -122,7 +122,7 @@ class Element {
 		$insert.="'".$this->helpUrl."'";
 		$insert.= ");\n";
 		
-		for ($i = 0; $i < count($this->elementVars); $i++) {
+		for ($i = 0; $i < mb_count($this->elementVars); $i++) {
 			$insert .= $this->elementVars[$i]->toSql();
 		}
 		return preg_replace("/,,/", ",NULL ,", $insert);		

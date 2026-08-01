@@ -42,7 +42,7 @@ class checkInput{
 				}
 				else if($t[$i] == 'i'){
 					if(preg_match("/w/",$v[$i])){
-						$e = new mb_exception($_SERVER['SCRIPT_FILENAME'].": Unable to parse integer in: ".$q." with: param ".$i.",".$v[i]);
+						$e = new mb_exception($_SERVER['SCRIPT_FILENAME'].": Unable to parse integer in: ".$q." with: param ".$i.",".$v[$i]);
 						die("wrong data type in sql:".$q);
 					}					
 				}

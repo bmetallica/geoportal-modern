@@ -80,6 +80,9 @@ $resultList = array_filter($resultList, function ($key, $value) use ($ids) {
     return in_array($value, array_keys($ids));
 }, ARRAY_FILTER_USE_BOTH);
 
+// $result wurde nirgends angelegt. Bis PHP 7 erzeugte PHP dabei
+// stillschweigend ein stdClass, seit PHP 8 ist es ein Fehler.
+$result = new stdClass();
 $result->results = $i;
 $timeEnd = microtime(1000000);
 $timeDiff = $timeEnd - $timeBegin;

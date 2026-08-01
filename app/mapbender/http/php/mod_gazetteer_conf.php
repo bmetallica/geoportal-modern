@@ -79,7 +79,7 @@ if(isset($_REQUEST["save"])){
 	$t = array("s", "s", "s", "s", "s", "s", "s", "s", "s", "s", "i");
 	$res = db_prep_query($sql, $v, $t);		
 	$wfsID = db_insert_id($con);
-	for($i=0; $i<count($_REQUEST["f_id"]); $i++){
+	for($i=0; $i<mb_count($_REQUEST["f_id"]); $i++){
 		$sql = "INSERT INTO gazetteer_element (fkey_gazetteer_id, ";
 		$sql .= "f_id, f_search, f_pos, f_style_id, f_toupper, f_label, ";
 		$sql .= "f_label_id, f_show, f_respos) VALUES (";
@@ -101,7 +101,7 @@ if(isset($_REQUEST["wfs"]) && $_REQUEST["wfs"] == ""){
 
 echo "<select name='wfs' onchange='selectWFS()'>";
 echo "<option value=''>...</option>";
-for($i=0; $i<count($aWFS->wfs_id);$i++){
+for($i=0; $i<mb_count($aWFS->wfs_id);$i++){
 	echo "<option value='".$aWFS->wfs_id[$i]."' ";
 	if(isset($_REQUEST["wfs"]) && $aWFS->wfs_id[$i] == $_REQUEST["wfs"]){
 		echo "selected";
@@ -118,7 +118,7 @@ echo "";
 
 if(isset($_REQUEST["wfs"])){
 	
-	for($i=0; $i<count($aWFS->wfs_id);$i++){
+	for($i=0; $i<mb_count($aWFS->wfs_id);$i++){
 		if($aWFS->wfs_id[$i] == $_REQUEST["wfs"]){
 			echo "<table>";
 			echo "<tr><td>ID:</td><td>".$aWFS->wfs_id[$i]."</td></tr>";
@@ -134,7 +134,7 @@ if(isset($_REQUEST["wfs"])){
 	
 	$aWFS->getfeatures($_REQUEST["wfs"]);
 	echo "<table>";
-	for($i=0; $i<count($aWFS->features->featuretype_id); $i++){
+	for($i=0; $i<mb_count($aWFS->features->featuretype_id); $i++){
 		echo "<tr>";
 		echo "<td><input type='radio' name='featuretype' value='".$aWFS->features->featuretype_id[$i]."' onclick='submit()' ";
 		if(isset($_REQUEST["featuretype"]) && $_REQUEST["featuretype"] == $aWFS->features->featuretype_id[$i]){
@@ -153,7 +153,7 @@ if(isset($_REQUEST["wfs"])){
 if(isset($_REQUEST["featuretype"])){
 	
 	
-	for($i=0; $i<count($aWFS->features->featuretype_id); $i++){
+	for($i=0; $i<mb_count($aWFS->features->featuretype_id); $i++){
 		if($_REQUEST["featuretype"] == $aWFS->features->featuretype_id[$i]){
 			echo "<hr>SRS: ".$aWFS->features->featuretype_srs[$i];
 		}
@@ -190,7 +190,7 @@ if(isset($_REQUEST["featuretype"])){
 		echo "<td>position</td>";
 	echo "</tr>";
 	
-	for($i=0; $i<count($aWFS->elements->element_id); $i++){
+	for($i=0; $i<mb_count($aWFS->elements->element_id); $i++){
 		echo "<tr>";
 		echo "<td>".$aWFS->elements->element_id[$i]."<input type='hidden' name='f_id[]' value='".$aWFS->elements->element_id[$i]."'></td>";
 		echo "<td>".$aWFS->elements->element_name[$i]."</td>";

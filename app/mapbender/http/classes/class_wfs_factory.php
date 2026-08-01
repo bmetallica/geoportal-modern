@@ -42,7 +42,7 @@ abstract class WfsFactory extends OwsFactory {
 		
 		foreach ($values as $element) {
 			if(strtoupper($element['tag']) == "WFS_CAPABILITIES" && $element['type'] == "open"){
-				return $element['attributes'][version];
+				return $element['attributes']['version'];
 			}
 		}
 		throw new Exception("WFS version could not be determined from XML.");
@@ -153,8 +153,8 @@ abstract class WfsFactory extends OwsFactory {
 			$cnt_fe = 0;
 			
 			while($row = db_fetch_array($res_fe)){
-				$this->featureTypeArray[count($this->featureTypeArray)] = new WfsFeatureType($aWfs);
-				$fe_cnt = count($this->featureTypeArray)-1;
+				$this->featureTypeArray[mb_count($this->featureTypeArray)] = new WfsFeatureType($aWfs);
+				$fe_cnt = mb_count($this->featureTypeArray)-1;
 	
 				mb_obj($this->featureTypeArray[$fe_cnt])->uuid = $row["uuid"];
 				mb_obj($this->featureTypeArray[$fe_cnt])->id = $row["featuretype_id"];

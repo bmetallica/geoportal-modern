@@ -32,6 +32,44 @@
 
 
 /**
+ * Server-Variablen fuer den Kommandozeilenbetrieb.
+ *
+ * conf/mapbender.conf baut LOGIN, MAPBENDER_PATH und weitere Konstanten aus
+ * $_SERVER['HTTP_HOST']. Auf der Kommandozeile gibt es diese Eintraege nicht.
+ * Bis PHP 7 war der Zugriff darauf eine Notiz und ergab eine leere Zeichenkette;
+ * seit PHP 8 eine Warnung — die erzeugten URLs sind in beiden Faellen unbrauchbar.
+ *
+ * Betroffen sind alle Werkzeuge unter tools/ und damit saemtliche Cronjobs
+ * (Capabilities-Ueberwachung, Metadatenerzeugung, Registrierung von Diensten
+ * ueber registerOwsCli.php).
+ *
+ * Die Werte kommen aus der Umgebung, damit Kommandozeilen- und Weblauf
+ * dieselben Adressen erzeugen.
+ */
+if (PHP_SAPI === 'cli') {
+    if (!isset($_SERVER['HTTP_HOST'])) {
+        $_SERVER['HTTP_HOST'] = getenv('GEOPORTAL_HOSTNAME') ?: 'localhost';
+    }
+    if (!isset($_SERVER['REMOTE_ADDR'])) {
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+    }
+    if (!isset($_SERVER['SERVER_NAME'])) {
+        $_SERVER['SERVER_NAME'] = $_SERVER['HTTP_HOST'];
+    }
+    if (!isset($_SERVER['REQUEST_URI'])) {
+        $_SERVER['REQUEST_URI'] = '/';
+    }
+    if (!isset($_SERVER['HTTP_USER_AGENT'])) {
+        $_SERVER['HTTP_USER_AGENT'] = 'Mapbender-CLI';
+    }
+    if (!isset($_SERVER['REQUEST_SCHEME'])) {
+        $scheme = getenv('HTTP_OR_SSL') ?: 'http://';
+        $_SERVER['REQUEST_SCHEME'] = rtrim($scheme, ':/');
+    }
+}
+
+
+/**
  * each() — in PHP 8.0 entfernt.
  *
  * Gibt das aktuelle Schluessel/Wert-Paar zurueck und ruecht den internen

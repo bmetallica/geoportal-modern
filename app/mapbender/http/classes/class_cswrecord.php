@@ -143,8 +143,8 @@ class cswrecord{
 			//@todo: handle other profiles
 			
 			if((mb_strtoupper($element['tag']) == "CSW:SEARCHRESULTS" OR mb_strtoupper($element['tag']) == "SEARCHRESULTS") && $element['type'] == "open"){
-				$this->elementSet = $element['attributes'][elementSet];
-				$this->numberOfRecordsMatched = $element['attributes'][numberOfRecordsMatched];
+				$this->elementSet = $element['attributes']['elementSet'];
+				$this->numberOfRecordsMatched = $element['attributes']['numberOfRecordsMatched'];
 			}
 			
 			if((mb_strtoupper($element['tag']) == "CSW:SUMMARYRECORD" OR mb_strtoupper($element['tag']) == "SUMMARYRECORD") && $element['type'] == "open"){

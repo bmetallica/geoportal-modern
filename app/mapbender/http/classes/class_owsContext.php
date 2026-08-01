@@ -151,7 +151,7 @@ class OwsContext {
 	        $properties->abstract = (string)$resource->abstract;
 	        $properties->updated = "";
 	        mb_obj($properties->links)->previews = array("href" => $resource->preview[0], "type" => "image/jpeg", "length" => 100 , "title" => "Preview for Layer XY");
-	        if (count($resource->resourceMetadata) >= 1) {
+	        if (mb_count($resource->resourceMetadata) >= 1) {
 	            $properties->resourceMetadata = $resource->resourceMetadata;
 	        }
 	        $properties->offerings = array();
@@ -306,7 +306,7 @@ class OwsContext {
 			$feedEntryAbstractText = $owsContextDoc->createTextNode($resource->abstract);
 			$feedEntryAbstract->appendChild($feedEntryAbstractText);
 			$feedEntry->appendChild($feedEntryAbstract);
-			if (count($resource->preview) >= 1) {
+			if (mb_count($resource->preview) >= 1) {
 				$feedPreview = $owsContextDoc->createElement("link");
 				$feedPreview->setAttribute("rel", "icon");
 				$feedPreview->setAttribute("type", "image/jpeg");

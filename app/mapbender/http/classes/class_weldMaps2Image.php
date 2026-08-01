@@ -68,7 +68,7 @@ require_once(dirname(__FILE__)."/class_connector.php");
 		$white = ImageColorAllocate($image,255,255,255); 
 		ImageFilledRectangle($image,0,0,$width,$height,$white); 
 	
-		for($i=0; $i<count($this->urls); $i++){
+		for($i=0; $i<mb_count($this->urls); $i++){
 			$obj = new stripRequest(urldecode($this->urls[$i]));
 			if($imageTyp=='geotiff'){
 				$this->urls[$i] = $obj->setFormat($wms_format);

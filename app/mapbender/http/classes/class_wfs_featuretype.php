@@ -49,7 +49,7 @@ class WfsFeatureType {
 	}
 
 	public function hasNamespace ($key, $value) {
-		for ($i = 0; $i < count($this->namespaceArray); $i++) {
+		for ($i = 0; $i < mb_count($this->namespaceArray); $i++) {
 			if ($this->namespaceArray[$i]->name == $key && 
 				$this->namespaceArray[$i]->value == $value) 
 			{
@@ -60,7 +60,7 @@ class WfsFeatureType {
 	}
 
 	public function getNamespace ($key) {
-		for ($i = 0; $i < count($this->namespaceArray); $i++) {
+		for ($i = 0; $i < mb_count($this->namespaceArray); $i++) {
 			if ($this->namespaceArray[$i]->name == $key) {
 				return $this->namespaceArray[$i]->value;
 			}
@@ -123,13 +123,13 @@ class WfsFeatureType {
 		$wfsString .= "abstract: ". $this->summary . "<br>";
 		$wfsString .= "srs: ". $this->srs . "<br>";
 
-		for ($j = 0; $j < count($this->elementArray); $j++) {
+		for ($j = 0; $j < mb_count($this->elementArray); $j++) {
 			$currentElement = $this->elementArray[$j];
 			$wfsString .= " element: " . $currentElement->name . 
 							" - " . $currentElement->type . "<br>";
 		}
 
-		for ($j = 0; $j < count($this->namespaceArray); $j++) {
+		for ($j = 0; $j < mb_count($this->namespaceArray); $j++) {
 			$currentNamespace = $this->namespaceArray[$j];
 			$wfsString .= " namespace: " . $currentNamespace->name . 
 							" - " . $currentNamespace->value . "<br>";

@@ -5,9 +5,20 @@
  * Parsing XML documents.
  * @author A.R.Pour
  * @version 0.1
+ *
+ * UMBENANNT: hiess bis PHP 7 "XMLParser".
+ *
+ * PHP 8 bringt mit der xml-Erweiterung eine eingebaute Klasse gleichen Namens
+ * mit (sie loeste den frueheren Ressourcentyp von xml_parser_create() ab).
+ * Sobald diese Datei geladen wurde, brach der Aufruf mit
+ * "Cannot redeclare class XMLParser" ab — und zwar erst beim Registrieren
+ * eines WFS, weil nur der WFS-2.0-Factory diese Datei einbindet.
+ *
+ * Die Klasse heisst deshalb jetzt MbXmlParser. Es gibt genau zwei
+ * Verwendungsstellen (class_wfs_2_0_factory.php).
  */
 
-class XMLParser {
+class MbXmlParser {
     private static $xp;
     private static $doc;
     private static $schema = array();

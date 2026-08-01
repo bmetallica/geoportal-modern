@@ -349,7 +349,7 @@ $sqlTable['adminCode'] = $groupOwnerArray[6];
 
 switch ($outputFormat) {
 	case 'table':
-	for ($i=0; $i < count($sqlTable['uuid']); $i++){
+	for ($i=0; $i < mb_count($sqlTable['uuid']); $i++){
 		$rowString = "";
 		$rowString .= $sqlTable['datasetid'][$i]."|".$sqlTable['title'][$i]."|".$sqlTable['organization'][$i]."|".$sqlTable['orgaEmail'][$i]."|"."|"."|";
 		//metadata exists
@@ -396,7 +396,7 @@ switch ($outputFormat) {
 			"organizations" => array()
 		);
 		//loop over all found metadata uuids
-		for ($i=0; $i < count($sqlTable['uuid']); $i++){
+		for ($i=0; $i < mb_count($sqlTable['uuid']); $i++){
 			//filter for orga_id
 			//generate entry only if orga_id is the same as expected
 			if (!$registratingDepartments || ($registratingDepartments != null && in_array($groupOwnerArray[4][$i],explode(',',$registratingDepartments)))) {
@@ -780,7 +780,7 @@ switch ($outputFormat) {
 		/*$output = array(
 			"aaData" => array()
 		);*/
-		for ($i=0; $i < count($sqlTable['uuid']); $i++){
+		for ($i=0; $i < mb_count($sqlTable['uuid']); $i++){
 			//filter for orga_id
 			//generate entry only if orga_id is the same as expected
 			if (!$registratingDepartments || ($registratingDepartments != null && in_array($groupOwnerArray[4][$i],explode(',',$registratingDepartments)))) {
@@ -848,7 +848,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 	$listGroupIds = array();
 	$listOwnerIds = array();
 	//echo "<br>count groupOwnerArray: ".count($groupOwnerArray[0]);
-	for ($i=0; $i < count($groupOwnerArray[0]); $i++){
+	for ($i=0; $i < mb_count($groupOwnerArray[0]); $i++){
 		$key = $i;
 		if (!isset($groupOwnerArray[0][$i]) || is_null($groupOwnerArray[0][$i]) || $groupOwnerArray[0][$i] == 0){
 			$listOwnerIds[$key] = $groupOwnerArray[1][$i];

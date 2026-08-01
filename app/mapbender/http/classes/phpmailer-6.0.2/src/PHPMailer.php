@@ -1374,7 +1374,7 @@ class PHPMailer
                 $params[1] = $this->punyencodeAddress($params[1]);
                 call_user_func_array([$this, 'addAnAddress'], $params);
             }
-            if (count($this->to) + count($this->cc) + count($this->bcc) < 1) {
+            if (mb_count($this->to) + mb_count($this->cc) + mb_count($this->bcc) < 1) {
                 throw new Exception($this->lang('provide_address'), self::STOP_CRITICAL);
             }
 
@@ -1424,7 +1424,7 @@ class PHPMailer
             // To capture the complete message when using mail(), create
             // an extra header list which createHeader() doesn't fold in
             if ('mail' == $this->Mailer) {
-                if (count($this->to) > 0) {
+                if (mb_count($this->to) > 0) {
                     $this->mailHeader .= $this->addrAppend('To', $this->to);
                 } else {
                     $this->mailHeader .= $this->headerLine('To', 'undisclosed-recipients:;');
@@ -1753,7 +1753,7 @@ class PHPMailer
         }
 
         // Only send the DATA command if we have viable recipients
-        if ((count($this->all_recipients) > mb_count($bad_rcpt)) and !$this->smtp->data($header . $body)) {
+        if ((mb_count($this->all_recipients) > mb_count($bad_rcpt)) and !$this->smtp->data($header . $body)) {
             throw new Exception($this->lang('data_not_accepted'), self::STOP_CRITICAL);
         }
 
@@ -2262,11 +2262,11 @@ class PHPMailer
                 }
             }
         } else {
-            if (count($this->to) > 0) {
+            if (mb_count($this->to) > 0) {
                 if ('mail' != $this->Mailer) {
                     $result .= $this->addrAppend('To', $this->to);
                 }
-            } elseif (count($this->cc) == 0) {
+            } elseif (mb_count($this->cc) == 0) {
                 $result .= $this->headerLine('To', 'undisclosed-recipients:;');
             }
         }
@@ -2274,7 +2274,7 @@ class PHPMailer
         $result .= $this->addrAppend('From', [[trim($this->From), $this->FromName]]);
 
         // sendmail and mail() extract Cc from the header before sending
-        if (count($this->cc) > 0) {
+        if (mb_count($this->cc) > 0) {
             $result .= $this->addrAppend('Cc', $this->cc);
         }
 
@@ -2282,12 +2282,12 @@ class PHPMailer
         if ((
                 'sendmail' == $this->Mailer or 'qmail' == $this->Mailer or 'mail' == $this->Mailer
             )
-            and count($this->bcc) > 0
+            and mb_count($this->bcc) > 0
         ) {
             $result .= $this->addrAppend('Bcc', $this->bcc);
         }
 
-        if (count($this->ReplyTo) > 0) {
+        if (mb_count($this->ReplyTo) > 0) {
             $result .= $this->addrAppend('Reply-To', $this->ReplyTo);
         }
 
@@ -3613,7 +3613,7 @@ class PHPMailer
      */
     protected function lang($key)
     {
-        if (count($this->language) < 1) {
+        if (mb_count($this->language) < 1) {
             $this->setLanguage('en'); // set the default language
         }
 

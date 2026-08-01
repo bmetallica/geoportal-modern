@@ -39,7 +39,7 @@ class FeatureCollection {
 		$str = "";
 		$str .= "{\"type\": \"FeatureCollection\", \"features\": [";
 
-		$len = count($this->featureArray); 
+		$len = mb_count($this->featureArray); 
 		if ($len > 0) {
 			for ($i=0; $i < $len; $i++) {
 				if ($i > 0) {
@@ -61,11 +61,11 @@ class FeatureCollection {
 	 *
 	 */
 	public function getBbox () {
-		if (!is_array($this->featureArray) || count($this->featureArray) === 0) {
+		if (!is_array($this->featureArray) || mb_count($this->featureArray) === 0) {
 			return null;
 		}
 		$bBoxArray = array();
-		for ($i = 0; $i < count($this->featureArray);$i++) {
+		for ($i = 0; $i < mb_count($this->featureArray);$i++) {
 			$currentBbox = $this->featureArray[$i]->getBbox();
 			if(!is_null($currentBbox)) {
 				$bBoxArray[] = $currentBbox;
@@ -75,7 +75,7 @@ class FeatureCollection {
 	}
 	
 	public function getFeatureMemberCount () {
-		return count($this->featureArray);
+		return mb_count($this->featureArray);
 	}
 }
 ?>

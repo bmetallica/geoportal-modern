@@ -25,7 +25,7 @@ $resultsPartial  = $resultsTemplate->renderView($results);
         </div><!-- end .source--title -->
     </div><!-- end .search-header -->
     <div class="wmc search--body hide">
-        <?php if( count($params['wmc']['keywords']['tagCloud']['tags']) > 1 ): ?>
+        <?php if( mb_count($params['wmc']['keywords']['tagCloud']['tags']) > 1 ): ?>
         <div data-result="wmc" class="keywords -js-keywords">
             <div class="keywords--headline">Schlagwortsuche</div>
             <div class="keywords--container hide">

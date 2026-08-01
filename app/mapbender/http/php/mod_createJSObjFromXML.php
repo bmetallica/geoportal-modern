@@ -45,7 +45,7 @@ if (!$result['success']) {
 else {
     // Setzt das geledene WMS in Sichtbar
     $mywms->gui_wms_visible = 1;
-    for($i=0; $i<count($mywms->objLayer); $i++){
+    for($i=0; $i<mb_count($mywms->objLayer); $i++){
         mb_obj($mywms->objLayer[$i])->gui_layer_visible = 1;
     }
     if ($noHtml) {

@@ -398,7 +398,7 @@ class cswClient {
 			$cswResponseObject->registerXPathNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance");
 			//$cswResponseObject->registerXPathNamespace("default", "");
 			$this->operationException = $cswResponseObject->xpath('/ows:ExceptionReport');
-			if (is_array($this->operationException) && count($this->operationException) > 0 || !is_array($this->operationException)) {
+			if (is_array($this->operationException) && mb_count($this->operationException) > 0 || !is_array($this->operationException)) {
 				$err = new mb_exception("class_cswClient first exception that occured: ".$this->operationException[0]->asXML());
 				$this->operationResult = "An ows exception occured!";
 			} else {

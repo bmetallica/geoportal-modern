@@ -67,7 +67,7 @@ abstract class GmlFactory {
 				switch (strtoupper($currentGeometry->type)) {
 					case "POLYGON":
 						$geometry = new GMLPolygon();
-						for ($i = 0; $i < count($currentGeometry->coordinates); $i++) {
+						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentRing = $currentGeometry->coordinates[$i];
 							$isLatLonSrs = $geometry->isLatLonSrs($srs);
 							foreach ($currentRing as $coords) {
@@ -103,7 +103,7 @@ abstract class GmlFactory {
 					case "MULTIPOINT":
 						$geometry = new GMLMultiPoint();
 						$isLatLonSrs = $geometry->isLatLonSrs($srs);
-						for ($i = 0; $i < count($currentGeometry->coordinates); $i++) {
+						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentPoint = $currentGeometry->coordinates[$i];
 							if ($isLatLonSrs) {
 								list($y, $x) = $currentPoint;
@@ -117,7 +117,7 @@ abstract class GmlFactory {
 					case "LINESTRING":
 						$geometry = new GMLLine();
 						$isLatLonSrs = $geometry->isLatLonSrs($srs);
-						for ($i = 0; $i < count($currentGeometry->coordinates); $i++) {
+						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentLinePoint = $currentGeometry->coordinates[$i];
 							if ($isLatLonSrs) {
 								list($y, $x) = $currentLinePoint;
@@ -130,7 +130,7 @@ abstract class GmlFactory {
 						break;
 					case "MULTIPOLYGON":
 						$geometry = new GMLMultiPolygon();
-						for ($i = 0; $i < count($currentGeometry->coordinates); $i++) {
+						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentPolygon = $currentGeometry->coordinates[$i];
 							$isLatLonSrs = $geometry->isLatLonSrs($srs);
 							for ($j = 0; $j < count($currentPolygon); $j++) {
@@ -158,7 +158,7 @@ abstract class GmlFactory {
 						break;
 					case "MULTILINESTRING": // not tested!
 						$geometry = new GMLMultiLine();
-						for ($i = 0; $i < count($currentGeometry->coordinates); $i++) {
+						for ($i = 0; $i < mb_count($currentGeometry->coordinates); $i++) {
 							$currentLine = $currentGeometry->coordinates[$i];
 							$isLatLonSrs = $geometry->isLatLonSrs($srs);
 							foreach ($currentLine as $currentLinePoint) {

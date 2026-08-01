@@ -169,7 +169,7 @@ class OutlineComposite extends Outline {
         $flags |= self::WE_HAVE_A_TWO_BY_TWO;
       }
 
-      if ($_i < count($this->components) - 1) {
+      if ($_i < mb_count($this->components) - 1) {
         $flags |= self::MORE_COMPONENTS;
       }
 

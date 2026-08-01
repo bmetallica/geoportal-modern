@@ -1676,7 +1676,7 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 					$gFLink .= "&srsName=".$mapbenderMetadata[$i]->featuretype_srs;
 					//TODO check if other epsg string should be used!
 					//$crsObject->identifier;
-					if (count($mapbenderMetadata[$i]->output_formats) >= 1 && strtoupper($mapbenderMetadata[$i]->geometry_field_name[0] !== "SHAPE")) {
+					if (mb_count($mapbenderMetadata[$i]->output_formats) >= 1 && strtoupper($mapbenderMetadata[$i]->geometry_field_name[0] !== "SHAPE")) {
 						//use first output format which have been found - TODO - check if it should be pulled from featuretype instead from wfs 
 						$gFLink .= "&outputFormat=".rawurlencode($mapbenderMetadata[$i]->output_formats[0]);
 					}
@@ -2104,8 +2104,8 @@ function generateFeed($feedDoc, $recordId, $generateFrom) {
 	//</entry>
 		$feed->appendChild($feedEntry);
 		//duplicate feed entry for other formats if one is given
-		if ($type == 'DATASET' && $generateFrom == 'wfs' && count($mapbenderMetadata[$i]->output_formats) > 1 && strtoupper($mapbenderMetadata[$i]->geometry_field_name[0] !== "SHAPE")) {
-			for ($j=1; $j < count($mapbenderMetadata[$i]->output_formats); $j++) {
+		if ($type == 'DATASET' && $generateFrom == 'wfs' && mb_count($mapbenderMetadata[$i]->output_formats) > 1 && strtoupper($mapbenderMetadata[$i]->geometry_field_name[0] !== "SHAPE")) {
+			for ($j=1; $j < mb_count($mapbenderMetadata[$i]->output_formats); $j++) {
 				$feedEntryCopy = $feedEntry;
 				$feedEntryCopyXml = $feedDoc->saveXML($feedEntry);
 				//exchange formats
@@ -2394,7 +2394,7 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 						$mapbenderMetadata[$indexMapbenderMetadata]->output_formats[] = $row['output_format'];
 						//$e = new mb_exception("php/mod_inspireDownloadFeed.php: output_format for wfs: ".$row['output_format']);
 					}
-					if (count($mapbenderMetadata[$indexMapbenderMetadata]->output_formats) < 1) {
+					if (mb_count($mapbenderMetadata[$indexMapbenderMetadata]->output_formats) < 1) {
 						//set default output format to gml2 TODO - check if senseful
 						$mapbenderMetadata[$indexMapbenderMetadata]->output_formats[0] = "text/xml; subtype=gml/2.1.2";
 					}
@@ -2414,7 +2414,7 @@ function fillMapbenderMetadata($dbResult, $generateFrom) {
 							break;
 						}
 					}
-					if (count($mapbenderMetadata[$indexMapbenderMetadata]->geometry_field_name) < 1) {
+					if (mb_count($mapbenderMetadata[$indexMapbenderMetadata]->geometry_field_name) < 1) {
 						$mapbenderMetadata[$indexMapbenderMetadata]->geometry_field_name[0] = "the_geom";
 					}
 				}

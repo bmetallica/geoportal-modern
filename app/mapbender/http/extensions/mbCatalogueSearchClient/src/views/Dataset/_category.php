@@ -25,7 +25,7 @@ $resultsPartial = $resultsTemplate->renderView($results);
         </div>
     </div><!-- end .search-header -->
     <div class="dataset search--body hide">
-        <?php if( count($params['dataset']['keywords']['tagCloud']['tags']) > 1 ): ?>
+        <?php if( mb_count($params['dataset']['keywords']['tagCloud']['tags']) > 1 ): ?>
             <div data-result="dataset" class="keywords -js-keywords">
                 <div class="keywords--headline">Schlagwortsuche</div>
                 <div class="keywords--container hide">

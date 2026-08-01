@@ -96,7 +96,7 @@ $transpSqlTable = array_transpose($sqlTable);
 $ckanPackages = new stdClass();
 $ckanPackages->result = array();
 //invoke creation of ckan package objects
-for ($i=0; $i < count($sqlTable['name']); $i++){
+for ($i=0; $i < mb_count($sqlTable['name']); $i++){
 	$ckanPackages->result[] = buildCkanPackage($transpSqlTable[$i]);
 }
 header('Content-Type: application/json; charset='.CHARSET);
@@ -148,7 +148,7 @@ function buildCkanPackage ($mbArray) {
 	if ($mbArray['categories']) {
 		//add categories as groups
 		$numberOfCategories = 2;
-		for ($i=0; $i < count($mbArray['categories']); $i++){
+		for ($i=0; $i < mb_count($mbArray['categories']); $i++){
 			if ($mbArray['categories'][$i] != "geo") {
 				mb_obj($package->groups[$numberOfCategories])->name = $mbArray['categories'][$i];
 				$numberOfCategories++;
@@ -257,7 +257,7 @@ function getOrganizationInfoForServices($groupOwnerArray) {
 	$listGroupIds = array();
 	$listOwnerIds = array();
 	//echo "<br>count groupOwnerArray: ".count($groupOwnerArray[0]);
-	for ($i=0; $i < count($groupOwnerArray[0]); $i++){
+	for ($i=0; $i < mb_count($groupOwnerArray[0]); $i++){
 		$key = $i;
 		if (!isset($groupOwnerArray[0][$i]) || is_null($groupOwnerArray[0][$i]) || $groupOwnerArray[0][$i] == 0){
 			$listOwnerIds[$key] = $groupOwnerArray[1][$i];

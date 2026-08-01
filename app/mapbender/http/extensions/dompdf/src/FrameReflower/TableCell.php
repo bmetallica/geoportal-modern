@@ -104,7 +104,7 @@ class TableCell extends Block
         $height = max($style_height, (float)$this->_frame->get_content_height());
 
         // Let the cellmap know our height
-        $cell_height = $height / count($cells["rows"]);
+        $cell_height = $height / mb_count($cells["rows"]);
 
         if ($style_height <= $height) {
             $cell_height += $top_space + $bottom_space;

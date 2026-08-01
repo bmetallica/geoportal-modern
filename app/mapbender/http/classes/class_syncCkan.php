@@ -658,7 +658,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 		}
 	//
 	*/
-	if (count($syncListResultRemoteCkan->external_ckan) >= 1) {
+	if (mb_count($syncListResultRemoteCkan->external_ckan) >= 1) {
 	    $syncList->result = $syncListResultRemoteCkan;
             $syncList->success = true;
 	}
@@ -836,7 +836,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 		}
 	//
 	*/
-	if (count($syncListResultCsw->external_csw) >= 1) {
+	if (mb_count($syncListResultCsw->external_csw) >= 1) {
 	    $syncList->result = $syncListResultCsw;
             $syncList->success = true;
 	}
@@ -1043,7 +1043,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
             }
             $numberGeoportalOrga++;
         }
-	if (count($syncListResult->geoportal_organization) >= 1) {
+	if (mb_count($syncListResult->geoportal_organization) >= 1) {
 	    $syncList->result = $syncListResult;
             $syncList->success = true;
 	}

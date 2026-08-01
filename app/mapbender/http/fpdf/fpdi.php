@@ -199,7 +199,7 @@ class FPDI extends FPDF_TPL {
      * Private method, that rebuilds all needed objects of source files
      */
     function _putimportedobjects() {
-        if (is_array($this->parsers) && count($this->parsers) > 0) {
+        if (is_array($this->parsers) && mb_count($this->parsers) > 0) {
             foreach($this->parsers AS $filename => $p) {
                 $this->current_parser =& $this->parsers[$filename];
                 if (isset($this->_obj_stack[$filename]) && is_array($this->_obj_stack[$filename])) {
@@ -303,21 +303,21 @@ class FPDI extends FPDF_TPL {
                 $this->pdf_write_value($tpl['resources']); // "n" will be changed
             } else {
                 $this->_out('<</ProcSet [/PDF /Text /ImageB /ImageC /ImageI]');
-            	if (isset($this->_res['tpl'][$tplidx]['fonts']) && count($this->_res['tpl'][$tplidx]['fonts'])) {
+            	if (isset($this->_res['tpl'][$tplidx]['fonts']) && mb_count($this->_res['tpl'][$tplidx]['fonts'])) {
                 	$this->_out('/Font <<');
                     foreach($this->_res['tpl'][$tplidx]['fonts'] as $font)
                 		$this->_out('/F'.$font['i'].' '.$font['n'].' 0 R');
                 	$this->_out('>>');
                 }
-            	if(isset($this->_res['tpl'][$tplidx]['images']) && count($this->_res['tpl'][$tplidx]['images']) || 
-            	   isset($this->_res['tpl'][$tplidx]['tpls']) && count($this->_res['tpl'][$tplidx]['tpls']))
+            	if(isset($this->_res['tpl'][$tplidx]['images']) && mb_count($this->_res['tpl'][$tplidx]['images']) || 
+            	   isset($this->_res['tpl'][$tplidx]['tpls']) && mb_count($this->_res['tpl'][$tplidx]['tpls']))
             	{
                     $this->_out('/XObject <<');
-                    if (isset($this->_res['tpl'][$tplidx]['images']) && count($this->_res['tpl'][$tplidx]['images'])) {
+                    if (isset($this->_res['tpl'][$tplidx]['images']) && mb_count($this->_res['tpl'][$tplidx]['images'])) {
                         foreach($this->_res['tpl'][$tplidx]['images'] as $image)
                   			$this->_out('/I'.$image['i'].' '.$image['n'].' 0 R');
                     }
-                    if (isset($this->_res['tpl'][$tplidx]['tpls']) && count($this->_res['tpl'][$tplidx]['tpls'])) {
+                    if (isset($this->_res['tpl'][$tplidx]['tpls']) && mb_count($this->_res['tpl'][$tplidx]['tpls'])) {
                         foreach($this->_res['tpl'][$tplidx]['tpls'] as $i => $tpl)
                             $this->_out($this->tplprefix.$i.' '.$tpl['n'].' 0 R');
                     }
@@ -379,7 +379,7 @@ class FPDI extends FPDF_TPL {
     			// structure and move on.
 
     			$this->_out("[",false);
-                for ($i = 0; $i < count($value[1]); $i++) {
+                for ($i = 0; $i < mb_count($value[1]); $i++) {
     				$this->pdf_write_value($value[1][$i]);
     			}
 
@@ -486,7 +486,7 @@ class FPDI extends FPDF_TPL {
      * close all files opened by parsers
      */
     function _closeParsers() {
-        if ($this->state > 2 && count($this->parsers) > 0) {
+        if ($this->state > 2 && mb_count($this->parsers) > 0) {
           	foreach ($this->parsers as $k => $_){
             	$this->parsers[$k]->closeFile();
             	$this->parsers[$k] = null;

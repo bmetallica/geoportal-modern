@@ -30,7 +30,7 @@ class log {
 					#exit;
 				}
 				else{
-					for($i = 0; $i < count($this->url); $i++){
+					for($i = 0; $i < mb_count($this->url); $i++){
 						$content = strtotime("now")." ";
 						$content .= "[".date("d/M/Y:H:i:s O")."]";
 						$content .= " " . Mapbender::session()->get("mb_user_ip");
@@ -53,7 +53,7 @@ class log {
 		}
 		else if($type == 'db'){
 
-			for($i = 0; $i < count($this->url); $i++){
+			for($i = 0; $i < mb_count($this->url); $i++){
 				$sql = "INSERT INTO mb_log (";
 				$sql .= "time_client, time_server, time_readable, mb_session, ";
 				$sql .= "gui, module, ip, username, userid, request";
