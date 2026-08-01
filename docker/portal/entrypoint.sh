@@ -74,6 +74,11 @@ if [ "${SKIP_DB_BOOTSTRAP:-0}" != "1" ]; then
     # der Oberflaeche ab.
     step "Startdienste fuer die Karten-Oberflaechen"
     /opt/geoportal/scripts/register-initial-services.sh || warn "Startdienste konnten nicht registriert werden"
+
+    # Muss NACH der Registrierung laufen: der Startausschnitt wird am
+    # Wurzel-Layer des ersten Dienstes der Oberflaeche gesetzt.
+    step "Karten-Oberflaechen einrichten"
+    /opt/geoportal/scripts/qualify-guis.sh || warn "Oberflaechen konnten nicht eingerichtet werden"
 fi
 
 # -----------------------------------------------------------------------------

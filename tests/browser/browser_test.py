@@ -56,6 +56,7 @@ class Result:
     notes: list = field(default_factory=list)
     text_len: int = 0
     elements: int = 0
+    navigations: int = 0
     console: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     failed_requests: list = field(default_factory=list)
@@ -79,6 +80,9 @@ class BrowserTester:
         self._console = []
         self._warnings = []
         self._failed = []
+        self._navs = []
+        self.page.on("framenavigated",
+                     lambda f: self._navs.append(f.url) if f == self.page.main_frame else None)
         self.page.on("console", self._on_console)
         self.page.on("requestfailed", self._on_requestfailed)
         self.page.on("response", self._on_response)
@@ -110,7 +114,7 @@ class BrowserTester:
         failure = req.failure or ""
         if "ERR_ABORTED" in failure:
             return
-        self._failed.append(f"{failure} {req.url[:150]}")
+        self._failed.append(f"{failure} {req.url}")
 
     def _on_response(self, resp):
         if resp.status >= 400 and not CONSOLE_IGNORE.search(resp.url):
@@ -118,10 +122,12 @@ class BrowserTester:
 
     def _reset(self):
         self._console, self._warnings, self._failed = [], [], []
+        self._navs = []
 
     # -- Prüfungen ------------------------------------------------------------
     def visit(self, name, path, min_text=120, min_elements=25, expect_text=None,
-              wait=None, allow_failed=(), screenshot=False, expect_login=False):
+              wait=None, allow_failed=(), screenshot=False, expect_login=False,
+              expect_map=False):
         """Ruft eine Seite auf und prüft, ob sie tatsächlich etwas anzeigt.
 
         expect_login=True bedeutet: ohne Anmeldung ist eine Weiterleitung auf
@@ -166,6 +172,24 @@ class BrowserTester:
             body = "\n".join(parts)
             res.text_len = len(body.strip())
             res.elements = elements
+
+            # Bei Karten-Oberflaechen genuegt es nicht, dass Bedienelemente da
+            # sind — es muss auch ein Kartenbild in sichtbarer Groesse haengen.
+            if expect_map:
+                shown = 0
+                for frame in self.page.frames:
+                    try:
+                        shown += frame.evaluate(
+                            "() => Array.from(document.querySelectorAll('img'))"
+                            ".filter(i => /GetMap/i.test(i.src) && i.naturalWidth > 200"
+                            " && i.getBoundingClientRect().width > 200).length")
+                    except Exception:
+                        pass
+                if shown == 0:
+                    res.ok = False
+                    res.notes.append("kein sichtbares Kartenbild")
+                else:
+                    res.notes.append(f"{shown} Kartenbild(er)")
             if len(self.page.frames) > 1:
                 res.notes.append(f"{len(self.page.frames)} Rahmen")
 
@@ -191,6 +215,14 @@ class BrowserTester:
 
         res.console = list(self._console)
         res.warnings = list(self._warnings)
+
+        # Eine Seite, die sich immer wieder selbst neu laedt, sieht bei einer
+        # Momentaufnahme voellig normal aus. Erkennbar ist sie nur daran, dass
+        # der Hauptrahmen mehrfach navigiert.
+        res.navigations = len(self._navs)
+        if res.navigations > 2:
+            res.ok = False
+            res.notes.append(f"RELOADSCHLEIFE: {res.navigations} Navigationen")
         res.failed_requests = [f for f in self._failed
                                if not any(a in f for a in allow_failed)]
         if res.console:
@@ -223,8 +255,11 @@ class BrowserTester:
             print(f"          Anfrage: {line}")
 
     # -- Anmeldung ------------------------------------------------------------
-    def login(self, user="root", password="root"):
+    def login(self, user=None, password=None):
         """Meldet sich über das echte Formular an — so wie ein Besucher."""
+        import os
+        user = user or os.environ.get("GEOPORTAL_TEST_USER", "root")
+        password = password or os.environ.get("GEOPORTAL_TEST_PASSWORD", "root")
         print("\n--- Anmeldung über das Formular ---")
         self._reset()
         self.page.goto(f"{self.base}/login/", wait_until="domcontentloaded", timeout=60000)
@@ -285,7 +320,8 @@ def group_portal(t):
     t.visit("Anmeldeformular",        "/login/",           min_text=100)
     t.visit("Registrierung",          "/register/",        min_text=200)
     t.visit("Passwort zuruecksetzen", "/password_reset/",  min_text=100)
-    t.visit("Kartenviewer (Seite)",   "/map-viewer/",      min_text=100, screenshot=True)
+    t.visit("Kartenviewer (Seite)",   "/map-viewer/",      min_text=100, screenshot=True,
+            expect_map=True)
     t.visit("Suche",                  "/search/",          min_text=200, screenshot=True)
 
 
@@ -309,7 +345,8 @@ def group_guis(t, logged_in=False):
         # Text ist die Untergrenze für ein bedienbares Fenster.
         t.visit(f"GUI {gui}",
                 f"/mapbender/frames/index.php?gui_id={gui}",
-                min_text=150, min_elements=25, screenshot=True)
+                min_text=150, min_elements=25, screenshot=True,
+                expect_map=(gui in ("Geoportal-RLP", "Geoportal-RLP_2019")))
 
 
 def group_authenticated(t):

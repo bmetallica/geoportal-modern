@@ -530,3 +530,91 @@ keine PHP-Fatals.
 | Mapbender-Version | Bleibt 2.8, wie festgelegt |
 | Deprecation-Meldungen ohne Verhaltensänderung | dynamische Eigenschaften (~1.055), `SID` (~290), undefinierte Array-Schlüssel. Ein Umbau wäre ein Eingriff in die Fachlogik; die Meldungen bleiben sichtbar, damit echte Fehler nicht untergehen |
 | Mitgelieferte Fremdbibliotheken | Beispiel- und Testverzeichnisse von DataTables und PHPMailer werden nie ausgeführt; nur ihre Syntaxfehler wurden behoben, damit im Baum keine kaputte Datei zurückbleibt |
+
+---
+
+## Karten-Oberflächen: warum sie leer blieben
+
+Der Auftraggeber meldete „keine einzige GUI lädt richtig, bei einer lande ich in
+einer Reloadschleife". Dahinter standen vier unabhängige Ursachen. Alle
+lieferten HTTP 200 — ein Statuscode-Test konnte davon nichts bemerken.
+
+### 1. Der Schritt „qualify the main gui" fehlte
+
+`install.bash` Zeile 658-668 setzt nach der Dienstregistrierung Ausschnitt und
+Koordinatensystem der Karten-Oberflächen. Dieser Schritt war beim Nachbau nicht
+übertragen worden. Folge: Mapbender leitete den Startausschnitt aus dem
+Capabilities-Dokument des Dienstes ab. Bei einem deutschlandweiten Dienst steht
+die Karte damit auf Maßstab 1:50.000.000 — sichtbar als weiße Fläche.
+
+Übertragen nach `scripts/qualify-guis.sh`. Der Ausschnitt kommt aus
+`MAP_EXTENT_CSV` (Vorgabe `289000,5423000,465000,5647000`, `EPSG:25832`) und
+wird am Wurzel-Layer des Dienstes an Position 0 gesetzt — genau dort, wo
+`class_map.php` ihn liest.
+
+### 2. Kartenfenster fest auf 1000 × 600 Pixel
+
+`install.bash` trug feste Obergrenzen in `gui_element_vars` ein. Auf heutigen
+Bildschirmen blieb dadurch ein breiter grauer Rand stehen. Jetzt über
+`MAP_MAX_WIDTH` / `MAP_MAX_HEIGHT` einstellbar, Vorgabe `false` — das
+Kartenfenster folgt der Fenstergröße (`resize_option=auto`). Das Kartenbild ist
+damit 1600 × 1000 statt 1000 × 600.
+
+### 3. Startdienst mehrfach in derselben Oberfläche registriert
+
+`register-initial-services.sh` prüfte nur, ob eine Oberfläche **irgendeinen**
+Dienst hat. Schlug die Abfrage fehl oder kam ein zweiter Dienst von Hand hinzu,
+wurde der Startdienst erneut registriert — `Geoportal-RLP` hatte TopPlusOpen am
+Ende viermal.
+
+Das ist mehr als ein Schönheitsfehler: Mapbender fasst Layer mit gleicher
+GetMap-Adresse zu **einer** Anfrage zusammen. Die komplette Layerliste stand
+dadurch dreifach im `LAYERS`-Parameter:
+
+```
+LAYERS=web,web_grau,…,web_light_grau,,web,web_grau,…,web_light_grau,,web,…
+```
+
+Der Dienst wies die Anfrage ab, der Browser meldete `ERR_BLOCKED_BY_ORB`, die
+Karte blieb weiß.
+
+Behoben an zwei Stellen:
+
+- die Prüfung fragt jetzt nach **der konkreten Dienstadresse**
+  (`wms_upload_url`), nicht nach „irgendeinem Dienst"
+- ein vorgeschalteter Aufräumschritt entfernt vorhandene
+  Mehrfachregistrierungen und nummeriert die Positionen lückenlos nach. Alle
+  Fremdschlüssel auf `wms` sind `ON DELETE CASCADE`, ein `DELETE FROM
+  mapbender.wms` räumt Layer, Ausschnitte und Zuordnung vollständig mit ab.
+
+### 4. Bereits zuvor behoben: falscher MIME-Typ
+
+PHP-Dateien, die JavaScript ausliefern, gingen als `text/html` heraus und wurden
+wegen `X-Content-Type-Options: nosniff` verworfen. Behoben über
+`default_mimetype` je `<Directory>` im VHost.
+
+### Nicht unser Fehler: Umlaute in Layernamen
+
+„StraÃen" statt „Straßen" stammt vom externen Dienst `lbm-geo.rlp.de`, der
+doppelt kodiertes UTF-8 (`c3 83 c2 9f`) ausliefert und dabei `encoding="UTF-8"`
+angibt. Mapbender speichert, was es bekommt. Der XML-Parser wurde geprüft und
+arbeitet korrekt.
+
+---
+
+## Browsertest: Prüfungen ergänzt
+
+Der Browsertest ist der einzige Test, der die obigen Fehler finden konnte.
+Ergänzt wurden:
+
+| Prüfung | Findet |
+|---|---|
+| Navigationen des Hauptrahmens zählen (> 2 = Fehler) | **Reloadschleifen** |
+| sichtbares `GetMap`-Bild mit `naturalWidth > 200` verlangen | weiße Karte trotz vorhandener Bedienelemente |
+
+Die Zugangsdaten stehen nicht mehr im Test, sondern kommen aus
+`GEOPORTAL_TEST_USER` / `GEOPORTAL_TEST_PASSWORD`.
+
+**Stand:** 36 von 36 Browsertests, 19 von 19 OWS-Tests bestanden.
+`tests/functional_test.py` bricht derzeit ab (zwei Cookies namens `MAPBENDER`,
+siehe `handover.md`, Abschnitt „Offen").

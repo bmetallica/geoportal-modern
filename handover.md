@@ -34,20 +34,72 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
-| Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
 | Browsertests (Chromium) | **36 von 36** (`tests/browser/run.sh`) |
 | OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
+| Funktionstests (HTTP) | zuletzt 67 von 67, **läuft derzeit nicht durch** → siehe „Offen" |
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
 | Cronjobs | alle 13 Aufgaben übertragen, einzeln geprüft |
 | Dokumentation | fertig |
 
-Der gesamte Stack wurde zuletzt **von leeren Volumes aus neu aufgebaut** und
-beide Testsuiten liefen danach fehlerfrei durch.
+Der Stack wurde **von leeren Volumes aus neu aufgebaut** und die Browser- und
+OWS-Tests liefen danach fehlerfrei durch.
 
 ### Offen
 
-Nichts Blockierendes. Sinnvolle nächste Schritte, falls gewünscht:
+**1. Zwei Cookies namens `MAPBENDER` — noch nicht geklärt (wichtigster Punkt)**
+
+`tests/functional_test.py` bricht seit dem letzten Lauf ab:
+
+```
+requests.cookies.CookieConflictError: There are multiple cookies with name, 'MAPBENDER'
+```
+
+Zwei Cookies gleichen Namens entstehen, wenn sie sich in `Path` oder `Domain`
+unterscheiden — etwa `/` gegen `/mapbender`. Der Browser sendet dann beide, PHP
+nimmt eines davon, und welches, ist nicht festgelegt. Erwischt Mapbender das
+falsche, gilt der Nutzer als abgemeldet, leitet auf die Anmeldung, die Anmeldung
+leitet zurück — **das ist ein plausibler Kandidat für die vom Auftraggeber
+gemeldete Reloadschleife.**
+
+Belastbar geklärt ist es aber nicht. Gesichert ist bisher nur:
+
+- `session.cookie_path` ist `/`, `session.cookie_domain` leer (PHP-Vorgabe)
+- `session.name` steht auf `PHPSESSID`; Mapbender setzt den Namen erst zur
+  Laufzeit über `session_name(SESSION_NAME)` in
+  `app/mapbender/core/globalSettings.php:29` um
+- Django kennt `SESSION_NAME` (`settings.py:155`), setzt aber
+  `SESSION_COOKIE_NAME`/`_PATH` nicht explizit
+
+Der Verdacht ist deshalb, dass eine der beiden Seiten das Cookie mit einem
+anderen Pfad ausstellt. Die Untersuchung wurde mitten im Nachvollziehen
+abgebrochen. Nächster Schritt:
+
+```bash
+B=http://192.168.66.23:8100          # NICHT 8080 — dort läuft etwas anderes
+S=$(mktemp -d)
+curl -s -c $S/cj -D- -o /dev/null "$B/login/" | grep -i '^set-cookie'
+TOK=$(grep csrftoken $S/cj | awk '{print $7}')
+curl -s -c $S/cj -b $S/cj -D- -o /dev/null -e "$B/login/" \
+     -d "csrfmiddlewaretoken=$TOK&username=root&password=123456789" "$B/login/" \
+   | grep -i '^set-cookie'
+grep MAPBENDER $S/cj          # zeigt Pfad/Domain beider Cookies
+```
+
+Damit ist zu sehen, welche Antwort welches Cookie mit welchem Pfad setzt. Die
+Korrektur gehört dann an die Stelle, die den abweichenden Pfad ausstellt —
+beide Seiten müssen `Path=/` verwenden.
+
+**2. Kosmetik: Dialog „Bestätigung" rechts abgeschnitten**
+
+Bei Diensten mit Nutzungsbedingungen läuft der Text über den rechten Rand
+(„Die Daten werden geldleistu…"). Der Text entsteht in
+`app/mapbender/http/javascripts/initWmcObj.php:1027` (`$resultObj["wmcTou"]["message"]`);
+die Breite wird dort **nicht** gesetzt, sondern in dem JavaScript, das
+`wmcTou` anzeigt — diese Stelle ist noch nicht gefunden. Der Dialog ist mit der
+Maus vergrößerbar und funktionsfähig, deshalb nicht blockierend.
+
+**3. Sonstiges, falls gewünscht**
 
 - TLS einrichten (im VHost vorgesehen, aber nicht Teil des Auftrags)
 - Deprecation-Meldungen abarbeiten (siehe Abschnitt 9) — betrifft die
@@ -110,7 +162,7 @@ Standardzugänge (nach Erstinstallation ändern):
 
 | Zugang | Nutzer | Passwort |
 |---|---|---|
-| Portal / Mapbender (Superadmin) | `root` | `root` |
+| Portal / Mapbender (Superadmin) | `root` | `root` — in der laufenden Instanz vom Auftraggeber auf `123456789` geändert |
 | Portal (Bereichsadmin) | `bereichsadmin1` | `bereichsadmin1` |
 | Datenbank (Anwendung) | `mapbenderdbuser` | siehe `.env` |
 | Datenbank (Administration) | `postgres` | siehe `.env` |
@@ -119,10 +171,27 @@ Standardzugänge (nach Erstinstallation ändern):
 ### Tests
 
 ```bash
-python3 tests/functional_test.py          # alle Oberflächen und Routen
+python3 tests/functional_test.py          # alle Oberflächen und Routen (HTTP)
 python3 tests/functional_test.py --group guis
 ./tests/ows_test.sh                       # echte externe WMS/WFS (braucht Internet)
+
+# Browsertest (Chromium). Zugangsdaten über die Umgebung, damit ein geändertes
+# Passwort nicht im Test steht:
+GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh
+GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only guis --no-login
 ```
+
+Der Browsertest ist der einzige, der die Fehler findet, um die es hier ging.
+Statuscodes und PHP-Protokoll melden eine leere Seite als „in Ordnung". Er
+prüft deshalb zusätzlich:
+
+| Prüfung | Findet |
+|---|---|
+| Text- und Elementzahl über **alle** Rahmen | leere oder halb aufgebaute Oberflächen |
+| Zahl der Navigationen des Hauptrahmens (> 2 = Fehler) | **Reloadschleifen** |
+| sichtbares `GetMap`-Bild mit `naturalWidth > 200` | weiße Karte trotz geladener Bedienelemente |
+| fehlgeschlagene Netzwerkanfragen, getrennt von Warnungen | abgewiesene Dienstanfragen |
+| Bildschirmfotos unter `tests/browser/shots/` | alles, was nur mit dem Auge auffällt |
 
 ### Migration einer Altinstanz
 
@@ -218,10 +287,37 @@ Aufrufstellen noch darauf angewiesen sind.
 | `scripts/bootstrap-db.sh` | Datenbank aufsetzen (ersetzt den DB-Teil von `install.bash`) |
 | `scripts/render-config.sh` | `mapbender.conf` & Co. aus den `-dist`-Vorlagen erzeugen |
 | `scripts/install-app-files.sh` | PHP-Helfer aus GeoPortal.rlp in den Mapbender-Baum verteilen |
+| `scripts/register-initial-services.sh` | Startdienst je Karten-Oberfläche registrieren, Mehrfachregistrierungen entfernen |
+| `scripts/qualify-guis.sh` | Kartenausschnitt, Koordinatensystem und Fenstergröße je Oberfläche setzen |
 
 Alle sind **string- und kommentarbewusst** — ohne das hätten sie beim ersten
 Lauf zwei Dateien zerstört (String-Interpolation `"$a{$b->c()}"` und die
 Closure-Bindung `use (&$x)`).
+
+### 5.4 Warum die Karten-Oberflächen leer blieben
+
+Die Meldung „keine einzige GUI lädt richtig" hatte **vier** voneinander
+unabhängige Ursachen. Sie sind alle behoben, aber sie erklären, warum ein
+Statuscode-Test nichts davon bemerkt hat — jede Seite lieferte HTTP 200.
+
+| Ursache | Wirkung | Behoben durch |
+|---|---|---|
+| `install.bash` Zeile 658-668 („qualify the main gui") war nie übertragen | Ausschnitt kam aus den Capabilities → Maßstab 1:50.000.000, weiße Fläche | `scripts/qualify-guis.sh` |
+| Kartenfenster fest auf 1000 × 600 begrenzt | großer grauer Rand, Karte füllte das Fenster nicht | `MAP_MAX_WIDTH` / `MAP_MAX_HEIGHT`, Vorgabe `false` |
+| PHP-Dateien, die JavaScript ausliefern, kamen als `text/html` | Browser verwarf sie wegen `nosniff` → Oberfläche blieb leer | `default_mimetype` je `<Directory>` im VHost |
+| Startdienst mehrfach in derselben Oberfläche registriert | Layerliste stand mehrfach im `LAYERS`-Parameter, Dienst wies die Anfrage ab (`ERR_BLOCKED_BY_ORB`) | Prüfung auf **die konkrete Dienstadresse** statt „hat irgendeinen Dienst", plus Aufräumschritt in `register-initial-services.sh` |
+
+Der letzte Punkt ist der subtilste: Mapbender fasst Layer mit gleicher
+GetMap-Adresse zu **einer** Anfrage zusammen. Ist derselbe Dienst dreimal
+zugeordnet, steht seine komplette Layerliste dreimal im `LAYERS`-Parameter. Die
+Anfrage bleibt syntaktisch gültig, wird aber abgewiesen. Da alle
+Fremdschlüssel auf `wms` `ON DELETE CASCADE` sind, genügt zum Aufräumen ein
+`DELETE FROM mapbender.wms WHERE wms_id IN (…)`.
+
+**Nicht unser Fehler:** Umlaute wie „StraÃen" in Layernamen stammen vom
+externen Dienst `lbm-geo.rlp.de`, der doppelt kodiertes UTF-8 (`c3 83 c2 9f`)
+ausliefert und dabei `encoding="UTF-8"` angibt. Mapbender speichert, was es
+bekommt; der XML-Parser wurde geprüft und arbeitet korrekt.
 
 ---
 
@@ -263,6 +359,8 @@ Folge der Modernisierung:
 | Oberfläche liefert HTTP 500 | PHP-Fatal | `docker compose exec portal tail -50 /data/mapbender/log/php_error.log` |
 | Dienstregistrierung bricht ab | meist `count()`/`mb_obj()` in einem noch nicht berührten Pfad | Fehlerprotokoll; Muster siehe `scripts/php84-*` |
 | Umleitung nach `https://` bei HTTP-Betrieb | `LOGIN` in `mapbender.conf` | `HTTP_OR_SSL` in `.env`, dann `MB_FORCE_CONFIG=1 scripts/render-config.sh` |
+| Karte bleibt weiß, Bedienelemente sind da | Ausschnitt oder Startdienst | `scripts/qualify-guis.sh` und `scripts/register-initial-services.sh` erneut laufen lassen — beide sind idempotent |
+| Anmeldung führt in eine Reloadschleife | vermutlich zwei `MAPBENDER`-Cookies mit verschiedenem Pfad | siehe Abschnitt 2, „Offen" |
 
 Nach jeder Änderung an `.env` oder an einer `-dist`-Vorlage:
 

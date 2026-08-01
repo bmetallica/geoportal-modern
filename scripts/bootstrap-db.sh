@@ -217,6 +217,27 @@ sub_vars "$GP/resources/sql/geoportal_database_adoption_2.sql" "$WORK/adoption_2
 run_sql "$WORK/adoption_2.sql"
 
 # -----------------------------------------------------------------------------
+# 7b. Zwei Update-Skripte erneut einspielen (install.bash Zeile 670-673)
+#
+#     Der Kommentar dort lautet: "run these two update scripts again to fix
+#     Administration_GUI, 2.7.4 to 2.8 destroys search_wms_view".
+#
+#     Die Skripte legen unter anderem search_wms_view neu an und setzen
+#     Berechtigungen der Verwaltungs-Oberflaeche. Beim ersten Durchlauf
+#     existieren die GUIs noch nicht, deshalb der zweite Lauf nach Schritt 6.
+#     Die Gruppenkennung wird vorher wie im Original ersetzt.
+# -----------------------------------------------------------------------------
+step "Schema-Updates nachziehen (nach Anlage der Oberflaechen)"
+for u in update_2.7.4_to_2.8 update_2.8; do
+    src="$U/${u}_pgsql_UTF-8.sql"
+    [ -f "$src" ] || continue
+    sed "s/s.fkey_mb_group_id = 36/s.fkey_mb_group_id = ${MB_SUBADMIN_GROUP_ID}/g" \
+        "$src" > "$WORK/${u}_rerun.sql"
+    run_sql "$WORK/${u}_rerun.sql"
+done
+ok "Schema-Updates nachgezogen"
+
+# -----------------------------------------------------------------------------
 # 8. Sequenzen und Eigentuemer (install.bash Zeile 486-490)
 # -----------------------------------------------------------------------------
 step "Sequenzen und Tabelleneigentuemer"
