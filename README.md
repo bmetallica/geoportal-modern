@@ -93,15 +93,23 @@ mitstarten.
 ## Prüfen
 
 ```bash
-python3 tests/functional_test.py     # alle Routen und Oberflächen
+python3 tests/functional_test.py     # alle Routen und Oberflächen (HTTP)
+./tests/browser/run.sh               # echtes Chromium: zeigt die Seite auch etwas an?
 ./tests/ows_test.sh                  # echte externe WMS/WFS (braucht Internet)
 ```
+
+Der Browsertest ist der wichtigste der drei: Statuscodes allein unterscheiden
+eine leere Seite nicht von einer funktionierenden. Er prüft je Seite sichtbaren
+Inhalt über alle Rahmen, Bedienelemente, Konsolenfehler und fehlgeschlagene
+Unterressourcen — einmal als Gast und einmal angemeldet.
 
 Beide Suiten prüfen nicht nur Statuscodes: Eine Antwort mit HTTP 200, die in
 Wahrheit eine PHP-Fehlermeldung enthält, gilt als Fehlschlag, und nach jedem
 Aufruf wird das PHP-Fehlerprotokoll ausgewertet.
 
-Aktueller Stand: **67 von 67** Funktionstests, **19 von 19** OWS-Tests.
+Aktueller Stand: **67 von 67** HTTP-Tests, **36 von 36** Browsertests,
+**19 von 19** OWS-Tests — geprüft nach vollständigem Neuaufbau von leeren
+Volumes.
 
 ---
 

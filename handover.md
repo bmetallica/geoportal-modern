@@ -34,7 +34,8 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
-| Funktionstests | **67 von 67** (`tests/functional_test.py`) |
+| Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
+| Browsertests (Chromium) | **36 von 36** (`tests/browser/run.sh`) |
 | OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
