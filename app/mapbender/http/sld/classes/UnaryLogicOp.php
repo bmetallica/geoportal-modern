@@ -60,7 +60,7 @@ class UnaryLogicOp
 	 * constructor tha directly fills the $name variable
 	 * @param string $name the type of this logical operation
 	 */
-	function UnaryLogicOp($name)
+	function __construct($name)
 	{
 		$this->name = $name;
 	}

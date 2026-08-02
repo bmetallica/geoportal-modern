@@ -53,7 +53,7 @@ class RasterSymbolizer extends Rule
 	var $parent = "";
 	
 	
-	function RasterSymbolizer()
+	function __construct()
 	{
 		//$this->colormap = new ColorMap();
 	}

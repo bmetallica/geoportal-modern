@@ -33,7 +33,7 @@ class weldMaps{
    var $pattern;
    var $replacement;
 
-	function weldMaps($map_urls, $factor){
+	function __construct($map_urls, $factor){
       #{ file | false }
 
       #$debug_file = LOG_DIR."/print.log";

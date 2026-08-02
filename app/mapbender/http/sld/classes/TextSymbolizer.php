@@ -69,7 +69,7 @@ class TextSymbolizer extends Rule
 	var $parent = "";
 	
 	
-	function TextSymbolizer()
+	function __construct()
 	{
 		//$this->label = new ParameterValue();
 		//$this->labelplacement = new LabelPlacement();

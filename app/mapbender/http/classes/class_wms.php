@@ -4452,7 +4452,7 @@ class layer extends wms {
 	var $gui_layer_style = NULL;	
 	//var $gui_layer_dataurl_href;
 
-	function layer($id,$parent){
+	function __construct($id,$parent){
 		$this->layer_id = $id;
 		$this->layer_parent = $parent;	
 		//var_dump($this);	

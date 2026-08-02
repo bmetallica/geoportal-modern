@@ -46,7 +46,7 @@ class PointSymbolizer extends Rule
 	var $parent = "";
 	
 	
-	function PointSymbolizer()
+	function __construct()
 	{
 		//$this->graphic = new Graphic();
 	}

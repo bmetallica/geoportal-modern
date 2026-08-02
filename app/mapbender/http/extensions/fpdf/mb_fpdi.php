@@ -4,7 +4,7 @@ require_once(dirname(__FILE__)."/fpdi.php");
 
 class mb_fpdi extends FPDI {
 
-    function mb_fpdi($orientation='L',$unit='mm',$format='A4') {
+    function __construct($orientation='L',$unit='mm',$format='A4') {
         parent::__construct($orientation,$unit,$format);
         $this->SetAutoPageBreak(false,0);
     }	

@@ -54,7 +54,7 @@ class PolygonSymbolizer extends Rule
 	var $parent = "";
 	
 	
-	function PolygonSymbolizer()
+	function __construct()
 	{
 		//$this->fill = new Fill();
 		//$this->stroke = new Stroke();

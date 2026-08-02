@@ -94,6 +94,29 @@ if [ -n "${WMS_ID:-}" ]; then
     EPSGS=$(dbq  "SELECT count(*) FROM mapbender.layer_epsg WHERE fkey_layer_id IN (SELECT layer_id FROM mapbender.layer WHERE fkey_wms_id=$WMS_ID)")
     [ "${LAYERS:-0}" -gt 0 ] && ok "Capabilities ausgewertet: $LAYERS Layer" || bad "keine Layer angelegt"
     [ "${EPSGS:-0}"  -gt 0 ] && ok "Koordinatensysteme uebernommen: $EPSGS" || bad "keine Koordinatensysteme"
+
+    # Die Layer-Hierarchie muss uebernommen sein.
+    #
+    # Ohne sie sieht die Registrierung voellig unauffaellig aus — die richtige
+    # Zahl Layer liegt in der Datenbank — aber im Ebenenbaum erscheinen alle
+    # Layer flach untereinander statt nach Diensten gruppiert. Ursache war ein
+    # Konstruktor nach PHP-4-Art in "class layer", den PHP 8 nicht mehr
+    # aufruft; layer_parent und layer_pos blieben dadurch leer.
+    KINDER=$(dbq "SELECT count(*) FROM mapbender.layer WHERE fkey_wms_id=$WMS_ID AND layer_parent <> ''")
+    WURZEL=$(dbq "SELECT count(*) FROM mapbender.layer WHERE fkey_wms_id=$WMS_ID AND layer_parent = ''")
+    if [ "${KINDER:-0}" -gt 0 ] && [ "${WURZEL:-0}" -eq 1 ]; then
+        ok "Layer-Hierarchie uebernommen: 1 Wurzel, $KINDER untergeordnete"
+    else
+        bad "Layer-Hierarchie fehlt (Wurzeln: ${WURZEL:-0}, untergeordnet: ${KINDER:-0})"
+        echo "        Alle Layer ohne Elternknoten -> Ebenenbaum wird flach dargestellt" >&2
+    fi
+
+    POSITIONEN=$(dbq "SELECT count(DISTINCT layer_pos) FROM mapbender.layer WHERE fkey_wms_id=$WMS_ID")
+    if [ "${POSITIONEN:-0}" -gt 1 ]; then
+        ok "Layer-Reihenfolge uebernommen: $POSITIONEN verschiedene Positionen"
+    else
+        bad "alle Layer haben dieselbe Position — Reihenfolge ging verloren"
+    fi
 fi
 
 # -----------------------------------------------------------------------------

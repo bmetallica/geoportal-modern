@@ -907,3 +907,114 @@ Jetzt tippt der Test in das echte Suchfeld (`#geoportal-search-field`) und
 verlangt eine Trefferzahl größer null.
 
 **Stand: 67/67 funktionale, 87/87 Browser-, 21/21 OWS-Tests.**
+
+---
+
+## Konstruktoren nach PHP-4-Art — 21 Klassen ohne Initialisierung
+
+Der Auftraggeber meldete, der Ebenenbaum sehe falsch aus: alle Layer stünden
+flach untereinander statt nach Diensten gruppiert. Das führte zum bislang
+schwerwiegendsten Fund.
+
+### Ursache
+
+```php
+class layer extends wms {
+    function layer($id, $parent) {      // Konstruktor nach PHP-4-Art
+        $this->layer_id = $id;
+        $this->layer_parent = $parent;
+    }
+```
+
+Bis PHP 7 galt eine Methode, die genauso heißt wie ihre Klasse, als
+Konstruktor. **Seit PHP 8.0 ist diese Schreibweise ersatzlos entfernt.** Die
+Methode existiert weiter, wird bei `new` aber nicht mehr aufgerufen — ohne
+Fehler, ohne Warnung, ohne Protokolleintrag.
+
+Mapbender legt beim Einlesen der Capabilities je Layer ein
+`new layer($pos, $parent)` an. Da der Konstruktor nicht mehr lief, blieben
+`layer_id` und `layer_parent` leer, und jeder Layer landete **ohne Elternknoten
+und mit Position 0** in der Datenbank:
+
+```
+20154 | pos=0 | parent='' | strassennetz_rlp_aktuell     <- Wurzel
+20155 | pos=0 | parent='' | Bundesstrassen               <- muesste parent='0' sein
+20156 | pos=0 | parent='' | Landesstrassen
+...
+```
+
+Die Registrierung meldete dabei keinen Fehler und legte die richtige Anzahl
+Layer an. Sichtbar wurde es erst im Ebenenbaum.
+
+Zum Vergleich: von den 475 Layern des Auslieferungsbestands hatten 402 einen
+Elternknoten — die stammen aus SQL-Dumps. Nur **live registrierte** Dienste
+waren betroffen.
+
+### Umfang
+
+Ein Scan über den Bestand fand **40 solcher Methoden**. Nach Abgrenzung je
+Klasse (Klammerzählung, damit mehrere Klassen je Datei richtig zugeordnet
+werden) blieben **21 echte Konstruktoren**; die übrigen 19 gehören zu Klassen,
+die bereits ein `__construct` besitzen — dort ist die gleichnamige Methode seit
+jeher eine gewöhnliche Methode und wurde nicht angefasst.
+
+Betroffen waren unter anderem:
+
+| Klasse | Auswirkung |
+|---|---|
+| `layer` | Ebenenbaum ohne Hierarchie, Layer-Reihenfolge verloren |
+| `FPDF`, `pdf_parser`, `fpdi_pdf_parser`, `pdf_context`, `ASCII85Decode`, `LZWDecode` | PDF-Druck |
+| `weldMaps` | Zusammensetzen der Kartenbilder |
+| 12 SLD-Klassen (`TextSymbolizer`, `PolygonSymbolizer`, `BinaryComparisonOp`, …) | Stilgebung über SLD |
+
+Neues Werkzeug: `scripts/php84-fix-old-constructors.py` (string- und
+kommentarbewusst, mit Klassenabgrenzung über Klammerzählung).
+
+Nach der Umstellung liest Mapbender die Hierarchie wieder korrekt ein:
+
+```
+20231 | pos=0 | parent=''  | strassennetz_rlp_aktuell
+20232 | pos=1 | parent='0' | Bundesstrassen
+20233 | pos=2 | parent='0' | Landesstrassen
+```
+
+Der Ebenenbaum zeigt jetzt je Dienst einen aufklappbaren Ordner.
+
+**Wichtig für den Betrieb:** Dienste, die unter dem fehlerhaften Stand
+registriert wurden, behalten die flache Struktur. Sie müssen einmal neu
+registriert werden. Aus einer Altinstallation übernommene Daten sind nicht
+betroffen — dort lief die Registrierung noch unter PHP 5/7.
+
+### Test nachgeschärft
+
+`tests/ows_test.sh` prüft nach der Registrierung jetzt, dass genau eine Wurzel
+und mehrere untergeordnete Layer entstehen und dass die Positionen sich
+unterscheiden. Beides war zuvor ungeprüft — die reine Layer-Anzahl stimmte ja.
+
+---
+
+## Umlaute: nachgemessen, liegt am Dienst
+
+Der Verdacht wurde erneut geprüft, diesmal mit Rohbytes.
+
+Der Dienst `lbm-geo.rlp.de` liefert für „Landstraßen":
+
+```
+Landstra c3 83 c2 9f en        Content-Type: …; charset=UTF-8
+```
+
+`c3 9f` wäre das korrekte UTF-8 für `ß`. Geliefert wird `c3 83 c2 9f` — also
+`ß` in UTF-8, anschließend nochmals als Latin-1 gelesen und erneut nach UTF-8
+kodiert. Der Dienst deklariert dabei `charset=UTF-8`.
+
+Das frisch abgerufene Dokument (16.617 Byte) und das in der Datenbank
+gespeicherte (16.618 Byte, ein Byte Zeilenumbruch aus psql) sind identisch —
+Mapbender speichert unverändert, was es bekommt. Der XML-Parser wurde
+zusätzlich in drei Varianten geprüft (`xml_parser_create("")`, ohne Argument,
+mit `"UTF-8"`); alle drei liefern dieselbe, korrekte Struktur.
+
+**Der Fehler liegt beim Anbieter des Dienstes.** Reparieren ließe sich das nur
+durch Raten beim Einlesen, was bei Diensten mit korrekter Kodierung Schaden
+anrichten würde.
+
+**Stand: 67/67 funktionale, 87/87 Browser-, 23/23 OWS-Tests.**

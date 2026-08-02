@@ -60,7 +60,7 @@ class BinaryLogicOp
 	 * Constructor that directly fills the $name variable.
 	 * @param string $name the type of this logical operation.
 	 */
-	function BinaryLogicOp($name)
+	function __construct($name)
 	{
 		$this->name = $name;
 	}

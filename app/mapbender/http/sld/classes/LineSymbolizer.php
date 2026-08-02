@@ -46,7 +46,7 @@ class LineSymbolizer extends Rule
 	var $parent = "";
 	
 	
-	function LineSymbolizer()
+	function __construct()
 	{
 		//$this->stroke = new Stroke();
 	}
