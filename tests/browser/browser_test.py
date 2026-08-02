@@ -456,9 +456,40 @@ def group_authenticated(t):
 
 
 def group_search(t):
+    """Die Suche wirklich bedienen — nicht nur die Seite aufrufen.
+
+    Der frühere Test rief "/search/?keywords=Wald" auf und zählte Text. Das
+    bestand auch dann, als die Suche gar nichts fand: die Trefferliste wird
+    per POST nachgeladen, und das Gerüst drumherum ist immer da.
+
+    Deshalb wird jetzt in das echte Suchfeld getippt und geprüft, dass
+    anschließend eine Trefferzahl größer null erscheint.
+    """
     print("\n--- Suche mit echter Eingabe ---")
-    t.visit("Suchergebnisse 'Wald'",
-            "/search/?keywords=Wald", min_text=200, screenshot=True)
+    t.visit("Suchseite", "/search/", min_text=200, screenshot=True)
+
+    res = Result(name="Suche liefert Treffer", url=f"{t.base}/search/")
+    t._reset()
+    try:
+        t.page.fill("#geoportal-search-field", "Verwaltungsgebiete")
+        t.page.keyboard.press("Enter")
+        t.page.wait_for_timeout(8000)
+        body = t.page.inner_text("body")
+        # Die Ergebnisliste zeigt je Ressourcentyp "Name (Anzahl)".
+        zahlen = [int(n) for n in re.findall(r"\((\d+)\)", body)]
+        treffer = max(zahlen) if zahlen else 0
+        res.text_len = len(body.strip())
+        if treffer > 0:
+            res.notes.append(f"{treffer} Treffer")
+        else:
+            res.ok = False
+            res.notes.append("0 Treffer — Katalog leer oder Suchadresse falsch")
+        t.page.screenshot(path=f"{t.shots}/Suchtreffer.png") if t.shots else None
+    except Exception as exc:
+        res.ok = False
+        res.notes.append(f"Suchfeld nicht bedienbar: {str(exc)[:120]}")
+    t.results.append(res)
+    t._report(res)
 
 
 GROUPS = {

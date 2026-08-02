@@ -38,8 +38,28 @@ URL_BASE_LOCALHOST = INTERNAL_BASE_URL + "/mapbender/"
 # … und für alles, was im Browser des Nutzers landet.
 URL_BASE = URL_BASE_LOCALHOST if DEBUG else HTTP_OR_SSL + HOSTNAME + "/mapbender/"
 
-URL_BASE_PRIMARY_SEARCH = HTTP_OR_SSL + "geoportal.rlp.de/mapbender/"
-URL_BASE_GEOPORTAL = "http://geoportal.rlp.de/mapbender/"
+# Katalogsuche ("Eigener Katalog").
+#
+# Hier stand fest verdrahtet:
+#
+#     URL_BASE_PRIMARY_SEARCH = HTTP_OR_SSL + "geoportal.rlp.de/mapbender/"
+#
+# Das ist der Produktionsserver von GeoPortal.rlp. Fuer den Betreiber jenes
+# Servers stimmte die Adresse — jede andere Installation fragte damit einen
+# fremden Katalog ab statt den eigenen und zeigte deshalb keine Treffer, ganz
+# gleich wie viele Dienste registriert waren.
+#
+# Jetzt zeigt die Suche auf die eigene Installation. Wer bewusst den Katalog
+# von geoportal.rlp.de durchsuchen will, setzt PRIMARY_SEARCH_BASE_URL.
+PRIMARY_SEARCH_BASE_URL = os.environ.get("PRIMARY_SEARCH_BASE_URL", "").rstrip("/")
+URL_BASE_PRIMARY_SEARCH = (PRIMARY_SEARCH_BASE_URL + "/mapbender/") \
+    if PRIMARY_SEARCH_BASE_URL else URL_BASE_LOCALHOST
+
+# Ortssuche (Gazetteer). Ebenfalls auf die eigene Installation umgestellt —
+# gaz_geom_mobile.php gehoert zum Lieferumfang und liegt lokal vor.
+GEOPORTAL_BASE_URL = os.environ.get("GEOPORTAL_BASE_URL", "").rstrip("/")
+URL_BASE_GEOPORTAL = (GEOPORTAL_BASE_URL + "/mapbender/") \
+    if GEOPORTAL_BASE_URL else URL_BASE_LOCALHOST
 
 URL_AUTO_COMPLETE_SUFFIX = "geoportal/mod_getCatalogueKeywordSuggestion.php"
 URL_SEARCH_PRIMARY_SUFFIX = "php/mod_callMetadata.php"

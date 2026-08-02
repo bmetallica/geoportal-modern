@@ -864,3 +864,46 @@ leerem Katalog. `tests/ows_test.sh` prüft jetzt zusätzlich, dass
 `wms_search_table` Zeilen hat und die Suche mehr als 0 Treffer liefert.
 
 **Stand: 67/67 funktionale, 86/86 Browser-, 21/21 OWS-Tests, 0 PHP-Fatals.**
+
+---
+
+## Die Suche fragte den falschen Server
+
+Nach dem Nachtragen des Katalogdienstes lieferte Mapbenders Suchschnittstelle
+10 Treffer, die Suche im Portal blieb aber leer. Ursache war eine zweite, davon
+unabhängige Fehlerquelle in `searchCatalogue/utils/url_conf.py`:
+
+```python
+URL_BASE_PRIMARY_SEARCH = HTTP_OR_SSL + "geoportal.rlp.de/mapbender/"
+URL_BASE_GEOPORTAL      = "http://geoportal.rlp.de/mapbender/"
+```
+
+Django ruft für die Katalogsuche serverseitig `mod_callMetadata.php` auf —
+und zwar unter dieser fest verdrahteten Adresse. „Eigener Katalog" durchsuchte
+damit den **Produktionsserver von GeoPortal.rlp**, nicht die eigene
+Installation. Für den Betreiber jenes Servers stimmte das; jede andere
+Installation zeigt so nie eigene Treffer, egal wie viele Dienste registriert
+sind.
+
+Das ist dieselbe Fehlerklasse wie bei `LOGIN`, `OWSPROXY` und `SERVERIP`
+(fest verdrahtete Adressen aus der Produktionsumgebung), nur an einer Stelle,
+die beim ersten Durchgang übersehen wurde — die dortige Umstellung betraf nur
+`URL_BASE_LOCALHOST`.
+
+Beide Konstanten zeigen jetzt auf die eigene Installation und sind über
+`PRIMARY_SEARCH_BASE_URL` bzw. `GEOPORTAL_BASE_URL` umstellbar, falls jemand
+bewusst den RLP-Katalog durchsuchen will.
+
+Ergebnis: die Portalsuche zeigt „Darstellungsdienste (10)" samt Facetten
+(ISO 19115 → „Grenzen (9)").
+
+### Test nachgeschärft
+
+Der Browsertest rief bisher `/search/?keywords=Wald` auf und zählte Text — das
+bestand auch bei völlig leerer Suche, weil die Trefferliste per POST
+nachgeladen wird und das Gerüst drumherum immer vorhanden ist.
+
+Jetzt tippt der Test in das echte Suchfeld (`#geoportal-search-field`) und
+verlangt eine Trefferzahl größer null.
+
+**Stand: 67/67 funktionale, 87/87 Browser-, 21/21 OWS-Tests.**
