@@ -7,10 +7,13 @@
 #  Installation (native Einrichtung):
 #      cp deploy/cron/geoportal-cron /etc/cron.d/geoportal
 #      chmod 644 /etc/cron.d/geoportal
+#  — erledigt deploy/bare-metal/install.sh automatisch.
 #
-#  Im Container: siehe deploy/cron/run-cron.sh — dort laufen dieselben
-#  Aufgaben über einen einzelnen Einstiegspunkt, damit kein cron-Dienst
-#  im Container nötig ist.
+#  Im Container: der Entrypoint legt dieselbe Datei an und supervisord startet
+#  einen cron-Dienst. Abschaltbar über CRON_ENABLED=0.
+#
+#  Beides liest die Verbindungsdaten aus /etc/geoportal/geoportal.env —
+#  cron-Aufgaben erben die Umgebung des aufrufenden Prozesses nicht.
 #
 #  ÄNDERUNG GEGENÜBER DER ALTINSTALLATION
 #  Die Datenbankaufrufe liefen dort als "su - postgres -c psql ...". Das setzt

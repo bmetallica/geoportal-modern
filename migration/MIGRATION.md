@@ -1,20 +1,155 @@
 # Migration einer bestehenden GeoPortal.rlp-Installation
 
 Diese Anleitung führt eine laufende Altinstallation (Debian 11, PHP 7.4,
-PostgreSQL 13 / PostGIS 3.1) auf den neuen Stand (Debian 13, PHP 8.4,
-PostgreSQL 17 / PostGIS 3.5).
+PostgreSQL 13 / PostGIS 3.1) auf den neuen Stand.
 
-**Die Migration läuft in zwei getrennten Schritten:** Datenbank und Anwendung.
-Beide sind unabhängig voneinander ausführbar und wiederholbar. Wenn einer
-schiefgeht, bleibt der andere davon unberührt.
+**Zwei Zielplattformen stehen zur Wahl:**
 
-> **Die Altinstanz wird zu keinem Zeitpunkt verändert.** Beide Werkzeuge lesen
-> nur. Ein Rückweg besteht deshalb immer darin, die alte Installation
-> einfach weiterlaufen zu lassen.
+| | PHP | PostgreSQL | PostGIS | Python |
+|---|---|---|---|---|
+| **Debian 13** (Vorgabe) | 8.4 | 17 | 3.5 | 3.13 |
+| **Debian 12** | 8.2 | 15 | 3.3 | 3.11 |
+
+Debian 12 trägt die neue Fassung vollständig. Alle Korrekturen der Migration
+betreffen Verhalten, das sich mit **PHP 8.0** geändert hat — nicht erst mit 8.3
+oder 8.4. Django 5.2 verlangt Python 3.10 oder neuer; Debian 12 liefert 3.11.
+
+Wer Debian 13 noch zu jung findet, geht zunächst auf 12 und später weiter —
+der Schritt von 12 nach 13 ist dann ein reines Betriebssystem-Upgrade ohne
+Änderung an der Anwendung.
+
+**Einstellen:**
+
+```bash
+# nativ — wird aus der Debian-Fassung abgeleitet, erzwingbar mit:
+deploy/bare-metal/install.sh --php-version 8.2
+
+# Docker — in der .env:
+DEBIAN_RELEASE=bookworm
+PHP_VERSION=8.2
+POSTGIS_IMAGE_TAG=15-3.3
+```
+
+Es gibt **nicht einen** Migrationsweg. Je nachdem, ob die Anwendung nachher
+nativ oder im Container läuft, ob Anwendung und Datenbank zusammen oder
+getrennt liegen, und ob der alte Rechner angehoben oder ein neuer aufgesetzt
+wird, ist die Reihenfolge eine andere.
 
 ---
 
-## Überblick
+## Welcher Weg ist meiner?
+
+| | Ziel | Anwendung + DB | Rechner | Szenario |
+|---|---|---|---|---|
+| **A** | nativ | zusammen | derselbe, mit Debian-Upgrade | `inplace-single` |
+| **B** | nativ | getrennt | dieselben, mit Debian-Upgrade | `inplace-split` |
+| **C** | nativ | zusammen | neuer Rechner | `newhost-native` |
+| **D** | nativ | getrennt | neue Rechner | `newhost-native-split` |
+| **E** | Docker | zusammen (ein Stack) | neuer Rechner | `newhost-docker` |
+| **F** | Docker | Portal im Container, DB außerhalb | neuer Rechner | `newhost-docker-extdb` |
+| **G** | Docker | zusammen | derselbe Rechner | `inplace-to-docker` |
+
+Die Schritte zu jedem Fall zeigt:
+
+```bash
+migration/migrate.sh <szenario>            # nur anzeigen
+migration/migrate.sh <szenario> run        # ausführen, was hier laufen kann
+migration/migrate.sh --help                # Übersicht
+```
+
+### Wie wähle ich?
+
+- **Ist ein zweiter Rechner verfügbar?** Dann C–F. Der Altrechner bleibt
+  unangetastet und ist damit der Rückweg — das ist der ruhigste Weg.
+- **Nur der eine Rechner?** Dann A, B oder G. Hier gibt es eine echte
+  Ausfallzeit, und der Rückweg ist die Sicherung.
+- **Docker oder nativ?** Docker nimmt die Paketpflege ab und macht den Stand
+  reproduzierbar. Nativ ist näher an der Altinstallation und braucht keine
+  Container-Kenntnisse. Beide werden gleichwertig gepflegt und benutzen
+  dieselben Skripte unter der Haube.
+- **Datenbank trennen?** Nur, wenn es dafür einen Grund gibt (eigener
+  Datenbankbetrieb, Hochverfügbarkeit). `SQL_HOST` ist die einzige Stelle, an
+  der das eingestellt wird.
+
+---
+
+## Die Bausteine
+
+Alle Szenarien setzen sich aus vier Skripten zusammen:
+
+| Skript | Aufgabe |
+|---|---|
+| `migration/migrate.sh` | Einstieg. Kennt die Fälle und ruft die anderen in der richtigen Reihenfolge auf |
+| `migration/upgrade-inplace.sh` | Aktualisierung auf demselben Rechner, zweiphasig um das Debian-Upgrade herum |
+| `migration/migrate-database.sh` | Datenbank von A nach B (auch in einen Container) |
+| `migration/migrate-application.sh` | Dateiebene und Konfiguration von A nach B |
+
+`upgrade-inplace.sh` kennt zusätzlich `--role db` und `--role app`, damit bei
+getrennten Rechnern auf jedem nur der passende Teil läuft.
+
+---
+
+## Der Sonderfall: Aktualisierung auf demselben Rechner (A, B, G)
+
+Ein Release-Wechsel von Debian tauscht **PostgreSQL und PHP gleichzeitig** aus.
+Deshalb läuft die Aktualisierung in zwei Phasen um das Betriebssystem-Upgrade
+herum:
+
+```
+  1. upgrade-inplace.sh prepare     # auf dem ALTEN System
+     -> Datenbankabzug, Dateisicherung, Konfigurationsanalyse
+        nach /var/backups/geoportal-upgrade
+
+  2. Debian anheben — Release für Release, nicht in einem Sprung:
+       sed -i 's/bullseye/bookworm/g' /etc/apt/sources.list
+       apt update && apt full-upgrade && reboot
+       ... danach dasselbe nach trixie
+
+  3. upgrade-inplace.sh finish      # auf dem NEUEN System
+     -> Abzug einspielen, Anwendung installieren, Django-Migrationen,
+        Suchindex, Prüfung
+```
+
+**Warum nicht in einem Rutsch?** Zwischen den Phasen startet der Rechner neu
+und die gesamte Paketwelt wird ausgetauscht. Ein Skript, das das überleben
+will, müsste sich selbst wieder aufrufen — fehleranfälliger als zwei klar
+getrennte Aufrufe.
+
+### Worauf dabei zu achten ist
+
+**Der alte Datenbank-Cluster bleibt stehen.** Debian legt beim Release-Wechsel
+einen neuen Cluster an und lässt den alten liegen — oft auf einem anderen Port.
+`upgrade-inplace.sh finish` zeigt `pg_lsclusters` an und fragt nach, wenn mehr
+als einer da ist. Der Abzug geht dorthin, wohin `psql` zeigt.
+
+**Reihenfolge bei getrennten Rechnern (B):** erst `finish --role db`, dann
+`finish --role app`. Die Anwendung erwartet die Datenbank beim Start.
+
+**Die Reihenfolge innerhalb von `finish` ist nicht beliebig:** erst wird der
+Abzug eingespielt, dann die Anwendung installiert. `install.sh` lässt am Ende
+`manage.py migrate` laufen, und das soll auf den wiederhergestellten Bestand
+treffen — nicht auf eine leere Datenbank.
+
+**Konfigurationsdateien werden nicht zurückkopiert.** Die Vorlagen haben sich
+geändert; eine alte `mapbender.conf` würde die Korrekturen wieder zunichte
+machen. Die abweichenden Werte landen als Vorschlag in
+`/var/backups/geoportal-upgrade/geoportal.env.vorschlag`.
+
+**Der Rückweg** ist die Sicherung unter `/var/backups/geoportal-upgrade`. Sie
+bleibt nach `finish` liegen und sollte erst nach einer Bewährungszeit
+gelöscht werden.
+
+---
+
+## Die Schritte im Einzelnen (Szenarien C–F: neuer Rechner)
+
+Was jetzt folgt, beschreibt den Weg auf einen **neuen Rechner**. Für die
+Aktualisierung auf demselben Rechner (A, B, G) übernimmt `upgrade-inplace.sh`
+diese Schritte gebündelt — die Erläuterungen hier gelten inhaltlich genauso.
+
+> **Bei C–F wird die Altinstanz zu keinem Zeitpunkt verändert.** Beide
+> Übertragungswerkzeuge lesen nur. Der Rückweg besteht darin, die alte
+> Installation einfach weiterlaufen zu lassen.
 
 | Schritt | Werkzeug | Dauer (Richtwert) | Ausfallzeit |
 |---|---|---|---|
@@ -328,9 +463,6 @@ Altinstanz unangetastet bleibt:
 Bewusst ausgeklammert, weil es sich nicht zuverlässig automatisieren lässt:
 
 - **Eigene Änderungen am Programmcode** — müssen inhaltlich nachgezogen werden
-- **Cronjobs** — die Altinstallation richtete 13 Stück ein (`install.bash`,
-  Zeile 812–915). Sie sind in `deploy/cron/` neu abgebildet und müssen dort
-  aktiviert werden
 - **Apache-Anpassungen** außerhalb des mitgelieferten VirtualHost
 - **TLS-Zertifikate**
 - **Firewall- und Proxyregeln**

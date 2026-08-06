@@ -2,12 +2,25 @@
 #  GeoPortal.rlp — Portal-Container
 #  Debian 13 (Trixie) · Apache 2.4 · PHP 8.4 (mod_php) · Python 3.13 / Django
 #
+#  Debian 12 ist ebenfalls moeglich, falls 13 noch zu jung erscheint:
+#      docker compose build --build-arg DEBIAN_RELEASE=bookworm \
+#                           --build-arg PHP_VERSION=8.2 portal
+#  oder dauerhaft ueber DEBIAN_RELEASE / PHP_VERSION in der .env.
+#  Debian 12 liefert PHP 8.2, PostgreSQL 15 und Python 3.11 — alles
+#  ausreichend: die Korrekturen der Migration betreffen Verhalten, das sich
+#  mit PHP 8.0 geaendert hat, und Django 5.2 braucht Python 3.10 oder neuer.
+#
 #  Ersetzt den Systemteil von resources/maintenance/install.bash.
 #  Verzeichnislayout im Container ist bewusst identisch zur Altinstallation
 #  (installation_folder=/data/), damit alle Pfadannahmen im Alt-Code
 #  (PROJECT_DIR="/data/", conf/mapbender.conf relativ zum MB-Root) gueltig bleiben.
 # =============================================================================
-FROM debian:trixie AS runtime
+ARG DEBIAN_RELEASE=trixie
+FROM debian:${DEBIAN_RELEASE} AS runtime
+
+# Muss nach FROM erneut deklariert werden, sonst ist es im Bauabschnitt leer.
+ARG PHP_VERSION=8.4
+ENV PHP_VERSION=${PHP_VERSION}
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=de_DE.UTF-8 \
@@ -28,17 +41,24 @@ ENV DEBIAN_FRONTEND=noninteractive \
 #     - phppgadmin                                -> nicht mehr in Debian 13
 #     - default-mysql-server, mediawiki           -> eigene Container
 #     - libapache2-mod-wsgi-py3                   -> Django laeuft unter gunicorn
+#   Hinzugekommen:
+#     - cron                                      -> die 13 regelmaessigen
+#       Aufgaben der Altinstallation laufen auch im Container (siehe
+#       deploy/cron/geoportal-cron). Ohne sie altert der Suchindex, und neu
+#       registrierte Dienste tauchen nie im Katalog auf.
 # ----------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl wget gnupg locales tzdata \
-      apache2 libapache2-mod-php8.4 libapache2-mod-security2 \
-      php8.4 php8.4-cli php8.4-pgsql php8.4-gd php8.4-curl php8.4-mbstring \
-      php8.4-xml php8.4-zip php8.4-intl php8.4-bcmath php8.4-imagick \
-      php8.4-apcu php8.4-opcache php8.4-soap \
+      apache2 libapache2-mod-php${PHP_VERSION} libapache2-mod-security2 \
+      php${PHP_VERSION} php${PHP_VERSION}-cli php${PHP_VERSION}-pgsql \
+      php${PHP_VERSION}-gd php${PHP_VERSION}-curl php${PHP_VERSION}-mbstring \
+      php${PHP_VERSION}-xml php${PHP_VERSION}-zip php${PHP_VERSION}-intl \
+      php${PHP_VERSION}-bcmath php${PHP_VERSION}-imagick \
+      php${PHP_VERSION}-apcu php${PHP_VERSION}-opcache php${PHP_VERSION}-soap \
       python3 python3-venv python3-dev \
       postgresql-client mariadb-client \
       gdal-bin cgi-mapserver proj-bin imagemagick \
-      gettext zip unzip supervisor netcat-openbsd \
+      gettext zip unzip supervisor netcat-openbsd cron \
       build-essential libpq-dev \
       ghostscript poppler-utils \
  && rm -rf /var/lib/apt/lists/*
@@ -59,7 +79,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
 #   mod_php braucht prefork; mod_proxy_http bindet Django (gunicorn) ein.
 # ----------------------------------------------------------------------------
 RUN a2dismod -f mpm_event mpm_worker 2>/dev/null || true; \
-    a2enmod mpm_prefork php8.4 rewrite proxy proxy_http headers \
+    a2enmod mpm_prefork php${PHP_VERSION} rewrite proxy proxy_http headers \
             auth_digest access_compat cgi deflate setenvif expires
 
 COPY docker/portal/apache/geoportal.conf /etc/apache2/sites-available/geoportal.conf
@@ -67,8 +87,10 @@ COPY docker/portal/apache/security-hardening.conf /etc/apache2/conf-available/ge
 RUN a2dissite 000-default && a2ensite geoportal && a2enconf geoportal-security
 
 # PHP-Konfiguration (ersetzt die php.ini-seds aus install.bash Zeile 252-258)
-COPY docker/portal/php/99-geoportal.ini /etc/php/8.4/apache2/conf.d/99-geoportal.ini
-COPY docker/portal/php/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+COPY docker/portal/php/99-geoportal.ini /tmp/99-geoportal.ini
+RUN install -m 644 /tmp/99-geoportal.ini "/etc/php/${PHP_VERSION}/apache2/conf.d/99-geoportal.ini" \
+ && install -m 644 /tmp/99-geoportal.ini "/etc/php/${PHP_VERSION}/cli/conf.d/99-geoportal.ini" \
+ && rm /tmp/99-geoportal.ini
 
 # ----------------------------------------------------------------------------
 # Anwendungscode

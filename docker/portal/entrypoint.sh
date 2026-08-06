@@ -13,6 +13,13 @@ set -euo pipefail
 export APACHE_LOG_LEVEL="${APACHE_LOG_LEVEL:-warn}"
 export GUNICORN_WORKERS="${GUNICORN_WORKERS:-4}"
 export GUNICORN_LOGLEVEL="${GUNICORN_LOGLEVEL:-info}"
+# supervisord kennt kein "wenn": autostart muss als Wort dastehen.
+export CRON_ENABLED="${CRON_ENABLED:-1}"
+if [ "$CRON_ENABLED" = "1" ]; then
+    export CRON_AUTOSTART=true
+else
+    export CRON_AUTOSTART=false
+fi
 export GEOPORTAL_SERVERNAME GEOPORTAL_ADMIN_EMAIL="${WEBADMIN_EMAIL}"
 # Ziel fuer den /mediawiki-Proxy im VHost (Dienstname im Compose-Netz oder
 # externe Adresse bei getrenntem Wiki-Server).
@@ -61,6 +68,47 @@ step "Erzeuge Mapbender-Konfiguration"
 
 step "Verteile die von GeoPortal.rlp bereitgestellten PHP-Helfer"
 /opt/geoportal/scripts/install-app-files.sh
+
+# -----------------------------------------------------------------------------
+# 3b. Regelmaessige Aufgaben
+#
+# Die Altinstallation richtete 13 Cronjobs ein (install.bash, Zeile 812-915).
+# Im Container lief davon nichts: es gab weder cron-Dienst noch crontab. Ohne
+# sie wird der Suchindex (wms_search_table & Co.) nie neu aufgebaut, und ein
+# frisch registrierter Dienst erscheint deshalb nie im Katalog.
+#
+# cron-Aufgaben erben die Umgebung des Containers NICHT. Die Verbindungsdaten
+# werden deshalb nach /etc/geoportal/geoportal.env geschrieben — dieselbe
+# Datei, die run-cron.sh bei nativer Installation liest. Damit laufen beide
+# Betriebsarten ueber denselben Weg.
+# -----------------------------------------------------------------------------
+step "Richte regelmaessige Aufgaben ein"
+install -d -m 755 /etc/geoportal
+{
+    echo "# Erzeugt vom Entrypoint des Portal-Containers — nicht von Hand aendern."
+    for v in INSTALL_ROOT MB_DIR GP_DIR WEB_USER WEB_GROUP \
+             SQL_HOST SQL_PORT SQL_DATABASE SQL_USER SQL_PASSWORD \
+             SQL_ADMIN_USER SQL_ADMIN_PASSWORD \
+             MB_SUBADMIN_GROUP_ID MB_SUBADMIN_USER_ID \
+             INTERNAL_BASE_URL SERVER_URL GEOPORTAL_HOSTNAME; do
+        # printf %q schuetzt Sonderzeichen in Passwoertern.
+        [ -n "${!v:-}" ] && printf '%s=%q\n' "$v" "${!v}"
+    done
+} > /etc/geoportal/geoportal.env
+chmod 640 /etc/geoportal/geoportal.env
+chown "root:$WEB_GROUP" /etc/geoportal/geoportal.env
+
+if [ "$CRON_ENABLED" = "1" ]; then
+    # Pfad anpassen wie in deploy/bare-metal/install.sh, damit ein abweichendes
+    # MB_DIR auch hier greift.
+    sed -e "s#/data/mapbender#${MB_DIR}#g" \
+        /opt/geoportal/deploy/cron/geoportal-cron > /etc/cron.d/geoportal
+    chmod 644 /etc/cron.d/geoportal
+    ok "Cronjobs unter /etc/cron.d/geoportal (CRON_ENABLED=1)"
+else
+    rm -f /etc/cron.d/geoportal
+    ok "Regelmaessige Aufgaben abgeschaltet (CRON_ENABLED=0)"
+fi
 
 # -----------------------------------------------------------------------------
 # 4. Datenbank aufsetzen (idempotent)

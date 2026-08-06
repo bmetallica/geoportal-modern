@@ -34,6 +34,8 @@ GeoPortal.rlp — Installation auf Debian 13 ohne Container
 
 Optionen
   --env DATEI        Umgebungsdatei (Vorgabe: /etc/geoportal/geoportal.env)
+  --php-version X.Y  PHP-Zweig erzwingen (sonst aus der Debian-Fassung abgeleitet:
+                     Debian 13 -> 8.4, Debian 12 -> 8.2)
   --no-database      keine lokale PostgreSQL installieren (entfernter Server)
   --no-wiki          kein MediaWiki installieren
   --no-packages      Paketinstallation überspringen (bereits erledigt)
@@ -59,6 +61,7 @@ WITH_DB=1; WITH_WIKI=1; WITH_PACKAGES=1; SKIP_BOOTSTRAP=0; ASSUME_YES=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --env) ENV_FILE="$2"; shift 2 ;;
+        --php-version) PHP_VERSION="$2"; shift 2 ;;
         --no-database) WITH_DB=0; shift ;;
         --no-wiki) WITH_WIKI=0; shift ;;
         --no-packages) WITH_PACKAGES=0; shift ;;
@@ -103,19 +106,52 @@ ok "Konfiguration aus $ENV_FILE"
 ok "Ziel: $MB_DIR (Mapbender) · $GP_DIR (Django) · Datenbank ${SQL_DATABASE}@${SQL_HOST}"
 
 # -----------------------------------------------------------------------------
+# PHP-Version der Distribution ermitteln.
+#
+# Debian 13 (trixie)   -> PHP 8.4, PostgreSQL 17, PostGIS 3.5
+# Debian 12 (bookworm) -> PHP 8.2, PostgreSQL 15, PostGIS 3.3
+#
+# Beides trägt die Anwendung: alle Korrekturen der Migration betreffen
+# Verhalten, das sich mit PHP 8.0 geändert hat, nicht erst mit 8.3 oder 8.4.
+# Django 5.2 braucht Python 3.10 oder neuer — Debian 12 liefert 3.11.
+#
+# Mit --php-version laesst sich eine abweichende Fassung erzwingen, etwa wenn
+# PHP aus einer Fremdquelle (deb.sury.org) installiert ist.
+if [ -z "${PHP_VERSION:-}" ]; then
+    . /etc/os-release 2>/dev/null || true
+    case "${VERSION_ID:-}" in
+        13*) PHP_VERSION=8.4 ;;
+        12*) PHP_VERSION=8.2 ;;
+        *)
+            # Unbekannte Fassung: nehmen, was apt anbietet.
+            PHP_VERSION=$(apt-cache policy php 2>/dev/null \
+                          | sed -n 's/.*[0-9]:\([0-9]\+\.[0-9]\+\).*/\1/p' | head -1)
+            [ -n "$PHP_VERSION" ] || PHP_VERSION=8.2
+            warn "Unbekannte Debian-Fassung '${VERSION_ID:-?}' — nehme PHP $PHP_VERSION"
+            ;;
+    esac
+fi
+case "$PHP_VERSION" in
+    8.[0-9]*) ok "PHP-Zweig: $PHP_VERSION (Debian ${VERSION_ID:-?})" ;;
+    *) fail "PHP $PHP_VERSION wird nicht unterstuetzt — noetig ist 8.0 oder neuer." ;;
+esac
+PHP_CONF_DIR=/etc/php/$PHP_VERSION
+
 if [ "$WITH_PACKAGES" = "1" ]; then
     step "Systempakete installieren"
-    # Gegenstueck zu install.bash Zeile 245 + 941, auf Debian 13 / PHP 8.4 gehoben.
+    # Gegenstueck zu install.bash Zeile 245 + 941, auf PHP 8 gehoben.
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq || fail "apt-get update fehlgeschlagen"
     apt-get install -y --no-install-recommends \
-        apache2 libapache2-mod-php8.4 libapache2-mod-security2 \
-        php8.4 php8.4-cli php8.4-pgsql php8.4-gd php8.4-curl php8.4-mbstring \
-        php8.4-xml php8.4-zip php8.4-intl php8.4-bcmath php8.4-imagick \
-        php8.4-apcu php8.4-opcache php8.4-soap \
+        apache2 "libapache2-mod-php$PHP_VERSION" libapache2-mod-security2 \
+        "php$PHP_VERSION" "php$PHP_VERSION-cli" "php$PHP_VERSION-pgsql" \
+        "php$PHP_VERSION-gd" "php$PHP_VERSION-curl" "php$PHP_VERSION-mbstring" \
+        "php$PHP_VERSION-xml" "php$PHP_VERSION-zip" "php$PHP_VERSION-intl" \
+        "php$PHP_VERSION-bcmath" "php$PHP_VERSION-imagick" \
+        "php$PHP_VERSION-apcu" "php$PHP_VERSION-opcache" "php$PHP_VERSION-soap" \
         python3 python3-venv python3-dev \
         postgresql-client gdal-bin cgi-mapserver proj-bin imagemagick \
-        gettext zip unzip curl git ca-certificates locales \
+        gettext zip unzip curl git ca-certificates locales cron \
         build-essential libpq-dev ghostscript poppler-utils \
         || fail "Paketinstallation fehlgeschlagen"
 
@@ -124,7 +160,7 @@ if [ "$WITH_PACKAGES" = "1" ]; then
             || warn "PostgreSQL/PostGIS konnte nicht installiert werden"
     fi
     if [ "$WITH_WIKI" = "1" ]; then
-        apt-get install -y --no-install-recommends mediawiki mariadb-server php8.4-mysql \
+        apt-get install -y --no-install-recommends mediawiki mariadb-server "php$PHP_VERSION-mysql" \
             || warn "MediaWiki konnte nicht installiert werden"
     fi
     ok "Pakete installiert (PHP $(php -r 'echo PHP_VERSION;'), Python $(python3 -V | cut -d' ' -f2))"
@@ -159,17 +195,17 @@ ok "Verzeichnisse bereit"
 
 # -----------------------------------------------------------------------------
 step "PHP einrichten"
-cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" /etc/php/8.4/apache2/conf.d/99-geoportal.ini
-cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" /etc/php/8.4/cli/conf.d/99-geoportal.ini
+cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" "$PHP_CONF_DIR/apache2/conf.d/99-geoportal.ini"
+cp "$REPO_DIR/docker/portal/php/99-geoportal.ini" "$PHP_CONF_DIR/cli/conf.d/99-geoportal.ini"
 # Die Kompatibilitaetsschicht wird ueber auto_prepend_file geladen; der Pfad
 # haengt vom Installationsort ab.
 sed -i "s#^auto_prepend_file = .*#auto_prepend_file = ${MB_DIR}/core/php8-compat.php#" \
-    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+    "$PHP_CONF_DIR/apache2/conf.d/99-geoportal.ini" "$PHP_CONF_DIR/cli/conf.d/99-geoportal.ini"
 sed -i "s#^session.save_path = .*#session.save_path = \"${SESSION_SAVE_PATH}\"#" \
-    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
+    "$PHP_CONF_DIR/apache2/conf.d/99-geoportal.ini" "$PHP_CONF_DIR/cli/conf.d/99-geoportal.ini"
 sed -i "s#^error_log = .*#error_log = ${MB_DIR}/log/php_error.log#" \
-    /etc/php/8.4/apache2/conf.d/99-geoportal.ini /etc/php/8.4/cli/conf.d/99-geoportal.ini
-ok "PHP 8.4 eingerichtet (Kompatibilitaetsschicht aktiv)"
+    "$PHP_CONF_DIR/apache2/conf.d/99-geoportal.ini" "$PHP_CONF_DIR/cli/conf.d/99-geoportal.ini"
+ok "PHP $PHP_VERSION eingerichtet (Kompatibilitaetsschicht aktiv)"
 
 # -----------------------------------------------------------------------------
 step "Python-Umgebung"
@@ -182,7 +218,7 @@ ok "Django $("$VENV_DIR/bin/python" -c 'import django;print(django.get_version()
 # -----------------------------------------------------------------------------
 step "Apache einrichten"
 a2dismod -f mpm_event mpm_worker >/dev/null 2>&1 || true
-a2enmod mpm_prefork php8.4 rewrite proxy proxy_http headers \
+a2enmod mpm_prefork "php$PHP_VERSION" rewrite proxy proxy_http headers \
         auth_digest access_compat cgi deflate setenvif expires >/dev/null
 
 # Der VirtualHost enthaelt feste Pfade unter /data; bei abweichendem
@@ -286,7 +322,14 @@ step "Regelmaessige Aufgaben einrichten"
 sed -e "s#/data/mapbender#${MB_DIR}#g" \
     "$SCRIPT_DIR/../cron/geoportal-cron" > /etc/cron.d/geoportal
 chmod 644 /etc/cron.d/geoportal
-ok "Cronjobs unter /etc/cron.d/geoportal"
+# Die Aufgaben lesen ihre Verbindungsdaten aus dieser Datei -- cron erbt die
+# Umgebung des Installationslaufs nicht.
+[ -f /etc/geoportal/geoportal.env ] \
+    || warn "/etc/geoportal/geoportal.env fehlt -- die Cronjobs finden die Datenbank nicht"
+# Ohne laufenden Dienst passiert trotz crontab nichts.
+systemctl enable --now cron >/dev/null 2>&1 \
+    && ok "Cronjobs unter /etc/cron.d/geoportal, cron laeuft" \
+    || warn "Cronjobs eingetragen, aber der cron-Dienst laeuft nicht" 
 
 step "Apache neu starten"
 systemctl restart apache2 && ok "Apache laeuft" || fail "Apache startet nicht"

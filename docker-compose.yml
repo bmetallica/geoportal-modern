@@ -20,7 +20,7 @@ services:
   # PostgreSQL 17 / PostGIS 3.5 — haelt die Schemata "mapbender" und "django"
   # ---------------------------------------------------------------------------
   postgis:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:${POSTGIS_IMAGE_TAG:-17-3.5}
     restart: unless-stopped
     environment:
       # Superuser wie in der Altinstallation: "postgres". Der Anwendungsnutzer
@@ -95,12 +95,18 @@ services:
         condition: service_healthy
 
   # ---------------------------------------------------------------------------
-  # Portal — Apache + PHP 8.4 (Mapbender 2.8) + gunicorn (Django 5.2)
+  # Portal — Apache + PHP (Mapbender 2.8) + gunicorn (Django 5.2)
+  # Debian-Basis und PHP-Zweig sind einstellbar: Vorgabe ist Debian 13 mit
+  # PHP 8.4, mit DEBIAN_RELEASE=bookworm und PHP_VERSION=8.2 laeuft es auf
+  # Debian 12.
   # ---------------------------------------------------------------------------
   portal:
     build:
       context: .
       dockerfile: docker/portal/Dockerfile
+      args:
+        DEBIAN_RELEASE: ${DEBIAN_RELEASE:-trixie}
+        PHP_VERSION: ${PHP_VERSION:-8.4}
     restart: unless-stopped
     hostname: geoportal
     env_file:
@@ -118,8 +124,8 @@ services:
       - ./deploy:/opt/geoportal/deploy:ro
       # PHP- und Apache-Konfiguration ebenfalls eingehaengt, damit Aenderungen
       # ohne Neubau des Images wirken. Im Image sind dieselben Dateien enthalten.
-      - ./docker/portal/php/99-geoportal.ini:/etc/php/8.4/apache2/conf.d/99-geoportal.ini:ro
-      - ./docker/portal/php/99-geoportal.ini:/etc/php/8.4/cli/conf.d/99-geoportal.ini:ro
+      - ./docker/portal/php/99-geoportal.ini:/etc/php/${PHP_VERSION:-8.4}/apache2/conf.d/99-geoportal.ini:ro
+      - ./docker/portal/php/99-geoportal.ini:/etc/php/${PHP_VERSION:-8.4}/cli/conf.d/99-geoportal.ini:ro
       - ./docker/portal/apache/geoportal.conf:/etc/apache2/sites-available/geoportal.conf:ro
       # Laufzeitdaten in Volumes, damit sie nicht im Arbeitsbaum landen
       - sessions:/data/sessions

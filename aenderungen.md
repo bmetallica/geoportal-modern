@@ -1478,3 +1478,265 @@ Die Wertelisten-Prüfung erzeugt bewusst **300** Zeitpunkte — erst über
 Fünf Browserprüfungen stehen auf rot, solange der DWD-Dienst mit allen 193
 Layern sichtbar geschaltet ist — der Test erkennt die abgewiesene
 GetMap-Anfrage korrekt.
+
+---
+
+# Cron, Migrationswege, und was bewusst so bleibt
+
+Drei Rückmeldungen des Auftraggebers zu den offenen Punkten des letzten
+Durchgangs — mit einer klaren Leitlinie: **verhalten wie das Altsystem.** Wo
+etwas im Original genauso war, bleibt es. Nur was durch PHP 8 oder Debian 13
+kaputtgegangen ist, wird repariert.
+
+## Was gegen das Altsystem geprüft und unverändert gelassen wurde
+
+### Neue Dienste erscheinen nicht in einer laufenden Sitzung
+
+Verglichen wurde Datei für Datei gegen den unveränderten Mapbender-2.8-Baum
+unter `/opt/geoportal-ai/mapbender`:
+
+| Datei | Befund |
+|---|---|
+| `http/plugins/mb_sessionWmc.js` | **identisch** zum Original |
+| `http/php/mod_sessionWmc_server.php` | **identisch** zum Original |
+| `http/javascripts/initWmcObj.php` | 64 geänderte Zeilen — **ausnahmslos** PHP-8-Anpassungen (`mb_obj`, `mb_count`, statischer Aufruf → Instanz) |
+
+Der Mechanismus selbst (`if ($wmcDocSession && $loadFromSession->value === "1")`)
+ist Originalcode. Auch der Schalter steht so in den Ausgangsdaten:
+
+```sql
+-- resources/db/gui_Geoportal-RLP.sql:50
+INSERT INTO gui_element_vars(...) VALUES ('Geoportal-RLP','loadwmc','loadFromSession','1',...);
+```
+
+**Unverändert gelassen.** Aufgenommen in `verbesserungsvorschlaege.md`.
+
+### Ein Dienst mit sehr vielen Layern zeichnet nicht
+
+| Datei | Befund |
+|---|---|
+| `http/javascripts/map_obj.js` | identisch |
+| `http/javascripts/map.js` | identisch |
+| `http/plugins/mb_map.js` | identisch |
+| `http/javascripts/wms.js` | eine eigene Korrektur (Platzhalter-Layer aus `LAYERS` heraushalten) |
+
+Eine Suche nach `maxUrlLength`, `LimitRequestLine`, `maxLayers` oder
+`splitRequest` im gesamten Originalbaum liefert **null Treffer** — das
+Altsystem kannte keinerlei Behandlung der Adresslänge. Auch das Sichtbar\-
+schalten aller Layer bei der Registrierung ist original (`class_wms.php`,
+alle Abweichungen dort sind mechanisch).
+
+**Unverändert gelassen.** Aufgenommen in `verbesserungsvorschlaege.md`.
+
+---
+
+## Cron: im Container hat er gefehlt
+
+Das Produktivsystem hat cron, der Container nicht — nachgesehen:
+
+```
+$ crontab -l          -> sh: 1: crontab: not found
+$ ls /etc/cron.d/     -> nur "php"
+$ ps aux | grep cron  -> kein Prozess
+```
+
+`deploy/cron/geoportal-cron` bildet die 13 Aufgaben der Altinstallation
+(`install.bash`, Zeile 812–915) vollständig ab und wurde von der nativen
+Installation auch eingerichtet — im Container lief davon **nichts**. Folge:
+`wms_search_table` und die übrigen Suchindizes wurden nie neu aufgebaut, und
+ein frisch registrierter Dienst erschien nie im Katalog.
+
+### Was ergänzt wurde
+
+| Stelle | Änderung |
+|---|---|
+| `docker/portal/Dockerfile` | Paket `cron` |
+| `docker/portal/supervisord.conf` | dritter Prozess `cron` neben apache2 und gunicorn |
+| `docker/portal/entrypoint.sh` | legt `/etc/cron.d/geoportal` an und schreibt `/etc/geoportal/geoportal.env` |
+| `.env` / `.env.example` | `CRON_ENABLED` (Vorgabe 1) |
+
+Der entscheidende Punkt ist die Umgebungsdatei: **cron-Aufgaben erben die
+Umgebung des Containers nicht.** Die Verbindungsdaten werden deshalb nach
+`/etc/geoportal/geoportal.env` geschrieben — genau die Datei, die
+`run-cron.sh` bei nativer Installation ohnehin liest. Damit laufen beide
+Betriebsarten über denselben Weg statt über zwei Sonderfälle.
+
+`CRON_ENABLED=0` schaltet ab — nötig, wenn mehrere Portal-Container an
+derselben Datenbank hängen und die Aufgaben nur einmal laufen sollen.
+
+### Auch nativ war eine Lücke
+
+`deploy/bare-metal/install.sh` schrieb `/etc/cron.d/geoportal`, installierte
+aber das Paket `cron` nicht und startete den Dienst nicht. Auf einem minimalen
+Debian lief damit ebenfalls nichts. Beides ergänzt, dazu eine Prüfung, ob
+`/etc/geoportal/geoportal.env` vorhanden ist.
+
+---
+
+## Migration: von einem Weg auf sieben
+
+Bisher deckten die Werkzeuge einen Fall ab — Altrechner nach Neurechner. Der
+Auftraggeber braucht die ganze Palette: nativ wie Docker, zusammen wie
+getrennt, laufendes System wie neuer Server.
+
+### Der Fächer
+
+| | Ziel | Anwendung + DB | Rechner | Szenario |
+|---|---|---|---|---|
+| **A** | nativ | zusammen | derselbe, mit Debian-Upgrade | `inplace-single` |
+| **B** | nativ | getrennt | dieselben, mit Debian-Upgrade | `inplace-split` |
+| **C** | nativ | zusammen | neuer Rechner | `newhost-native` |
+| **D** | nativ | getrennt | neue Rechner | `newhost-native-split` |
+| **E** | Docker | ein Stack | neuer Rechner | `newhost-docker` |
+| **F** | Docker | Portal im Container, DB außerhalb | neuer Rechner | `newhost-docker-extdb` |
+| **G** | Docker | zusammen | derselbe Rechner | `inplace-to-docker` |
+
+Zwei neue Skripte, die vorhandenen bleiben die Bausteine:
+
+**`migration/migrate.sh`** — der Einstieg. Kennt die sieben Fälle und ruft die
+Bausteine in der richtigen Reihenfolge mit den richtigen Werten auf. Zwei
+Betriebsarten: `plan` zeigt die Schritte (Vorgabe), `run` führt aus, was auf
+dem aufrufenden Rechner laufen kann. Schritte, die anderswo laufen, werden
+gezeigt und ausdrücklich als solche gekennzeichnet — ein Migrationsskript, das
+so tut, als könne es einen fremden Rechner anfassen, wäre gefährlich.
+
+**`migration/upgrade-inplace.sh`** — die Aktualisierung auf demselben Rechner,
+zweiphasig um das Debian-Upgrade herum:
+
+```
+1. prepare   auf dem ALTEN System: Abzug, Dateisicherung, Konfigurationsanalyse
+2. Debian anheben (Release für Release, nicht in einem Sprung)
+3. finish    auf dem NEUEN System: einspielen, installieren, prüfen
+```
+
+Über `--role db` / `--role app` läuft auf getrennten Rechnern jeweils nur der
+passende Teil.
+
+### Was dabei zu bedenken war
+
+**Die Reihenfolge in `finish` ist nicht beliebig.** Erst den Abzug einspielen,
+dann die Anwendung installieren. `install.sh` lässt am Ende `manage.py migrate`
+laufen — das soll auf den wiederhergestellten Bestand treffen und ihn anheben,
+nicht auf eine leere Datenbank. Andersherum entstünde ein Mischzustand aus
+frisch angelegten Django-Tabellen und eingespielten Altdaten.
+
+**Der alte Datenbank-Cluster bleibt beim Release-Wechsel stehen.** Debian legt
+einen neuen daneben, oft auf einem anderen Port. `finish` zeigt deshalb
+`pg_lsclusters` an und fragt nach, wenn mehr als einer da ist — sonst landet
+der Abzug im falschen Cluster.
+
+**Rollen gehören zum Cluster, nicht zur Datenbank.** `pg_dumpall --roles-only`
+sichert sie getrennt mit, sonst fehlt nach dem Einspielen der
+Anwendungsnutzer.
+
+**Bei getrennten Rechnern zuerst die Datenbank.** Die Anwendung erwartet sie
+beim Start.
+
+**Konfigurationsdateien werden nicht zurückkopiert.** Die Vorlagen haben sich
+geändert; eine alte `mapbender.conf` würde die Korrekturen wieder zunichte
+machen. Die abweichenden Werte landen als Vorschlag in
+`geoportal.env.vorschlag`.
+
+**Die Prüfung vergleicht Zeilenzahlen.** `prepare` schreibt die Zahlen aus
+`wms`, `layer`, `wfs`, `mb_user` und weiteren Tabellen mit; `verify` hält das
+Ergebnis dagegen. Ein stillschweigend halb eingespielter Abzug fällt damit auf.
+
+`migration/MIGRATION.md` ist um die Entscheidungsmatrix herum neu aufgebaut
+und führt zuerst zur Frage „welcher Weg ist meiner?".
+
+---
+
+## Neu: verbesserungsvorschlaege.md
+
+Sammelstelle für alles, was bewusst **nicht** umgesetzt wird, weil es vom
+Altverhalten abweichen würde. Je Eintrag: Beobachtung, Ursache, Nachweis, dass
+es Altverhalten ist, heutige Abhilfe, Vorschlag, Dringlichkeit.
+
+Zum Start sechs Einträge: Sitzungs-WMC, GetMap mit sehr vielen Layern,
+`SHAPEZIP` ohne Auslieferung, doppelt kodierte Umlaute der Altdaten, der
+fehlende Hinweis bei leerer Registrierungsstellen-Auswahl, und der
+abgeschnittene Bestätigungsdialog.
+
+Der Zweck ist Unterscheidbarkeit: solange feststeht, dass eine Abweichung
+schon im Altsystem so war, ist im Betrieb klar, dass sie nicht von der
+Migration kommt.
+
+---
+
+## Debian 12 als zweite Zielplattform
+
+Debian 13 ist noch jung. Wer nicht sofort dorthin will, kann jetzt auf Debian
+12 gehen — und später weiter, dann als reines Betriebssystem-Upgrade ohne
+Änderung an der Anwendung.
+
+| | PHP | PostgreSQL | PostGIS | Python |
+|---|---|---|---|---|
+| **Debian 13** (Vorgabe) | 8.4 | 17 | 3.5 | 3.13 |
+| **Debian 12** | 8.2 | 15 | 3.3 | 3.11 |
+
+**Warum das trägt.** Sämtliche Korrekturen dieser Migration betreffen
+Verhalten, das sich mit **PHP 8.0** geändert hat — entfernte PHP-4-Konstruktoren,
+Autovivifikation von Objekten, unbekannte Konstanten, verengte Signaturen,
+Indexzugriff auf Zeichenketten. Nichts davon ist an 8.3 oder 8.4 gebunden.
+Nachgeprüft: im gesamten Baum wird keine Funktion benutzt, die es erst ab 8.3
+gibt (`json_validate`, `mb_str_pad`, `array_find`, `#[\Override]` — alle ohne
+Treffer). Django 5.2 verlangt Python 3.10 oder neuer; Debian 12 liefert 3.11.
+
+**Was dafür beweglich gemacht wurde.** Die PHP-Fassung stand an 15 Stellen
+fest:
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| `deploy/bare-metal/install.sh` | `php8.4-*`, `/etc/php/8.4/…` | aus `/etc/os-release` abgeleitet, `--php-version` erzwingt |
+| `docker/portal/Dockerfile` | `FROM debian:trixie`, `php8.4-*` | Build-Argumente `DEBIAN_RELEASE`, `PHP_VERSION` |
+| `docker-compose.yml` | Mounts nach `/etc/php/8.4/…` | `${PHP_VERSION:-8.4}` |
+| `docker-compose.yml` | `postgis/postgis:17-3.5` | `${POSTGIS_IMAGE_TAG:-17-3.5}` |
+
+Der native Installer erkennt die Fassung selbst:
+
+```bash
+case "${VERSION_ID:-}" in
+    13*) PHP_VERSION=8.4 ;;
+    12*) PHP_VERSION=8.2 ;;
+    *)   # unbekannt: nehmen, was apt anbietet
+esac
+```
+
+Für Docker reichen drei Zeilen in der `.env`:
+
+```ini
+DEBIAN_RELEASE=bookworm
+PHP_VERSION=8.2
+POSTGIS_IMAGE_TAG=15-3.3
+```
+
+`upgrade-inplace.sh finish` nimmt beide Fassungen an und lehnt Debian 11
+ausdrücklich ab (PHP 7.4 trägt die neue Fassung nicht).
+
+---
+
+## Prüfstand nach diesen Änderungen
+
+Das Portal-Image wurde mit dem cron-Paket neu gebaut und der Stack neu
+gestartet. Nachgewiesen, dass die Aufgaben nicht nur eingetragen sind, sondern
+auch laufen — der Aufruf mit **leerer Umgebung**, genau wie cron ihn macht:
+
+```
+$ supervisorctl status
+apache2    RUNNING
+cron       RUNNING
+gunicorn   RUNNING
+
+$ env -i PATH=/usr/bin:/bin:/opt/venv/bin run-cron.sh matview wms
+ ok Sicht 'wms' aktualisiert
+```
+
+Ohne `/etc/geoportal/geoportal.env` wäre das gescheitert — cron-Aufgaben erben
+die Umgebung des Containers nicht.
+
+**Stand: 67/67 funktionale, 96 von 101 Browserprüfungen, 23/23 OWS-Tests,
+0 PHP-Fatals.**
+
+Die fünf roten Browserprüfungen sind unverändert die des DWD-Dienstes mit
+193 sichtbaren Layern (siehe `verbesserungsvorschlaege.md`, Punkt 2) — dieselbe
+Zahl wie vor dem Neubau, also keine Nebenwirkung dieser Änderungen.

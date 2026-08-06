@@ -32,6 +32,7 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | Container-Stack | läuft (`portal`, `postgis`, `mariadb`, `mediawiki`) |
 | Datenbank-Bootstrap | vollständig, 110 Tabellen, 36 GUIs, 3 Nutzer, 0 unerwartete Fehler |
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
+| Zielplattform | Debian 13 (PHP 8.4) **oder** Debian 12 (PHP 8.2) — einstellbar |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
 | Browsertests (Chromium/Playwright) | **101 Pruefungen** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
@@ -39,7 +40,7 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
-| Cronjobs | alle 13 Aufgaben übertragen, einzeln geprüft |
+| Cronjobs | alle 13 Aufgaben übertragen; laufen jetzt auch **im Container** (`CRON_ENABLED`) |
 | Dokumentation | fertig |
 
 Der Stack wurde **von leeren Volumes aus neu aufgebaut** und die Browser- und
@@ -66,7 +67,14 @@ Domains vor — also zwei Sitzungen, und der Nutzer gilt als abgemeldet.
 Das war die Ursache des `CookieConflictError`, der den funktionalen Test
 abbrechen ließ. Der Test liest die Basisadresse jetzt aus `.env`.
 
-**3. Sonstiges, falls gewünscht**
+**3. Verbesserungsvorschläge**
+
+Was bewusst **nicht** umgesetzt wurde, weil es vom Altverhalten abweichen
+würde, steht gesammelt in `verbesserungsvorschlaege.md` — mit Nachweis, dass
+es jeweils schon im Altsystem so war. Leitlinie: nur reparieren, was durch
+PHP 8 oder Debian 13 kaputtgegangen ist.
+
+**4. Sonstiges, falls gewünscht**
 
 - TLS einrichten (im VHost vorgesehen, aber nicht Teil des Auftrags)
 - Deprecation-Meldungen abarbeiten (siehe Abschnitt 9) — betrifft die
@@ -183,13 +191,41 @@ Auftraggeber gemeldete Endlosschleife auf; sie war zuvor nicht im Test.
 
 ### Migration einer Altinstanz
 
+Es gibt sieben Wege, je nach Ziel (nativ oder Docker), Aufteilung (Anwendung
+und Datenbank zusammen oder getrennt) und Rechner (derselbe mit
+Debian-Upgrade oder ein neuer). Welcher der richtige ist, zeigt:
+
 ```bash
-migration/migrate-application.sh analyze --src-ssh root@altserver:/data
-migration/migrate-database.sh    full --src-host altserver --dst-docker postgis --drop
-migration/migrate-application.sh full --src-ssh root@altserver:/data --dst-docker portal
+migration/migrate.sh --help          # Übersicht der sieben Fälle
+migration/migrate.sh <fall>          # Schritte anzeigen (ändert nichts)
+migration/migrate.sh <fall> run      # ausführen, was auf diesem Rechner läuft
 ```
 
-Ausführlich in `migration/MIGRATION.md`. Die Altinstanz wird nicht verändert.
+| | Ziel | Anwendung + DB | Rechner | Szenario |
+|---|---|---|---|---|
+| **A** | nativ | zusammen | derselbe, mit Debian-Upgrade | `inplace-single` |
+| **B** | nativ | getrennt | dieselben, mit Debian-Upgrade | `inplace-split` |
+| **C** | nativ | zusammen | neuer Rechner | `newhost-native` |
+| **D** | nativ | getrennt | neue Rechner | `newhost-native-split` |
+| **E** | Docker | ein Stack | neuer Rechner | `newhost-docker` |
+| **F** | Docker | Portal im Container, DB außerhalb | neuer Rechner | `newhost-docker-extdb` |
+| **G** | Docker | zusammen | derselbe Rechner | `inplace-to-docker` |
+
+Aktualisierung auf demselben Rechner läuft zweiphasig um das Debian-Upgrade
+herum:
+
+```bash
+migration/upgrade-inplace.sh prepare     # auf dem ALTEN System
+#   ... Debian anheben, Release für Release ...
+migration/upgrade-inplace.sh finish      # auf dem NEUEN System
+```
+
+Bei getrennten Rechnern jeweils mit `--role db` bzw. `--role app`; beim
+Abschließen zuerst die Datenbank.
+
+Ausführlich in `migration/MIGRATION.md`. Bei C–F wird die Altinstanz nicht
+verändert; bei A, B und G ist die Sicherung unter
+`/var/backups/geoportal-upgrade` der Rückweg.
 
 ### Ohne Docker installieren
 
