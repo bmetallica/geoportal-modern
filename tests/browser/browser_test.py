@@ -25,8 +25,10 @@ Aufruf:
 """
 import argparse
 import json
+import os
 import re
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from playwright.sync_api import sync_playwright
@@ -292,10 +294,67 @@ class BrowserTester:
         for line in res.failed_requests[:4]:
             print(f"          Anfrage: {line}")
 
+    # -- Bausteine für Abläufe ------------------------------------------------
+    @contextmanager
+    def step(self, name, url=""):
+        """Eine Prüfung, die sich nicht auf "Seite aufrufen" reduzieren lässt.
+
+        visit() deckt den Fall "Adresse aufrufen und nachsehen, ob etwas da
+        ist" ab. Ein Ablauf über mehrere Seiten — Formular ausfüllen,
+        abschicken, Ergebnis weiterverwenden — passt da nicht hinein. Diese
+        Hülle zählt einen solchen Ablauf trotzdem wie jede andere Prüfung mit
+        und fängt Ausnahmen ab, damit ein Fehlschlag den Rest nicht abwürgt.
+        """
+        res = Result(name=name, url=url or self.base)
+        self._reset()
+        try:
+            yield res
+        except Exception as exc:
+            res.ok = False
+            res.notes.append(f"Abbruch: {str(exc)[:180]}")
+        res.console = list(self._console)
+        res.failed_requests = list(self._failed)
+        self.results.append(res)
+        self._report(res)
+
+    def frames_text(self):
+        """Sichtbarer Text über alle Rahmen hinweg.
+
+        Die Mapbender-Oberflächen bestehen aus mehreren iframes; ein
+        inner_text() auf dem äußeren Dokument sieht davon nichts.
+        """
+        parts = []
+        for frame in self.page.frames:
+            try:
+                parts.append(frame.inner_text("body"))
+            except Exception:
+                pass
+        return "\n".join(parts)
+
+    def visible_map_images(self, url_part=""):
+        """Kartenbilder, die wirklich zu sehen sind.
+
+        Ein <img> mit GetMap-Adresse beweist nichts: es kann leer geladen
+        (naturalWidth 0) oder ausgeblendet sein. Gezählt wird nur, was
+        tatsächlich Bildinhalt hat und im Fenster Platz einnimmt.
+        """
+        found = []
+        for frame in self.page.frames:
+            try:
+                found += frame.evaluate(
+                    "(part) => Array.from(document.querySelectorAll('img'))"
+                    ".filter(i => /GetMap/i.test(i.src)"
+                    " && (!part || i.src.indexOf(part) !== -1)"
+                    " && i.naturalWidth > 200"
+                    " && i.getBoundingClientRect().width > 200)"
+                    ".map(i => i.src.slice(0, 120))", url_part)
+            except Exception:
+                pass
+        return found
+
     # -- Anmeldung ------------------------------------------------------------
     def login(self, user=None, password=None):
         """Meldet sich über das echte Formular an — so wie ein Besucher."""
-        import os
         user = user or os.environ.get("GEOPORTAL_TEST_USER", "root")
         password = password or os.environ.get("GEOPORTAL_TEST_PASSWORD", "root")
         print("\n--- Anmeldung über das Formular ---")
@@ -455,6 +514,149 @@ def group_authenticated(t):
     t.visit("Dienstabonnement",        "/service_abo/",    min_text=80)
 
 
+# =============================================================================
+#  Dienst registrieren und die Kette bis zur Karte pruefen
+# =============================================================================
+# Derselbe oeffentliche Dienst wie in tests/ows_test.sh, damit beide Tests an
+# derselben Quelle haengen und nicht an zweien.
+WMS_TEST_URL = ("https://sgx.geodatenzentrum.de/wms_topplus_open"
+                "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0")
+WMS_TEST_TITLE = "TopPlusOpen"
+WMS_TEST_HOST = "sgx.geodatenzentrum.de"
+REGISTRIER_GUI = "Geoportal-RLP"
+
+# Das Formular haengt an der Verwaltungsoberflaeche; ohne guiID/elementID
+# weist Mapbender den Aufruf ab und zeigt die Anmeldung.
+CAPABILITIES_FORM = ("/mapbender/php/mod_loadCapabilities.php"
+                     "?&guiID=Administration_DE&elementID=loadWMS")
+
+
+def group_dienste(t):
+    """Einen WMS im Browser registrieren und ihn bis zur Karte verfolgen.
+
+    Die HTTP- und OWS-Tests registrieren ueber die Befehlszeile
+    (registerOwsCli.php). Das prueft die Auswertung der Capabilities, nicht
+    aber den Weg, den ein Betreiber tatsaechlich geht: Formular ausfuellen,
+    abschicken, und danach den Dienst in der Karte wiederfinden.
+
+    Genau in diesem Weg lag der zuletzt gemeldete Fehler: der Knopf
+    "Karte anzeigen" in den Metadaten zeigte auf die abgeschaltete
+    TYPO3-Seite /portal/karten.html und endete auf "Die angefragte Seite
+    scheint nicht zu existieren".
+
+    Die wms_id des angelegten Dienstes wird in die Datei
+    <shots>/registrierte_dienste.txt geschrieben; tests/browser/run.sh raeumt
+    danach auf. Ohne das sammelt jeder Lauf einen weiteren Dienst an, und
+    mehrfach registrierte Dienste machen die Karte weiss (siehe ows_test.sh).
+    """
+    print("\n--- Dienst registrieren und in der Karte pruefen ---")
+    B = t.base
+    wms_id = None
+    layer_url = None
+
+    with t.step("Registrierungsformular erreichbar", B + CAPABILITIES_FORM) as res:
+        t.page.goto(B + CAPABILITIES_FORM, wait_until="domcontentloaded", timeout=60000)
+        t.page.wait_for_timeout(2000)
+        if t.page.query_selector("select[name='guiList']") is None:
+            res.ok = False
+            res.notes.append("kein Formular — Anmeldung nicht durchgereicht?")
+        else:
+            res.notes.append("Formular vorhanden")
+
+    if not t.results[-1].ok:
+        print("  Registrierung uebersprungen — ohne Formular geht es nicht weiter")
+        return
+
+    with t.step("WMS ueber das Formular registriert", WMS_TEST_URL) as res:
+        t.page.select_option("select[name='guiList']", REGISTRIER_GUI)
+        t.page.fill("input[name='xml_file']", WMS_TEST_URL)
+        t.page.click("input[name='loadCap']")
+        # Capabilities holen, auswerten und alle Layer schreiben dauert.
+        t.page.wait_for_timeout(35000)
+        body = t.frames_text()
+        res.text_len = len(body.strip())
+        treffer = re.search(r"\bid:\s*(\d+)", body)
+        if treffer:
+            wms_id = treffer.group(1)
+            res.notes.append(f"wms_id={wms_id}")
+            if t.shots:
+                # Aufraeumliste fuer run.sh
+                with open(f"{t.shots}/registrierte_dienste.txt", "a") as fh:
+                    fh.write(wms_id + "\n")
+        else:
+            res.ok = False
+            res.notes.append("keine wms_id in der Antwort")
+        if WMS_TEST_TITLE not in body:
+            res.ok = False
+            res.notes.append(f"Titel {WMS_TEST_TITLE!r} fehlt in der Antwort")
+
+    if not wms_id:
+        print("  Weitere Pruefungen uebersprungen — kein Dienst angelegt")
+        return
+
+    meta = (f"/mapbender/php/mod_showMetadata.php"
+            f"?languageCode=de&resource=wms&layout=tabs&id={wms_id}")
+    t.visit("Metadaten des neuen Dienstes", meta,
+            min_text=200, expect_text=WMS_TEST_TITLE)
+
+    with t.step("Knopf 'Karte anzeigen' zeigt auf eine gueltige Adresse", B + meta) as res:
+        # Der Knopf oeffnet ein neues Fenster per window.open(...). Geprueft
+        # wird die Adresse selbst — ein Popup laesst sich schlechter
+        # nachvollziehen als der Aufruf, den es ausloest.
+        onclick = t.page.evaluate(
+            "() => { const b = Array.from(document.querySelectorAll('button'))"
+            ".find(x => /Karte anzeigen|Show map/i.test(x.textContent));"
+            " return b ? b.getAttribute('onclick') : null; }")
+        if not onclick:
+            res.ok = False
+            res.notes.append("Knopf 'Karte anzeigen' fehlt")
+        else:
+            treffer = re.search(r'window\.open\("([^"]+)"', onclick)
+            layer_url = treffer.group(1) if treffer else None
+            if not layer_url:
+                res.ok = False
+                res.notes.append("keine Adresse im Knopf")
+            elif "karten.html" in layer_url:
+                res.ok = False
+                res.notes.append(f"zeigt auf die abgeschaltete TYPO3-Seite: {layer_url}")
+            elif "LAYER[id]" not in layer_url:
+                res.ok = False
+                res.notes.append(f"ohne Ebenenkennung: {layer_url}")
+            else:
+                res.notes.append(layer_url.replace(B, ""))
+
+    if not layer_url:
+        return
+
+    with t.step("'Karte anzeigen' laedt den Dienst wirklich", layer_url) as res:
+        resp = t.page.goto(layer_url, wait_until="domcontentloaded", timeout=90000)
+        if resp and resp.status >= 400:
+            res.ok = False
+            res.notes.append(f"HTTP {resp.status}")
+        # Der Kartenclient baut sich ueber mehrere Rahmen und Anfragen auf.
+        t.page.wait_for_timeout(15000)
+        body = t.frames_text()
+        res.text_len = len(body.strip())
+        fehler = ERROR_TEXTS.search(body)
+        if fehler:
+            res.ok = False
+            res.notes.append(f"Fehlertext: {fehler.group(0)!r}")
+        if WMS_TEST_TITLE not in body:
+            res.ok = False
+            res.notes.append(f"{WMS_TEST_TITLE!r} steht nicht im Ebenenbaum")
+        bilder = t.visible_map_images(WMS_TEST_HOST)
+        if not bilder:
+            res.ok = False
+            res.notes.append("kein sichtbares Kartenbild des neuen Dienstes")
+        else:
+            res.notes.append(f"{len(bilder)} Kartenbild(er) vom Dienst")
+        if t.shots:
+            try:
+                t.page.screenshot(path=f"{t.shots}/Karte_anzeigen.png")
+            except Exception:
+                pass
+
+
 def group_search(t):
     """Die Suche wirklich bedienen — nicht nur die Seite aufrufen.
 
@@ -498,6 +700,13 @@ GROUPS = {
     "search": group_search,
 }
 
+# Gruppen, die eine Anmeldung voraussetzen und deshalb erst nach dem
+# Anmeldeschritt laufen. Ueber --only sind sie trotzdem einzeln aufrufbar;
+# dann meldet sich der Test vorher selbst an.
+GROUPS_ANGEMELDET = {
+    "dienste": group_dienste,
+}
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -511,9 +720,16 @@ def main():
     print(f" Browsertest (Chromium) gegen {args.base}")
     print("=" * 86)
 
+    gewaehlt = args.only or list(GROUPS) + list(GROUPS_ANGEMELDET)
+    offen = [n for n in gewaehlt if n in GROUPS]
+    angemeldet = [n for n in gewaehlt if n in GROUPS_ANGEMELDET]
+    unbekannt = [n for n in gewaehlt if n not in GROUPS and n not in GROUPS_ANGEMELDET]
+    if unbekannt:
+        parser.error(f"unbekannte Gruppe(n): {', '.join(unbekannt)}")
+
     t = BrowserTester(args.base, shots=args.shots)
     try:
-        for name in (args.only or list(GROUPS)):
+        for name in offen:
             GROUPS[name](t)
 
         if not args.no_login:
@@ -521,8 +737,16 @@ def main():
                 group_authenticated(t)
                 print("\n--- Oberflaechen als angemeldeter Nutzer ---")
                 group_guis(t, logged_in=True)
+                # Zuletzt, weil hier ein zusaetzlicher Dienst in
+                # Geoportal-RLP landet: die Oberflaechenpruefungen sollen den
+                # Zustand vorher sehen.
+                for name in angemeldet:
+                    GROUPS_ANGEMELDET[name](t)
             else:
                 print("  Anmeldung fehlgeschlagen — angemeldete Pruefungen uebersprungen")
+        elif angemeldet:
+            print("  --no-login schliesst die angemeldeten Gruppen aus: "
+                  + ", ".join(angemeldet))
     finally:
         t.close()
 

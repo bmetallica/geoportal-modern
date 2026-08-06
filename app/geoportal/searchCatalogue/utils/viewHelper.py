@@ -891,13 +891,25 @@ def get_search_filters(search_results):
         OrderedDict: Contains the search_filter object from the search_results
     """
     search_filters = OrderedDict()
-    # FIXME: don't know exactly what this should do.. "filter", and "classes" are not part of the search_results response content....
+    # Der Filterblock kann fehlen oder null sein: mod_callMetadata.php legt ihn
+    # als Datei <searchId>_filter.json ab, und das Portal fragt alle
+    # Ressourcentypen gleichzeitig mit derselben searchId ab. Frueher lief das
+    # in einen TypeError und die ganze Trefferliste endete auf der
+    # Fehlerseite ("Laufende Wartungsarbeiten") — obwohl die Suche selbst
+    # Ergebnisse geliefert hatte.
     for resource_key, resource_val in search_results.items():
+        if not isinstance(resource_val, dict):
+            continue
+        search_filter = resource_val.get("filter") or {}
+        search_filter = search_filter.get("searchFilter") or {}
+        if not search_filter:
+            continue
         if len(search_filters) == 0:
-            search_filters = resource_val["filter"]["searchFilter"]
-        else:
-            search_filters["classes"].append(
-                resource_val["filter"]["searchFilter"]["classes"][0])
+            search_filters = search_filter
+            continue
+        classes = search_filter.get("classes") or []
+        if classes:
+            search_filters.setdefault("classes", []).append(classes[0])
     return search_filters
 
 

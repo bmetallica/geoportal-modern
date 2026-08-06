@@ -2304,20 +2304,51 @@ SQL;
 				}
 			break;
 			case "file":
-			    if ($hashLocalFilename){
-			        file_put_contents(md5($filename), $content);
-			    } else {
-			        file_put_contents($filename, $content);
-			    }
+			    return $this->atomicFilePut($hashLocalFilename ? md5($filename) : $filename, $content);
 			break;
 			default:
-			    if ($hashLocalFilename){
-			        file_put_contents(md5($filename), $content);
-			    } else {
-			        file_put_contents($filename, $content);
-			    }
+			    return $this->atomicFilePut($hashLocalFilename ? md5($filename) : $filename, $content);
 			break;
 		}
+	}
+
+	/**
+	 * Schreibt eine Datei unteilbar.
+	 *
+	 * file_put_contents() kuerzt die Datei zuerst auf null und schreibt dann.
+	 * Wer in diesem Moment liest, sieht eine leere oder halbe Datei.
+	 *
+	 * Genau daran scheiterte die Suche: das Portal fragt die fuenf
+	 * Ressourcentypen gleichzeitig ab, alle mit derselben searchId und damit
+	 * derselben Datei <searchId>_filter.json. Wer zur falschen Zeit las, bekam
+	 * "filter": null zurueck, und die Trefferliste endete auf der Fehlerseite
+	 * -- mal ja, mal nein, je nach Reihenfolge der Anfragen.
+	 *
+	 * Umbenennen innerhalb desselben Verzeichnisses ist unter POSIX unteilbar:
+	 * ein Leser sieht entweder den alten oder den neuen Stand, nie einen
+	 * halben.
+	 */
+	function atomicFilePut($filename, $content) {
+		$dir = dirname($filename);
+		$tmp = @tempnam($dir, ".mb_write_");
+		if ($tmp === false) {
+			// Kein Platz fuer eine Zwischendatei: lieber unteilbar schreiben
+			// als gar nicht.
+			return file_put_contents($filename, $content);
+		}
+		if (@file_put_contents($tmp, $content) === false) {
+			@unlink($tmp);
+			return false;
+		}
+		// tempnam() legt die Datei mit 0600 an; die Leser laufen unter
+		// demselben Benutzer, die Rechte der Zieldatei sollen aber den
+		// bisherigen entsprechen.
+		@chmod($tmp, 0644);
+		if (!@rename($tmp, $filename)) {
+			@unlink($tmp);
+			return false;
+		}
+		return strlen($content);
 	}
 
 	function getFromStorage($filename, $cacheType, $hashLocalFilename=False) {

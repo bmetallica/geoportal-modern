@@ -24,7 +24,8 @@ from Geoportal.settings import DEFAULT_GUI, HOSTNAME, HTTP_OR_SSL, INTERNAL_SSL,
 from Geoportal.utils import utils, php_session_data, mbConfReader
 from searchCatalogue.utils.url_conf import URL_INSPIRE_DOC
 from searchCatalogue.settings import PROXIES
-from useroperations.settings import LISTED_VIEW_AS_DEFAULT, ORDER_BY_DEFAULT, INSPIRE_CATEGORIES, ISO_CATEGORIES
+from useroperations.settings import LISTED_VIEW_AS_DEFAULT, ORDER_BY_DEFAULT, INSPIRE_CATEGORIES, ISO_CATEGORIES, \
+    GET_API_PARAMS
 from useroperations.utils import useroperations_helper
 from .forms import RegistrationForm, LoginForm, PasswordResetForm, ChangeProfileForm, DeleteProfileForm, FeedbackForm
 from .models import MbUser, MbGroup, MbUserMbGroup, MbRole, GuiMbUser, MbProxyLog, Wfs, Wms
@@ -797,6 +798,14 @@ def map_viewer_view(request):
     # is regular call means the request comes directly from the navigation menu in the page, without selecting a search result
     is_regular_call = len(request_get_params_dict) == 0 or request_get_params_dict.get("searchResultParam", None) is None
     request_get_params = dict(urllib.parse.parse_qsl(request_get_params_dict.get("searchResultParam"), keep_blank_values=True))
+
+    # Diese Route ist zugleich der WRAPPER_PATH von Mapbender: der Knopf
+    # "Karte anzeigen" in den Metadaten (mod_showMetadata.php) und die
+    # CKAN-Exporte verlinken die GET-API-Parameter direkt in der Adresse,
+    # nicht eingepackt in searchResultParam. Fehlt searchResultParam, nehmen
+    # wir die Parameter deshalb unmittelbar aus der Anfrage.
+    if is_regular_call and any(request_get_params_dict.get(name) for name in GET_API_PARAMS):
+        request_get_params = dict(request_get_params_dict)
     template = "geoportal_external.html"
     gui_id = context_data.get("preferred_gui", DEFAULT_GUI)  # get selected gui from params, use default gui otherwise!
 

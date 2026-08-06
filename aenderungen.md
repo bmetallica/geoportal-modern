@@ -1018,3 +1018,180 @@ durch Raten beim Einlesen, was bei Diensten mit korrekter Kodierung Schaden
 anrichten würde.
 
 **Stand: 67/67 funktionale, 87/87 Browser-, 23/23 OWS-Tests.**
+
+---
+
+## „Karte anzeigen" führte ins Leere
+
+Der Auftraggeber meldete: in den Metadaten eines gefundenen Dienstes führt der
+Knopf **„Karte anzeigen"** nur zu *„Die angefragte Seite scheint nicht zu
+existieren"*.
+
+### Ursache
+
+Mapbender baut die Adresse dieses Knopfes aus der Konstanten `WRAPPER_PATH`
+(`http/php/mod_showMetadata.php:1029`):
+
+```php
+$showMapUrl = $mapbenderBaseUrl.WRAPPER_PATH."?LAYER[zoom]=1&LAYER[id]=".$id."…";
+```
+
+`WRAPPER_PATH` stand auf `/portal/karten.html`. Das war eine **TYPO3-Seite**
+des alten Portals; ihr Quelltext liegt noch unter
+`resources/customconfigs/de-rp/data/portal/includes/karten_de.php`. Sie nahm
+die GET-API-Parameter entgegen und reichte sie an
+`mapbender/frames/index.php` weiter.
+
+TYPO3 gehört nicht mehr zum Projekt — die Adresse gibt es seither nicht mehr,
+und Django beantwortet sie mit 404. Derselbe tote Verweis stand fest verdrahtet
+auch in `searchCatalogue/views.py` (`//localhost/portal/karten.html?`).
+
+### Was an die Stelle tritt
+
+Die Aufgabe des TYPO3-Wrappers erfüllt heute die Django-Route **`/map-viewer/`**
+(`useroperations.views.map_viewer_view`): sie rendert dieselbe Vollbildkarte
+und reicht dieselben Parameter an `mapbender/frames/index.php` weiter.
+
+Sie nahm die Parameter allerdings nur eingepackt in `searchResultParam`
+entgegen — so schickt sie die Suche per Ajax. Ein Verweis aus den Metadaten
+schreibt sie unverpackt in die Adresse. Beides ist jetzt zulässig:
+
+```python
+if is_regular_call and any(request_get_params_dict.get(n) for n in GET_API_PARAMS):
+    request_get_params = dict(request_get_params_dict)
+```
+
+Die zulässigen Parameter stehen in `useroperations/settings.py` als
+`GET_API_PARAMS` (`LAYER[id]`, `WMC`, `WMS`, `FEATURETYPE[id]`, `GEORSS`,
+`KML`, `GEOJSON`, `DATASETID`, `ZOOM`) — dieselbe Liste, die schon die alte
+TYPO3-Seite kannte.
+
+`WRAPPER_PATH` zeigt nun auf `/map-viewer/`, ebenso der Verweis in
+`searchCatalogue/views.py`.
+
+### Geprüft
+
+Der Knopf öffnet `…/map-viewer/?LAYER[zoom]=1&LAYER[id]=…`, der Kartenclient
+lädt den Dienst, und das Kartenbild erscheint. Der Ablauf steckt jetzt als
+Regressionsprüfung im Browsertest (Gruppe `dienste`).
+
+---
+
+## Die Suche brach sporadisch mit einer Fehlerseite ab
+
+Beim Nachprüfen im Browser fiel auf: eine Suche mit echtem Begriff lieferte
+mal Treffer, mal die Seite *„Laufende Wartungsarbeiten"* — die 500-Seite des
+Portals. Der HTTP-Test konnte das nicht sehen, denn die Trefferliste wird per
+Ajax nachgeladen, und die Fehlerseite kommt mit Status 200 zurück.
+
+### Ursache
+
+```
+File "searchCatalogue/utils/viewHelper.py", line 900, in get_search_filters
+TypeError: 'NoneType' object is not subscriptable
+```
+
+`resource_val["filter"]` war `null`. Der Filterblock (die Anzeige „so haben Sie
+gesucht") wird von `mod_callMetadata.php` **als Datei** abgelegt und von
+`class_metadata.php` wieder eingelesen:
+
+```php
+$filename = $tempFolder."/".$searchId."_filter.json";
+$admin->putToStorage($filename, $queryFilter, TMP_SEARCH_RESULT_STORAGE, …);
+```
+
+Das Portal fragt die fünf Ressourcentypen (wms, wfs, wmc, dataset,
+application) **gleichzeitig in fünf Threads** ab — alle mit derselben
+`searchId` und damit derselben Datei. `putToStorage` schrieb mit
+`file_put_contents`, und das kürzt die Datei zuerst auf null. Wer in diesem
+Moment las, bekam eine leere Datei und damit `"filter": null`.
+
+Nachgemessen, fünf Läufe hintereinander:
+
+```
+run 0 {'wfs': dict, 'wmc': NoneType, 'application': dict, 'dataset': dict, 'wms': dict}
+run 1 {'wmc': dict, 'dataset': NoneType, 'application': NoneType, 'wms': NoneType, 'wfs': dict}
+```
+
+Daher „mal ja, mal nein". Der frühere grüne Browsertest hatte schlicht Glück.
+
+### Behoben an zwei Stellen
+
+`class_administration.php` schreibt jetzt unteilbar — erst in eine
+Zwischendatei im selben Verzeichnis, dann `rename()`. Umbenennen ist unter
+POSIX unteilbar, ein Leser sieht entweder den alten oder den neuen Stand:
+
+```php
+function atomicFilePut($filename, $content) { … rename($tmp, $filename); }
+```
+
+Zusätzlich hält `get_search_filters` einen fehlenden Filterblock aus, statt die
+ganze Trefferliste abzubrechen — die Suche selbst hatte ja Ergebnisse
+geliefert. Dieselbe Nachsicht bekam die Auswertung der Fremdkataloge in
+`searchCatalogue/views.py`.
+
+Nach der Korrektur: fünf von fünf Läufen mit vollständigem Filterblock, die
+Suche nach „Verwaltungsgebiete" liefert wieder ihre 10 Darstellungsdienste.
+
+---
+
+## Vorschaubild in den Metadaten: feste https-Adresse
+
+Der Browsertest meldete auf der Metadatenseite
+`ERR_SSL_PROTOCOL_ERROR` für
+`https://192.168.66.23:8100/cgi-bin/mapserv?…`.
+
+`tools/wms_extent/extent_service.conf` setzte das Übersichtsbild („wo liegt
+dieser Dienst?") fest auf **https**:
+
+```php
+DEFINE("EXTENTSERVICEURL","https://".$_SERVER['HTTP_HOST']."/cgi-bin/mapserv?…");
+```
+
+Diese Installation läuft ohne TLS auf einem einfachen http-Port. Der Browser
+fragte also eine Adresse ab, die es nicht gibt, und das Vorschaubild blieb
+leer. Das Schema richtet sich jetzt nach der laufenden Anfrage — dieselbe
+Prüfung, die `mod_showMetadata.php` schon für alle anderen Adressen anstellt.
+Hinter einem TLS-Vorschalter greift zusätzlich `X-Forwarded-Proto`.
+
+---
+
+## Browsertest: Dienstregistrierung aufgenommen
+
+Der Browsertest lief bisher auf vorhandenen Daten. Der Weg, den ein Betreiber
+tatsächlich geht — **Capabilities-Adresse ins Formular, abschicken, Dienst in
+der Karte wiederfinden** — war nur über die Befehlszeile geprüft
+(`registerOwsCli.php` in `ows_test.sh`). Genau in diesem Weg lag der gemeldete
+Fehler.
+
+Neue Gruppe `dienste` in `tests/browser/browser_test.py`:
+
+| Prüfung | worauf sie anspringt |
+|---|---|
+| Registrierungsformular erreichbar | Anmeldung wird nicht an Mapbender durchgereicht |
+| WMS über das Formular registriert | Capabilities-Auswertung über die Oberfläche |
+| Metadaten des neuen Dienstes | Metadatenanzeige, Vorschaubild |
+| Knopf „Karte anzeigen" zeigt auf eine gültige Adresse | toter `WRAPPER_PATH` |
+| „Karte anzeigen" lädt den Dienst wirklich | Ebenenbaum und sichtbares Kartenbild |
+
+Der Test registriert einen echten Dienst (BKG TopPlusOpen, wie `ows_test.sh`)
+und schreibt dessen `wms_id` nach `shots/registrierte_dienste.txt`;
+`tests/browser/run.sh` entfernt ihn danach wieder. Die Liste wird zu Beginn
+bewusst **nicht** geleert: bricht ein Lauf ab, bevor er aufräumen konnte, holt
+der nächste Lauf die Reste mit weg.
+
+Das ist kein Schönheitsproblem. Mapbender fasst Layer mit gleicher
+GetMap-Adresse zu **einer** Anfrage zusammen. Steht ein Dienst zweimal in einer
+Oberfläche, enthält der `LAYERS`-Parameter die Layerliste doppelt, der Anbieter
+weist die Anfrage ab, und die Karte bleibt weiß. Genau das trat während der
+Arbeit einmal auf und ließ `Geoportal-RLP_2019` scheitern — ein
+Registrierungsrest aus einem abgebrochenen Versuch.
+
+### Playwright
+
+Der Browsertest benutzte von Anfang an Playwright. Zusätzlich ist der
+**Playwright-MCP-Server** in `.mcp.json` eingetragen
+(`npx @playwright/mcp@latest --headless --isolated`), damit sich der Browser
+auch außerhalb der Testsuite steuern lässt.
+
+**Stand: 67/67 funktionale, 92/92 Browser-, 23/23 OWS-Tests.**

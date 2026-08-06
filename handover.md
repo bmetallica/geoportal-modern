@@ -34,8 +34,8 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
-| Browsertests (Chromium) | **86 von 86** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
-| OWS-Tests mit echten Diensten | **19 von 19** (`tests/ows_test.sh`) |
+| Browsertests (Chromium/Playwright) | **92 von 92** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
+| OWS-Tests mit echten Diensten | **23 von 23** (`tests/ows_test.sh`) |
 | Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
 | Migrationswerkzeuge | fertig, real geprüft |
 | Native Installation ohne Docker | fertig, in frischem `debian:trixie` geprüft |
@@ -146,7 +146,15 @@ python3 tests/functional_test.py --group guis
 # Passwort nicht im Test steht:
 GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh
 GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only guis --no-login
+
+# Nur die Dienstregistrierung: Capabilities ins Formular, abschicken, den
+# Dienst in der Karte wiederfinden. Braucht Internet und meldet sich selbst an.
+GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only dienste
 ```
+
+`run.sh` entfernt den dabei registrierten Testdienst nach dem Lauf wieder
+(`shots/registrierte_dienste.txt`). Ein doppelt registrierter Dienst lässt die
+Karte weiß werden — siehe `aenderungen.md`.
 
 Der Browsertest ist der einzige, der die Fehler findet, um die es hier ging.
 Statuscodes und PHP-Protokoll melden eine leere Seite als „in Ordnung". Er
@@ -160,6 +168,7 @@ prüft deshalb zusätzlich:
 | fehlgeschlagene Netzwerkanfragen, getrennt von Warnungen | abgewiesene Dienstanfragen |
 | `download`-Ereignisse | ungewollte Downloads |
 | gleiche Adresse > 15× | Anfragenstürme ohne Navigation |
+| Dienst registrieren und in der Karte wiederfinden (`--only dienste`) | tote Verweise im Weg Formular → Metadaten → Karte |
 | Bildschirmfotos unter `tests/browser/shots/` | alles, was nur mit dem Auge auffällt |
 
 Geprüft werden **alle 36 Einträge aus `mapbender.gui`** — auch die

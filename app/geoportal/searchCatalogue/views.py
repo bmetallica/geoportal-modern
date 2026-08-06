@@ -343,10 +343,14 @@ def get_data_other(request: HttpRequest, catalogue_id):
     # search_filters = rehasher.get_rehashed_filters()
 
     # split used searchFilters from searchResults
+    # Wie bei der eigenen Suche darf der Filterblock fehlen, ohne dass die
+    # Trefferliste abbricht — siehe viewHelper.get_search_filters.
     search_filters = {}
     for resource_key, resource_val in search_results.items():
+        if not isinstance(resource_val, dict):
+            continue
         if len(search_filters) == 0:
-            search_filters = resource_val["searchFilter"]
+            search_filters = resource_val.get("searchFilter") or {}
 
     start_time = time.time()
     # prepare pages to render for all resources
@@ -576,7 +580,10 @@ def get_data_primary(request: HttpRequest):
         "download_url": host + "/mapbender/php/mod_getDownloadOptions.php?id=",
         "download_feed_url": host + "/mapbender/plugins/mb_downloadFeedClient.php?url=",
         "download_feed_inspire": host + "/mapbender/php/mod_inspireDownloadFeed.php?id=",
-        "view_map_url": "//localhost/portal/karten.html?",
+        # Kartenaufruf mit GET-API-Parametern; frueher die TYPO3-Seite
+        # //localhost/portal/karten.html, heute die Django-Route /map-viewer/
+        # (identisch mit WRAPPER_PATH in mapbender.conf).
+        "view_map_url": host + "/map-viewer/?",
         "wms_action_url": HTTP_OR_SSL + HOSTNAME + "/mapbender/php/wms.php?",
         "OPEN_DATA_URL": OPEN_DATA_URL,
         "sources": viewHelper.get_source_catalogues(False)
