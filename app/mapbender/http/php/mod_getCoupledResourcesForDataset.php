@@ -340,12 +340,12 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 					$numberOfMetadataRecords++;
 				}*/
 				//$e = new mb_exception("found service with fileIdentifier: ".$fileIdentifier." - date - ".$mdDateStamp);
-				mb_obj($serviceMetadata->service[$k])->datasetId = $datasetId;
-				mb_obj($serviceMetadata->service[$k])->serviceType = $mdServiceType;
-				mb_obj($serviceMetadata->service[$k])->serviceTitle = $mdTitle;
-				mb_obj($serviceMetadata->service[$k])->serviceDate = $mdDateStamp;
-				mb_obj($serviceMetadata->service[$k])->mdLink = $urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier;
-				mb_obj($serviceMetadata->service[$k])->htmlLink = $scheme.'://'.$hostName.str_replace(basename($_SERVER['SCRIPT_NAME']), "mod_exportIso19139.php", $_SERVER['PHP_SELF'])."?url=".urlencode($urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier);
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->datasetId = $datasetId;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = $mdServiceType;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceTitle = $mdTitle;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceDate = $mdDateStamp;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->mdLink = $urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->htmlLink = $scheme.'://'.$hostName.str_replace(basename($_SERVER['SCRIPT_NAME']), "mod_exportIso19139.php", $_SERVER['PHP_SELF'])."?url=".urlencode($urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier);
 				/*if (is_array($mdAccessUrl)) {
 					$mdAccessUrl = $mdAccessUrl[0];
 				}*/
@@ -355,23 +355,23 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 				if (in_array(strtoupper($mdServiceType), array('VIEW','OGC:WMS','WMS','PREDEFINED ATOM','DOWNLOAD','WFS','ATOM'))) {
 					if (in_array(strtoupper($mdServiceType), array('PREDEFINED ATOM','DOWNLOAD','WFS','ATOM')) || in_array(strtoupper($mdServiceTypeVersion), array('PREDEFINED ATOM','DOWNLOAD','WFS','ATOM'))) {
 						if (in_array(strtoupper($mdServiceType), array('PREDEFINED ATOM','ATOM')) || in_array(strtoupper($mdServiceTypeVersion), array('PREDEFINED ATOM','ATOM'))) {
-							mb_obj($serviceMetadata->service[$k])->accessClient = $scheme.'://'.$hostName.str_replace("php/".basename($_SERVER['SCRIPT_NAME']), "plugins/mb_downloadFeedClient.php", $_SERVER['PHP_SELF'])."?url=".urlencode($mdAccessUrl);
-							mb_obj($serviceMetadata->service[$k])->serviceSubType = 'ATOM';
-							mb_obj($serviceMetadata->service[$k])->serviceType = "download";
-							mb_obj($serviceMetadata->service[$k])->accessUrl = (string)$mdAccessUrl;
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->accessClient = $scheme.'://'.$hostName.str_replace("php/".basename($_SERVER['SCRIPT_NAME']), "plugins/mb_downloadFeedClient.php", $_SERVER['PHP_SELF'])."?url=".urlencode($mdAccessUrl);
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceSubType = 'ATOM';
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = "download";
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->accessUrl = (string)$mdAccessUrl;
 						} else {
-							mb_obj($serviceMetadata->service[$k])->serviceSubType = 'WFS';
-							mb_obj($serviceMetadata->service[$k])->serviceType = "download";						
-							mb_obj($serviceMetadata->service[$k])->accessUrl = (string)$mdAccessUrl;
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceSubType = 'WFS';
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = "download";						
+							mb_obj(mb_obj($serviceMetadata)->service[$k])->accessUrl = (string)$mdAccessUrl;
 						}
 					} else {
-						mb_obj($serviceMetadata->service[$k])->serviceType = 'view';
-						mb_obj($serviceMetadata->service[$k])->accessUrl = correctWmsUrl($mdAccessUrl);
+						mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = 'view';
+						mb_obj(mb_obj($serviceMetadata)->service[$k])->accessUrl = correctWmsUrl($mdAccessUrl);
 					}
 				} else {
-					mb_obj($serviceMetadata->service[$k])->serviceType = 'other';
+					mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = 'other';
 					if ($mdAccessUrl == "" || isempty($mdAccessUrl)) {
-						mb_obj($serviceMetadata->service[$k])->accessUrl = null;
+						mb_obj(mb_obj($serviceMetadata)->service[$k])->accessUrl = null;
 					}
 				}
 			}

@@ -36,7 +36,7 @@ function syncSingleOrganizationById( $orgaId ){
     $t = array('i');
     $res = db_prep_query($sql, $v, $t);
     if (!$res || is_null($res) || empty($res)) {        
-        mb_obj($resultObject->error)->message = 'No user for publishing department data found!';
+        mb_obj(mb_obj($resultObject)->error)->message = 'No user for publishing department data found!';
         return json_encode($resultObject);
     } else {
         while($row = db_fetch_array($res)){

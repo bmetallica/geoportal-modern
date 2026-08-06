@@ -385,7 +385,13 @@ SQL;
 	break;
 	//TODO make function get service metadata - easier!!!
 	case "getWfsMetadata" :
+		// Wie bei getLayerByWms: der Wert kommt ungeprueft aus der Anfrage
+		// und darf weder ein Objekt sein noch ungebunden in die Abfrage.
 		$wfsId = $ajaxResponse->getParameter("id");
+		if (!is_scalar($wfsId) || !is_numeric($wfsId)) {
+			abort(_mb("Invalid WFS ID."));
+		}
+		$wfsId = intval($wfsId);
 		getWfs($wfsId);
 		$sql = <<<SQL
 SELECT wfs_id, wfs_abstract, wfs_title, wfs_alternate_title, fees, accessconstraints, 
@@ -393,9 +399,9 @@ individualname, positionname, providername, voice,
 facsimile, deliverypoint, city, 
 administrativearea, postalcode, country, electronicmailaddress,
 wfs_timestamp, wfs_timestamp_create, wfs_network_access, fkey_mb_group_id, wfs_max_features, inspire_annual_requests, wfs_license_source_note  
-FROM wfs WHERE wfs_id = $wfsId;
+FROM wfs WHERE wfs_id = $1;
 SQL;
-		$res = db_query($sql);
+		$res = db_prep_query($sql, array($wfsId), array('i'));
 		$resultObj = array();
 		$row = db_fetch_assoc($res);
 		$resultObj['wfs_id'] = $row['wfs_id'];
@@ -602,14 +608,30 @@ SQL;
 	break;
 	case "getLayerByWms" :
 	    // https://www.sitepoint.com/hierarchical-data-database/
+		// getParameter() liefert unveraendert zurueck, was der Client
+		// geschickt hat -- auch ein Objekt. Das landete ungeprueft in der
+		// SQL-Zeichenkette. PHP 7 setzte dafuer stillschweigend "Object"
+		// ein, PHP 8 bricht mit "Object of class stdClass could not be
+		// converted to string" ab: der Ebenenbaum des Metadaten-Editors
+		// antwortete mit HTTP 500.
+		//
+		// Ein Wert aus der Anfrage gehoert ausserdem nicht ohne Bindung in
+		// eine Abfrage; alle anderen Stellen dieser Datei benutzen
+		// db_prep_query.
 		$wmsId = $ajaxResponse->getParameter("id");
+		if (!is_scalar($wmsId) || !is_numeric($wmsId)) {
+			$ajaxResponse->setSuccess(false);
+			$ajaxResponse->setMessage(_mb("Invalid WMS ID."));
+			$ajaxResponse->send();
+			die();
+		}
 		$sql = <<<SQL
 
 SELECT layer_id, f_count_layer_couplings(layer_id) as count_coupling, f_collect_inspire_cat_layer(layer_id) AS inspire_cats, layer_pos, layer_parent, layer_name, layer_title, layer_abstract, layer_searchable, inspire_download
-FROM layer WHERE fkey_wms_id = $wmsId ORDER BY layer_pos;
+FROM layer WHERE fkey_wms_id = $1 ORDER BY layer_pos;
 
 SQL;
-		$res = db_query($sql);
+		$res = db_prep_query($sql, array(intval($wmsId)), array('i'));
 		$rows = array();
 		while ($row = db_fetch_assoc($res)) {
 			$rows[] = $row;
@@ -829,12 +851,19 @@ SQL;
 		$ajaxResponse->setSuccess(true);
 		break;
 	case "getFeaturetypeByWfs" :
+		// Wie bei getLayerByWms: geprueft und gebunden statt eingesetzt.
 		$wfsId = $ajaxResponse->getParameter("id");
+		if (!is_scalar($wfsId) || !is_numeric($wfsId)) {
+			$ajaxResponse->setSuccess(false);
+			$ajaxResponse->setMessage(_mb("Invalid WFS ID."));
+			$ajaxResponse->send();
+			die();
+		}
 		$sql = <<<SQL
 SELECT featuretype_id, featuretype_name, f_count_featuretype_couplings(featuretype_id) as count_coupling, f_collect_inspire_cat_wfs_featuretype(featuretype_id) AS inspire_cats, featuretype_abstract, featuretype_searchable, inspire_download  
-FROM wfs_featuretype WHERE fkey_wfs_id = $wfsId ORDER BY featuretype_id;
+FROM wfs_featuretype WHERE fkey_wfs_id = $1 ORDER BY featuretype_id;
 SQL;
-		$res = db_query($sql);
+		$res = db_prep_query($sql, array(intval($wfsId)), array('i'));
 		$rows = array();
 		while ($row = db_fetch_assoc($res)) {
 			$rows[] = $row;

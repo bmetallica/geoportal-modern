@@ -573,17 +573,17 @@ switch ($ajaxResponse->getMethod()) {
 	        $outputFilename = date('Y-m-d',time()) . "_" . $uuid . "_" . (string)$user->id;
 	        $configuration->output_folder = $outputFolder;
 	        $configuration->output_filename = $outputFilename;
-	        mb_obj($configuration->notification)->email_address = $user->email;
-	        mb_obj($configuration->notification)->subject = _mb("Your GeoPortal.rlp geopackage download has been processed");
+	        mb_obj(mb_obj($configuration)->notification)->email_address = $user->email;
+	        mb_obj(mb_obj($configuration)->notification)->subject = _mb("Your GeoPortal.rlp geopackage download has been processed");
 	        if (defined("GPKG_ABSOLUTE_DOWNLOAD_URI") && GPKG_ABSOLUTE_DOWNLOAD_URI != "") {
-	            mb_obj($configuration->notification)->text = 'Downloadlink: ';
+	            mb_obj(mb_obj($configuration)->notification)->text = 'Downloadlink: ';
 	            $configuration->notification->text .= GPKG_ABSOLUTE_DOWNLOAD_URI . $outputFilename . ".gpkg";
 	            $configuration->notification->text .= "\n";
 	            $configuration->notification->text .= 'Preview (NGA Viewer): ';
 	            $configuration->notification->text .= 'https://ngageoint.github.io/geopackage-viewer-js/?gpkg=' . urlencode(GPKG_ABSOLUTE_DOWNLOAD_URI . $outputFilename . ".gpkg");
 	            //https://ngageoint.github.io/geopackage-viewer-js/?gpkg=
 	        } else {
-	           mb_obj($configuration->notification)->text = "https://www.geoportal.rlp.de/metadata/" . $outputFilename . ".gpkg";
+	           mb_obj(mb_obj($configuration)->notification)->text = "https://www.geoportal.rlp.de/metadata/" . $outputFilename . ".gpkg";
 	        }
 	        //check values
 	        //invoke python script

@@ -93,7 +93,12 @@ class geoRSS {
 class geoRSSItem extends Feature{
 	var $targetEPSG;
 	#$this->targetEPSG='4326';
-	public function parse($domNode, $importItems) {
+	// $importItems ist optional, weil die Oberklasse Feature::parse() nur
+	// einen Parameter kennt. Ein zusaetzlicher PFLICHT-Parameter in der
+	// Unterklasse laesst PHP 8 die Klasse gar nicht erst laden
+	// ("must be compatible with") -- bis PHP 7 war das nur eine Warnung.
+	// Der GeoRSS-Import und der Download-Feed waren dadurch tot.
+	public function parse($domNode, $importItems = array()) {
 		$currentSibling = $domNode->firstChild;
 		
 		while ($currentSibling) {
@@ -108,22 +113,22 @@ class geoRSSItem extends Feature{
 					break;
 				case "georss:point":
 					$this->geometry = new geoRSSPoint();
-					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+					mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parsePoint($currentSibling);
 					break;
 				case "georss:line":
 					$this->geometry = new geoRSSLine();
-					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+					mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLine($currentSibling);
 					break;
 				case "georss:box":
 					$this->geometry = new geoRSSBox();
-					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+					mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseBox($currentSibling);
 					break;
 				case "georss:polygon":
 					$this->geometry = new geoRSSPolygon();
-					mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+					mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parsePolygon($currentSibling);
 					break;
 				case "geo:point":
@@ -133,13 +138,13 @@ class geoRSSItem extends Feature{
 				case "geo:lat":
 					if(!$this->geometry)
 						$this->geometry = new geoPoint();
-						mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+						mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLat($currentSibling);
 					break;
 				case "geo:long":
 					if(!$this->geometry)
 						$this->geometry = new geoPoint();
-						mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+						mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 					$this->geometry->parseLong($currentSibling);
 					break;
 				default:

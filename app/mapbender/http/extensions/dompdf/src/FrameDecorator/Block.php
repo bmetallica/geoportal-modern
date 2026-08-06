@@ -233,7 +233,7 @@ class Block extends AbstractFrameDecorator
             $h = max($h, $f->get_margin_height());
         }
 
-        mb_obj($this->_line_boxes[$i])->h = $h;
+        mb_obj(mb_obj($this)->_line_boxes[$i])->h = $h;
 
         // Remove all lines that follow
         while ($this->_cl > $i) {
@@ -258,8 +258,8 @@ class Block extends AbstractFrameDecorator
     function maximize_line_height($val, Frame $frame)
     {
         if ($val > $this->_line_boxes[$this->_cl]->h) {
-            mb_obj($this->_line_boxes[$this->_cl])->tallest_frame = $frame;
-            mb_obj($this->_line_boxes[$this->_cl])->h = $val;
+            mb_obj(mb_obj($this)->_line_boxes[$this->_cl])->tallest_frame = $frame;
+            mb_obj(mb_obj($this)->_line_boxes[$this->_cl])->h = $val;
         }
     }
 
@@ -272,7 +272,7 @@ class Block extends AbstractFrameDecorator
 //     if ( $this->_line_boxes[$this->_cl]["h"] == 0 ) //count($this->_line_boxes[$i]["frames"]) == 0 ||
 //       return;
 
-        mb_obj($this->_line_boxes[$this->_cl])->br = $br;
+        mb_obj(mb_obj($this)->_line_boxes[$this->_cl])->br = $br;
         $y = $this->_line_boxes[$this->_cl]->y + $this->_line_boxes[$this->_cl]->h;
 
         $new_line = new LineBox($this, $y);

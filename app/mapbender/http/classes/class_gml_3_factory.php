@@ -36,9 +36,16 @@ class Gml_3_Factory extends GmlFactory {
 	 * @return Gml_3
 	 * @param $geoJson String
 	 */
-	public function createFromGeoJson ($geoJson) {
+	/**
+	 * Der zweite Parameter stammt aus der Signatur der Oberklasse. Diese
+	 * Klasse bringt ihr eigenes Gml-Objekt mit und benutzt ihn nicht -- er
+	 * steht hier, weil PHP 8 eine Unterklasse ablehnt, die weniger Parameter
+	 * annimmt als die Oberklasse ("must be compatible with"). Bis PHP 7 war
+	 * das eine Warnung, seit PHP 8.0 ein Fatal beim Laden der Klasse.
+	 */
+	public function createFromGeoJson ($geoJson, $gml = null) {
 		$gml3 = new Gml_3();
-		
+
 		return parent::createFromGeoJson($geoJson, $gml3);
 	}
 
@@ -48,7 +55,9 @@ class Gml_3_Factory extends GmlFactory {
 	 * @return Gml_3
 	 * @param $xml String
 	 */
-	public function createFromXml ($xml, $wfsConf, $myWfs=false, $myFeatureType=false, $geomColumnName=false) {
+	// Der letzte Parameter wird nicht benutzt; er gleicht nur die
+	// Parameterzahl der Oberklasse aus (siehe createFromGeoJson).
+	public function createFromXml ($xml, $wfsConf, $myWfs=false, $myFeatureType=false, $geomColumnName=false, $unusedGml=null) {
 		$gml3 = new Gml_3();
 		return parent::createFromXml($xml, $wfsConf, $gml3, $myWfs, $myFeatureType, $geomColumnName);
 	}	
@@ -397,28 +406,28 @@ class Gml_3_Factory extends GmlFactory {
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parsePolygon($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:LineString" :// untested!
 						$feature->geometry = self::parseLine($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseLine($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:Point" :
 						$feature->geometry = self::parsePoint($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parsePoint($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiPoint" :
 						$feature->geometry = self::parseMultiPoint($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiPoint($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiLineString" :
 						new mb_exception("found multilinestring");
@@ -426,21 +435,21 @@ class Gml_3_Factory extends GmlFactory {
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiLine($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiCurve" :
 						$feature->geometry = self::parseMultiCurve($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiLine($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiSurface" : 
 						$feature->geometry = self::parseMultiPolygon($geomNode);
 						if ($feature->geometry->isEmpty()) {
 							$feature->geometry = Gml_2_Factory::parseMultiPolygon($geomNode);
 						}
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					default:
 						$feature->properties[$columnName] = $value;

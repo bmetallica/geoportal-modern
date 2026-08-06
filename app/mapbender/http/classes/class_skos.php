@@ -76,11 +76,11 @@ class Skos {
                 if (!isset($identifier) || $identifier == "") {
                     $schemingSystem = "2";
                     $conceptSchemeBasePath = '/rdf:RDF/rdf:Description[rdf:type/@rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"]';
-                    mb_obj($this->conceptScheme)->identifier = ( string ) $skosXml->xpath ( $conceptSchemeBasePath . '/dct:identifier' ) [0];
+                    mb_obj(mb_obj($this)->conceptScheme)->identifier = ( string ) $skosXml->xpath ( $conceptSchemeBasePath . '/dct:identifier' ) [0];
                     $e = new mb_exception("classes/class_skos.php: identifier not found in schemingSystem 1, use schemingSystem 2!");
                 
                 } else {
-                    mb_obj($this->conceptScheme)->identifier = $identifier;
+                    mb_obj(mb_obj($this)->conceptScheme)->identifier = $identifier;
                     $e = new mb_exception("classes/class_skos.php: use schemingSystem 1");
                 }
                               
@@ -113,7 +113,7 @@ class Skos {
                     // $e = new mb_exception("work on top scheme:".$topConceptId);
                     array_push ( $conceptObject->conceptArray, $this->extractSubConcepts ( $skosXml, $topConceptId ) );
                 }
-                mb_obj($this->conceptScheme)->conceptArray = $conceptObject->conceptArray;
+                mb_obj(mb_obj($this)->conceptScheme)->conceptArray = $conceptObject->conceptArray;
             }
         }
     }
@@ -168,7 +168,7 @@ class Skos {
         foreach ( $xmlObject->xpath ( '/rdf:RDF/rdf:Description[skos:broader/@rdf:resource="' . $conceptUri . '"]/@rdf:about' ) as $subConcept ) {
             // $e = new mb_exception("subConcept found: ".(string)$subConcept[0]);
             
-            $conceptObject->conceptArray [$i]->identifier = ( string ) $subConcept [0];
+            mb_obj(mb_obj($conceptObject)->conceptArray[$i])->identifier = ( string ) $subConcept [0];
             
             // extract title of subconcept
             foreach ( $this->languageCodes as $languageCode ) {

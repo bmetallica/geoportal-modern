@@ -110,10 +110,52 @@ class Mapbender_bbox {
 			return array_pop($bboxArray);
 		}
 		elseif (mb_count($bboxArray) >= 2) {
-			
+			// Frueher rief sich diese Funktion je Element einmal selbst auf,
+			// und array_pop() erzwingt dabei in jedem Aufruf eine Kopie des
+			// Restarrays: der Speicherbedarf waechst quadratisch zur Zahl der
+			// Objekte. Eine Sammlung mit vielen Features liess den Aufruf
+			// deshalb mit "Allowed memory size of 4194304000 bytes exhausted"
+			// abbrechen (class_bbox.php, Zeile der Rekursion).
+			//
+			// Die Vereinigung von Ausdehnungen ist assoziativ und
+			// kommutativ, ein schrittweises Zusammenfassen liefert dasselbe
+			// Ergebnis -- einschliesslich der Sonderfaelle unten, die
+			// unveraendert je Paar geprueft werden.
 			$bbox1 = array_pop($bboxArray);
-			$bbox2 = Mapbender_bbox::union($bboxArray);
+			$bbox2 = Mapbender_bbox::unionPair($bboxArray);
 
+			return Mapbender_bbox::unionOfTwo($bbox1, $bbox2);
+		}
+		else {
+			$e = new mb_exception("Mapbender_bbox: Invalid parameter (Not an array)!");
+		}
+		return null;
+	}
+
+	/**
+	 * Fasst eine Liste von Ausdehnungen schrittweise zusammen.
+	 *
+	 * Ersetzt die frühere Selbstaufruf-Kette in union(); siehe dort.
+	 */
+	private static function unionPair ($bboxArray) {
+		$ergebnis = null;
+		$erstes = true;
+		while (mb_count($bboxArray) > 0) {
+			$naechstes = array_pop($bboxArray);
+			if ($erstes) {
+				$ergebnis = $naechstes;
+				$erstes = false;
+				continue;
+			}
+			$ergebnis = Mapbender_bbox::unionOfTwo($naechstes, $ergebnis);
+		}
+		return $ergebnis;
+	}
+
+	/**
+	 * Vereinigt genau zwei Ausdehnungen — der frühere Rumpf von union().
+	 */
+	private static function unionOfTwo ($bbox1, $bbox2) {
 			if (!($bbox1 != null && $bbox1->isValid()) && !($bbox2 != null && $bbox2->isValid())) {
 				$e = new mb_exception("Mapbender_bbox: union: both parameters invalid!");
 				return null;
@@ -137,13 +179,9 @@ class Mapbender_bbox {
 					$e = new mb_exception("Mapbender_bbox: cannot process union with different EPSG codes");
 				}
 			}
-		}
-		else {
-			$e = new mb_exception("Mapbender_bbox: Invalid parameter (Not an array)!");
-		}
 		return null;
 	}
-	
+
 	/**
 	 * transforms this bbox in another EPSG
 	 * @param toEpsg transform the bbox to this EPSG code, example: "EPSG:4326" 

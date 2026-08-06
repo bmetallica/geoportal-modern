@@ -749,11 +749,11 @@ class User implements RPCObject{
 		//$userAlreadyExists = false;
 	} else {
 		$e = new mb_exception("classes/class_user.php: user with name ".$mbUserName." already exists in mapbender database! Will not registered twice!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:selfRegisterNewUser()";
-		mb_obj($this->returnObject->error)->message = "User with name: ".$mbUserName." alreadyRegistrated!";
-		mb_obj($this->returnObject->error)->{__type} = "Content already exists";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:selfRegisterNewUser()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "User with name: ".$mbUserName." alreadyRegistrated!";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Content already exists";
 		return json_encode($this->returnObject);
 	}
 	//mb_user_owner
@@ -813,11 +813,11 @@ class User implements RPCObject{
 	$res = db_prep_query($sql, $v, $t);
 	if (!$res) {
 		$e = new mb_exception("classes/class_user.php: An error occured when trying to insert user '".$mbUserName."' into mapbender mb_user table!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:selfRegisterNewUser()";
-		mb_obj($this->returnObject->error)->message = "An error occured when trying to insert user '".$mbUserName."' into mapbender mb_user table!";
-		mb_obj($this->returnObject->error)->{__type} = "Database exception";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:selfRegisterNewUser()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "An error occured when trying to insert user '".$mbUserName."' into mapbender mb_user table!";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Database exception";
 		return json_encode($this->returnObject);
 	}
 	//get id from user with initial uuid
@@ -834,17 +834,17 @@ class User implements RPCObject{
 	$res = db_prep_query($sql, $v, $t);
 	if (!$res) {
 		$e = new mb_exception("classes/class_user.php: An error occured when trying to insert user '".$row['mb_user_id']."' into group '".$publicGroupId."' of mapbender mb_group table!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:selfRegisterNewUser()";
-		mb_obj($this->returnObject->error)->message = "An error occured when trying to insert user '".$row['mb_user_id']."' into group '".$publicGroupId."' of mapbender mb_group table!";
-		mb_obj($this->returnObject->error)->{__type} = "Database exception";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:selfRegisterNewUser()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "An error occured when trying to insert user '".$row['mb_user_id']."' into group '".$publicGroupId."' of mapbender mb_group table!";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Database exception";
 		return json_encode($this->returnObject);
 	}
 	//return result
-	mb_obj($this->returnObject)->success = true;
-	mb_obj($this->returnObject)->help = "class_user.php:selfRegisterNewUser()";
-	mb_obj($this->returnObject)->result = json_decode(json_encode($row));
+	mb_obj(mb_obj($this)->returnObject)->success = true;
+	mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:selfRegisterNewUser()";
+	mb_obj(mb_obj($this)->returnObject)->result = json_decode(json_encode($row));
 	return json_encode($this->returnObject);
     }
 
@@ -862,11 +862,11 @@ class User implements RPCObject{
 	$res = db_prep_query($sql, $v, $t);
 	if(db_numrows($res) == 0){
 		$e = new mb_notice("classes/class_user.php: "."No account for user ".$mbUserName. " found in mapbender database!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-		mb_obj($this->returnObject->error)->message = "No account for user with name: ".$mbUserName." found in mapbender database!";
-		mb_obj($this->returnObject->error)->{__type} = "Object not found";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "No account for user with name: ".$mbUserName." found in mapbender database!";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Object not found";
 		return json_encode($this->returnObject);
 	}
 	$row = db_fetch_array($res);
@@ -880,11 +880,11 @@ class User implements RPCObject{
 		//TODO - use right URL!- from mapbender.conf
 
 		$e = new mb_notice("classes/class_user.php: "."Account for user ".$mbUserName. " is not activated til now - redirect to activation!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-		mb_obj($this->returnObject->error)->message = "Account for user with name: ".$mbUserName." has not been activated til now. Please activate the account to allow authentication: ".$activateRedirectUrl;
-		mb_obj($this->returnObject->error)->{__type} = "Method not possible";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "Account for user with name: ".$mbUserName." has not been activated til now. Please activate the account to allow authentication: ".$activateRedirectUrl;
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Method not possible";
 		return json_encode($this->returnObject);
 	} else if ($row['is_active'] == "t" or $row['is_active'] == ""){ //maybe for older users which are registrated before 06/2019
 		//change password only, if secure password not already given !!!!!!
@@ -918,18 +918,18 @@ class User implements RPCObject{
 				$e = new mb_notice("classes/class_user.php: "."New password stored in db, old md5 password deleted for user: ".$userName. "!");
 				//save new crypted password in array
 				$row['password'] = $newCryptedPassword;
-				mb_obj($this->returnObject)->success = true;
+				mb_obj(mb_obj($this)->returnObject)->success = true;
 				unset($this->returnObject->error);
-				mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-				mb_obj($this->returnObject)->result = json_decode(json_encode($row));
+				mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+				mb_obj(mb_obj($this)->returnObject)->result = json_decode(json_encode($row));
 				return json_encode($this->returnObject);
 			} else {
 				$e = new mb_exception("classes/class_user.php: "."Could not authenticate user ".$mbUserName. " with old password - either the password is wrong or the hash algo differs!");
-				mb_obj($this->returnObject)->success = false;
+				mb_obj(mb_obj($this)->returnObject)->success = false;
 				unset($this->returnObject->result);
-				mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-				mb_obj($this->returnObject->error)->message = "Could not authenticate user ".$mbUserName. " with old password - either the password is wrong or the hash algo differs!";
-				mb_obj($this->returnObject->error)->{__type} = "Access denied";
+				mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+				mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "Could not authenticate user ".$mbUserName. " with old password - either the password is wrong or the hash algo differs!";
+				mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Access denied";
 				return json_encode($this->returnObject);
 			}
 		} else {
@@ -963,10 +963,10 @@ class User implements RPCObject{
 				$t = array('s');
 				$res = db_prep_query($sql,$v,$t);
 				$row = db_fetch_assoc($res);
-				mb_obj($this->returnObject)->success = true;
+				mb_obj(mb_obj($this)->returnObject)->success = true;
 				unset($this->returnObject->error);
-				mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-				mb_obj($this->returnObject)->result = json_decode(json_encode($row));
+				mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+				mb_obj(mb_obj($this)->returnObject)->result = json_decode(json_encode($row));
 				return json_encode($this->returnObject);
 			}
 		}
@@ -989,11 +989,11 @@ class User implements RPCObject{
 			$res = db_prep_query($sql,$v,$t);
 
 			$e = new mb_exception("classes/class_user.php: "."Password failed third time for ".$mbUserName. ". Account is now locked! Reactivation Mail was sent!");
-			mb_obj($this->returnObject)->success = false;
+			mb_obj(mb_obj($this)->returnObject)->success = false;
 			unset($this->returnObject->result);
-			mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-			mb_obj($this->returnObject->error)->message = "Password failed third time for ".$mbUserName. ". Account is now locked! Reactivation Mail was sent!";
-			mb_obj($this->returnObject->error)->{__type} = "Access denied";
+			mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+			mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "Password failed third time for ".$mbUserName. ". Account is now locked! Reactivation Mail was sent!";
+			mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Access denied";
 			# send reactivationmail
 			$e = new mb_exception("sending email to name=".$row['mb_user_name']."  email=".$row['mb_user_email']." key=".$activation_key);
 			if (defined("DJANGO_PORTAL") && DJANGO_PORTAL == true) {
@@ -1014,11 +1014,11 @@ class User implements RPCObject{
 			$res = db_prep_query($sql,$v,$t);
 
 			$e = new mb_exception("classes/class_user.php: "."Account for activated user ".$mbUserName. " could not be authenticated with given password!");
-			mb_obj($this->returnObject)->success = false;
+			mb_obj(mb_obj($this)->returnObject)->success = false;
 			unset($this->returnObject->result);
-			mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-			mb_obj($this->returnObject->error)->message = "Account for activated user with name: ".$mbUserName." could not be authenticated with given password!";
-			mb_obj($this->returnObject->error)->{__type} = "Access denied";
+			mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+			mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "Account for activated user with name: ".$mbUserName." could not be authenticated with given password!";
+			mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Access denied";
 			return json_encode($this->returnObject);
 
 		}
@@ -1026,11 +1026,11 @@ class User implements RPCObject{
 
 	} else {
 		$e = new mb_exception("classes/class_user.php: "."Account for user ".$mbUserName. " (not active!) could not be authenticated with given password!");
-		mb_obj($this->returnObject)->success = false;
+		mb_obj(mb_obj($this)->returnObject)->success = false;
 		unset($this->returnObject->result);
-		mb_obj($this->returnObject)->help = "class_user.php:authenticateUserByName()";
-		mb_obj($this->returnObject->error)->message = "Account for user (not active!) with name: ".$mbUserName." could not be authenticated with given password!";
-		mb_obj($this->returnObject->error)->{__type} = "Access denied";
+		mb_obj(mb_obj($this)->returnObject)->help = "class_user.php:authenticateUserByName()";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->message = "Account for user (not active!) with name: ".$mbUserName." could not be authenticated with given password!";
+		mb_obj(mb_obj(mb_obj($this)->returnObject)->error)->{'__type'} = "Access denied";
 		return json_encode($this->returnObject);
 	}
     }

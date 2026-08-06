@@ -197,7 +197,7 @@ class TextSymbolizer extends Rule
 		if (isset($_REQUEST[$id."_label"]))
 		{
 			$this->label = new ParameterValue();
-			mb_obj($this->label)->value = $_REQUEST[$id."_label"];
+			mb_obj(mb_obj($this)->label)->value = $_REQUEST[$id."_label"];
 		}
 		if (isset($_REQUEST[$id."_font"]))
 		{

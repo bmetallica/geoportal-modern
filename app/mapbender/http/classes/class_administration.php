@@ -2662,10 +2662,10 @@ SQL;
 	$jsonResult->mapviewer_types = array();
 	$i = 0;
 	while($row = db_fetch_array($res)){
-	    mb_obj($jsonResult->mapviewer_types[$i])->id = $row["mapviewer_id"];
-	    mb_obj($jsonResult->mapviewer_types[$i])->name = $row["mapviewer_name"];
-            mb_obj($jsonResult->mapviewer_types[$i])->description = $row["mapviewer_description"];
-            mb_obj($jsonResult->mapviewer_types[$i])->api = json_decode(stripslashes($row["mapviewer_api_json"]));
+	    mb_obj(mb_obj($jsonResult)->mapviewer_types[$i])->id = $row["mapviewer_id"];
+	    mb_obj(mb_obj($jsonResult)->mapviewer_types[$i])->name = $row["mapviewer_name"];
+            mb_obj(mb_obj($jsonResult)->mapviewer_types[$i])->description = $row["mapviewer_description"];
+            mb_obj(mb_obj($jsonResult)->mapviewer_types[$i])->api = json_decode(stripslashes($row["mapviewer_api_json"]));
 	    $i++;
 	}
         return json_encode($jsonResult->mapviewer_types);

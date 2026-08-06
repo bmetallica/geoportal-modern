@@ -7,17 +7,24 @@ Contact: michel.peltriaux@vermkv.rlp.de
 Created on: 22.01.19
 """
 import hashlib
+import logging
+import smtplib
 import urllib
 import requests
 
 from collections import OrderedDict
 from copy import copy
-from Geoportal.settings import DEBUG, INTERNAL_SSL
+from django.contrib import messages
+from django.core.mail import send_mail
+from django.utils.translation import gettext as _
+from Geoportal.settings import DEBUG, DEFAULT_FROM_EMAIL, INTERNAL_SSL
 from searchCatalogue.utils.url_conf import URL_SESSION_WRAPPER, URL_BASE_LOCALHOST
 from useroperations.models import Navigation
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 from urllib import parse
+
+logger = logging.getLogger(__name__)
 
 
 def get_navigation_items():
@@ -127,3 +134,35 @@ def sha256(_input: str):
     m = hashlib.sha256()
     m.update(_input.encode("UTF-8"))
     return m.hexdigest()
+
+def send_mail_safe(subject: str, message: str, recipients: list, request=None,
+                   sender: str = None):
+    """ Verschickt eine E-Mail, ohne dass ein Ausfall die Seite abbricht
+
+    send_mail(..., fail_silently=False) wirft, wenn kein Mailserver
+    erreichbar ist. Das lief bisher ungefangen bis in die 500-Seite
+    ("Laufende Wartungsarbeiten") durch — die Registrierung eines neuen
+    Kontos war damit ohne Mailserver gar nicht moeglich.
+
+    Zu fangen ist nicht nur smtplib.SMTPException: ein nicht erreichbarer
+    Server meldet ConnectionRefusedError, und das ist ein OSError.
+
+    Args:
+        subject (str): Betreff
+        message (str): Text
+        recipients (list): Empfaengeradressen
+        request: wenn angegeben, wird ein Fehlschlag als Meldung angezeigt
+        sender (str): abweichende Absenderadresse, sonst DEFAULT_FROM_EMAIL
+    Returns:
+        bool: True, wenn die Mail abgeschickt wurde
+    """
+    try:
+        send_mail(subject, message, sender or DEFAULT_FROM_EMAIL, recipients,
+                  fail_silently=False)
+        return True
+    except (OSError, smtplib.SMTPException) as exc:
+        logger.error("Mail an %s konnte nicht verschickt werden: %s", recipients, exc)
+        if request is not None:
+            messages.error(request, _(
+                "The email could not be sent. Please inform an administrator."))
+        return False

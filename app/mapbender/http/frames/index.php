@@ -56,7 +56,7 @@ if (!in_array($gui_id, Mapbender::session()->get("mb_user_guis"))) {
 if (isset($_REQUEST["representationType"]) & $_REQUEST["representationType"] != "") {
 	$testMatch = $_REQUEST["representationType"];	
  	if (!($testMatch == 'htmlComplete' or $testMatch == 'htmlElement')){ 
-		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (complete, htmlElement).'; 
+		mb_obj(mb_obj($resultObject)->error)->message = 'Parameter outputFormat is not valid (complete, htmlElement).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -67,7 +67,7 @@ if (isset($_REQUEST["representationType"]) & $_REQUEST["representationType"] != 
 if (isset($_REQUEST["withDebugInfo"]) & $_REQUEST["withDebugInfo"] != "") {
 	$testMatch = $_REQUEST["withDebugInfo"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj(mb_obj($resultObject)->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -82,7 +82,7 @@ if (isset($_REQUEST["withDebugInfo"]) & $_REQUEST["withDebugInfo"] != "") {
 if (isset($_REQUEST["encodeResult"]) & $_REQUEST["encodeResult"] != "") {
 	$testMatch = $_REQUEST["encodeResult"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj(mb_obj($resultObject)->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}
@@ -100,7 +100,7 @@ if (isset($_REQUEST["encodeResult"]) & $_REQUEST["encodeResult"] != "") {
 if (isset($_REQUEST["minify"]) & $_REQUEST["minify"] != "") {
 	$testMatch = $_REQUEST["minify"];	
  	if (!($testMatch == 'true' or $testMatch == 'false')){ 
-		mb_obj($resultObject->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
+		mb_obj(mb_obj($resultObject)->error)->message = 'Parameter outputFormat is not valid (true, false).'; 
 		echo json_encode($resultObject);
 		die();	
  	}

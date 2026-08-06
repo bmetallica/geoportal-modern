@@ -34,7 +34,7 @@ GeoPortal.rlp greift direkt auf das MB-2.8-Schema zu.
 | PHP 8.4 | 1.124 Dateien, **0 Syntaxfehler**, keine Laufzeit-Fatals in den Tests |
 | Django 5.2 / Python 3.13 | läuft, Systemprüfung ohne Beanstandung |
 | Session Django ↔ Mapbender | funktioniert, Ende-zu-Ende geprüft |
-| Browsertests (Chromium/Playwright) | **92 von 92** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
+| Browsertests (Chromium/Playwright) | **101 Pruefungen** über *alle 36* Oberflächen (`tests/browser/run.sh`) |
 | OWS-Tests mit echten Diensten | **23 von 23** (`tests/ows_test.sh`) |
 | Funktionstests (HTTP) | **67 von 67** (`tests/functional_test.py`) |
 | Migrationswerkzeuge | fertig, real geprüft |
@@ -150,6 +150,9 @@ GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only guis --no-login
 # Nur die Dienstregistrierung: Capabilities ins Formular, abschicken, den
 # Dienst in der Karte wiederfinden. Braucht Internet und meldet sich selbst an.
 GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only dienste
+
+# Einzelne Gruppen: portal | guis | search | anmeldung | zeit | dienste
+GEOPORTAL_TEST_PASSWORD=123456789 ./tests/browser/run.sh --only zeit --no-login
 ```
 
 `run.sh` entfernt den dabei registrierten Testdienst nach dem Lauf wieder
@@ -169,6 +172,9 @@ prüft deshalb zusätzlich:
 | `download`-Ereignisse | ungewollte Downloads |
 | gleiche Adresse > 15× | Anfragenstürme ohne Navigation |
 | Dienst registrieren und in der Karte wiederfinden (`--only dienste`) | tote Verweise im Weg Formular → Metadaten → Karte |
+| WFS registrieren, Capabilities und GeoJSON abholen (`--only dienste`) | abgestuerzte Downloadschnittstelle |
+| Fehlerwege der Anmeldung (`--only anmeldung`) | leere 500-Seite statt Meldung |
+| Zeitdimension WMS-T (`--only zeit`) | Uhrensymbol im Ebenenbaum antwortet mit 500 |
 | Bildschirmfotos unter `tests/browser/shots/` | alles, was nur mit dem Auge auffällt |
 
 Geprüft werden **alle 36 Einträge aus `mapbender.gui`** — auch die

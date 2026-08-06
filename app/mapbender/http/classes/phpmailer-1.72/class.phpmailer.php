@@ -526,7 +526,7 @@ class PHPMailer
     function SmtpConnect() {
         if($this->smtp == NULL) { $this->smtp = new SMTP(); }
 
-        mb_obj($this->smtp)->do_debug = $this->SMTPDebug;
+        mb_obj(mb_obj($this)->smtp)->do_debug = $this->SMTPDebug;
         $hosts = explode(";", $this->Host);
         $index = 0;
         $connection = ($this->smtp->Connected()); 

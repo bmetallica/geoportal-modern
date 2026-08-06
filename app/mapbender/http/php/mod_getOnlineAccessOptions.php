@@ -160,70 +160,70 @@ select service_id, resource_id, service_uuid, resource_type, fkey_datalink_id as
 							//echo "m: ".$m."<br>";
 							$downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType[$m] = $row['resource_id'];
 						} else {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wfsrequest";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wfsrequest";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid'];
 							$downloadOptions->{$idList[$i]}->option[$j]->featureType[0] = $row['resource_id'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
 						}
-						mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-						mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+						mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+						mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 						//add wfs option
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->type = "wfs";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->wfsId = $row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->featuretypeId = $row['resource_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->type = "wfs";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->wfsId = $row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->featuretypeId = $row['resource_id'];
 						$j++;
 					} else {
 						//add wfs option
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wfs";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->wfsId = $row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->featuretypeId = $row['resource_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wfs";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->wfsId = $row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->featuretypeId = $row['resource_id'];
 					}
 				break;
 				case "layer":
 					if ($row['inspire_download'] == 1) {
 						if (!isset($row['datalink'] ) || $row['datalink'] == '') {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wmslayergetmap";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wmslayergetmap";
 							$row['format'] = 'GeoTIFF';
 						} else {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wmslayerdataurl";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wmslayerdataurl";
 							//add to array with datalink (ids)
 							//$arrayDataLinks[] = $row['datalink'];
 						}
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid'];//This is a layer uuid - not a service uuid!!!!
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceId = $row['resource_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->dataLink = $row['datalink'];
-						mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-						mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid'];//This is a layer uuid - not a service uuid!!!!
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceId = $row['resource_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->dataLink = $row['datalink'];
+						mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+						mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 						//add wms option
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->type = "wms";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->wmsId = $row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j+1])->layerId = $row['resource_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->type = "wms";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->wmsId = $row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j+1])->layerId = $row['resource_id'];
 						$j++;
 					} else {
 						//add wms option
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wms";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->wmsId = $row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->layerId = $row['resource_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wms";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->wmsId = $row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->layerId = $row['resource_id'];
 					}
 					
 				break;
 				case "metadata":
 					if (isset($row['datalink_text'] ) || $row['datalink_text'] != '') {
 						$downloadLinks = json_decode($row['datalink_text']);
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "downloadlink";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "downloadlink";
 						//parse json and add some more info?
 						//$downloadLinks = json_decode($row['datalink_text']);
 						foreach ($downloadLinks->downloadLinks as $downloadLink) {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->link = $downloadLink->{"0"};
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->link = $downloadLink->{"0"};
 							//check if 
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
 						}
 					}
-					mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-					mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				break;
 			}
 		$j++;

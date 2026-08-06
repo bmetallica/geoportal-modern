@@ -50,8 +50,8 @@ if(db_numrows($res) == 0){
 	$e = new mb_exception("php/mod_activateUserAccount.php: user with requested activation_key not found in mapbender database!");
 	$returnObject->success = false;
 	$returnObject->help = "mod_activateUserAccount.php";
-	mb_obj($returnObject->error)->message = "php/mod_activateUserAccount.php: user with requested activation_key not found in mapbender database!";
-	mb_obj($returnObject->error)->{__type} = "Object not found";
+	mb_obj(mb_obj($returnObject)->error)->message = "php/mod_activateUserAccount.php: user with requested activation_key not found in mapbender database!";
+	mb_obj(mb_obj($returnObject)->error)->{'__type'} = "Object not found";
 	header('Content-Type: application/json');
 	echo json_encode($this->returnObject);
 	//redirect to register
@@ -64,8 +64,8 @@ sleep(5);
 		$e = new mb_exception("php/mod_activateUserAccount.php: User account already activated!");
 		$returnObject->success = false;
 		$returnObject->help = "mod_activateUserAccount.php";
-		mb_obj($returnObject->error)->message = "php/mod_activateUserAccount.php: User account already activated!";
-		mb_obj($returnObject->error)->{__type} = "Object not found";
+		mb_obj(mb_obj($returnObject)->error)->message = "php/mod_activateUserAccount.php: User account already activated!";
+		mb_obj(mb_obj($returnObject)->error)->{'__type'} = "Object not found";
 		header('Content-Type: application/json');
 		echo json_encode($this->returnObject);
 		//redirect to login?
@@ -82,8 +82,8 @@ sleep(5);
 			$e = new mb_exception("php/mod_activateUserAccount.php: Could not activate user account!");
 			$returnObject->success = false;
 			$returnObject->help = "mod_activateUserAccount.php";
-			mb_obj($returnObject->error)->message = "php/mod_activateUserAccount.php: Could not activate user account!";
-			mb_obj($returnObject->error)->{__type} = "Object not found";
+			mb_obj(mb_obj($returnObject)->error)->message = "php/mod_activateUserAccount.php: Could not activate user account!";
+			mb_obj(mb_obj($returnObject)->error)->{'__type'} = "Object not found";
 			header('Content-Type: application/json');
 			echo json_encode($this->returnObject);
 			die();

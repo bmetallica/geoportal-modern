@@ -32,8 +32,8 @@ $extent = $objDateTime->format($objDateTime::ATOM);
 //http://stackoverflow.com/questions/21686539/regular-expression-for-full-iso-8601-date-syntax
 //http://stackoverflow.com/questions/12756159/regex-and-iso8601-formated-datetime
 function abort($message) {
-	mb_obj($result->result)->error = false;
-	mb_obj($result->result)->message = $message;
+	mb_obj(mb_obj($result)->result)->error = false;
+	mb_obj(mb_obj($result)->result)->message = $message;
 	header('Content-Type: application/json');
 	echo json_encode($result);
 	die();
@@ -204,12 +204,12 @@ if ($operation == 'snapToGrid') {
 		//ordered??? - define discrete values to be ordered !!	
 		$newValue = getNearestValue($userValue, $discreteValues);
 		if ($fullYearExtent == true) {
-			mb_obj($result->data[0])->value = $newValue->format('Y');
+			mb_obj(mb_obj($result)->data[0])->value = $newValue->format('Y');
 		} else {
-			mb_obj($result->data[0])->value = $newValue->format('c');
+			mb_obj(mb_obj($result)->data[0])->value = $newValue->format('c');
 		}
-		mb_obj($result->result)->error = false;
-		mb_obj($result->result)->message = "All done";
+		mb_obj(mb_obj($result)->result)->error = false;
+		mb_obj(mb_obj($result)->result)->message = "All done";
 	} else {
 		$interval = explode('/',$extent);
 		$startTime = new DateTime($interval[0]);
@@ -232,12 +232,12 @@ if ($operation == 'snapToGrid') {
 		$newTime = $startTime->add($dateIntervalNew);
 		$newTime = $newTime->setTimezone($defaultTimeZone);
 		if ($fullYearExtent == true) {
-			mb_obj($result->data[0])->value = $newTime->format('Y');
+			mb_obj(mb_obj($result)->data[0])->value = $newTime->format('Y');
 		} else {
-			mb_obj($result->data[0])->value = $newTime->format('c');
+			mb_obj(mb_obj($result)->data[0])->value = $newTime->format('c');
 		}
-		mb_obj($result->result)->error = false;
-		mb_obj($result->result)->message = "All done";
+		mb_obj(mb_obj($result)->result)->error = false;
+		mb_obj(mb_obj($result)->result)->message = "All done";
 	}
 } else {
 	switch ($kindOfExtent) {
@@ -271,104 +271,128 @@ if ($operation == 'snapToGrid') {
 			if ($numberOfDiscreteValues > $maxEntries) {
 				if ($userValue !== false || $default !== false) {
 					if ($userValue !== false) {
-						mb_obj($result->data[0])->id = 0;
-						mb_obj($result->data[0])->content = $userValue;
-						mb_obj($result->data[0])->start = $userValue;
+						mb_obj(mb_obj($result)->data[0])->id = 0;
+						mb_obj(mb_obj($result)->data[0])->content = $userValue;
+						mb_obj(mb_obj($result)->data[0])->start = $userValue;
 					} else {
-						mb_obj($result->data[0])->id = 0;
-						mb_obj($result->data[0])->content = $default;
+						mb_obj(mb_obj($result)->data[0])->id = 0;
+						mb_obj(mb_obj($result)->data[0])->content = $default;
 						if ($default == 'current') {
-							mb_obj($result->data[0])->start = $endTime->format('c');
+							mb_obj(mb_obj($result)->data[0])->start = $endTime->format('c');
 							if ($fullYearExtent == true) {
-								mb_obj($result->data[0])->content = $endTime->format('Y');
+								mb_obj(mb_obj($result)->data[0])->content = $endTime->format('Y');
 							} else {
-								mb_obj($result->data[0])->content = $endTime->format('c');
+								mb_obj(mb_obj($result)->data[0])->content = $endTime->format('c');
 							}
 						} else {
-							mb_obj($result->data[0])->start = $default;
+							mb_obj(mb_obj($result)->data[0])->start = $default;
 						}
 					}
-					mb_obj($result->options->editable)->updateTime = true;
+					mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = true;
 				} else {					
-					mb_obj($result->options->editable)->updateTime = true;
+					mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = true;
 				}
 			} else {
 				//below max entries
 				//check for $maxConcurrentEntries;
-				mb_obj($result->options)->zoomMax = $seconds*$maxConcurrentEntries*1000;	
-				mb_obj($result->data[0])->id = 0;
+				mb_obj(mb_obj($result)->options)->zoomMax = $seconds*$maxConcurrentEntries*1000;	
+				mb_obj(mb_obj($result)->data[0])->id = 0;
 				if ($fullYearExtent == true) {
-					mb_obj($result->data[0])->content = $startTime->format('Y');
+					mb_obj(mb_obj($result)->data[0])->content = $startTime->format('Y');
 				} else {
-					mb_obj($result->data[0])->content = $startTime->format('c');
+					mb_obj(mb_obj($result)->data[0])->content = $startTime->format('c');
 				}
-				mb_obj($result->data[0])->start = $startTime->format('c');
+				mb_obj(mb_obj($result)->data[0])->start = $startTime->format('c');
 				for ($i=1; $i < $numberOfDiscreteValues+1; $i++) {
 					$time = $startTime->add($duration);
-					mb_obj($result->data[$i])->id = $i;
+					mb_obj(mb_obj($result)->data[$i])->id = $i;
 					if ($fullYearExtent == true) {
-						mb_obj($result->data[$i])->content = $time->format('Y');
-						mb_obj($result->data[$i])->start = $time->format('c');
+						mb_obj(mb_obj($result)->data[$i])->content = $time->format('Y');
+						mb_obj(mb_obj($result)->data[$i])->start = $time->format('c');
 					} else {
-						mb_obj($result->data[$i])->content = $time->format('c');
-						mb_obj($result->data[$i])->start = $time->format('c');
+						mb_obj(mb_obj($result)->data[$i])->content = $time->format('c');
+						mb_obj(mb_obj($result)->data[$i])->start = $time->format('c');
 					}
 				}	
-				mb_obj($result->options)->editable = false;
+				mb_obj(mb_obj($result)->options)->editable = false;
 			}	
 			//re-initialize starttime because in case of a interval the time is incremented in the else loop before	
 			$oldStartTime = new DateTime($interval[0]); 
-			mb_obj($result->options)->min = $oldStartTime->format('c');
-			mb_obj($result->options)->max = $endTime->format('c');
+			mb_obj(mb_obj($result)->options)->min = $oldStartTime->format('c');
+			mb_obj(mb_obj($result)->options)->max = $endTime->format('c');
 				
-			mb_obj($result->result)->error = false;
-			mb_obj($result->result)->message = "All done";
+			mb_obj(mb_obj($result)->result)->error = false;
+			mb_obj(mb_obj($result)->result)->message = "All done";
 			break;
 		case "discreteValues":
 			if (mb_count(explode(',',$extent)) > $maxEntries) {
 				$extentArray = explode(',',$extent);
 				if ($userValue !== false || $default !== false) {
 					if ($userValue !== false) {
-						mb_obj($result->data[0])->id = 0;
-						mb_obj($result->data[0])->content = $userValue;
-						mb_obj($result->data[0])->start = $userValue;
+						mb_obj(mb_obj($result)->data[0])->id = 0;
+						mb_obj(mb_obj($result)->data[0])->content = $userValue;
+						mb_obj(mb_obj($result)->data[0])->start = $userValue;
 					} else {
-						mb_obj($result->data[0])->id = 0;
-						mb_obj($result->data[0])->content = $default;
+						mb_obj(mb_obj($result)->data[0])->id = 0;
+						mb_obj(mb_obj($result)->data[0])->content = $default;
 						if ($default == 'current') {
-							mb_obj($result->data[0])->start = $endTime->format('c');
-							if ($fullYearExtent == true) {
-								mb_obj($result->data[0])->content = $endTime->format('Y');
+							// $endTime wird nur im Zweig "intervalWithDuration"
+							// gesetzt (aus dem zweiten Teil von
+							// Start/Ende/Schritt). Zaehlt ein Dienst seine
+							// Zeitpunkte dagegen einzeln auf -- wie die
+							// DWD-Radarschleifen --, gab es die Variable hier
+							// nie: $endTime->format() lief in "Call to a member
+							// function format() on null", und das Uhrensymbol im
+							// Ebenenbaum antwortete mit HTTP 500.
+							//
+							// "current" heisst bei einer Werteliste: der
+							// juengste aufgefuehrte Zeitpunkt.
+							$juengsterWert = trim($extentArray[mb_count($extentArray) - 1]);
+							try {
+								$juengsteZeit = new DateTime($juengsterWert);
+							} catch (Exception $e) {
+								$juengsteZeit = null;
+							}
+							if ($juengsteZeit !== null) {
+								mb_obj(mb_obj($result)->data[0])->start = $juengsteZeit->format('c');
+								if ($fullYearExtent == true) {
+									mb_obj(mb_obj($result)->data[0])->content = $juengsteZeit->format('Y');
+								} else {
+									mb_obj(mb_obj($result)->data[0])->content = $juengsteZeit->format('c');
+								}
 							} else {
-								mb_obj($result->data[0])->content = $endTime->format('c');
+								// Unlesbarer Zeitpunkt: unveraendert
+								// durchreichen statt abzubrechen.
+								mb_obj(mb_obj($result)->data[0])->start = $juengsterWert;
+								mb_obj(mb_obj($result)->data[0])->content = $juengsterWert;
 							}
 						} else {
-							mb_obj($result->data[0])->start = $default;
+							mb_obj(mb_obj($result)->data[0])->start = $default;
 						}
 					}
-					mb_obj($result->options->editable)->updateTime = true;
+					mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = true;
 				} else {
-					mb_obj($result->options->editable)->updateTime = true;
+					mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = true;
 				}
 			} else {
 				$extentArray = explode(',',$extent);
 				for ($i=0; $i < mb_count($extentArray); $i++) {
-					mb_obj($result->data[$i])->id = $i;
-					mb_obj($result->data[$i])->content = $extentArray[$i];
-					mb_obj($result->data[$i])->start = $extentArray[$i];
+					mb_obj(mb_obj($result)->data[$i])->id = $i;
+					mb_obj(mb_obj($result)->data[$i])->content = $extentArray[$i];
+					mb_obj(mb_obj($result)->data[$i])->start = $extentArray[$i];
 				}
-				mb_obj($result->options)->editable = false;
+				mb_obj(mb_obj($result)->options)->editable = false;
 			}
-			mb_obj($result->result)->error = false;
-			mb_obj($result->result)->message = "All done";
+			mb_obj(mb_obj($result)->result)->error = false;
+			mb_obj(mb_obj($result)->result)->message = "All done";
 			break;
 			case "singleValue":
-				mb_obj($result->data[0])->id = 0;
-				mb_obj($result->data[0])->content = $extent;
-				mb_obj($result->data[0])->start = $extent;
-				mb_obj($result->options->editable)->updateTime = false;
-				mb_obj($result->result)->error = false;
-				mb_obj($result->result)->message = "All done";
+				mb_obj(mb_obj($result)->data[0])->id = 0;
+				mb_obj(mb_obj($result)->data[0])->content = $extent;
+				mb_obj(mb_obj($result)->data[0])->start = $extent;
+				mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = false;
+				mb_obj(mb_obj($result)->result)->error = false;
+				mb_obj(mb_obj($result)->result)->message = "All done";
 			break;
 	} 
 }

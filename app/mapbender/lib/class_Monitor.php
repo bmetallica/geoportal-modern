@@ -391,25 +391,25 @@ class Monitor {
 		$xml=simplexml_load_file($this->reportFile);	
 		switch ($this->serviceType) {
 			case "WMS":
-				mb_obj($xml->wms)->image =$this->returnsImage;
-				mb_obj($xml->wms)->status =$this->result;
-				mb_obj($xml->wms)->getcapduration = intval(($this->timestamp_cap_end-$this->timestamp_cap_begin)*1000);
-				mb_obj($xml->wms)->getcapdocremote = rawurlencode($this->remoteXML);
-				mb_obj($xml->wms)->getcapdiff = rawurlencode($difftext);
-				mb_obj($xml->wms)->comment =$this->comment;
-				mb_obj($xml->wms)->getcapbegin =$this->timestamp_cap_begin;
-				mb_obj($xml->wms)->getcapend =$this->timestamp_cap_end;
+				mb_obj(mb_obj($xml)->wms)->image =$this->returnsImage;
+				mb_obj(mb_obj($xml)->wms)->status =$this->result;
+				mb_obj(mb_obj($xml)->wms)->getcapduration = intval(($this->timestamp_cap_end-$this->timestamp_cap_begin)*1000);
+				mb_obj(mb_obj($xml)->wms)->getcapdocremote = rawurlencode($this->remoteXML);
+				mb_obj(mb_obj($xml)->wms)->getcapdiff = rawurlencode($difftext);
+				mb_obj(mb_obj($xml)->wms)->comment =$this->comment;
+				mb_obj(mb_obj($xml)->wms)->getcapbegin =$this->timestamp_cap_begin;
+				mb_obj(mb_obj($xml)->wms)->getcapend =$this->timestamp_cap_end;
 				break;
 			case "WFS":
 				//$xml->wfs->image=$this->returnsImage;
-				mb_obj($xml->wfs)->status =$this->result;
-				mb_obj($xml->wfs)->getcapduration = intval(($this->timestamp_cap_end-$this->timestamp_cap_begin)*1000);
-				mb_obj($xml->wfs)->getcapdocremote = rawurlencode($this->remoteXML);
-				mb_obj($xml->wfs)->getcapdiff = rawurlencode($difftext);
-				mb_obj($xml->wfs)->comment =$this->comment;
-				mb_obj($xml->wfs)->getcapbegin =$this->timestamp_cap_begin;
-				mb_obj($xml->wfs)->getcapend =$this->timestamp_cap_end;
-				mb_obj($xml->wfs)->feature_content =$this->feature_content;
+				mb_obj(mb_obj($xml)->wfs)->status =$this->result;
+				mb_obj(mb_obj($xml)->wfs)->getcapduration = intval(($this->timestamp_cap_end-$this->timestamp_cap_begin)*1000);
+				mb_obj(mb_obj($xml)->wfs)->getcapdocremote = rawurlencode($this->remoteXML);
+				mb_obj(mb_obj($xml)->wfs)->getcapdiff = rawurlencode($difftext);
+				mb_obj(mb_obj($xml)->wfs)->comment =$this->comment;
+				mb_obj(mb_obj($xml)->wfs)->getcapbegin =$this->timestamp_cap_begin;
+				mb_obj(mb_obj($xml)->wfs)->getcapend =$this->timestamp_cap_end;
+				mb_obj(mb_obj($xml)->wfs)->feature_content =$this->feature_content;
 				break;
 		}
 		$xml->asXML($this->reportFile);

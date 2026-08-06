@@ -255,128 +255,128 @@ die();*/
 						$m = mb_count($downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType);
 						//echo "m: ".$m."<br>";
 						$downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType[$m] = $row['resource_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$serviceIdIndex]->featureType[$m])->name = $row['resource_name'];
+						mb_obj(mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$serviceIdIndex])->featureType[$m])->name = $row['resource_name'];
 					}
 					if (!$wfsRequestObjectExists){
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wfsrequest";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id']; //wfs_id
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wfsrequest";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id']; //wfs_id
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid'];
 						$downloadOptions->{$idList[$i]}->option[$j]->featureType[0] = $row['resource_id'];
-                        mb_obj($downloadOptions->{$idList[$i]}->option[$j]->featureType[0])->name = $row['resource_name'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
+                        mb_obj(mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->featureType[0])->name = $row['resource_name'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
 						//new 2019/07
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "ATOM";
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on WFS datasource");
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=wfs&wfsid=".$row['service_id']."&id=".$idList[$i];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=wfs&wfsid=".$row['service_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "ATOM";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on WFS datasource");
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=wfs&wfsid=".$row['service_id']."&id=".$idList[$i];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=wfs&wfsid=".$row['service_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
 					    //new in 2024
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 						//$downloadOptions->{$idList[$i]}->option[$j]->touId = $row['tou_id'];
 					}
-					mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-					mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				break;
 				case "layer":
 					if (!isset($row['datalink'] ) || $row['datalink'] == '') {
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wmslayergetmap";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wmslayergetmap";
 						$row['format'] = 'GeoTIFF';
 					} else {
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "wmslayerdataurl";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "wmslayerdataurl";
 						//add to array with datalink (ids)
 						//$arrayDataLinks[] = $row['datalink'];
 					}
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id']; //wms_id
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid'];//This is a layer uuid - not a service uuid!!!!
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceId = $row['resource_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceName = $row['resource_name'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->dataLink = $row['datalink'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id']; //wms_id
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid'];//This is a layer uuid - not a service uuid!!!!
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceId = $row['resource_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceName = $row['resource_name'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->dataLink = $row['datalink'];
 					//new 2019/07
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "ATOM";
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on WMS datasource");
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=wmslayer&layerid=".$row['resource_id']."&id=".$idList[$i];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=wmslayer&layerid=".$row['resource_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "ATOM";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on WMS datasource");
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=wmslayer&layerid=".$row['resource_id']."&id=".$idList[$i];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=wmslayer&layerid=".$row['resource_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
 					//new in 2024
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
-					mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-					mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				break;
 				case "rest":
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "ogcapifeatures";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "ogcapifeatures";
 				
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid']; //wfs_uuid
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceId = $row['resource_id'];
-                    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceName = $row['resource_name'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid']; //wfs_uuid
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceId = $row['resource_id'];
+                    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceName = $row['resource_name'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
 					//$downloadOptions->{$idList[$i]}->option[$j]->dataLink = $row['datalink'];
 					//new 2019/07
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "REST";
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb('OGC API - Features (Draft)').": ".$row['title']." - "._mb("based on WFS 2.0.0+ datasource");
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "REST";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb('OGC API - Features (Draft)').": ".$row['title']." - "._mb("based on WFS 2.0.0+ datasource");
 					//service metadata:
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_featuretypeISOMetadata.php?SERVICETYPE=ogcapifeatures&SERVICE=WFS&outputFormat=iso19139&Id=".$row['resource_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_featuretypeISOMetadata.php?SERVICETYPE=ogcapifeatures&SERVICE=WFS&outputFormat=iso19139&Id=".$row['resource_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
 
 					if (isset($configObject) && isset($configObject->behind_rewrite) && $configObject->behind_rewrite == true) {
 						if (isset($configObject) && isset($configObject->datasource_url) && $configObject->datasource_url != "") {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $configObject->datasource_url.$configObject->rewrite_path."/".$row['service_id']."/collections/".$row['resource_name'];//."/items?&f=html";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $configObject->datasource_url.$configObject->rewrite_path."/".$row['service_id']."/api";//."/items?&f=html";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $configObject->datasource_url.$configObject->rewrite_path."/".$row['service_id']."/collections/".$row['resource_name'];//."/items?&f=html";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $configObject->datasource_url.$configObject->rewrite_path."/".$row['service_id']."/api";//."/items?&f=html";
 						} else {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = "http://".$_SERVER['HTTP_HOST']."/".$configObject->rewrite_path."/".$row['service_id']."/collections/".$row['resource_name'];//."/items?&f=html";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = "http://".$_SERVER['HTTP_HOST']."/".$configObject->rewrite_path."/".$row['service_id']."/api";//."/items?&f=html";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = "http://".$_SERVER['HTTP_HOST']."/".$configObject->rewrite_path."/".$row['service_id']."/collections/".$row['resource_name'];//."/items?&f=html";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = "http://".$_SERVER['HTTP_HOST']."/".$configObject->rewrite_path."/".$row['service_id']."/api";//."/items?&f=html";
 						}
                     } else {
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."php/mod_linkedDataProxy.php?wfsid=".$row['service_id']."&collection=".$row['resource_name'];
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/mod_linkedDataProxy.php?wfsid=".$row['service_id']."&collections=api";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."php/mod_linkedDataProxy.php?wfsid=".$row['service_id']."&collection=".$row['resource_name'];
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/mod_linkedDataProxy.php?wfsid=".$row['service_id']."&collections=api";
 					}
 					//new in 2024
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 					//$downloadOptions->{$idList[$i]}->option[$j]->accessClient = "https://www....";
-					mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-					mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				break;
 				case "metadata":
 					if (isset($row['datalink_text'] ) || $row['datalink_text'] != '') {
 						$downloadLinks = json_decode($row['datalink_text']);
-						mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "downloadlink";
+						mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "downloadlink";
 						//parse json and add some more info?
 						//$downloadLinks = json_decode($row['datalink_text']);
 						foreach ($downloadLinks->downloadLinks as $downloadLink) {
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->link = $downloadLink->{"0"};
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->link = $downloadLink->{"0"};
 							//check if 
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "ATOM";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on links from metadata");
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=metadata&id=".$idList[$i];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=metadata";
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "ATOM";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on links from metadata");
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=metadata&id=".$idList[$i];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=metadata";
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
 							//new in 2024
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-							mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+							mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 						}
 					}
-					mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-					mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+					mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 					break;
 				case "metadata_further_links":
 				    /*$e = new mb_exception("check download options further");
@@ -458,79 +458,79 @@ die();*/
 				        }
 				        //TODO: check if title should be used from further_links_json object instead!
 				        if ($linkListFound && $mandatoryFieldsAvailable) {
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "remotelist";
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->link = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=remotelist";;
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "remotelist";
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->link = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=remotelist";;
     				        
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = md5($downloadOptions->{$idList[$i]}->option[$j]->link);
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = md5($downloadOptions->{$idList[$i]}->option[$j]->link);
     				        
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $atomFeedFormat;
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "ATOM";
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on remote links");
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=remotelist&id=".$idList[$i];
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=remotelist";
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $atomFeedFormat;
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "ATOM";
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb('INSPIRE Download Service (predefined ATOM) for dataset').": ".$row['title']." - "._mb("based on remote links");
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_inspireAtomFeedISOMetadata.php?outputFormat=iso19139&generateFrom=remotelist&id=".$idList[$i];
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/mod_inspireDownloadFeed.php?id=".$idList[$i]."&type=SERVICE&generateFrom=remotelist";
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."plugins/mb_downloadFeedClient.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->accessUrl);
     				        //new in 2024
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-    				        mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+    				        mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 				        }
 				        //append distributions
 				        foreach ($simpleDistributions as $distribution) {
 				            $j++;
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "distribution";
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $distribution['dcat:accessUrl'];
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($webPath."php/mod_dataISOMetadata.php?id=".$idList[$i]."&outputFormat=iso19139");
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $distribution['dcat:accessUrl'];
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = md5($distribution['dcat:accessUrl']);
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = $distribution['dcterms:title'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "distribution";
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $distribution['dcat:accessUrl'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($webPath."php/mod_dataISOMetadata.php?id=".$idList[$i]."&outputFormat=iso19139");
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $distribution['dcat:accessUrl'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = md5($distribution['dcat:accessUrl']);
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = $distribution['dcterms:title'];
 				            //new in 2024
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-				            mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+				            mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 				        } 
 				    }
 				    if ($linkListFound && $mandatoryFieldsAvailable) {
-    				    mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-    				    mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+    				    mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+    				    mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				    }
 				    break;
 				case "directwfs":
 					//2025 - add originalGetCapabilitiesUrl if security proxy is not enabled to enhance DCAT interface for open hessen
 
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->type = "directwfs";
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->type = "directwfs";
 				    
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceId = $row['service_id'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceUuid = $row['service_uuid'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceId = $row['resource_id'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->resourceName = $row['resource_name'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->format = $row['format'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceId = $row['service_id'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceUuid = $row['service_uuid'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceId = $row['resource_id'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->resourceName = $row['resource_name'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->format = $row['format'];
 				    //$downloadOptions->{$idList[$i]}->option[$j]->dataLink = $row['datalink'];
 				    //new 2021/10
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceType = "download";
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceSubType = "DIRECTWFS";
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->serviceTitle = _mb("OGC WFS Interface")." - "._mb("Featuretype").": ".$row['resource_name'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceType = "download";
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceSubType = "DIRECTWFS";
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->serviceTitle = _mb("OGC WFS Interface")." - "._mb("Featuretype").": ".$row['resource_name'];
 				    //http://localhost/mapbender/php/mod_featuretypeISOMetadata.php?SERVICE=WFS&outputFormat=iso19139&Id=24
 				    //service metadata:
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->mdLink = $webPath."php/mod_featuretypeISOMetadata.php?SERVICE=WFS&outputFormat=iso19139&Id=".$row['resource_id'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->mdLink = $webPath."php/mod_featuretypeISOMetadata.php?SERVICE=WFS&outputFormat=iso19139&Id=".$row['resource_id'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->htmlLink = $webPath."php/mod_exportIso19139.php?url=".urlencode($downloadOptions->{$idList[$i]}->option[$j]->mdLink);
 				    //FEATURETYPE_ID=32&REQUEST=GetCapabilities&SERVICE=WFS&INSPIRE=1
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessUrl = $webPath."php/wfs.php?FEATURETYPE_ID=".$row['resource_id']."&REQUEST=GetCapabilities&SERVICE=WFS&INSPIRE=1";
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->accessClient = $webPath."php/wfs.php?FEATURETYPE_ID=".$row['resource_id']."&REQUEST=GetCapabilities&SERVICE=WFS&INSPIRE=1";
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessUrl = $webPath."php/wfs.php?FEATURETYPE_ID=".$row['resource_id']."&REQUEST=GetCapabilities&SERVICE=WFS&INSPIRE=1";
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->accessClient = $webPath."php/wfs.php?FEATURETYPE_ID=".$row['resource_id']."&REQUEST=GetCapabilities&SERVICE=WFS&INSPIRE=1";
 				    // new 2025
-					mb_obj($downloadOptions->{$idList[$i]}->option[$j])->originalGetCapabilitiesUrl = $mapbenderServerUrl . "/registry/wfs/" . $row['service_id'] . "?";
+					mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->originalGetCapabilitiesUrl = $mapbenderServerUrl . "/registry/wfs/" . $row['service_id'] . "?";
 					//new in 2024
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseId = $row['tou_name'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->isopen = $row['tou_isopen'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseInternalId = $row['tou_id'];
-				    mb_obj($downloadOptions->{$idList[$i]}->option[$j])->licenseSourceNote = $row['license_source_note'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseId = $row['tou_name'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->isopen = $row['tou_isopen'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseInternalId = $row['tou_id'];
+				    mb_obj(mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->option[$j])->licenseSourceNote = $row['license_source_note'];
 				    
-				    mb_obj($downloadOptions->{$idList[$i]})->title = $row['title'];
-				    mb_obj($downloadOptions->{$idList[$i]})->uuid = $idList[$i];
+				    mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->title = $row['title'];
+				    mb_obj(mb_obj($downloadOptions)->{$idList[$i]})->uuid = $idList[$i];
 				    break;	
 			}
 			$j++;

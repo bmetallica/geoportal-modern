@@ -697,7 +697,7 @@ $resultObject = new stdClass;
 
 $queryJSON = new stdClass;
 $queryJSON->searchFilter = (object) array();
-mb_obj($queryJSON->searchFilter)->origURL = $searchURL;
+mb_obj(mb_obj($queryJSON)->searchFilter)->origURL = $searchURL;
 
 
 //define where to become the information from - this is relevant for the information which must be pulled out of the database
@@ -813,19 +813,19 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 	if (isset(${$classificationElements[$i]['name']}) & ${$classificationElements[$i]['name']} !='' & ${$classificationElements[$i]['name']} != NULL) {
 		//echo "<br> found: ".$classificationElements[$i]['name']."<br>";
 		//pull register information out of database in arrays
-		mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->title = $classificationElements[$i]['name2show'];
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->title = $classificationElements[$i]['name2show'];
 		//check if the filter has subfilters - if not delete the whole filter from query
 		if ($classificationElements[$i]['list'] == false) { //the object has no subsets - like bbox or time filters
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->item = array();
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item = array();
 			if ($classificationElements[$i]['name'] == 'searchBbox') {
 				$sBboxTitle = $searchTypeBbox." ".${$classificationElements[$i]['name']};
-				mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->title = $sBboxTitle;
+				mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->title = $sBboxTitle;
 			}
 			else {
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->title = ${$classificationElements[$i]['name']};
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->title = ${$classificationElements[$i]['name']};
 			}
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
 		} else {
 
 
@@ -833,10 +833,10 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 			//TODO delete all entries of this main category (not for searchText)
 
 			//$queryJSON->searchFilter->{$classificationElements[$i]['name']}->delLink = NULL;
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
 			//$e = new mb_exception('mod_callMetadata.php: dellink: '.$queryJSON->searchFilter->{$classificationElements[$i]['name']}->delLink);
 
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->item = array();
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item = array();
 
 			$queryArray = explode(',', ${$classificationElements[$i]['name']});
 
@@ -845,9 +845,9 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 				//$e = new mb_exception('mod_callMetadata.php: queryArrayi: '.$queryArray[$j]);
 
 				if ($classificationElements[$i]['name'] != 'searchResources') {
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = $queryArray[$j];
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = $queryArray[$j];
 				} else {
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = $resourceCategories[$queryArray[$j]];
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = $resourceCategories[$queryArray[$j]];
 				}
 
 				//generate links to disable filters on a simple way
@@ -855,11 +855,11 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 					//$queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j]->delLink = NULL;
 					$newSearchLink = delFromQuery($classificationElements[$i]['name'], $searchURL,$queryArray[$j],$queryArray,${$classificationElements[$i]['name']});
 					$newSearchLink = delTotalFromQuery('searchId',$newSearchLink);
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->delLink = $newSearchLink;
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->delLink = $newSearchLink;
 				} else {
 					$newSearchLink = delFromQuery($classificationElements[$i]['name'], $searchURL,$queryArray[$j],$queryArray,${$classificationElements[$i]['name']});
 					$newSearchLink = delTotalFromQuery('searchId',$newSearchLink);
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->delLink = $newSearchLink;
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->delLink = $newSearchLink;
 				}
 			}
 		}
@@ -897,10 +897,10 @@ foreach ($searchResourcesArray as $searchResource) {
 		//what is possible: keywords, categories?, spatial, ...
 	        $usedSearchCswTime = microtime_float() - $searchCswStartTime;
 
-		mb_obj($resultObject->{$searchResource}->md)->nresults = $maxRecords;
-		mb_obj($resultObject->{$searchResource}->md)->p = $searchPages[$i];
-		mb_obj($resultObject->{$searchResource}->md)->rpp = $maxResults;
-		mb_obj($resultObject->{$searchResource}->md)->genTime = $usedSearchCswTime;
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->nresults = $maxRecords;
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->p = $searchPages[$i];
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->rpp = $maxResults;
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->genTime = $usedSearchCswTime;
 
 		$parsingMetadataStartTime = microtime_float();
 
@@ -908,13 +908,13 @@ foreach ($searchResourcesArray as $searchResource) {
 			$fileIdentifier = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:fileIdentifier/gco:CharacterString');
 			$fileIdentifier = (string)$fileIdentifier[0];
 			//$e = new mb_exception("id: ".$k." - fileIdentifier: ".$fileIdentifier);
-			mb_obj($resultObject->{$searchResource}->srv[$k-1])->id = $fileIdentifier;
+			mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->id = $fileIdentifier;
 			$mdDateStamp = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:dateStamp/gco:Date');
 			if(empty($mdDateStamp)){
 				$mdDateStamp = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:dateStamp/gco:DateTime');
 			}
 			$mdDateStamp = (string)$mdDateStamp[0];
-			mb_obj($resultObject->{$searchResource}->srv[$k-1])->date = $mdDateStamp;
+			mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->date = $mdDateStamp;
 			/*	WORKAROUND TO allow wrong metadata :-(
 			switch ($searchResource) {
 				case "service":
@@ -967,7 +967,7 @@ foreach ($searchResourcesArray as $searchResource) {
 						$e = new mb_notice("class_iso19139.php: No datasetId found in metadata record!");
 					}
 				}
-				mb_obj($resultObject->{$searchResource}->srv[$k-1])->datasetId = $datasetIdCodeSpace.$datasetId;
+				mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->datasetId = $datasetIdCodeSpace.$datasetId;
 			}
 			//$resultObject->{$searchResource}->srv[$k-1]->datasetId = "test";
 			//preview image if available
@@ -979,11 +979,11 @@ foreach ($searchResourcesArray as $searchResource) {
 				$previewImage = null;
 			}
 
-			mb_obj($resultObject->{$searchResource}->srv[$k-1])->previewUrl = $previewImage;
+			mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->previewUrl = $previewImage;
 			//organization name
 			$resourceResponsibleParty = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/'.$identifikationXPath.'/gmd:pointOfContact/gmd:CI_ResponsibleParty/gmd:organisationName/gco:CharacterString');
 			$resourceResponsibleParty = $resourceResponsibleParty[0];
-            mb_obj($resultObject->{$searchResource}->srv[$k-1])->respOrg = (string)$resourceResponsibleParty;
+            mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->respOrg = (string)$resourceResponsibleParty;
 			//box
             $minx = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_GeographicBoundingBox/gmd:westBoundLongitude/gco:Decimal');
             $minx = $minx[0];
@@ -993,19 +993,19 @@ foreach ($searchResourcesArray as $searchResource) {
             $maxx = $maxx[0];
             $maxy = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/'.$identifikationXPath.'/gmd:extent/gmd:EX_Extent/gmd:geographicElement/gmd:EX_GeographicBoundingBox/gmd:northBoundLatitude/gco:Decimal');
             $maxy = $maxy[0];
-            mb_obj($resultObject->{$searchResource}->srv[$k-1])->bbox = implode(',', array($minx,$miny,$maxx,$maxy)); 
+            mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->bbox = implode(',', array($minx,$miny,$maxx,$maxy)); 
 			//title
 			$title = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/'.$identifikationXPath.'/gmd:citation/gmd:CI_Citation/gmd:title/gco:CharacterString');
 			$title = $title[0];
-            mb_obj($resultObject->{$searchResource}->srv[$k-1])->title = (string)$title;
+            mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->title = (string)$title;
 			//abstract
 			$abstract = $cswClient->operationResult->xpath('/csw:GetRecordsResponse/csw:SearchResults/gmd:MD_Metadata['.$k.']/gmd:identificationInfo/'.$identifikationXPath.'/gmd:abstract/gco:CharacterString');
 			$abstract = $abstract[0];
-            mb_obj($resultObject->{$searchResource}->srv[$k-1])->abstract = substr((string)$abstract,0,250);
+            mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->abstract = substr((string)$abstract,0,250);
 			//mdLink
 			//geturl for get recordbyid request
 			if (isset($csw->cat_op_values['getrecordbyid']['get'])) {
-				mb_obj($resultObject->{$searchResource}->srv[$k-1])->mdLink = $csw->cat_op_values['getrecordbyid']['get']."?request=GetRecordById&service=CSW&version=2.0.2&Id=".str_replace("{","",str_replace("}","",$fileIdentifier))."&ElementSetName=full&OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd";
+				mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->mdLink = $csw->cat_op_values['getrecordbyid']['get']."?request=GetRecordById&service=CSW&version=2.0.2&Id=".str_replace("{","",str_replace("}","",$fileIdentifier))."&ElementSetName=full&OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd";
 				//$e = new mb_exception("url: ".$k." - getrecordbyid: ".$resultObject->{$searchResource}->srv[$k-1]->mdLink);
 				//we have problems with fileIdentifier of from {XXX} from inspire portal - those cannot be pulled via mdLink - the {} have to be removed!
 			}
@@ -1041,7 +1041,7 @@ foreach ($searchResourcesArray as $searchResource) {
 				//echo "view service identified<br>";
 			}
 			if ($isViewService == true) {
-				mb_obj($resultObject->{$searchResource}->srv[$k-1])->showMapUrl = $accessUrl;
+				mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->showMapUrl = $accessUrl;
 			}
 			//check accessUrl for dls later
 
@@ -1051,10 +1051,10 @@ foreach ($searchResourcesArray as $searchResource) {
 				$scheme = "http";
 			}
 			if ($isDownloadService == true && strtoupper($typeOfServiceVersion) == 'PREDEFINED ATOM' ) {
-				mb_obj($resultObject->{$searchResource}->srv[$k-1])->downloadFeedClientUrl = $scheme.'://'.$hostName.str_replace("php/".basename($_SERVER['SCRIPT_NAME']), "plugins/mb_downloadFeedClient.php", $_SERVER['PHP_SELF'])."?url=".urlencode($accessUrl);
+				mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->downloadFeedClientUrl = $scheme.'://'.$hostName.str_replace("php/".basename($_SERVER['SCRIPT_NAME']), "plugins/mb_downloadFeedClient.php", $_SERVER['PHP_SELF'])."?url=".urlencode($accessUrl);
 			}
 			//html view
-			mb_obj($resultObject->{$searchResource}->srv[$k-1])->htmlLink = $scheme.'://'.$hostName.str_replace(basename($_SERVER['SCRIPT_NAME']), "mod_exportIso19139.php", $_SERVER['PHP_SELF'])."?url=".urlencode($resultObject->{$searchResource}->srv[$k-1]->mdLink)."&resolveCoupledResources=true";
+			mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->srv[$k-1])->htmlLink = $scheme.'://'.$hostName.str_replace(basename($_SERVER['SCRIPT_NAME']), "mod_exportIso19139.php", $_SERVER['PHP_SELF'])."?url=".urlencode($resultObject->{$searchResource}->srv[$k-1]->mdLink)."&resolveCoupledResources=true";
 			//service urls if available
 			//type of service
 			//inspire url for service
@@ -1073,11 +1073,11 @@ foreach ($searchResourcesArray as $searchResource) {
 		//echo "Parsing time: ".$usedParsingMetadataTime."<br>";
 	}
 	if (mb_count($metadataRecord) == 0) {
-		mb_obj($resultObject->{$searchResource}->md)->nresults = 0;
-		mb_obj($resultObject->{$searchResource}->md)->p = $searchPages[$i];
-		mb_obj($resultObject->{$searchResource}->md)->rpp = $maxResults;
-		mb_obj($resultObject->{$searchResource}->md)->genTime = $usedSearchCswTime;
-		mb_obj($resultObject->{$searchResource})->srv = array();
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->nresults = 0;
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->p = $searchPages[$i];
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->rpp = $maxResults;
+		mb_obj(mb_obj(mb_obj($resultObject)->{$searchResource})->md)->genTime = $usedSearchCswTime;
+		mb_obj(mb_obj($resultObject)->{$searchResource})->srv = array();
 	}
         $i++;
 }

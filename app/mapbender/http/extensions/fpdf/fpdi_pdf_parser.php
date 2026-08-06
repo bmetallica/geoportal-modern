@@ -375,7 +375,7 @@ class fpdi_pdf_parser extends pdf_parser {
      */
     function getPDFVersion() {
         parent::getPDFVersion();
-        mb_obj($this->fpdi)->PDFVersion = max($this->fpdi->PDFVersion, $this->pdfVersion);
+        mb_obj(mb_obj($this)->fpdi)->PDFVersion = max($this->fpdi->PDFVersion, $this->pdfVersion);
     }
     
 }

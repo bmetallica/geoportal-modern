@@ -292,7 +292,7 @@ mb_obj($ckanPackage)->name = $ckanPackageRemote->result->id;
 mb_obj($ckanPackage)->owner_org = $orga_ident;	
 mb_obj($ckanPackage)->notes = "notes...";
 
-mb_obj($ckanPackage->groups[0])->name = "transparenzgesetz";
+mb_obj(mb_obj($ckanPackage)->groups[0])->name = "transparenzgesetz";
 mb_obj($ckanPackage)->state = "active";
 mb_obj($ckanPackage)->type = "dataset";
 mb_obj($ckanPackage)->license_id = "odc-odbl";
@@ -488,21 +488,21 @@ $e = new mb_exception("classes/class_syncCkan.php: parameter departmentId: ".$de
 	$catalogues = json_decode($departmentsArray[$index]["ckan_catalogues"])->ckan_catalogues;
         foreach ($catalogues as $catalogue) { //only one in this case
 
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->name = $catalogue->ckan_name;
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->orga_filter = $catalogue->ckan_organisation_filter;
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->ckan_server_ip = $catalogue->ckan_server_ip;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->name = $catalogue->ckan_name;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->orga_filter = $catalogue->ckan_organisation_filter;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_server_ip = $catalogue->ckan_server_ip;
 
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->filter = $catalogue->ckan_filter;
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->central_filter = $catalogue->central_ckan_filter;
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->ckan_api_url = $catalogue->ckan_api_url;
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->ckan_api_version = $catalogue->ckan_api_version;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->filter = $catalogue->ckan_filter;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->central_filter = $catalogue->central_ckan_filter;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_api_url = $catalogue->ckan_api_url;
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_api_version = $catalogue->ckan_api_version;
 
 	    //things from mapbender database
- 	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->name = $organization["name"];
-mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->id = $organization["id"];
-            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->title = $organization["title"];
-            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->email = $organization["email"];
-	    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];
+ 	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->name = $organization["name"];
+mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->id = $organization["id"];
+            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->title = $organization["title"];
+            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->email = $organization["email"];
+	    mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];
 
 $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".$organization["ckan_uuid"]);
 
@@ -522,7 +522,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 foreach($result->result as $orga) {
                     if ($orga->id == $organization["ckan_uuid"]) {
 			//foreach catalogue entry to sync
-			mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];        
+			mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];        
                         //echo "Corresponding ckan organization ".$orga->display_name." found for geoportal group ".$organization["name"]." with id ".$organization["id"]."!<br>";
                         //get list of ids for existing spatial datasets - category spatial should be defined!!!!!!
                         //http://localhost:5000/api/3/action/package_search?fq=extras_transparency_category_de_rp:spatial_data
@@ -555,7 +555,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
  			$countCkanMetadataArray = 0;
 			$ckanMetadataArray = [];
  			$ckanPackageNames = [];
-			mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->count_ckan_packages = $numberOfPackages;
+			mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->count_ckan_packages = $numberOfPackages;
 			foreach ($listOfFilteredDataArray as $listOfFilteredData) {
                         	if ($listOfFilteredData->success == true) {
 			    		//TODO - why only 10 records are given back when search?
@@ -564,8 +564,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                                 		$ckanMetadataArray[$countCkanMetadataArray]['name'] = $dataset->name;
                                 		$ckanMetadataArray[$countCkanMetadataArray]['changedate'] = $dataset->metadata_modified;
                                 		if ($listAllMetadataInJson == true) {
-                                    			mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
-                                    			mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
+                                    			mb_obj(mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
+                                    			mb_obj(mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
                                 		}
                                 		//echo $dataset->title." - ".$dataset->name." - ".$dataset->metadata_modified."<br>";
                                 		$ckanPackageNames[] = $dataset->name;
@@ -591,13 +591,13 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                             $cswUuids = [];
                             foreach($externalCkanMetadataArray as $externalCkanMetadata) {
                                 if ($listAllMetadataInJson == true) {
-                                    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->datasource_metadata[$numberRemoteCkanMetadata])->id = $externalCkanMetadata['uuid'];
-                                    mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue]->datasource_metadata[$numberRemoteCkanMetadata])->date_time = $externalCkanMetadata['changedate'];
+                                    mb_obj(mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->datasource_metadata[$numberRemoteCkanMetadata])->id = $externalCkanMetadata['uuid'];
+                                    mb_obj(mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->datasource_metadata[$numberRemoteCkanMetadata])->date_time = $externalCkanMetadata['changedate'];
                                 }
                                 $cswUuids[] = $externalCkanMetadata['uuid'];
                                 $numberRemoteCkanMetadata++;
                             }
-                            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->count_external_ckan_packages = $numberRemoteCkanMetadata;
+                            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->count_external_ckan_packages = $numberRemoteCkanMetadata;
                             //build diffs for ckan and geoportal
                             //Arrays: ckanPackageNames / cswUuids
                             //Those which are only in ckan: delete them
@@ -635,9 +635,9 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			    //$e = new mb_exception("both: ".gettype($inBoth)." number: ".count($inBoth)." json: ".json_encode($inBoth));
 		            //$e = new mb_exception("only ckan: ".gettype($onlyInCkan)." number: ".count($onlyInCkan)." json: ".json_encode($onlyInCkan));
                             //$e = new mb_exception("only geoportal: ".gettype($onlyInGeoportal)." number: ".count($onlyInGeoportal)." json: ".json_encode($onlyInGeoportal));
-                            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->update = $inBoth;
-                            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->delete = $onlyInCkan;
-                            mb_obj($syncListResultRemoteCkan->external_ckan[$numberOfCatalogue])->create = $onlyInRemoteCkan;
+                            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->update = $inBoth;
+                            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->delete = $onlyInCkan;
+                            mb_obj(mb_obj($syncListResultRemoteCkan)->external_ckan[$numberOfCatalogue])->create = $onlyInRemoteCkan;
                         }
                         //then pull the ressources which are owned by the user but have no group defined - only if the primary group of the user is the corresponding group!
                         //maybe the catalogue itself is the best way to pull all relevant data, cause the coupling is resolved already!
@@ -675,14 +675,14 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 	$organization = $departmentsArray[0];
 	$catalogues = json_decode($departmentsArray[0]["csw_catalogues"])->csw_catalogues;
         foreach ($catalogues as $catalogue) { //only one in this case
-	    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->id = $catalogue->catalogue_id;
-	    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->orga_filter = $catalogue->organisation_filter;
-	    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->ckan_filter = $catalogue->ckan_filter;
+	    mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->id = $catalogue->catalogue_id;
+	    mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->orga_filter = $catalogue->organisation_filter;
+	    mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->ckan_filter = $catalogue->ckan_filter;
 	    //things from mapbender database
- 	    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->name = $organization["name"];
-            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->title = $organization["title"];
-            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->email = $organization["email"];
-	    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];
+ 	    mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->name = $organization["name"];
+            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->title = $organization["title"];
+            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->email = $organization["email"];
+	    mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];
 
             if (isset($organization["ckan_uuid"]) && isset($organization["ckan_api_key"])) {
                 //Test if organization with the given external uuid exists in the coupled ckan
@@ -701,7 +701,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 foreach($result->result as $orga) {
                     if ($orga->id == $organization["ckan_uuid"]) {
 			//foreach catalogue entry to sync
-			mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];        
+			mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->ckan_orga_ident = $organization["ckan_uuid"];        
                         //echo "Corresponding ckan organization ".$orga->display_name." found for geoportal group ".$organization["name"]." with id ".$organization["id"]."!<br>";
                         //get list of ids for existing spatial datasets - category spatial should be defined!!!!!!
                         //http://localhost:5000/api/3/action/package_search?fq=transparency_category_de_rp:spatial_data
@@ -733,7 +733,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			$countCkanMetadataArray = 0;
 			$ckanMetadataArray = [];
  			$ckanPackageNames = [];
-			mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->count_ckan_packages = $numberOfPackages;
+			mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->count_ckan_packages = $numberOfPackages;
 			foreach ($listOfFilteredDataArray as $listOfFilteredData) {
                         	if ($listOfFilteredData->success == true) {
 			    		//TODO - why only 10 records are given back when search?
@@ -745,8 +745,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                                 		$ckanMetadataArray[$countCkanMetadataArray]['name'] = $dataset->name;
                                 		$ckanMetadataArray[$countCkanMetadataArray]['changedate'] = $dataset->metadata_modified;
                                 		if ($listAllMetadataInJson == true) {
-                                    			mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue]->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
-                                    			mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue]->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
+                                    			mb_obj(mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
+                                    			mb_obj(mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
                                 		}
                                 		//echo $dataset->title." - ".$dataset->name." - ".$dataset->metadata_modified."<br>";
                                 		$ckanPackageNames[] = $dataset->name;
@@ -769,13 +769,13 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                             $cswUuids = [];
                             foreach($cswMetadataArray as $cswMetadata) {
                                 if ($listAllMetadataInJson == true) {
-                                    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue]->datasource_metadata[$numberCswMetadata])->id = $cswMetadata['uuid'];
-                                    mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue]->datasource_metadata[$numberCswMetadata])->date_time = $cswMetadata['changedate'];
+                                    mb_obj(mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->datasource_metadata[$numberCswMetadata])->id = $cswMetadata['uuid'];
+                                    mb_obj(mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->datasource_metadata[$numberCswMetadata])->date_time = $cswMetadata['changedate'];
                                 }
                                 $cswUuids[] = $cswMetadata['uuid'];
                                 $numberCswMetadata++;
                             }
-                            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->count_csw_packages = $numberCswMetadata;
+                            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->count_csw_packages = $numberCswMetadata;
                             //build diffs for ckan and geoportal
                             //Arrays: ckanPackageNames / cswUuids
                             //Those which are only in ckan: delete them
@@ -813,9 +813,9 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			    //$e = new mb_exception("both: ".gettype($inBoth)." number: ".count($inBoth)." json: ".json_encode($inBoth));
 		            //$e = new mb_exception("only ckan: ".gettype($onlyInCkan)." number: ".count($onlyInCkan)." json: ".json_encode($onlyInCkan));
                             //$e = new mb_exception("only geoportal: ".gettype($onlyInGeoportal)." number: ".count($onlyInGeoportal)." json: ".json_encode($onlyInGeoportal));
-                            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->update = $inBoth;
-                            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->delete = $onlyInCkan;
-                            mb_obj($syncListResultCsw->external_csw[$numberOfCatalogue])->create = $onlyInCsw;
+                            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->update = $inBoth;
+                            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->delete = $onlyInCkan;
+                            mb_obj(mb_obj($syncListResultCsw)->external_csw[$numberOfCatalogue])->create = $onlyInCsw;
                         }
                         //then pull the ressources which are owned by the user but have no group defined - only if the primary group of the user is the corresponding group!
                         //maybe the catalogue itself is the best way to pull all relevant data, cause the coupling is resolved already!
@@ -851,12 +851,12 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
         mb_obj($syncList)->function = "getSyncListJson";
         $numberGeoportalOrga = 0;
         foreach ($departmentsArray as $organization) {
-            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->name = $organization["name"];
-            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->id = $organization["id"];
-            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->title = $organization["title"];
-            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->email = $organization["email"];
-            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->ckan_orga_ident = false;
-	    mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->csw_catalogues = json_decode($organization["csw_catalogues"])->csw_catalogues;
+            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->name = $organization["name"];
+            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->id = $organization["id"];
+            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->title = $organization["title"];
+            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->email = $organization["email"];
+            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->ckan_orga_ident = false;
+	    mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->csw_catalogues = json_decode($organization["csw_catalogues"])->csw_catalogues;
             if (isset($organization["ckan_uuid"]) && isset($organization["ckan_api_key"])) {
                 //Test if organization with the given external uuid exists in the coupled ckan
                 //show organizations of the authorized user (from geoportal group table) via action api
@@ -872,7 +872,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                 // $result = $ckan->action_organization_list_for_user();
                 foreach($result->result as $orga) {
                     if ($orga->id == $organization["ckan_uuid"]) {
-                        mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->ckan_orga_ident = $organization["ckan_uuid"];
+                        mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->ckan_orga_ident = $organization["ckan_uuid"];
                         //echo "Corresponding ckan organization ".$orga->display_name." found for geoportal group ".$organization["name"]." with id ".$organization["id"]."!<br>";
                         //get list of ids for existing spatial datasets - category spatial should be defined!!!!!!
                         //http://localhost:5000/api/3/action/package_search?fq=transparency_category_de_rp:spatial_data
@@ -903,7 +903,7 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			$countCkanMetadataArray = 0;
 			$ckanMetadataArray = [];
  			$ckanPackageNames = [];
-			mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->count_ckan_packages = $numberOfPackages;
+			mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->count_ckan_packages = $numberOfPackages;
 			foreach ($listOfFilteredDataArray as $listOfFilteredData) {
                         	if ($listOfFilteredData->success == true) {
 			    		//TODO - why only 10 records are given back when search?
@@ -915,8 +915,8 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                                 		$ckanMetadataArray[$countCkanMetadataArray]['name'] = $dataset->name;
                                 		$ckanMetadataArray[$countCkanMetadataArray]['changedate'] = $dataset->metadata_modified;
                                 		if ($listAllMetadataInJson == true) {
-                                    			mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
-                                    			mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
+                                    			mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->ckan_packages[$countCkanMetadataArray])->id = $dataset->name;
+                                    			mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->ckan_packages[$countCkanMetadataArray])->date_time = $dataset->metadata_modified;
                                 		}
                                 		//echo $dataset->title." - ".$dataset->name." - ".$dataset->metadata_modified."<br>";
                                 		$ckanPackageNames[] = $dataset->name;
@@ -987,17 +987,17 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
                                     //use only those that have resources!
                                     if ($geoportalMetadata['hasResource']) {
                                         if ($listAllMetadataInJson == true) {
-                                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->datasource_metadata[$numberGeoportalMetadata])->id = $geoportalMetadata['uuid'];
-                                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->datasource_metadata[$numberGeoportalMetadata])->date_time = $geoportalMetadata['changedate'];
-					    mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->datasource_metadata[$numberGeoportalMetadata])->resource_type = $geoportalMetadata['resource_type'];
-                                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga]->datasource_metadata[$numberGeoportalMetadata])->resources = json_decode($geoportalMetadata['resources']);
+                                            mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->datasource_metadata[$numberGeoportalMetadata])->id = $geoportalMetadata['uuid'];
+                                            mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->datasource_metadata[$numberGeoportalMetadata])->date_time = $geoportalMetadata['changedate'];
+					    mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->datasource_metadata[$numberGeoportalMetadata])->resource_type = $geoportalMetadata['resource_type'];
+                                            mb_obj(mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->datasource_metadata[$numberGeoportalMetadata])->resources = json_decode($geoportalMetadata['resources']);
                                         }
                                         $geoportalUuids[] = $geoportalMetadata['uuid'];
                                         $numberGeoportalMetadata++;
                                     }
                                 }
                             }
-                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->count_geoportal_packages = $numberGeoportalMetadata;
+                            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->count_geoportal_packages = $numberGeoportalMetadata;
                             //build diffs for ckan and geoportal
                             //Arrays: ckanPackageNames / geoportalUuids
                             //Those which are only in ckan: delete them
@@ -1026,9 +1026,9 @@ $e = new mb_exception("classes/class_syncCkan.php: uuid from departmentArray: ".
 			    //$e = new mb_exception("both: ".gettype($inBoth)." number: ".count($inBoth)." json: ".json_encode($inBoth));
 		            //$e = new mb_exception("only ckan: ".gettype($onlyInCkan)." number: ".count($onlyInCkan)." json: ".json_encode($onlyInCkan));
                             //$e = new mb_exception("only geoportal: ".gettype($onlyInGeoportal)." number: ".count($onlyInGeoportal)." json: ".json_encode($onlyInGeoportal));
-                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->update = $inBoth;
-                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->delete = $onlyInCkan;
-                            mb_obj($syncListResult->geoportal_organization[$numberGeoportalOrga])->create = $onlyInGeoportal;
+                            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->update = $inBoth;
+                            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->delete = $onlyInCkan;
+                            mb_obj(mb_obj($syncListResult)->geoportal_organization[$numberGeoportalOrga])->create = $onlyInGeoportal;
                         }
                         //then pull the ressources which are owned by the user but have no group defined - only if the primary group of the user is the corresponding group!
                         //maybe the catalogue itself is the best way to pull all relevant data, cause the coupling is resolved already!
@@ -1094,7 +1094,7 @@ SQL;
 	    if ($checkOrgaIdentity == true && (integer)$syncList->id !== $this->syncOrgaId) {
 	        $e = new mb_exception("classes/class_syncCkan.php (syncSingleDataSource): Id from json is not identical to id from class! Sync will not be started!");
             $resultObject->success = false;
-            mb_obj($resultObject->error)->message = "Organization id for the invoked sync process could not be obtained - please check the id!";
+            mb_obj(mb_obj($resultObject)->error)->message = "Organization id for the invoked sync process could not be obtained - please check the id!";
             $this->logSyncResultToDb($startTime, $dataSourceType, $this->syncOrgaId, $numberOfCreatedPackages, $numberOfUpdatedPackages, $numberOfDeletedPackages, json_encode($resultObject->error->message), json_encode($resultObject));
             return json_encode($resultObject);
 	    } else {
@@ -1238,10 +1238,10 @@ SQL;
                 }
             }
             $resultObject->success = true;
-            mb_obj($resultObject->result)->orga_id = $this->syncOrgaId;
-            mb_obj($resultObject->result)->numberOfDeletedPackages = $numberOfDeletedPackages;
-            mb_obj($resultObject->result)->numberOfUpdatedPackages = $numberOfUpdatedPackages;
-            mb_obj($resultObject->result)->numberOfCreatedPackages = $numberOfCreatedPackages;
+            mb_obj(mb_obj($resultObject)->result)->orga_id = $this->syncOrgaId;
+            mb_obj(mb_obj($resultObject)->result)->numberOfDeletedPackages = $numberOfDeletedPackages;
+            mb_obj(mb_obj($resultObject)->result)->numberOfUpdatedPackages = $numberOfUpdatedPackages;
+            mb_obj(mb_obj($resultObject)->result)->numberOfCreatedPackages = $numberOfCreatedPackages;
             $this->logSyncResultToDb($startTime, $dataSourceType, $this->syncOrgaId, $numberOfCreatedPackages, $numberOfUpdatedPackages, $numberOfDeletedPackages, json_encode($error_messages), json_encode($resultObject));
             return json_encode($resultObject);
         }
@@ -1300,7 +1300,7 @@ SQL;
 		$keywordIndex = 0;
 	    for ($i=0; $i < mb_count($keywords); $i++) {
 	        if ($keywords[$i] !== "" && isset($keywords[$i]) && strpos($keywords[$i], " ") === false && strpos($keywords[$i], "(") === false) {
-                mb_obj($ckanPackage->tags[$keywordIndex])->name = (string)$keywords[$i];
+                mb_obj(mb_obj($ckanPackage)->tags[$keywordIndex])->name = (string)$keywords[$i];
 				$keywordIndex++;
 			}
         }
@@ -1421,9 +1421,9 @@ SQL;
     	mb_obj($ckanPackage)->notes = $row['abstract'];
     	//build groups
     	//$ckanPackage->groups = ""; //[{"name":"opendatagesetz"},{"name":"transparenzgesetz"}]
-    	mb_obj($ckanPackage->groups[0])->name = "transparenzgesetz";
+    	mb_obj(mb_obj($ckanPackage)->groups[0])->name = "transparenzgesetz";
             if ($row['isopen'] == 1) {
-    	    mb_obj($ckanPackage->groups[1])->name = "opendata";
+    	    mb_obj(mb_obj($ckanPackage)->groups[1])->name = "opendata";
     	    mb_obj($ckanPackage)->isopen = true;
             } else {
     	    mb_obj($ckanPackage)->isopen = false;
@@ -1747,7 +1747,7 @@ SQL;
                 }
             }
             for ($i=0; $i < mb_count($keywordArray); $i++) {
-                mb_obj($ckanPackage->tags[$i])->name = $keywordArray[$i];
+                mb_obj(mb_obj($ckanPackage)->tags[$i])->name = $keywordArray[$i];
             }
         }
         if (mb_count($layerArray) == 0 && mb_count($featuretypeArray) == 0) {
@@ -1765,23 +1765,23 @@ SQL;
         //delete all existing resource_views an recreate them afterwards
         $numberOfResources = 0;
         foreach ($result->result->resources as $resource) {
-            mb_obj($returnObject->resources[$numberOfResources])->id = $resource->id;
+            mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->id = $resource->id;
             $result = $ckan->action_resource_view_list("{\"id\":\"".$resource->id."\"}");
             if ($result->success == true) {
-                mb_obj($returnObject->resources[$numberOfResources])->exists = true;
+                mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->exists = true;
                 //delete each resource view
                 $numberOfViews = 0;
-                mb_obj($returnObject->resources[$numberOfResources])->has_view = false;
+                mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->has_view = false;
                 foreach ($result->result as $resourceView) {
-                    mb_obj($returnObject->resources[$numberOfResources])->has_view = true;
-                    mb_obj($returnObject->resources[$numberOfResources]->resource_view[$numberOfViews])->id = $resourceView->id;
+                    mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->has_view = true;
+                    mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->resource_view[$numberOfViews])->id = $resourceView->id;
                     $result = $ckan->action_resource_view_delete("{\"id\":\"".$resourceView->id."\"}");
                     if ($result->success == true) {
                         $e = new mb_notice("classes/class_syncCkan.php: view ".$resourceView->id." successfully deleted!");
-                        mb_obj($returnObject->resources[$numberOfResources]->resource_view[$numberOfViews])->deleted = true;
+                        mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->resource_view[$numberOfViews])->deleted = true;
                     } else {
                         $e = new mb_exception("classes/class_syncCkan.php: An error occured while deleting resource_view!");
-                        mb_obj($returnObject->resources[$numberOfResources]->resource_view[$numberOfViews])->deleted = false;
+                        mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->resource_view[$numberOfViews])->deleted = false;
                     }
                     $numberOfViews++;
                     //$e = new mb_exception("found resource views: ".json_encode($result));
@@ -1792,16 +1792,16 @@ SQL;
         //create new views	
         $numberOfViewsToCreate = 0;						
         foreach ($resultCkanRepresentation['views'] as $resourceView) {
-            mb_obj($returnObject->resources[$numberOfResources]->createView->resource_view[$numberOfViewsToCreate])->id = $numberOfViewsToCreate;
+            mb_obj(mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->createView)->resource_view[$numberOfViewsToCreate])->id = $numberOfViewsToCreate;
             //$e = new mb_exception("try to create view for resource: ".$resourceView['json']);
             $result = $ckan->action_resource_view_create($resourceView['json']);
             if ($result->success == true) {
                 $e = new mb_notice("classes/class_syncCkan.php: Resource_view successfully created!");
-                mb_obj($returnObject->resources[$numberOfResources]->createView->resource_view[$numberOfViewsToCreate])->created = true;
-                mb_obj($returnObject->resources[$numberOfResources]->createView->resource_view[$numberOfViewsToCreate])->id = $result->result->id;
+                mb_obj(mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->createView)->resource_view[$numberOfViewsToCreate])->created = true;
+                mb_obj(mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->createView)->resource_view[$numberOfViewsToCreate])->id = $result->result->id;
             } else {
                 $e = new mb_exception("classes/class_syncCkan.php: An error occured while creating resource_view!");
-                mb_obj($returnObject->resources[$numberOfResources]->create->resource_view[$numberOfViewsToCreate])->created = false;
+                mb_obj(mb_obj(mb_obj(mb_obj($returnObject)->resources[$numberOfResources])->create)->resource_view[$numberOfViewsToCreate])->created = false;
             }
             $numberOfViewsToCreate++;
         }

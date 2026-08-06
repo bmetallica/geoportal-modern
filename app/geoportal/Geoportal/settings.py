@@ -224,6 +224,11 @@ RSS_FILE = _env("RSS_FILE", f"{HTTP_OR_SSL}{HOSTNAME}/mapbender/geoportal/news/g
 # E-Mail
 # -----------------------------------------------------------------------------
 EMAIL_BACKEND = _env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+# Nur fuer den dateibasierten Versand: Ablageort der Mails. Das Verzeichnis
+# muss existieren, sonst wirft Django beim ersten Versand.
+EMAIL_FILE_PATH = _env("EMAIL_FILE_PATH", "/data/mapbender/log/mail")
+if EMAIL_BACKEND.endswith("filebased.EmailBackend"):
+    os.makedirs(EMAIL_FILE_PATH, exist_ok=True)
 EMAIL_HOST = _env("EMAIL_HOST", "localhost")
 EMAIL_PORT = _env_int("EMAIL_PORT", 25)
 EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", False)

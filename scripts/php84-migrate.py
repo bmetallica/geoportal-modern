@@ -243,21 +243,107 @@ def main():
 # Erfasst werden deshalb nur Ausdruecke mit mindestens einem Zugriff vor der
 # abschliessenden Eigenschaft.
 OBJ_VIVIFY = re.compile(
-    r"(\$\w+"                                   # Basisvariable
-    r"(?:->(?:\w+|\{[^{}]*\})|\[[^\[\]]*\])+"   # mindestens ein Zugriff
-    r")->(\w+|\{[^{}]*\})\s*=(?![=>])"          # ->eigenschaft =   (kein == oder =>)
+    r"(\$\w+"                                            # Basisvariable
+    r"(?:[ \t]*->[ \t]*(?:\w+|\$\w+|\{[^{}]*\})"         # ->eigenschaft
+    r"|[ \t]*\[[^\[\]]*\])+"                             # oder [index]
+    r")[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})\s*=(?![=>])"  # ->eigenschaft = (kein == / =>)
 )
 # Die abschliessende Eigenschaft kann auch geschweift geschrieben sein:
 #   $out->liste[$i]->{'id'} = ...
 # Diese Schreibweise fehlte zunaechst im Muster. Aufgefallen ist das erst, als
 # die Organisationsliste zum ersten Mal Inhalt hatte — vorher wurde die Schleife
 # nie betreten und der Fehler blieb unsichtbar.
+#
+# Zweite Luecke, gefunden beim Durchspielen der Downloadmodule: zwischen
+# Eigenschaft und Index darf ein Leerzeichen stehen. Genau so ist
+# mod_linkedDataProxy.php geschrieben:
+#
+#   $returnObject->links [0]->rel = "self";
+#
+# Das Muster verlangte den Index unmittelbar hinter dem Namen und ging an
+# solchen Zeilen vorbei. Die REST-Schnittstelle fuer Downloads (GeoJSON,
+# SHAPEZIP) endete dadurch in "Attempt to assign property on null".
+# Waagerechte Leerzeichen sind jetzt an allen Zugriffsstellen erlaubt --
+# bewusst nur [ \t], damit sich das Muster nicht ueber Zeilenenden hinweg
+# durch den Quelltext frisst.
+#
+# Dritte Luecke, gefunden im Kartenclient: der Eigenschaftsname darf eine
+# Variable sein. class_map.php schreibt
+#
+#   $newLayer->layer_dimension[$index]->$key = $value;
+#
+# in einer Schleife ueber get_object_vars(). Auch das ist eine Zuweisung an
+# eine noch nicht angelegte Stelle und damit unter PHP 8 ein Fatal.
+
+
+# Ein einzelner Zugriffsschritt: ->name, ->$var, ->{ausdruck} oder [index].
+ZUGRIFF = re.compile(r"[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})|[ \t]*(\[[^\[\]]*\])")
+
+# Eine bereits umgestellte Zuweisung: mb_obj(<kette>)->eigenschaft =
+BEREITS_UMGESTELLT = re.compile(
+    r"mb_obj\([ \t]*(\$\w+"
+    r"(?:[ \t]*->[ \t]*(?:\w+|\$\w+|\{[^{}]*\})|[ \t]*\[[^\[\]]*\])*"
+    r")[ \t]*\)[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})\s*=(?![=>])"
+)
+
+
+def _kette_absichern(ausdruck):
+    """Legt mb_obj() um JEDE Zwischenebene einer Zugriffskette.
+
+    Aus  $result->options->editable
+    wird mb_obj(mb_obj($result)->options)->editable
+
+    Nur die aeusserste Ebene abzusichern genuegt nicht: um ->editable
+    ueberhaupt zu erreichen, muss $result->options schon ein Objekt sein.
+    Genau daran scheiterte die Zeitdimension (WMS-T):
+
+        mb_obj($result->options->editable)->updateTime = true;
+        -> Attempt to modify property "editable" on null
+
+    Indexzugriffe bleiben unangetastet -- ein fehlendes Feld legt PHP beim
+    Schreiben weiterhin selbst an, nur Objekte nicht mehr.
+    """
+    basis = re.match(r"\$\w+", ausdruck)
+    if not basis:
+        return ausdruck
+    ergebnis = basis.group(0)
+    pos = basis.end()
+    while pos < len(ausdruck):
+        m = ZUGRIFF.match(ausdruck, pos)
+        if not m:
+            # Unerwartete Schreibweise: lieber unveraendert lassen.
+            return ausdruck
+        if m.group(1) is not None:
+            ergebnis = f"mb_obj({ergebnis})->{m.group(1)}"
+        else:
+            ergebnis += m.group(2)
+        pos = m.end()
+    return ergebnis
 
 
 def fix_object_vivification(text):
     """Setzt mb_obj() um jede Zwischenebene, die noch nicht abgesichert ist."""
     ranges = protected_ranges(text)
+
+    # Erst die bereits umgestellten Stellen nachziehen: sie sichern nur die
+    # aeusserste Ebene ab und wurden vom Muster unten uebersprungen.
     out, last, count = [], 0, 0
+    for match in BEREITS_UMGESTELLT.finditer(text):
+        if _is_protected(match.start(), ranges):
+            continue
+        kette = _kette_absichern(match.group(1))
+        neu = f"mb_obj({kette})->{match.group(2)} ="
+        if neu == match.group(0).rstrip():
+            continue
+        out.append(text[last:match.start()])
+        out.append(neu)
+        last = match.end()
+        count += 1
+    out.append(text[last:])
+    text = "".join(out)
+
+    ranges = protected_ranges(text)
+    out, last = [], 0
     for match in OBJ_VIVIFY.finditer(text):
         if _is_protected(match.start(), ranges):
             continue
@@ -265,7 +351,7 @@ def fix_object_vivification(text):
         if text[max(0, match.start() - 7):match.start()].endswith("mb_obj("):
             continue
         out.append(text[last:match.start()])
-        out.append(f"mb_obj({match.group(1)})->{match.group(2)} =")
+        out.append(f"mb_obj({_kette_absichern(match.group(1))})->{match.group(2)} =")
         last = match.end()
         count += 1
     out.append(text[last:])

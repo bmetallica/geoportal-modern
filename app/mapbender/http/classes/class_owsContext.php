@@ -136,7 +136,7 @@ class OwsContext {
 		//see http://www.owscontext.org/owc_user_guide/C0_userGuide.html
         $properties->bbox = $this->bbox;
         $properties->contextMetadata = $this->contextMetadata;
-	    mb_obj($properties->links)->profiles = array("http://www.opengis.net/spec/owc-geojson/1.0/req/core");
+	    mb_obj(mb_obj($properties)->links)->profiles = array("http://www.opengis.net/spec/owc-geojson/1.0/req/core");
 	    $properties->extension = $this->extension;
 	    
 	    $owsContextJsonObject->properties = $properties;
@@ -150,7 +150,7 @@ class OwsContext {
 	        $properties->title = (string)$resource->title;
 	        $properties->abstract = (string)$resource->abstract;
 	        $properties->updated = "";
-	        mb_obj($properties->links)->previews = array("href" => $resource->preview[0], "type" => "image/jpeg", "length" => 100 , "title" => "Preview for Layer XY");
+	        mb_obj(mb_obj($properties)->links)->previews = array("href" => $resource->preview[0], "type" => "image/jpeg", "length" => 100 , "title" => "Preview for Layer XY");
 	        if (mb_count($resource->resourceMetadata) >= 1) {
 	            $properties->resourceMetadata = $resource->resourceMetadata;
 	        }
@@ -432,9 +432,9 @@ class OwsContext {
 		//define creator
 		$creator = new OwsContextResourceCreator();
 		$creator->creatorApplication = new OwsContextResourceCreatorApplication();
-		mb_obj($creator->creatorApplication)->title = "Mapbender";
-		mb_obj($creator->creatorApplication)->uri = MAPBENDER_PATH;
-		mb_obj($creator->creatorApplication)->version = MB_VERSION_NUMBER . " (" . date('c', MB_RELEASE_DATE) . ")";
+		mb_obj(mb_obj($creator)->creatorApplication)->title = "Mapbender";
+		mb_obj(mb_obj($creator)->creatorApplication)->uri = MAPBENDER_PATH;
+		mb_obj(mb_obj($creator)->creatorApplication)->version = MB_VERSION_NUMBER . " (" . date('c', MB_RELEASE_DATE) . ")";
         $creatorDisplay = new OwsContextResourceCreatorDisplay();
         $creatorDisplay->pixelWidth = $myWmc->mainMap->getWidth();
         $creatorDisplay->pixelHeight = $myWmc->mainMap->getHeight();

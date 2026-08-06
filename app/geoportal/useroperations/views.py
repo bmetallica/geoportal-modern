@@ -85,21 +85,18 @@ def index_view(request, wiki_keyword=""):
         elif request.GET['status'] == "fail3":
             user = MbUser.objects.get(mb_user_name=request.GET['name'])
             messages.error(request, _("Password failed too many times! Account is deactivated! Activation mail was sent to you!"))
-            try:
-
-                send_mail(
-                    _("Activation Mail"),
-                    _("Hello ") + request.GET['name'] +
-                    ", \n \n" +
-                    _("Your account has been deactivated because of too many failed password inputs! You can reactivate with the following link.")
-                    + "\n Link: " + HTTP_OR_SSL + HOSTNAME + "/activate/" + user.activation_key,
-                    DEFAULT_FROM_EMAIL,
-                    [user.mb_user_email],
-                    fail_silently=False,
-                )
-            except smtplib.SMTPException:
-                logger.error("Could not send activation mail!")
-                messages.error(request, _("An error occured during sending. Please inform an administrator."))
+            # Nur smtplib.SMTPException zu fangen genuegte nicht: ein nicht
+            # erreichbarer Mailserver meldet ConnectionRefusedError, und das
+            # ist ein OSError. send_mail_safe faengt beides.
+            utils.send_mail_safe(
+                _("Activation Mail"),
+                _("Hello ") + request.GET['name'] +
+                ", \n \n" +
+                _("Your account has been deactivated because of too many failed password inputs! You can reactivate with the following link.")
+                + "\n Link: " + HTTP_OR_SSL + HOSTNAME + "/activate/" + user.activation_key,
+                [user.mb_user_email],
+                request=request,
+            )
 
             return redirect('useroperations:index')
 
@@ -389,18 +386,10 @@ def register_view(request):
 
             user.activation_key = useroperations_helper.random_string(50)
 
-            send_mail(
-                 _("Activation Mail"),
-                _("Hello ") + user.mb_user_name +
-                ", \n \n" +
-                _("This is your activation link. It will be valid until the end of the day, please click it!")
-              	+ "\n Link: "  + HTTP_OR_SSL + HOSTNAME + "/activate/" + user.activation_key,
-                DEFAULT_FROM_EMAIL,
-                [user.mb_user_email],
-                fail_silently=False,
-            )
-
-
+            # Erst das Konto anlegen, dann die Mail verschicken. Umgekehrt ging
+            # das Konto verloren, sobald der Mailversand scheiterte: der
+            # Fehler lief bis in die 500-Seite durch, und user.save() kam nie
+            # an die Reihe.
             user.save()
 
             user = MbUser.objects.get(mb_user_name=user.mb_user_name)
@@ -414,8 +403,25 @@ def register_view(request):
             UserGroupRel.mb_user_mb_group_type = role
             UserGroupRel.save()
 
-            messages.success(request, _("Account creation was successful. "
-                "You have to activate your account via email before you can login!"))
+            verschickt = utils.send_mail_safe(
+                _("Activation Mail"),
+                _("Hello ") + user.mb_user_name +
+                ", \n \n" +
+                _("This is your activation link. It will be valid until the end of the day, please click it!")
+                + "\n Link: " + HTTP_OR_SSL + HOSTNAME + "/activate/" + user.activation_key,
+                [user.mb_user_email],
+                request=request,
+            )
+
+            if verschickt:
+                messages.success(request, _("Account creation was successful. "
+                    "You have to activate your account via email before you can login!"))
+            else:
+                # Das Konto steht, nur die Mail nicht. Der Hinweis darf nicht
+                # behaupten, es sei eine Mail unterwegs.
+                messages.success(request, _("Account creation was successful."))
+                messages.error(request, _("The activation mail could not be sent. "
+                    "Please ask an administrator to activate your account."))
 
             return redirect('useroperations:login')
         else:
@@ -476,23 +482,20 @@ def pw_reset_view(request):
 
                 newpassword = useroperations_helper.random_string(20)
 
-                user.password = (str(bcrypt.hashpw(newpassword.encode('utf-8'), bcrypt.gensalt(12)),'utf-8'))
-
-                user.save()
-
-                send_mail(
+                # Erst verschicken, dann speichern. Andersherum war das Konto
+                # ausgesperrt, sobald die Mail nicht rausging: das Passwort
+                # war ersetzt, und niemand kannte das neue.
+                if utils.send_mail_safe(
                         _("Lost Password"),
                         _("Hello ") + user.mb_user_name +
                         ", \n\n" +
-                        _("This is your new password, please change it immediately!\n Password: ") + newpassword ,
-                        DEFAULT_FROM_EMAIL,
+                        _("This is your new password, please change it immediately!\n Password: ") + newpassword,
                         [user.mb_user_email],
-                        fail_silently=False,
-                )
-
-
-                messages.success(request, _("Password reset was successful, check your mails."))
-                return redirect('useroperations:login')
+                        request=request):
+                    user.password = (str(bcrypt.hashpw(newpassword.encode('utf-8'), bcrypt.gensalt(12)), 'utf-8'))
+                    user.save()
+                    messages.success(request, _("Password reset was successful, check your mails."))
+                    return redirect('useroperations:login')
 
     return render(request, "crispy_form_no_action.html", geoportal_context.get_context())
 
@@ -710,15 +713,14 @@ def delete_profile_view(request):
                                 user.timestamp_delete = time.time()
                                 user.save()
 
-                                send_mail(
+                                utils.send_mail_safe(
                                     _("Reactivation Mail"),
                                     _("Hello ") + user.mb_user_name +
                                     ", \n \n" +
                                     _("In case the deletion of your account was a mistake, you can reactivate it by clicking this link!")
                                     + "\n Link: " + HTTP_OR_SSL + HOSTNAME + "/activate/" + user.activation_key,
-                                    DEFAULT_FROM_EMAIL,
                                     [user.mb_user_email],
-                                    fail_silently=False,
+                                    request=request,
                                 )
 
                                 php_session_data.delete_mapbender_session(session_id)
@@ -972,26 +974,22 @@ def feedback_view(request: HttpRequest):
                     return redirect('useroperations:feedback')
 
 
-            messages.success(request, _("Feedback sent. Thank you!"))
             msg = {
                 "sender": form.cleaned_data["first_name"] + " " + form.cleaned_data["family_name"],
                 "address": form.cleaned_data["email"],
                 "message": form.cleaned_data["message"],
             }
-            try:
-
-                send_mail(
+            # Der Dank kam frueher vor dem Versand — auch dann, wenn die
+            # Rueckmeldung nie jemanden erreichte.
+            if utils.send_mail_safe(
                     _("Geoportal Feedback"),
                     _("Feedback from ") + form.cleaned_data["first_name"] + " " + form.cleaned_data["family_name"]
                     + ", \n \n" +
                     form.cleaned_data["message"],
-                    form.cleaned_data["email"],
                     [DEFAULT_TO_EMAIL],
-                    fail_silently=False,
-                )
-            except smtplib.SMTPException:
-                logger.error("Could not send feedback mail!")
-                messages.error(request, _("An error occured during sending. Please inform an administrator."))
+                    request=request,
+                    sender=form.cleaned_data["email"]):
+                messages.success(request, _("Feedback sent. Thank you!"))
             return index_view(request=request)
         else:
             messages.error(request, _("Captcha was wrong! Please try again"))

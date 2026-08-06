@@ -35,7 +35,7 @@ if ($userId == false) {
 
 if ($userId != '1') {
     if(!in_array($_SERVER['REMOTE_ADDR'], $whitelist)){
-        mb_obj($resultObject->error)->message = 'The service was not invoked from localhost!';
+        mb_obj(mb_obj($resultObject)->error)->message = 'The service was not invoked from localhost!';
         echo json_encode($resultObject);
         die();
     }
@@ -65,7 +65,7 @@ foreach ($schedulerParams as $schedulerParam) {
     if (isset($_REQUEST[$schedulerParam]) & $_REQUEST[$schedulerParam] != "") {
         $testMatch = $_REQUEST[$schedulerParam];
         if (!($testMatch == 'true' or $testMatch == 'false')){
-            mb_obj($resultObject->error)->message =   'Parameter $schedulerParam is not valid (true,false).';
+            mb_obj(mb_obj($resultObject)->error)->message =   'Parameter $schedulerParam is not valid (true,false).';
             echo json_encode($resultObject);
             die();
         }
@@ -84,7 +84,7 @@ foreach ($schedulerParams as $schedulerParam) {
 if (isset($_REQUEST["serviceType"]) & $_REQUEST["serviceType"] != "") {
     $testMatch = $_REQUEST["serviceType"];
     if (!($testMatch == 'wms' || $testMatch == 'wfs')){
-        mb_obj($resultObject->error)->message = 'Parameter serviceType is not valid (wms, wfs).';
+        mb_obj(mb_obj($resultObject)->error)->message = 'Parameter serviceType is not valid (wms, wfs).';
         echo json_encode($resultObject);
         die();
     }
@@ -97,7 +97,7 @@ if (isset($_REQUEST["serviceId"]) & $_REQUEST["serviceId"] != "") {
     $testMatch = $_REQUEST["serviceId"];
     $pattern = '/^[0-9]*$/';
     if (!preg_match($pattern,$testMatch)){
-        mb_obj($resultObject->error)->message = 'Parameter serviceId is not valid (integer).';
+        mb_obj(mb_obj($resultObject)->error)->message = 'Parameter serviceId is not valid (integer).';
         echo json_encode($resultObject);
         die();
     }
@@ -109,12 +109,12 @@ if (isset($_REQUEST["userId"]) & $_REQUEST["userId"] != "") {
     $testMatch = $_REQUEST["userId"];
     $pattern = '/^[0-9]*$/';
     if (!preg_match($pattern,$testMatch)){
-        mb_obj($resultObject->error)->message = 'Parameter userId is not valid (integer).';
+        mb_obj(mb_obj($resultObject)->error)->message = 'Parameter userId is not valid (integer).';
         echo json_encode($resultObject);
         die();
     }
     if ($testMatch !== Mapbender::session()->get("mb_user_id")) {
-        mb_obj($resultObject->error)->message = 'Parameter userId is not equal to the userId from session information - maybe there is no current session!';
+        mb_obj(mb_obj($resultObject)->error)->message = 'Parameter userId is not equal to the userId from session information - maybe there is no current session!';
         echo json_encode($resultObject);
         die();
     }
@@ -144,7 +144,7 @@ $t = array('i');
 $res = db_prep_query($sql,$v,$t);
 
 if (db_fetch_array( $res ) == false) {
-    mb_obj($resultObject->error)->message = 'No service with id ' . $serviceId . ' found in registry!';
+    mb_obj(mb_obj($resultObject)->error)->message = 'No service with id ' . $serviceId . ' found in registry!';
     echo json_encode($resultObject);
     die();   
 } else {
@@ -209,7 +209,7 @@ while ($row = db_fetch_array( $res )) {
             $updateWms->setGeoRss = $schedulerPublish;
             $updateWms->twitterNews = false;
             if ($createObjFromXml['success'] == false) {
-                mb_obj($resultObject->error)->message = $createObjFromXml['message'];
+                mb_obj(mb_obj($resultObject)->error)->message = $createObjFromXml['message'];
                 echo json_encode($resultObject);
                 die();
             }
@@ -220,7 +220,7 @@ while ($row = db_fetch_array( $res )) {
                 $updateWms->updateObjInDB($row['serviceId']);
             }
             catch(Exception $e) {
-                mb_obj($resultObject->error)->message = 'WMS could not be updated - check needed!';
+                mb_obj(mb_obj($resultObject)->error)->message = 'WMS could not be updated - check needed!';
                 echo json_encode($resultObject);
                 die();
             }   
@@ -229,7 +229,7 @@ while ($row = db_fetch_array( $res )) {
             $updateWfs->overwrite = $schedulerOverwrite;
             $updateWfs->id = $row['serviceId'];
             if (is_null($updateWfs) || !$updateWfs->update()) {
-                mb_obj($resultObject->error)->message = 'WFS could not be updated - check needed!';
+                mb_obj(mb_obj($resultObject)->error)->message = 'WFS could not be updated - check needed!';
                 echo json_encode($resultObject);
                 die();
             }
@@ -246,24 +246,24 @@ mb_obj($resultObject)->success = true;
 
 switch ($serviceType) {
     case "WMS":
-        mb_obj($resultObject->result)->service_title = $updateWms->wms_title;
-        mb_obj($resultObject->result)->service_id = $updateWms->wms_id;
-        mb_obj($resultObject->result)->overwrite = $updateWms->overwrite;
-        mb_obj($resultObject->result)->resources_searchable = $schedulerSearchable;
-        mb_obj($resultObject->result)->overwrite_categories = $updateWms->overwriteCategories;
-        mb_obj($resultObject->result)->publish = $schedulerPublish;
-        mb_obj($resultObject->result)->number_of_resources = mb_count($updateWms->objLayer);
+        mb_obj(mb_obj($resultObject)->result)->service_title = $updateWms->wms_title;
+        mb_obj(mb_obj($resultObject)->result)->service_id = $updateWms->wms_id;
+        mb_obj(mb_obj($resultObject)->result)->overwrite = $updateWms->overwrite;
+        mb_obj(mb_obj($resultObject)->result)->resources_searchable = $schedulerSearchable;
+        mb_obj(mb_obj($resultObject)->result)->overwrite_categories = $updateWms->overwriteCategories;
+        mb_obj(mb_obj($resultObject)->result)->publish = $schedulerPublish;
+        mb_obj(mb_obj($resultObject)->result)->number_of_resources = mb_count($updateWms->objLayer);
         break;
     case "WFS":
-        mb_obj($resultObject->result)->service_title = $updateWfs->title;
-        mb_obj($resultObject->result)->service_id = $updateWfs->id;
-        mb_obj($resultObject->result)->overwrite = $updateWfs->overwrite;
-        mb_obj($resultObject->result)->number_of_resources = mb_count($updateWfs->featureTypeArray);
+        mb_obj(mb_obj($resultObject)->result)->service_title = $updateWfs->title;
+        mb_obj(mb_obj($resultObject)->result)->service_id = $updateWfs->id;
+        mb_obj(mb_obj($resultObject)->result)->overwrite = $updateWfs->overwrite;
+        mb_obj(mb_obj($resultObject)->result)->number_of_resources = mb_count($updateWfs->featureTypeArray);
         break;
 }
-mb_obj($resultObject->result)->service_type = $serviceType;
-mb_obj($resultObject->result)->duration_time = $execution_time;
+mb_obj(mb_obj($resultObject)->result)->service_type = $serviceType;
+mb_obj(mb_obj($resultObject)->result)->duration_time = $execution_time;
 mb_obj($resultObject)->message = "Service with id " . $serviceId . " updated!";
-mb_obj($resultObject->result)->scheduler_conf = $schedulerConf;
+mb_obj(mb_obj($resultObject)->result)->scheduler_conf = $schedulerConf;
 echo json_encode($resultObject);
 ?>

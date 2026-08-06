@@ -689,10 +689,10 @@ if(is_array($inputGeojsonArray) && mb_count($inputGeojsonArray) > 0 && !empty($i
 				    $geojsonTitle = _mb("Collection") . " " . $i;
 			    }
 			    $kmlOrder[] = $geojsonTitle;
-			    mb_obj($kmls->{$geojsonTitle})->type = "geojson";
-			    mb_obj($kmls->{$geojsonTitle})->data = $geojson;
-			    mb_obj($kmls->{$geojsonTitle})->url = $geojsonTitle;
-			    mb_obj($kmls->{$geojsonTitle})->display = true;
+			    mb_obj(mb_obj($kmls)->{$geojsonTitle})->type = "geojson";
+			    mb_obj(mb_obj($kmls)->{$geojsonTitle})->data = $geojson;
+			    mb_obj(mb_obj($kmls)->{$geojsonTitle})->url = $geojsonTitle;
+			    mb_obj(mb_obj($kmls)->{$geojsonTitle})->display = true;
 				//Ticket 8549: In the context of compatibility changes in geojson fileuploads,
 				//this logic was fixed to allow for multiple polygons in a geojson file.
 				//but also deletes the old multipolygon features
@@ -706,10 +706,10 @@ if(is_array($inputGeojsonArray) && mb_count($inputGeojsonArray) > 0 && !empty($i
 							$newFeature = new stdClass();
 							$newFeature->type = "Feature";
 							$newFeature->properties = clone $feature->properties;
-							mb_obj($newFeature->properties)->title = $newFeature->properties->title . " - Polygon " . $numberOfPolygon;
+							mb_obj(mb_obj($newFeature)->properties)->title = $newFeature->properties->title . " - Polygon " . $numberOfPolygon;
 							$newFeature->geometry = new stdClass();
-							mb_obj($newFeature->geometry)->coordinates = $polygons;
-							mb_obj($newFeature->geometry)->type = "Polygon";
+							mb_obj(mb_obj($newFeature)->geometry)->coordinates = $polygons;
+							mb_obj(mb_obj($newFeature)->geometry)->type = "Polygon";
 							$kmls->{$geojsonTitle}->data->features[] = $newFeature;
 							unset($newFeature);
 							$numberOfPolygon++;
@@ -722,7 +722,7 @@ if(is_array($inputGeojsonArray) && mb_count($inputGeojsonArray) > 0 && !empty($i
 					unset($kmls->{$geojsonTitle}->data->features[$idx]);
 				}
 				//reindex the array
-				mb_obj($kmls->{$geojsonTitle}->data)->features = array_values($kmls->{$geojsonTitle}->data->features);
+				mb_obj(mb_obj(mb_obj($kmls)->{$geojsonTitle})->data)->features = array_values($kmls->{$geojsonTitle}->data->features);
 
 			    if ($zoomToExtent == 'true') {
 				    $latitudes = array();

@@ -280,19 +280,19 @@ class Frame
 
         // Remove this frame from the tree
         if ($this->_prev_sibling) {
-            mb_obj($this->_prev_sibling)->_next_sibling = $this->_next_sibling;
+            mb_obj(mb_obj($this)->_prev_sibling)->_next_sibling = $this->_next_sibling;
         }
 
         if ($this->_next_sibling) {
-            mb_obj($this->_next_sibling)->_prev_sibling = $this->_prev_sibling;
+            mb_obj(mb_obj($this)->_next_sibling)->_prev_sibling = $this->_prev_sibling;
         }
 
         if ($this->_parent && $this->_parent->_first_child === $this) {
-            mb_obj($this->_parent)->_first_child = $this->_next_sibling;
+            mb_obj(mb_obj($this)->_parent)->_first_child = $this->_next_sibling;
         }
 
         if ($this->_parent && $this->_parent->_last_child === $this) {
-            mb_obj($this->_parent)->_last_child = $this->_prev_sibling;
+            mb_obj(mb_obj($this)->_parent)->_last_child = $this->_prev_sibling;
         }
 
         if ($this->_parent) {
@@ -938,7 +938,7 @@ class Frame
             $this->_last_child = $child;
             $child->_next_sibling = null;
         } else {
-            mb_obj($this->_first_child)->_prev_sibling = $child;
+            mb_obj(mb_obj($this)->_first_child)->_prev_sibling = $child;
             $child->_next_sibling = $this->_first_child;
             $this->_first_child = $child;
         }
@@ -975,7 +975,7 @@ class Frame
             $this->_last_child = $child;
             $child->_prev_sibling = null;
         } else {
-            mb_obj($this->_last_child)->_next_sibling = $child;
+            mb_obj(mb_obj($this)->_last_child)->_next_sibling = $child;
             $child->_prev_sibling = $this->_last_child;
             $this->_last_child = $child;
         }
@@ -1023,7 +1023,7 @@ class Frame
         $new_child->_prev_sibling = $ref->_prev_sibling;
 
         if ($ref->_prev_sibling) {
-            mb_obj($ref->_prev_sibling)->_next_sibling = $new_child;
+            mb_obj(mb_obj($ref)->_prev_sibling)->_next_sibling = $new_child;
         }
 
         $ref->_prev_sibling = $new_child;
@@ -1076,7 +1076,7 @@ class Frame
         $new_child->_next_sibling = $ref->_next_sibling;
 
         if ($ref->_next_sibling) {
-            mb_obj($ref->_next_sibling)->_prev_sibling = $new_child;
+            mb_obj(mb_obj($ref)->_next_sibling)->_prev_sibling = $new_child;
         }
 
         $ref->_next_sibling = $new_child;
@@ -1110,11 +1110,11 @@ class Frame
         }
 
         if ($child->_prev_sibling) {
-            mb_obj($child->_prev_sibling)->_next_sibling = $child->_next_sibling;
+            mb_obj(mb_obj($child)->_prev_sibling)->_next_sibling = $child->_next_sibling;
         }
 
         if ($child->_next_sibling) {
-            mb_obj($child->_next_sibling)->_prev_sibling = $child->_prev_sibling;
+            mb_obj(mb_obj($child)->_next_sibling)->_prev_sibling = $child->_prev_sibling;
         }
 
         $child->_next_sibling = null;

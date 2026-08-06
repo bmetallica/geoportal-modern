@@ -15,8 +15,8 @@ $jsonOutput = new stdClass();
 $jsonOutput->catalogues = array();
 $numberOfCsw = 0;
 while($row = db_fetch_array($res)){
-    mb_obj($jsonOutput->catalogues[$numberOfCsw])->{'id'} = $row['cat_id'];
-    mb_obj($jsonOutput->catalogues[$numberOfCsw])->{'title'} = $row['cat_title'];
+    mb_obj(mb_obj($jsonOutput)->catalogues[$numberOfCsw])->{'id'} = $row['cat_id'];
+    mb_obj(mb_obj($jsonOutput)->catalogues[$numberOfCsw])->{'title'} = $row['cat_title'];
     $numberOfCsw++;
    }
 $json = json_encode($jsonOutput);

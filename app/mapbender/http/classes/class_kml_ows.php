@@ -829,11 +829,11 @@ class KML {
 			$gmlNode = $currentNode_SimpleXML->{"exterior"}->{"LinearRing"}->{"posList"};
 			$kmlNode = $currentNode_SimpleXML->{"outerBoundaryIs"}->{"LinearRing"}->{"coordinates"};
 			if ($gmlNode && $gmlNode->asXML()) {
-				mb_obj($currentNode_SimpleXML->{"exterior"}->{"LinearRing"})->{"posList"} = preg_replace("/,/", " ", preg_replace("/\[|\]/", "", $json->encode($geometry->coordinates)));
+				mb_obj(mb_obj(mb_obj($currentNode_SimpleXML)->{"exterior"})->{"LinearRing"})->{"posList"} = preg_replace("/,/", " ", preg_replace("/\[|\]/", "", $json->encode($geometry->coordinates)));
 			}
 			// KML 2.2
 			else if ($kmlNode && $kmlNode->asXML()) {
-				mb_obj($currentNode_SimpleXML->{"outerBoundaryIs"}->{"LinearRing"})->{"coordinates"} = preg_replace("/\],/", " ", preg_replace("/\][^,]|\[/", "", $json->encode($geometry->coordinates)));
+				mb_obj(mb_obj(mb_obj($currentNode_SimpleXML)->{"outerBoundaryIs"})->{"LinearRing"})->{"coordinates"} = preg_replace("/\],/", " ", preg_replace("/\][^,]|\[/", "", $json->encode($geometry->coordinates)));
 			}
 		}
 		elseif ($currentTypeXml == "POINT") {

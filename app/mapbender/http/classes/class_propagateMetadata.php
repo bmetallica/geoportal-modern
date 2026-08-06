@@ -40,7 +40,7 @@ class propagateMetadata {
 					$this->cswId = SYNC_CATALOGUE_ID;
 					$this->active = true;
 					$this->cswClient = new cswClient();
-					mb_obj($this->cswClient)->cswId = $this->cswId;
+					mb_obj(mb_obj($this)->cswClient)->cswId = $this->cswId;
 					
 				} else {
 					$this->cswId = null;

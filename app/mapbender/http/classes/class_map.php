@@ -131,12 +131,12 @@ class Map {
 		$centery = $aMapbenderBbox->min->y + $extenty/2;
 		$relation_bbox_x = $extentx / $extenty;
 		if($relation_bbox_x <= $relation_px_x){
-			mb_obj($aMapbenderBbox->min)->x = $centerx - $relation_px_x * $extenty / 2;
-			mb_obj($aMapbenderBbox->max)->x = $centerx + $relation_px_x * $extenty / 2;
+			mb_obj(mb_obj($aMapbenderBbox)->min)->x = $centerx - $relation_px_x * $extenty / 2;
+			mb_obj(mb_obj($aMapbenderBbox)->max)->x = $centerx + $relation_px_x * $extenty / 2;
 		}
 		if($relation_bbox_x > $relation_px_x){
-			mb_obj($aMapbenderBbox->min)->y = $centery - $relation_px_y * $extentx / 2;
-			mb_obj($aMapbenderBbox->max)->y = $centery + $relation_px_y * $extentx / 2;
+			mb_obj(mb_obj($aMapbenderBbox)->min)->y = $centery - $relation_px_y * $extentx / 2;
+			mb_obj(mb_obj($aMapbenderBbox)->max)->y = $centery + $relation_px_y * $extentx / 2;
 		}
 		$this->setExtent($aMapbenderBbox);
 	}
@@ -481,7 +481,7 @@ class Map {
 						}
 
 						for ($j = 0; $j < $numLayers; $j++) {
-							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
+							mb_obj(mb_obj($wmsArray[$i])->objLayer[$j])->gui_layer_visible = 1;
 						}
 					}
 				}
@@ -490,12 +490,12 @@ class Map {
 					for ($i = 0; $i < mb_count($wmsArray); $i++) {
 						$numLayers = mb_count($wmsArray[$i]->objLayer);
 						for ($j = 0; $j < $numLayers; $j++) {
-							mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 0;
+							mb_obj(mb_obj($wmsArray[$i])->objLayer[$j])->gui_layer_visible = 0;
 							//layer which has defined a identifier (this came from the search) and should be visible
 							if (isset($wmsArray[$i]->objLayer[$j]->layer_identifier)) {
 							    foreach($wmsArray[$i]->objLayer[$j]->layer_identifier as $identifier) {
 							        if ($identifier->visible == true) {
-							            mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
+							            mb_obj(mb_obj($wmsArray[$i])->objLayer[$j])->gui_layer_visible = 1;
 							        }
 							    }
 							}
@@ -534,7 +534,7 @@ class Map {
 					}
 
 					for ($j = 0; $j < $numLayers; $j++) {
-						mb_obj($wmsArray[$i]->objLayer[$j])->gui_layer_visible = 1;
+						mb_obj(mb_obj($wmsArray[$i])->objLayer[$j])->gui_layer_visible = 1;
 					}
 				}
 			}
@@ -667,12 +667,12 @@ class Map {
 				    $newLayer->layer_name = $currentLayer->layer_name;
 				}
 				$newLayer->layer_title = $currentLayer->layer_title;
-				mb_obj($newLayer->layer_dataurl[0])->href = $currentLayer->layer_dataurl;
+				mb_obj(mb_obj($newLayer)->layer_dataurl[0])->href = $currentLayer->layer_dataurl;
 				$newLayer->layer_pos = $currentLayer->layer_pos;
 				$newLayer->layer_queryable = $currentLayer->layer_queryable;
 				$newLayer->layer_minscale = $currentLayer->layer_minscale;
 				$newLayer->layer_maxscale = $currentLayer->layer_maxscale;
-				mb_obj($newLayer->layer_metadataurl[0])->href = $currentLayer->layer_metadataurl;
+				mb_obj(mb_obj($newLayer)->layer_metadataurl[0])->href = $currentLayer->layer_metadataurl;
 				$newLayer->gui_layer_wms_id = $currentLayer->gui_layer_wms_id;
 //				$newLayer->gui_layer_wms_id = $wms->objLayer[0]->layer_uid;
 				$newLayer->gui_layer_status = $currentLayer->gui_layer_status;
@@ -736,7 +736,7 @@ class Map {
 				
 				foreach($currentLayer->layer_dimension as $dimension) {
 					foreach(get_object_vars($dimension) as $key=>$value) {
-						$newLayer->layer_dimension[$indexDimension]->$key = $value;
+						mb_obj(mb_obj($newLayer)->layer_dimension[$indexDimension])->$key = $value;
 					}	
 					$indexDimension++;
 				}

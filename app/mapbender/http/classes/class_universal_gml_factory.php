@@ -93,7 +93,10 @@ class UniversalGmlFactory extends GmlFactory {
 	 * @return Wfs
 	 * @param $xml String
 	 */
-	public function createFromXml ($xml, $wfsConf) {
+	// Die vier hinteren Parameter werden nicht benutzt; sie gleichen nur die
+	// Parameterzahl der Oberklasse GmlFactory aus. PHP 8 lehnt eine
+	// Unterklasse sonst beim Laden ab.
+	public function createFromXml ($xml, $wfsConf, $unusedGml=null, $myWfs=false, $myFeatureType=false, $geomColumnName=false) {
 		try {
 			$version = $this->getVersionFromXml($xml);
 

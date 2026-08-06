@@ -803,7 +803,7 @@ switch ($outputFormat) {
 				if ($metadataIndex > -1) { //prohibit indexes which are not real - otherwise the json array will become an object 
 					if ($sqlTable['resource_type'][$i] == "layer") {
 						//addview service element
-						mb_obj($output['aaData'][$metadataIndex]->viewServices[])->id = $sqlTable['resource_id'][$i];
+						mb_obj(mb_obj($output['aaData'][$metadataIndex])->viewServices[])->id = $sqlTable['resource_id'][$i];
 						$catString = $sqlTable['inspire_cat'][$i];
 						$insCat .= $sqlTable['inspire_cat'][$i];
 						if ($insCat != '') {

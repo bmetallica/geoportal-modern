@@ -4,8 +4,8 @@ from pprint import pprint
 from django.views.decorators.csrf import csrf_exempt
 from useroperations.models import Wfs, Wms, InspireDownloads, Layer, WfsFeaturetype
 from searchCatalogue.settings import PROXIES
-from django.core.mail import send_mail
 from Geoportal.settings import HOSTNAME, INTERNAL_SSL, HTTP_OR_SSL, DEFAULT_FROM_EMAIL, INSPIRE_ATOM_DIR, INSPIRE_ATOM_ALIAS
+from Geoportal.utils import utils
 from django.utils.translation import gettext as _
 from email.utils import parseaddr
 import json
@@ -198,14 +198,14 @@ def download(request):
     download_request.save()
 
 
-    send_mail(
+    # Ein nicht erreichbarer Mailserver darf die Auftragsbestaetigung nicht
+    # in einen Serverfehler verwandeln -- der Auftrag steht bereits.
+    utils.send_mail_safe(
         _("Inspire Download"),
         _("Hello ") + body['user_name'] +
         ", \n \n" +
         message,
-        DEFAULT_FROM_EMAIL,
         [body['user_email']],
-        fail_silently=False,
         )
 
     return HttpResponse("all done")

@@ -63,7 +63,7 @@ class WmcToXml {
 	private function toXml () {
 		// generate XML
 		$this->doc = new DOMDocument("1.0", CHARSET);
-		mb_obj($this->doc)->preserveWhiteSpace = false;
+		mb_obj(mb_obj($this)->doc)->preserveWhiteSpace = false;
 
 		// ViewContext
 		$e_view_context = $this->doc->createElementNS("http://www.opengis.net/context", "ViewContext");

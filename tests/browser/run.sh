@@ -29,13 +29,19 @@ dbq() {
         -tAc "$1" 2>/dev/null
 }
 
+# Zeilenformat der Liste: "wms:933" bzw. "wfs:12". Eine Zeile nur mit Ziffern
+# gilt als WMS -- so bleibt eine aeltere Liste weiterhin lesbar.
 cleanup() {
     local rc=$?
     [ -s "$LISTE" ] || { rm -f "$LISTE"; return $rc; }
-    local ids
-    ids=$(tr -cs '0-9' ' ' < "$LISTE" | tr ' ' '\n' | grep -E '^[0-9]+$' | sort -u)
-    for id in $ids; do
+    local wms_ids wfs_ids
+    wms_ids=$(grep -oE '^(wms:)?[0-9]+$' "$LISTE" | sed 's/^wms://' | sort -u)
+    wfs_ids=$(grep -oE '^wfs:[0-9]+$'   "$LISTE" | sed 's/^wfs://' | sort -u)
+    for id in $wms_ids; do
         dbq "DELETE FROM mapbender.wms WHERE wms_id=$id" > /dev/null
+    done
+    for id in $wfs_ids; do
+        dbq "DELETE FROM mapbender.wfs WHERE wfs_id=$id" > /dev/null
     done
     # Die Positionen in gui_wms muessen luecklenlos bleiben, sonst rutscht die
     # Reihenfolge der uebrigen Dienste durcheinander.
@@ -46,7 +52,8 @@ cleanup() {
                    FROM mapbender.gui_wms) s
           WHERE g.fkey_gui_id = s.fkey_gui_id AND g.fkey_wms_id = s.fkey_wms_id
             AND g.gui_wms_position <> s.pos" > /dev/null
-    echo "==> Testdienste wieder entfernt (wms=$(echo $ids | tr '\n' ' '))"
+    echo "==> Testdienste wieder entfernt (wms=$(echo $wms_ids | tr '\n' ' ')" \
+         "wfs=$(echo $wfs_ids | tr '\n' ' '))"
     rm -f "$LISTE"
     return $rc
 }

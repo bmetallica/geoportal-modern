@@ -525,10 +525,17 @@ WMS_TEST_TITLE = "TopPlusOpen"
 WMS_TEST_HOST = "sgx.geodatenzentrum.de"
 REGISTRIER_GUI = "Geoportal-RLP"
 
+WFS_TEST_URL = ("https://sgx.geodatenzentrum.de/wfs_vg250"
+                "?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0")
+WFS_TEST_TITLE = "Verwaltungsgebiete"
+WFS_TEST_FEATURETYPE = "vg250:vg250_lan"
+
 # Das Formular haengt an der Verwaltungsoberflaeche; ohne guiID/elementID
 # weist Mapbender den Aufruf ab und zeigt die Anmeldung.
 CAPABILITIES_FORM = ("/mapbender/php/mod_loadCapabilities.php"
                      "?&guiID=Administration_DE&elementID=loadWMS")
+WFS_CAPABILITIES_FORM = ("/mapbender/php/mod_loadWFSCapabilities.php"
+                         "?&guiID=Administration_DE&elementID=loadWFS")
 
 
 def group_dienste(t):
@@ -582,7 +589,7 @@ def group_dienste(t):
             if t.shots:
                 # Aufraeumliste fuer run.sh
                 with open(f"{t.shots}/registrierte_dienste.txt", "a") as fh:
-                    fh.write(wms_id + "\n")
+                    fh.write("wms:" + wms_id + "\n")
         else:
             res.ok = False
             res.notes.append("keine wms_id in der Antwort")
@@ -656,6 +663,111 @@ def group_dienste(t):
             except Exception:
                 pass
 
+    group_wfs(t)
+
+
+def group_wfs(t):
+    """WFS registrieren und die Downloadwege daran pruefen.
+
+    Der Downloadweg lief auf drei Fehler hintereinander: die Capabilities des
+    ganzen Dienstes endeten in HTTP 500 (wfs.php las eine Zeichenkette wie ein
+    Feld), die REST-Schnittstelle brach mit "Attempt to assign property on
+    null" ab, und danach lief sie in "Allowed memory size exhausted".
+    Alle drei sind nur zu sehen, wenn man den Weg wirklich geht.
+    """
+    print("\n--- WFS registrieren und herunterladen ---")
+    B = t.base
+    wfs_id = None
+
+    with t.step("WFS ueber das Formular registriert", WFS_TEST_URL) as res:
+        t.page.goto(B + WFS_CAPABILITIES_FORM, wait_until="domcontentloaded", timeout=60000)
+        t.page.wait_for_timeout(2000)
+        if t.page.query_selector("select[name='guiList']") is None:
+            res.ok = False
+            res.notes.append("kein Formular — Anmeldung nicht durchgereicht?")
+        else:
+            t.page.select_option("select[name='guiList']", REGISTRIER_GUI)
+            t.page.fill("input[name='xml_file']", WFS_TEST_URL)
+            t.page.click("input[name='loadCap']")
+            t.page.wait_for_timeout(35000)
+            body = t.frames_text()
+            res.text_len = len(body.strip())
+            treffer = re.search(r"\bid:\s*(\d+)", body)
+            if treffer:
+                wfs_id = treffer.group(1)
+                res.notes.append(f"wfs_id={wfs_id}")
+                if t.shots:
+                    with open(f"{t.shots}/registrierte_dienste.txt", "a") as fh:
+                        fh.write("wfs:" + wfs_id + "\n")
+            else:
+                res.ok = False
+                res.notes.append("keine wfs_id in der Antwort")
+            if WFS_TEST_TITLE not in body:
+                res.ok = False
+                res.notes.append(f"Titel {WFS_TEST_TITLE!r} fehlt in der Antwort")
+
+    if not wfs_id:
+        print("  Downloadpruefungen uebersprungen — kein WFS angelegt")
+        return
+
+    caps = f"/mapbender/php/wfs.php?WFS_ID={wfs_id}&REQUEST=GetCapabilities&SERVICE=WFS&VERSION=2.0.0"
+    with t.step("Capabilities des ganzen WFS ueber den Portal-Proxy", B + caps) as res:
+        antwort = t.page.request.get(B + caps, timeout=90000)
+        koerper = antwort.text()
+        res.text_len = len(koerper)
+        if antwort.status != 200:
+            res.ok = False
+            res.notes.append(f"HTTP {antwort.status}")
+        elif "WFS_Capabilities" not in koerper:
+            res.ok = False
+            res.notes.append("keine Capabilities im Ergebnis")
+        else:
+            res.notes.append(f"{len(koerper)} Zeichen Capabilities")
+
+    liste = f"/mapbender/php/mod_linkedDataProxy.php?api={wfs_id}/collections&f=json"
+    with t.step("Downloadschnittstelle: Liste der Sammlungen", B + liste) as res:
+        antwort = t.page.request.get(B + liste, timeout=120000)
+        koerper = antwort.text()
+        res.text_len = len(koerper)
+        if antwort.status != 200:
+            res.ok = False
+            res.notes.append(f"HTTP {antwort.status}")
+        elif WFS_TEST_FEATURETYPE not in koerper:
+            res.ok = False
+            res.notes.append(f"{WFS_TEST_FEATURETYPE!r} fehlt in der Liste")
+        else:
+            res.notes.append("Sammlungen aufgelistet")
+
+    geojson = (f"/mapbender/php/mod_linkedDataProxy.php"
+               f"?api={wfs_id}/collections/{WFS_TEST_FEATURETYPE}&f=json")
+    with t.step("Downloadschnittstelle: GeoJSON abholen", B + geojson) as res:
+        # Der Abruf holt echte Geometrien und dauert entsprechend.
+        antwort = t.page.request.get(B + geojson, timeout=180000)
+        koerper = antwort.text()
+        res.text_len = len(koerper)
+        if antwort.status != 200:
+            res.ok = False
+            res.notes.append(f"HTTP {antwort.status}")
+            return
+        try:
+            daten = json.loads(koerper)
+        except ValueError:
+            res.ok = False
+            res.notes.append("Antwort ist kein JSON")
+            return
+        merkmale = daten.get("features")
+        if not merkmale:
+            res.ok = False
+            res.notes.append("GeoJSON ohne features")
+        else:
+            mit_geometrie = [m for m in merkmale if m.get("geometry")]
+            if not mit_geometrie:
+                res.ok = False
+                res.notes.append(f"{len(merkmale)} features, aber keine Geometrie")
+            else:
+                res.notes.append(
+                    f"{len(merkmale)} features, {len(koerper)//1024} KiB")
+
 
 def group_search(t):
     """Die Suche wirklich bedienen — nicht nur die Seite aufrufen.
@@ -694,10 +806,109 @@ def group_search(t):
     t._report(res)
 
 
+def group_anmeldung(t):
+    """Die Fehlerwege der Anmeldung — sie waren alle blanko.
+
+    class_user.php schrieb ihre Fehlermeldungen mit `->{__type} = ...`. Das
+    war bis PHP 7 eine unbekannte Konstante, die stillschweigend zur
+    Zeichenkette "__type" wurde; seit PHP 8 ist es ein Fatal. Damit endete
+    JEDE fehlgeschlagene Anmeldung — falsches Passwort, unbekannter Name,
+    nicht aktiviertes Konto — in einer leeren Seite mit HTTP 500 statt in
+    einer Meldung. Der erfolgreiche Fall lief daran vorbei, deshalb fiel es
+    nie auf.
+    """
+    print("\n--- Anmeldung: die Fehlerwege ---")
+    faelle = [
+        ("falsches Passwort", "root", "ganzSicherFalsch1!"),
+        ("unbekannter Name", "gibtesnicht4711", "ganzSicherFalsch1!"),
+    ]
+    for name, benutzer, passwort in faelle:
+        with t.step(f"Anmeldung mit {name} meldet den Fehler",
+                    f"{t.base}/login/") as res:
+            t.page.goto(f"{t.base}/logout/", wait_until="domcontentloaded", timeout=60000)
+            t.page.wait_for_timeout(800)
+            t.page.goto(f"{t.base}/login/", wait_until="domcontentloaded", timeout=60000)
+            t.page.wait_for_timeout(800)
+            t.page.fill("input[name='name']", benutzer)
+            t.page.fill("input[name='password']", passwort)
+            t.page.click("input[type='submit'], button[type='submit']")
+            t.page.wait_for_load_state("domcontentloaded", timeout=60000)
+            t.page.wait_for_timeout(2500)
+            text = t.page.inner_text("body")
+            res.text_len = len(text.strip())
+            if "/logout/" in t.page.content():
+                res.ok = False
+                res.notes.append("angemeldet, obwohl die Zugangsdaten falsch sind")
+            # Die 500-Seite des Portals traegt diese Ueberschrift.
+            if "Wartungsarbeiten" in text or "Maintenance ongoing" in text:
+                res.ok = False
+                res.notes.append("Fehlerseite statt Meldung (PHP-Fatal?)")
+            elif re.search(r"fehlgeschlagen|failed|nicht aktiv|not active", text, re.I):
+                res.notes.append("Meldung erscheint")
+            else:
+                res.ok = False
+                res.notes.append("weder Meldung noch Fehlerseite — Seite blanko?")
+
+
+def group_zeit(t):
+    """Die Zeitdimension (WMS-T) — das Uhrensymbol im Ebenenbaum.
+
+    mod_transformTimeDimension.php kennt zwei Schreibweisen fuer den
+    Zeitbereich: eine Liste einzelner Zeitpunkte und ein Intervall
+    Start/Ende/Schritt. `$endTime` wurde aber nur fuer das Intervall gesetzt.
+    Bei einer Werteliste — so liefern es etwa die Radarschleifen des DWD —
+    lief `$endTime->format()` auf null und der Aufruf endete in HTTP 500.
+
+    Geprueft wird ohne registrierten Dienst, mit beiden Schreibweisen direkt
+    gegen die Schnittstelle.
+    """
+    print("\n--- Zeitdimension (WMS-T) ---")
+    # Mehr als $maxEntries (200) Eintraege — nur dann nimmt die Schnittstelle
+    # den Zweig, in dem $endTime fehlte. Mit einer kurzen Liste liefe der Test
+    # an der reparierten Stelle vorbei.
+    liste = ",".join(f"2026-08-{1 + m // 288:02d}T{(m // 12) % 24:02d}:{(m % 12) * 5:02d}:30.000Z"
+                     for m in range(0, 300))
+    intervall = "2026-07-26T21:55:00.000Z/2026-08-06T09:06:00.000Z/PT1M"
+    faelle = [
+        ("Werteliste, default=current", liste, "default=current"),
+        ("Intervall, default=current", intervall, "default=current"),
+        ("Intervall, auf das Raster einrasten", intervall,
+         "operation=snapToGrid&userValue=2026-08-05T12:00:30Z"),
+    ]
+    for name, extent, abfrage in faelle:
+        adresse = f"{t.base}/mapbender/php/mod_transformTimeDimension.php?{abfrage}"
+        with t.step(f"Zeitdimension: {name}", adresse) as res:
+            antwort = t.page.request.post(adresse, form={"extent": extent}, timeout=60000)
+            koerper = antwort.text()
+            res.text_len = len(koerper)
+            if antwort.status != 200:
+                res.ok = False
+                res.notes.append(f"HTTP {antwort.status}")
+                continue
+            try:
+                daten = json.loads(koerper)
+            except ValueError:
+                res.ok = False
+                res.notes.append(f"kein JSON: {koerper[:80]!r}")
+                continue
+            eintraege = daten.get("data") or []
+            if not eintraege:
+                res.ok = False
+                res.notes.append("Antwort ohne Zeitpunkte")
+            elif (daten.get("result") or {}).get("error"):
+                res.ok = False
+                res.notes.append(f"Fehler gemeldet: {daten['result'].get('message')}")
+            else:
+                erster = eintraege[0]
+                res.notes.append(str(erster.get("start") or erster.get("value"))[:32])
+
+
 GROUPS = {
     "portal": group_portal,
     "guis": group_guis,
     "search": group_search,
+    "anmeldung": group_anmeldung,
+    "zeit": group_zeit,
 }
 
 # Gruppen, die eine Anmeldung voraussetzen und deshalb erst nach dem

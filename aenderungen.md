@@ -1195,3 +1195,286 @@ Der Browsertest benutzte von Anfang an Playwright. Zusätzlich ist der
 auch außerhalb der Testsuite steuern lässt.
 
 **Stand: 67/67 funktionale, 92/92 Browser-, 23/23 OWS-Tests.**
+
+---
+
+# Vollständiger Durchgang im Browser: 9 Fehler
+
+Auftrag: als `root` und als frisch angelegter Nutzer alles durchspielen, WMS
+und WFS hochladen, kategorisieren, die Downloadmodule benutzen, PHP-Fehler
+sofort beheben.
+
+Der Reihe nach das, was dabei aufschlug.
+
+## 1. Registrierung war ohne Mailserver unmöglich (Django)
+
+Das Anmeldeformular ausfüllen und abschicken endete auf der 500-Seite
+„Laufende Wartungsarbeiten", und **das Konto war weg**.
+
+```python
+send_mail(..., fail_silently=False)   # wirft ConnectionRefusedError
+user.save()                           # kam nie an die Reihe
+```
+
+Im Container hört nichts auf Port 25. Zwei Fehler übereinander:
+
+* Die Mail wurde **vor** dem Anlegen verschickt. Jeder Aussetzer beim Versand
+  kostete das Konto.
+* Gefangen wurde nur `smtplib.SMTPException`. Ein nicht erreichbarer Server
+  meldet aber `ConnectionRefusedError`, und das ist ein `OSError`.
+
+Behoben: neuer Helfer `utils.send_mail_safe()` fängt beides und meldet den
+Fehlschlag als Hinweis statt als Serverfehler. Alle sieben Aufrufstellen
+umgestellt. Zwei davon hatten zusätzlich die Reihenfolge falsch:
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| Registrierung | Mail, dann Konto anlegen | Konto anlegen, dann Mail |
+| Passwort vergessen | neues Passwort speichern, dann verschicken | erst verschicken, nur bei Erfolg speichern |
+| Rückmeldeformular | „Danke!" vor dem Versand | Dank nur, wenn die Mail rausging |
+
+Das Passwort-Zurücksetzen war der unangenehmste Fall: ging die Mail nicht
+raus, war das Konto ausgesperrt — Passwort ersetzt, niemand kannte das neue.
+
+**Für diese Installation** ist zusätzlich der dateibasierte Mailversand
+eingestellt (`.env`), weil es hier keinen Mailserver gibt. Die
+Aktivierungslinks stehen unter `/data/mapbender/log/mail`. Für echten Versand
+die beiden Zeilen entfernen und `EMAIL_HOST` setzen.
+
+## 2. Jede fehlgeschlagene Anmeldung war blanko
+
+```
+PHP Fatal error: Uncaught Error: Undefined constant "__type"
+in classes/class_user.php:887
+```
+
+`mb_obj($this->returnObject->error)->{__type} = "Method not possible";` —
+gemeint war eine Eigenschaft namens `__type`, geschrieben als **Konstante**.
+Bis PHP 7 wurde daraus stillschweigend die Zeichenkette `"__type"`, seit PHP 8
+ist es ein Fatal.
+
+Betroffen waren **12 Stellen**, alle auf Fehlerwegen: falsches Passwort,
+unbekannter Name, nicht aktiviertes Konto, fehlende Berechtigung, kaputter
+Aktivierungslink. Der erfolgreiche Fall lief daran vorbei — deshalb ist es nie
+aufgefallen. Wer sich vertippte, bekam eine weiße Seite.
+
+Behoben durch `->{'__type'}`. Nachher:
+
+| Fall | Meldung |
+|---|---|
+| nicht aktiviertes Konto | „Konto nicht aktiv, bitte prüfen Sie Ihre Emails!" |
+| falsches Passwort | „Anmeldung fehlgeschlagen" |
+| unbekannter Name | „Anmeldung fehlgeschlagen" |
+
+## 3. Drei Klassen luden gar nicht mehr
+
+```
+PHP Fatal error: Declaration of Gml_3_Factory::createFromGeoJson($geoJson)
+must be compatible with GmlFactory::createFromGeoJson($geoJson, $gml)
+```
+
+Eine Unterklasse darf nicht weniger Parameter annehmen als die Oberklasse.
+Bis PHP 7 war das eine Warnung, seit PHP 8.0 lädt die Klasse nicht.
+
+Betroffen: `Gml_2_Factory`, `Gml_3_Factory`, `UniversalGmlFactory` (je
+`createFromGeoJson` und `createFromXml`) sowie `geoRSSItem` und `geoRSSEntry`,
+die dem `parse()` der Oberklasse einen **Pflicht**-Parameter hinzufügten. Damit
+waren **GeoRSS-Import, Download-Feed und die gesamte GML-Verarbeitung** tot.
+
+Ein Suchlauf über alle 1.100 PHP-Dateien nach demselben Muster (Vergleich der
+Parameterzahlen über die Vererbungskette) findet jetzt **0 weitere Fälle**.
+
+## 4. Die WFS-Capabilities des Portals: HTTP 500
+
+`wfs.php` holt das Dokument auf zwei Wegen: mit `FEATURETYPE_ID` als
+Datenbankzeile (Feld `doc`), ohne als blanke Zeichenkette. Gelesen wurde
+danach in beiden Fällen `$xml_row["doc"]`.
+
+Bis PHP 7 gab `"eine Zeichenkette"["doc"]` mit einer Warnung das erste Zeichen
+zurück, seit PHP 8 ist es ein `TypeError`. Der Aufruf der Capabilities eines
+**ganzen** Dienstes endete in einem leeren HTTP 500. Jetzt liefern beide Wege
+dieselbe Struktur — 108 KB Capabilities.
+
+## 5. Die Downloadschnittstelle brach dreifach ab
+
+Der Weg zu GeoJSON und Shape ist `mod_linkedDataProxy.php`, die
+REST-Schnittstelle unter `spatial-objects`. Drei Fehler hintereinander:
+
+1. Der GML-Factory-Fatal aus Punkt 3 (die Schnittstelle lädt die Klassen).
+2. `Attempt to assign property "rel" on null` — **101 Stellen** in dieser
+   einen Datei.
+3. `Allowed memory size of 4194304000 bytes exhausted` in `class_bbox.php`.
+
+Zu (3): `Mapbender_bbox::union()` rief sich je Element einmal selbst auf, und
+`array_pop()` erzwingt dabei jedes Mal eine Kopie des Restarrays — der
+Speicherbedarf wächst **quadratisch** zur Zahl der Objekte. Bei einer Sammlung
+mit vielen Features reichten 4 GB nicht. Jetzt iterativ; die Vereinigung von
+Ausdehnungen ist assoziativ, das Ergebnis ist dasselbe.
+
+Danach: **1,5 MB GeoJSON in 20 Sekunden**, `application/vnd.geo+json`.
+
+**Shape geht nicht** — und das ist kein Migrationsfehler. `SHAPEZIP` steht zwar
+in der Liste der erlaubten Ausgabeformate, aber **nichts wertet es aus**; der
+Codeblock, der das Format ausliefern würde, ist im Originalquelltext
+auskommentiert. Wer `outputFormat=SHAPEZIP` anfragt, bekommt die HTML-Seite.
+Das Werkzeug dafür wäre da (GDAL 3.10.3, `class_ogr.php`), es ist nur nicht
+angeschlossen. Ich habe das **nicht** nachgebaut — das wäre eine neue Funktion,
+keine Reparatur.
+
+## 6. Die Zeitdimension (WMS-T): das Uhrensymbol
+
+Vom Auftraggeber gemeldet: Klick auf die Uhr im Ebenenbaum →
+`mod_transformTimeDimension.php` antwortet mit HTTP 500.
+
+```
+PHP Fatal error: Call to a member function format() on null
+```
+
+Ein Dienst kann seinen Zeitbereich auf zwei Arten angeben:
+
+```
+2026-07-26T21:55:00Z/2026-08-06T09:06:00Z/PT1M     Intervall
+2026-08-03T09:05:30Z,2026-08-03T09:06:30Z,...      Werteliste  (hier: 107 KB)
+```
+
+`$endTime` wurde **nur für das Intervall** gesetzt. Bei einer Werteliste — so
+liefern es die Radarschleifen des DWD — gab es die Variable nie. Jetzt wird
+für `default=current` der jüngste aufgeführte Zeitpunkt genommen; das ist, was
+„current" bei einer Aufzählung bedeutet.
+
+## 7. Der Metadaten-Editor: Ebenenbaum und SQL ohne Bindung
+
+```
+PHP Fatal error: Object of class stdClass could not be converted to string
+in plugins/mb_metadata_server.php:609
+```
+
+Drei Stellen setzten einen Wert **direkt aus der Anfrage** in die
+SQL-Zeichenkette ein:
+
+```php
+$wmsId = $ajaxResponse->getParameter("id");
+... "WHERE fkey_wms_id = $wmsId ORDER BY layer_pos"
+```
+
+Das ist zweierlei: ein Absturz, sobald der Client etwas anderes als eine Zahl
+schickt — und eine **SQL-Einschleusung**, denn der Wert kommt ungeprüft aus
+dem Anfragekörper. Alle anderen Abfragen derselben Datei benutzen
+`db_prep_query`. Jetzt geprüft und gebunden, in allen drei Fällen (Layerbaum
+zum WMS, WFS-Metadaten, Featuretypes zum WFS).
+
+## 8. Das Vorschaubild in den Metadaten stand fest auf https
+
+`tools/wms_extent/extent_service.conf` baute die Adresse des Übersichtsbildes
+immer mit `https://`. Diese Installation läuft ohne TLS — der Browser meldete
+`ERR_SSL_PROTOCOL_ERROR`, das Bild blieb leer. Das Schema richtet sich jetzt
+nach der laufenden Anfrage, hinter einem TLS-Vorschalter greift zusätzlich
+`X-Forwarded-Proto`.
+
+## 9. Das Migrationswerkzeug hatte drei blinde Flecken
+
+`php84-migrate.py` setzt `mb_obj()` um Zuweisungen an noch nicht angelegte
+Objekte. Beim Durchspielen fielen drei Muster auf, die das Muster nicht traf:
+
+| Lücke | Beispiel | gefunden bei |
+|---|---|---|
+| Leerzeichen vor dem Index | `$obj->links [0]->rel = …` | Downloadschnittstelle |
+| Eigenschaftsname als Variable | `$layer->dim[$i]->$key = …` | Kartenclient |
+| **nur die äußerste Ebene abgesichert** | `mb_obj($r->options->editable)->x` | Zeitdimension |
+
+Die dritte wog am schwersten. Um `->editable` überhaupt zu erreichen, muss
+`$r->options` schon ein Objekt sein — die bisherige Umstellung sicherte nur
+die letzte Ebene:
+
+```php
+mb_obj($result->options->editable)->updateTime = true;
+-> Attempt to modify property "editable" on null
+```
+
+Das Werkzeug legt `mb_obj()` jetzt um **jede** Zwischenebene und zieht dabei
+auch die früher schon umgestellten Zeilen nach:
+
+```php
+mb_obj(mb_obj(mb_obj($result)->options)->editable)->updateTime = true;
+```
+
+Erneut angewandt: **1.307 Stellen in 54 Dateien**, alle mit `php -l` geprüft.
+Die schwersten Brocken waren `class_metadata.php` (221),
+`mod_linkedDataProxy.php` (180) und `mod_getDownloadOptions.php` (127) — also
+genau Suche, Download und Metadaten.
+
+---
+
+## Was geprüft wurde und in Ordnung ist
+
+* Registrierung, Aktivierung über den Mail-Link, Anmeldung als neuer Nutzer
+* Rundgang als einfacher Nutzer über 13 Seiten; die Verwaltungsoberflächen
+  weisen ihn korrekt ab
+* WMS über das Formular registrieren (7 Layer, richtige Hierarchie)
+* WFS über das Formular registrieren (8 Featuretypes, Modul automatisch
+  angelegt)
+* Metadaten-Editor für WMS, WFS und Datensätze
+* Kategorien zuordnen: INSPIRE und ISO am Layer gesetzt und gespeichert
+* GeoJSON über die REST-Schnittstelle herunterladen
+
+## Was nicht geht — ohne dass es ein Fehler wäre
+
+**Ein als `root` registrierter Dienst erscheint nicht im Katalog.** Der Katalog
+listet Dienste von *Registrierungsstellen*; root ist der technische
+Superadministrator und bewusst in keiner. Im Metadaten-Editor bleibt die
+Auswahl „Registrierungsstelle" für root deshalb leer — sie füllt sich nur für
+einen Nutzer mit Veröffentlichungsrecht in einer Gruppe (hier
+`bereichsadmin1`, Gruppe `testgruppe1`). Das war schon im vorigen Durchgang
+Thema.
+
+**Neue Dienste fehlen in einer laufenden Sitzung.** Mapbender legt beim ersten
+Öffnen einer Oberfläche eine Sitzungs-WMC an und stellt sie danach immer
+wieder her. Was später dazukommt, ist nicht darin. Nachgewiesen mit drei
+Sitzungen in einem Lauf:
+
+```
+A) Baum VOR der Registrierung:   DWD | Strassennetz | TopPlusOpen
+B) in anderer Sitzung registriert: wms_id 945
+A) Baum NACH der Registrierung:  DWD | Strassennetz | TopPlusOpen   (unverändert)
+C) frische Sitzung:              DWD | Strassennetz | TopPlusOpen | TopPlusOpen
+```
+
+Abhilfe: der Knopf **„Kartenansicht zurücksetzen"** (`deleteSessionWmc`) oder
+neu anmelden.
+
+**Der Suchindex altert.** Die Suche läuft gegen `wms_search_table`, eine
+Momentaufnahme, die `deploy/cron/run-cron.sh all-matviews` neu aufbaut. Im
+Docker-Aufbau läuft **kein cron-Dienst** — die Momentaufnahme wird nie von
+selbst erneuert. Das halte ich für einen echten Mangel des Aufbaus.
+
+**Ein Dienst mit sehr vielen Layern zeichnet nicht.** Mapbender schaltet bei
+der Registrierung alle Layer sichtbar und fasst sie zu *einer* GetMap-Anfrage
+zusammen. Beim DWD-Dienst des Auftraggebers sind das 176 Layer und 9.123
+Zeichen. Gemessen gegen `maps.dwd.de`:
+
+| Layer | Adresslänge | Antwort |
+|---|---|---|
+| 3 | 455 | 200, `image/png` |
+| 40 | 2.937 | `ServiceException: Rendering process failed` |
+| 120 | 7.170 | 400 Bad Request |
+| 176 | 9.829 | 400 Bad Request |
+
+Zwei Grenzen übereinander: die Adresslänge des Webservers vor dem GeoServer
+(üblich 8190 Byte) und der GeoServer selbst. Abhilfe für den Betrieb: im
+Ebenenbaum nur die benötigten Layer sichtbar lassen.
+
+## Prüfstand erweitert
+
+| Gruppe | prüft |
+|---|---|
+| `anmeldung` | die Fehlerwege der Anmeldung melden etwas, statt blanko zu bleiben |
+| `zeit` | Zeitdimension mit Werteliste **und** Intervall, plus Rastereinrastung |
+| `dienste` (erweitert) | WFS registrieren, Capabilities über den Proxy, Sammlungen auflisten, GeoJSON mit Geometrien abholen |
+
+Die Wertelisten-Prüfung erzeugt bewusst **300** Zeitpunkte — erst über
+`$maxEntries` (200) nimmt die Schnittstelle den Zweig, in dem der Fehler saß.
+
+**Stand: 67/67 funktionale, 101 Browserprüfungen, 23/23 OWS-Tests, 0 PHP-Fatals.**
+Fünf Browserprüfungen stehen auf rot, solange der DWD-Dienst mit allen 193
+Layern sichtbar geschaltet ist — der Test erkennt die abgewiesene
+GetMap-Anfrage korrekt.

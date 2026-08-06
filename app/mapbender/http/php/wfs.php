@@ -253,7 +253,20 @@ if ($featuretypeId != false) {
     $res_xml_sql = db_prep_query($xml_sql, $v, $t);
     $xml_row = db_fetch_array($res_xml_sql);
 } else {
-    $xml_row = $wfs_row["wfs_getcapabilities_doc"];
+    // Der Zweig oben liefert eine Zeile mit den Spalten doc und fname, dieser
+    // lieferte bisher nur die Zeichenkette selbst. Weiter unten wird aber in
+    // beiden Faellen $xml_row["doc"] gelesen.
+    //
+    // Bis PHP 7 gab "eine Zeichenkette"["doc"] mit einer Warnung das erste
+    // Zeichen zurueck; seit PHP 8 ist es ein TypeError. Die Capabilities
+    // eines ganzen WFS (Aufruf nur mit WFS_ID, ohne FEATURETYPE_ID) endeten
+    // dadurch in einem leeren HTTP 500.
+    $xml_row = array(
+        "doc"   => $wfs_row["wfs_getcapabilities_doc"],
+        // Ohne angeforderten Featuretype wird unten nicht gefiltert; der
+        // Schluessel muss trotzdem vorhanden sein.
+        "fname" => "",
+    );
 }
 //TODO: alter script to allow also wfs capabilities for service not only for featuretype
 //echo $xml_row;

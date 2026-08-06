@@ -40,7 +40,12 @@
 	}
 */
 class geoRSSEntry extends Feature{
-	public function parse($entry, $itemsToImport) {
+	// $importItems ist optional, weil die Oberklasse Feature::parse() nur
+	// einen Parameter kennt. Ein zusaetzlicher PFLICHT-Parameter in der
+	// Unterklasse laesst PHP 8 die Klasse gar nicht erst laden
+	// ("must be compatible with") -- bis PHP 7 war das nur eine Warnung.
+	// Der GeoRSS-Import und der Download-Feed waren dadurch tot.
+	public function parse($entry, $itemsToImport = array()) {
 		$tag = $currentSibling->nodeName;
 		if(in_array($tag, $importItems)){
 			$this->properties[$tag] = $currentSibling->nodeValue;
@@ -49,7 +54,7 @@ class geoRSSEntry extends Feature{
 			switch ($tag) {
 			case "georss:polygon":
 				$this->geometry = new geoRSSPolygon();
-				mb_obj($this->geometry)->targetEPSG = $this->targetEPSG;
+				mb_obj(mb_obj($this)->geometry)->targetEPSG = $this->targetEPSG;
 				$this->geometry->parsePolygon($currentSibling);
 				break;
 			default:
@@ -297,7 +302,7 @@ switch ($_REQUEST['method']) {
 				} else { //maybe bbox is given 
 					if (isset($bboxArray[$i]) && $bboxArray[$i] != '') {
 						$feature->geometry = new geoRSSBox();
-						mb_obj($feature->geometry)->targetEPSG = '4326';
+						mb_obj(mb_obj($feature)->geometry)->targetEPSG = '4326';
 						$feature->geometry->parseBox($bboxArray[$i]);
 					} else {
 						//set dummy extent - maybe the one of the first feed
@@ -416,7 +421,7 @@ switch ($_REQUEST['method']) {
 				} else { //maybe bbox is given 
 					if (isset($bboxArray[$i]) && $bboxArray[$i] != '') {
 						$feature->geometry = new geoRSSBox();
-						mb_obj($feature->geometry)->targetEPSG = '4326';
+						mb_obj(mb_obj($feature)->geometry)->targetEPSG = '4326';
 						$feature->geometry->parseBox($bboxArray[$i]);
 					} else {
 						//set dummy extent - maybe the one of the first feed
@@ -425,7 +430,7 @@ switch ($_REQUEST['method']) {
 				}
 				//extract all links
 				for ($j=0; $j<=($links->length-1); $j++) {
-					mb_obj($feature->properties["link"][$j])->{"@attributes"} = DOMNodeListObjectAttributes($links->item($j));
+					mb_obj(mb_obj($feature)->properties["link"][$j])->{"@attributes"} = DOMNodeListObjectAttributes($links->item($j));
 				}
 				//$link = $feedXML->xpath('/defaultns:feed/defaultns:entry/defaultns:link[contains(@rel,\'section\')]/@bbox');
 				//check if polygon is given

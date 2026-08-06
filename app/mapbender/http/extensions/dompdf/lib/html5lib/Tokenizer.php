@@ -108,7 +108,7 @@ class HTML5_Tokenizer {
         $this->tree->setupContext($context);
         if ($this->tree->content_model) {
             $this->content_model = $this->tree->content_model;
-            mb_obj($this->tree)->content_model = null;
+            mb_obj(mb_obj($this)->tree)->content_model = null;
         }
         $this->parse();
     }
@@ -2460,7 +2460,7 @@ class HTML5_Tokenizer {
 
         if ($dry === false && is_int($this->tree->content_model)) {
             $this->content_model = $this->tree->content_model;
-            mb_obj($this->tree)->content_model = null;
+            mb_obj(mb_obj($this)->tree)->content_model = null;
 
         } elseif ($token['type'] === self::ENDTAG) {
             $this->content_model = self::PCDATA;

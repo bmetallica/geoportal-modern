@@ -700,17 +700,10 @@ def send_permission_email(request: HttpRequest):
     message = params_GET.get("message", None)
     success = True
 
-    try:
-        send_mail(
-            subject=subject,
-            message=message,
-            from_email="",  # ToDo: Insert webserver mailer
-            recipient_list=[address],
-            fail_silently=False
-        )
-    except smtplib.SMTPException:
-        logger.error("Could not send mail: " + subject + ", to " + address)
-        success = False
+    # Nur smtplib.SMTPException zu fangen genuegte nicht: ein nicht
+    # erreichbarer Mailserver meldet ConnectionRefusedError (ein OSError),
+    # und der lief bis in die 500-Seite durch.
+    success = utils.send_mail_safe(subject, message, [address])
 
     return GeoportalJsonResponse(success=success).get_response()
 

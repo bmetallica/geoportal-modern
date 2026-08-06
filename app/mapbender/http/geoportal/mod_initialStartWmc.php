@@ -153,16 +153,16 @@ if ($outputFormat == 'json'){
 	$wmcJSON = new stdClass;
 	$wmcJSON->initialWmcDocs = array();
 	for($i=0; $i<mb_count($initialWmc);$i++){
-    		mb_obj($wmcJSON->initialWmcDocs[$i])->id = $initialWmc[$i]['id'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->title = $initialWmc[$i]['title'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->abstract = $initialWmc[$i]['abstract'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->metadataUrl = $initialWmc[$i]['metadataUrl'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->loadUrl = $initialWmc[$i]['loadUrl'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->previewUrl = $initialWmc[$i]['previewUrl'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->loadCount = $initialWmc[$i]['loadCount'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->timestamp = $initialWmc[$i]['timestamp'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->mobileUrl = $initialWmc[$i]['mobileUrl'];
-		mb_obj($wmcJSON->initialWmcDocs[$i])->mobileQrImageUrl = $initialWmc[$i]['mobileQrImageUrl'];
+    		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->id = $initialWmc[$i]['id'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->title = $initialWmc[$i]['title'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->abstract = $initialWmc[$i]['abstract'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->metadataUrl = $initialWmc[$i]['metadataUrl'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->loadUrl = $initialWmc[$i]['loadUrl'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->previewUrl = $initialWmc[$i]['previewUrl'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->loadCount = $initialWmc[$i]['loadCount'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->timestamp = $initialWmc[$i]['timestamp'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->mobileUrl = $initialWmc[$i]['mobileUrl'];
+		mb_obj(mb_obj($wmcJSON)->initialWmcDocs[$i])->mobileQrImageUrl = $initialWmc[$i]['mobileQrImageUrl'];
    	 }
 	$wmcJSON = $classJSON->encode($wmcJSON);
 	echo $wmcJSON;

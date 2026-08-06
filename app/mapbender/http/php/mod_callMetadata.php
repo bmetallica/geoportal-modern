@@ -829,7 +829,7 @@ Mapbender::session()->set("mb_lang",$languageCode);
 
 $queryJSON = new stdClass;
 $queryJSON->searchFilter = (object) array();
-mb_obj($queryJSON->searchFilter)->origURL = $searchURL;
+mb_obj(mb_obj($queryJSON)->searchFilter)->origURL = $searchURL;
 #$queryJSON->searchFilter->classes = (object) array();
 for($i=0; $i<mb_count($searchResourcesArray);$i++){
 //fill in the different search classes into the filter - the client can generate the headers out of this information
@@ -840,8 +840,8 @@ for($i=0; $i<mb_count($searchResourcesArray);$i++){
 	if (!isset($queryJSON->searchFilter->classes[$i]) || !is_object($queryJSON->searchFilter->classes[$i])) {
 		$queryJSON->searchFilter->classes[$i] = new stdClass();
 	}
-	mb_obj($queryJSON->searchFilter->classes[$i])->title = $resourceCategories[$searchResourcesArray[$i]];
-	mb_obj($queryJSON->searchFilter->classes[$i])->name = $searchResourcesArray[$i];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->classes[$i])->title = $resourceCategories[$searchResourcesArray[$i]];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->classes[$i])->name = $searchResourcesArray[$i];
 }
 //generate search filter file - if more categories are defined give 
 //echo "<br> number of filter elements: ".count($classificationElements)."<br>";
@@ -855,32 +855,32 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 			$funcName = "get_".$classificationElements[$i]['name']."Array";
 			${$classificationElements[$i]['name']."Array"} = $funcName(explode(',',${$classificationElements[$i]['name']}),$languageCode);
 		}
-		mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->title = $classificationElements[$i]['name2show'];
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->title = $classificationElements[$i]['name2show'];
 		//check if the filter has subfilters - if not delete the whole filter from query
 		if ($classificationElements[$i]['list'] == false) { //the object has no subsets - like bbox or time filters
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->item = array();
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item = array();
 			if ($classificationElements[$i]['name'] == 'searchBbox') {
 				$sBboxTitle = $searchTypeBbox." ".${$classificationElements[$i]['name']};
-				mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->title = $sBboxTitle;
+				mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->title = $sBboxTitle;
 			}
 			else {
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->title = ${$classificationElements[$i]['name']};
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->title = ${$classificationElements[$i]['name']};
 			}
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[0])->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[0])->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
 		} else {
 
 
 			//$e = new mb_exception('mod_callMetadata.php: $classificationElements[$i][name]: '.$classificationElements[$i]['name']);
 			//TODO delete all entries of this main category (not for searchText)
 			if ($classificationElements[$i]['name'] != 'searchText' && $classificationElements[$i]['name'] != 'searchResources') { 
-				mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+				mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
 			} else {
 				//$queryJSON->searchFilter->{$classificationElements[$i]['name']}->delLink = NULL;
-				mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
+				mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->delLink = delTotalFromQuery($classificationElements[$i]['name'],$searchURL);
 				//$e = new mb_exception('mod_callMetadata.php: dellink: '.$queryJSON->searchFilter->{$classificationElements[$i]['name']}->delLink);
 			}
-			mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']})->item = array();
+			mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item = array();
 
 			$queryArray = explode(',', ${$classificationElements[$i]['name']});
 		
@@ -893,15 +893,15 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 					//find searched id in information from database
 					$key = array_search($queryArray[$j], $identArray['id']);
 					if ($key === false) {
-						mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = "no information found in database";
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = "no information found in database";
 					} else {
-						mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = ${$classificationElements[$i]['name']."Array"}[$key]['name'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = ${$classificationElements[$i]['name']."Array"}[$key]['name'];
 					}
 				} else {
 					if ($classificationElements[$i]['name'] != 'searchResources') {
-						mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = $queryArray[$j];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = $queryArray[$j];
 					} else {
-						mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->title = $resourceCategories[$queryArray[$j]];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->title = $resourceCategories[$queryArray[$j]];
 					}
 				}
 				//generate links to disable filters on a simple way
@@ -909,11 +909,11 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 					//$queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j]->delLink = NULL;
 					$newSearchLink = delFromQuery($classificationElements[$i]['name'], $searchURL,$queryArray[$j],$queryArray,${$classificationElements[$i]['name']});
 					$newSearchLink = delTotalFromQuery('searchId',$newSearchLink);
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->delLink = $newSearchLink;
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->delLink = $newSearchLink;
 				} else {
 					$newSearchLink = delFromQuery($classificationElements[$i]['name'], $searchURL,$queryArray[$j],$queryArray,${$classificationElements[$i]['name']});
 					$newSearchLink = delTotalFromQuery('searchId',$newSearchLink);
-					mb_obj($queryJSON->searchFilter->{$classificationElements[$i]['name']}->item[$j])->delLink = $newSearchLink;
+					mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->{$classificationElements[$i]['name']})->item[$j])->delLink = $newSearchLink;
 				}
 			}
 		}
@@ -923,28 +923,28 @@ for($i=0; $i < mb_count($classificationElements); $i++){
 //generate filter for different maxResults entries
 //$preDefinedMaxResults
 if ($_REQUEST["maxResults"] == '') {
-	mb_obj($queryJSON->searchFilter->maxResults)->header = $maxResultsTitle['header'];
-	mb_obj($queryJSON->searchFilter->maxResults)->title = $preDefinedMaxResults[0];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->header = $maxResultsTitle['header'];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->title = $preDefinedMaxResults[0];
 	for ($i=0; $i<(mb_count($preDefinedMaxResults)-1); $i++) {
-		mb_obj($queryJSON->searchFilter->maxResults->item[$i])->title = $preDefinedMaxResults[$i+1];
-		mb_obj($queryJSON->searchFilter->maxResults->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i+1];
+		mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->title = $preDefinedMaxResults[$i+1];
+		mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i+1];
 	}
 } else {
 	if (in_array($maxResults, $preDefinedMaxResults)) { //is part of preDefined array
-		mb_obj($queryJSON->searchFilter->maxResults)->header = $maxResultsTitle['header'];
-		mb_obj($queryJSON->searchFilter->maxResults)->title = $maxResults;
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->header = $maxResultsTitle['header'];
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->title = $maxResults;
 		//delete entry from array
 		//$preDefinedMaxResultsRed = deleteEntry($preDefinedMaxResults, $maxResults);
 		for ($i=0; $i<(mb_count($preDefinedMaxResults)); $i++) {
-			mb_obj($queryJSON->searchFilter->maxResults->item[$i])->title = $preDefinedMaxResults[$i];
-			mb_obj($queryJSON->searchFilter->maxResults->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i];
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->title = $preDefinedMaxResults[$i];
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i];
 		} 
 	} else { // is some other value 
-		mb_obj($queryJSON->searchFilter->maxResults)->header = $maxResultsTitle['header'];
-		mb_obj($queryJSON->searchFilter->maxResults)->title = $maxResults;
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->header = $maxResultsTitle['header'];
+		mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->title = $maxResults;
 		for ($i=0; $i<(mb_count($preDefinedMaxResults)); $i++) {
-			mb_obj($queryJSON->searchFilter->maxResults->item[$i])->title = $preDefinedMaxResults[$i];
-			mb_obj($queryJSON->searchFilter->maxResults->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i];
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->title = $preDefinedMaxResults[$i];
+			mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->maxResults)->item[$i])->url = $searchURL."&maxResults=".$preDefinedMaxResults[$i];
 		} 
 	}
 }
@@ -954,71 +954,71 @@ if ($_REQUEST["maxResults"] == '') {
 //$queryJSON->searchFilter = (object) array();
 if ($_REQUEST["orderBy"] == '') {
 //echo "<br>orderBy:>".$_REQUEST["orderBy"]."<<br>";
-	mb_obj($queryJSON->searchFilter->orderFilter)->header = $orderByTitle['header'];
-	mb_obj($queryJSON->searchFilter->orderFilter)->title = $orderByTitle['rank'];
-	mb_obj($queryJSON->searchFilter->orderFilter->item[0])->title = $orderByTitle['title'];
-	mb_obj($queryJSON->searchFilter->orderFilter->item[0])->url = $searchURL."&orderBy=title";
-	mb_obj($queryJSON->searchFilter->orderFilter->item[1])->title = $orderByTitle['id'];
-	mb_obj($queryJSON->searchFilter->orderFilter->item[1])->url = $searchURL."&orderBy=id";
-	mb_obj($queryJSON->searchFilter->orderFilter->item[2])->title = $orderByTitle['date'];
-	mb_obj($queryJSON->searchFilter->orderFilter->item[2])->url = $searchURL."&orderBy=date";
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->header = $orderByTitle['header'];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->title = $orderByTitle['rank'];
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->title = $orderByTitle['title'];
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->url = $searchURL."&orderBy=title";
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->title = $orderByTitle['id'];
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->url = $searchURL."&orderBy=id";
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->title = $orderByTitle['date'];
+	mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->url = $searchURL."&orderBy=date";
 
 
 } else {
 //read out actual order filter
-	mb_obj($queryJSON->searchFilter->orderFilter)->header = $orderByTitle['header'];
+	mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->header = $orderByTitle['header'];
 switch ($orderBy) {
 					case "rank":
-						mb_obj($queryJSON->searchFilter->orderFilter)->title = $orderByTitle['rank'];
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->title = $orderByTitle['id'];
+						mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->title = $orderByTitle['rank'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->title = $orderByTitle['id'];
 						
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->url = str_replace("orderBy=rank", "orderBy=id", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->title = $orderByTitle['title'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->url = str_replace("orderBy=rank", "orderBy=id", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->title = $orderByTitle['title'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->url = str_replace("orderBy=rank", "orderBy=title", $searchURL);
-mb_obj($queryJSON->searchFilter->orderFilter->item[2])->title = $orderByTitle['date'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->url = str_replace("orderBy=rank", "orderBy=title", $searchURL);
+mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->title = $orderByTitle['date'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->url = str_replace("orderBy=rank", "orderBy=date", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->url = str_replace("orderBy=rank", "orderBy=date", $searchURL);
 
 
 						break;
 					case "id":
-						mb_obj($queryJSON->searchFilter->orderFilter)->title = $orderByTitle['id'];
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->title = $orderByTitle['rank'];
+						mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->title = $orderByTitle['id'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->title = $orderByTitle['rank'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->url = str_replace("orderBy=id", "orderBy=rank", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->title = $orderByTitle['title'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->url = str_replace("orderBy=id", "orderBy=rank", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->title = $orderByTitle['title'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->url = str_replace("orderBy=id", "orderBy=title", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->title = $orderByTitle['date'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->url = str_replace("orderBy=id", "orderBy=title", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->title = $orderByTitle['date'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->url = str_replace("orderBy=id", "orderBy=date", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->url = str_replace("orderBy=id", "orderBy=date", $searchURL);
 
 
 						break;
 					case "title":
-						mb_obj($queryJSON->searchFilter->orderFilter)->title = $orderByTitle['title'];
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->title = $orderByTitle['rank'];
+						mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->title = $orderByTitle['title'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->title = $orderByTitle['rank'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->url = str_replace("orderBy=title", "orderBy=rank", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->title = $orderByTitle['id'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->url = str_replace("orderBy=title", "orderBy=rank", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->title = $orderByTitle['id'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->url = str_replace("orderBy=title", "orderBy=id", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->title = $orderByTitle['date'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->url = str_replace("orderBy=title", "orderBy=id", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->title = $orderByTitle['date'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->url = str_replace("orderBy=title", "orderBy=date", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->url = str_replace("orderBy=title", "orderBy=date", $searchURL);
 						break;
 					case "date":
-						mb_obj($queryJSON->searchFilter->orderFilter)->title = $orderByTitle['date'];
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->title = $orderByTitle['rank'];
+						mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->title = $orderByTitle['date'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->title = $orderByTitle['rank'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[0])->url = str_replace("orderBy=date", "orderBy=rank", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->title = $orderByTitle['id'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[0])->url = str_replace("orderBy=date", "orderBy=rank", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->title = $orderByTitle['id'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[1])->url = str_replace("orderBy=date", "orderBy=id", $searchURL);
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->title = $orderByTitle['title'];
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[1])->url = str_replace("orderBy=date", "orderBy=id", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->title = $orderByTitle['title'];
 
-						mb_obj($queryJSON->searchFilter->orderFilter->item[2])->url = str_replace("orderBy=date", "orderBy=title", $searchURL);
+						mb_obj(mb_obj(mb_obj(mb_obj($queryJSON)->searchFilter)->orderFilter)->item[2])->url = str_replace("orderBy=date", "orderBy=title", $searchURL);
 						break;
 					
 }

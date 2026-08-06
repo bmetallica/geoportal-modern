@@ -151,12 +151,12 @@ if ($mbMetadata->hierarchyLevel == 'dataset' || $mbMetadata->hierarchyLevel == '
 					$numberOfMetadataRecords++;
 				}*/
 				//$e = new mb_exception("found service with fileIdentifier: ".$fileIdentifier." - date - ".$mdDateStamp);
-				mb_obj($serviceMetadata->service[$k])->serviceType = $mdServiceType;
-				mb_obj($serviceMetadata->service[$k])->serviceTypeVersion = $mdServiceTypeVersion;
-				mb_obj($serviceMetadata->service[$k])->serviceTitle = $mdTitle;
-				mb_obj($serviceMetadata->service[$k])->serviceDate = $mdDateStamp;
-				mb_obj($serviceMetadata->service[$k])->metadataUrl = $urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier;
-				mb_obj($serviceMetadata->service[$k])->accessUrl = $mdAccessUrl;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceType = $mdServiceType;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceTypeVersion = $mdServiceTypeVersion;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceTitle = $mdTitle;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->serviceDate = $mdDateStamp;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->metadataUrl = $urlWithoutRequest."?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ElementSetName=full&&outputSchema=".urlencode('http://www.isotc211.org/2005/gmd')."&id=".$fileIdentifier;
+				mb_obj(mb_obj($serviceMetadata)->service[$k])->accessUrl = $mdAccessUrl;
 
 				
 			}

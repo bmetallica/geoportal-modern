@@ -36,9 +36,16 @@ class Gml_2_Factory extends GmlFactory {
 	 * @return Gml_3
 	 * @param $geoJson String
 	 */
-	public function createFromGeoJson ($geoJson) {
+	/**
+	 * Der zweite Parameter stammt aus der Signatur der Oberklasse. Diese
+	 * Klasse bringt ihr eigenes Gml-Objekt mit und benutzt ihn nicht -- er
+	 * steht hier, weil PHP 8 eine Unterklasse ablehnt, die weniger Parameter
+	 * annimmt als die Oberklasse ("must be compatible with"). Bis PHP 7 war
+	 * das eine Warnung, seit PHP 8.0 ein Fatal beim Laden der Klasse.
+	 */
+	public function createFromGeoJson ($geoJson, $gml = null) {
 		$gml2 = new Gml_2();
-		
+
 		return parent::createFromGeoJson($geoJson, $gml2);
 	}
 
@@ -285,23 +292,23 @@ class Gml_2_Factory extends GmlFactory {
 				switch ($geomType) {
 					case "gml:Polygon" :
 						$feature->geometry = self::parsePolygon($geomNode);
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:LineString" :
 						$feature->geometry = self::parseLine($geomNode);
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:Point" :
 						$feature->geometry = self::parsePoint($geomNode);
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiLineString" :
 						$feature->geometry = self::parseMultiLine($geomNode);
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					case "gml:MultiPolygon" :
 						$feature->geometry = self::parseMultiPolygon($geomNode);
-						mb_obj($feature->geometry)->srs = $srs;
+						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
 						break;
 					default:
 						$feature->properties[$columnName] = $value;
@@ -325,7 +332,9 @@ class Gml_2_Factory extends GmlFactory {
 	 * @return Gml_2
 	 * @param $xml String
 	 */
-	public function createFromXml ($xml, $wfsConf, $myWfs=false, $myFeatureType=false, $geomColumnName=false) {
+	// Der letzte Parameter wird nicht benutzt; er gleicht nur die
+	// Parameterzahl der Oberklasse aus (siehe createFromGeoJson).
+	public function createFromXml ($xml, $wfsConf, $myWfs=false, $myFeatureType=false, $geomColumnName=false, $unusedGml=null) {
 		$gml2 = new Gml_2();
 		return parent::createFromXml($xml, $wfsConf, $gml2, $myWfs, $myFeatureType, $geomColumnName);
 	}	
