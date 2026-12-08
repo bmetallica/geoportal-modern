@@ -56,7 +56,7 @@ WIKI_SERVER=http://192.168.66.23:8100
 **HTTP 400**.
 
 ```bash
-docker compose exec portal bash -c 'MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh'
+docker compose exec portal bash -c 'MB_FORCE_MBCONF=1 /opt/geoportal/scripts/render-config.sh'
 docker compose restart portal mediawiki
 ```
 

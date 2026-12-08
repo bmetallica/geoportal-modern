@@ -39,3 +39,6 @@ docker/**/*.local.env
 .idea/
 .DS_Store
 *.swp
+
+# Altkonfiguration aus migrate-application.sh apply (enthält Zugangsdaten)
+/migration/alte-konfiguration/

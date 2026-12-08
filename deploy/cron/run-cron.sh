@@ -14,6 +14,7 @@
 #                                    (application|wms|wfs|dataset|wmc)
 #      run-cron.sh monitor           Capabilities der Dienste prüfen
 #      run-cron.sh cleanup-users     nicht aktivierte Konten entfernen
+#      run-cron.sh clearsessions     abgelaufene Django-Sitzungen loeschen
 #      run-cron.sh cleanup           temporäre Dateien aufräumen
 #      run-cron.sh all-matviews      alle Sichten nacheinander
 # =============================================================================
@@ -88,6 +89,15 @@ case "$TASK" in
     cleanup-users)
         run_sql_file "$MB_DIR/resources/db/delete_inactive_users.sql" \
             && ok "nicht aktivierte Konten entfernt" || warn "Aufraeumen fehlgeschlagen"
+        ;;
+
+    clearsessions)
+        # django_session waechst sonst unbegrenzt (Praxis: ~20 Mio. Zeilen,
+        # mehrere GB nach einigen Jahren).
+        gp="${GP_DIR:-/data/GeoPortal.rlp}"
+        py="${VENV_DIR:-/opt/venv}/bin/python"
+        (cd "$gp" && "$py" manage.py clearsessions) \
+            && ok "abgelaufene Sitzungen geloescht" || warn "clearsessions fehlgeschlagen"
         ;;
 
     cleanup)

@@ -484,11 +484,11 @@ function parseSld($data)
 				{
 					$objects[$parentactual]->cssparameters[] = new CssParameter();
 					//Experimental:
-					$objects[$parentactual]->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1]->id = mb_count($parent)-1;
-					$objects[$parentactual]->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1]->parent = $parentactual;
+					mb_obj(mb_obj($objects[$parentactual])->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1])->id = mb_count($parent)-1;
+					mb_obj(mb_obj($objects[$parentactual])->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1]->name = $element["attributes"]["name"];
-					$objects[$parentactual]->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1]->value = $element["value"];
+					mb_obj(mb_obj($objects[$parentactual])->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1])->name = $element["attributes"]["name"];
+					mb_obj(mb_obj($objects[$parentactual])->cssparameters[mb_count($objects[$parentactual]->cssparameters)-1])->value = $element["value"];
 				}
 				break;
 			case "GRAPHICFILL":
@@ -737,13 +737,13 @@ function parseSld($data)
 				{
 					$objects[$parentactual]->colormapentries[] = new ColorMapEntry();
 					//Experimental:
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->id = mb_count($parent)-1;
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->parent = $parentactual;
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->id = mb_count($parent)-1;
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->parent = $parentactual;
 					//END Experimental
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->color = $element["attributes"]["color"];
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->opacity = $element["attributes"]["opacity"];
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->quantity = $element["attributes"]["quantity"];
-					$objects[$parentactual]->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1]->label = $element["attributes"]["label"];
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->color = $element["attributes"]["color"];
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->opacity = $element["attributes"]["opacity"];
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->quantity = $element["attributes"]["quantity"];
+					mb_obj(mb_obj($objects[$parentactual])->colormapentries[mb_count($objects[$parentactual]->colormapentries)-1])->label = $element["attributes"]["label"];
 				}
 				break;
 			case "LABEL":

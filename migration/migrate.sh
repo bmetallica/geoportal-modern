@@ -263,14 +263,26 @@ newhost-native-split)
     schritt 3 "Anwendungsrechner aufsetzen"
     befehl "cp .env.example $ENV_FILE"
     hinweis "SQL_HOST=${DST_DB_HOST:-<db>} eintragen — das ist die einzige Stelle dafuer"
-    befehl "$REPO_DIR/deploy/bare-metal/install.sh --env $ENV_FILE --no-database"
+    hinweis "Gruppen-IDs (MB_GUEST_GROUP_ID, MB_SUBADMIN_GROUP_ID) mit der migrierten Datenbank abgleichen"
+    # --skip-bootstrap: die Datenbank ist bereits migriert. Ohne die Angabe
+    # schreibt install.sh Startdienste und Oberflaechen in den Bestand.
+    befehl "$REPO_DIR/deploy/bare-metal/install.sh --env $ENV_FILE --no-database --skip-bootstrap"
+    hinweis "Testbetrieb unter der IP, solange der DNS-Name noch auf das Altsystem zeigt:"
+    befehl "$REPO_DIR/scripts/switch-hostname.sh --test <ip-des-anwendungsrechners>"
 
     schritt 4 "Dateiebene uebernehmen"
+    hinweis "Kein root-Login auf dem Altrechner? Konto mit sudo und --src-sudo verwenden"
     befehl "$MAPP full --src $SRC_ROOT ${SRC_HOST:+--src-ssh root@$SRC_HOST} --dst $SRC_ROOT"
 
     schritt 5 "Suchindex und Pruefung"
     befehl "$REPO_DIR/deploy/cron/run-cron.sh all-matviews"
     befehl "$IP verify --role app"
+
+    schritt 6 "Umschalten"
+    hinweis "Altsystem sperren, Datenbank erneut uebertragen (--without-logs verkuerzt die Ausfallzeit),"
+    hinweis "Dateiebene erneut abgleichen, dann:"
+    befehl "$REPO_DIR/scripts/switch-hostname.sh --prod --name <dns-name>"
+    hinweis "Erst danach DNS umstellen. Protokolldaten koennen im Betrieb nachgeladen werden."
     ;;
 
 # -----------------------------------------------------------------------------

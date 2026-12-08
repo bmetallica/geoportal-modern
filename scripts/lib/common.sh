@@ -176,6 +176,8 @@ wait_for_tcp() {
         [ $(( $(date +%s) - start )) -ge "$timeout" ] && { warn "$label nach ${timeout}s nicht erreichbar"; return 1; }
         sleep 1
     done
-    exec 3<&- 2>/dev/null || true
+    # Kein "exec 3<&- 2>/dev/null" hier: exec mit Umleitung gilt dauerhaft
+    # und hat danach jede Fehlerausgabe des aufrufenden Skripts verschluckt.
+    # fd 3 wurde nur in der Subshell oben geoeffnet – nichts zu schliessen.
     return 0
 }

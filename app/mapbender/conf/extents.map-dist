@@ -71,7 +71,7 @@ MAP
 		STATUS ON
 		TYPE POLYGON
 		CONNECTIONTYPE postgis 
-		CONNECTION   "dbname=mapbender user=USERNAME password=PASSWORD port=5432 host=localhost"
+		CONNECTION   "dbname=%%SQL_DATABASE%% user=%%SQL_USER%% password=%%SQL_PASSWORD%% port=%%SQL_PORT%% host=%%SQL_HOST%%"
 		DATA "the_geom from (select GeomFromText('POLYGON((%minx% %miny%,%minx% %maxy%,%maxx% %maxy%,%maxx% %miny%, %minx% %miny%))',4258) as the_geom,area2d(GeomFromText('POLYGON((%minx% %miny%,%minx% %maxy%,%maxx% %maxy%,%maxx% %miny%, %minx% %miny%))',4258)) as area, 1 as oid ) as foo USING UNIQUE oid USING SRID=4258"
 
 		METADATA
@@ -113,7 +113,7 @@ MAP
 		LABELMAXSCALE 5000000000
 		LABELMINSCALE 0
 		CONNECTIONTYPE postgis
-		CONNECTION   "dbname=mapbender user=USERNAME password=PASSWORD port=5432 host=localhost"
+		CONNECTION   "dbname=%%SQL_DATABASE%% user=%%SQL_USER%% password=%%SQL_PASSWORD%% port=%%SQL_PORT%% host=%%SQL_HOST%%"
 		DATA "the_geom from (select centroid(GeomFromText('POLYGON((%minx% %miny%,%minx% %maxy%,%maxx% %maxy%,%maxx% %miny%, %minx% %miny%))',4258)) as the_geom,area2d(GeomFromText('POLYGON((%minx% %miny%,%minx% %maxy%,%maxx% %maxy%,%maxx% %miny%, %minx% %miny%))',4258)) as area, 1 as oid ) as foo USING UNIQUE oid USING SRID=4258"
 		LABELCACHE ON
 		METADATA
@@ -144,7 +144,7 @@ MAP
 		STATUS ON
 		TYPE POLYGON
 		CONNECTIONTYPE postgis 
-		CONNECTION   "dbname=mapbender user=USERNAME password=PASSWORD port=5432 host=localhost"
+		CONNECTION   "dbname=%%SQL_DATABASE%% user=%%SQL_USER%% password=%%SQL_PASSWORD%% port=%%SQL_PORT%% host=%%SQL_HOST%%"
 		DATA "geom FROM (SELECT (st_dumprings((ST_Dump(bounding_geom)).geom)).path[1],(st_dumprings((ST_Dump(bounding_geom)).geom)).geom
 	FROM mb_metadata WHERE uuid = \'%metadata_uuid%\') AS rings USING UNIQUE path USING SRID=4258"
 		METADATA

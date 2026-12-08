@@ -205,7 +205,9 @@ SQL;
 
 	//initialize array for result
 	
-	//$downloadOptions = new stdClass();
+	// Ohne Ergebnis blieb $downloadOptions undefiniert (PHP-8-Warnung,
+	// json_encode(null) -> "null" wie bisher)
+	$downloadOptions = null;
 	// $idList ist null, wenn die Datei ohne ID-Parameter eingebunden wird —
 	// das tut z.B. class_metadata.php. Bis PHP 7 ergab count(null) den Wert 0,
 	// die Schleife lief nicht an und die Funktion lieferte ein leeres Ergebnis.

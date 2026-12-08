@@ -362,7 +362,7 @@ diff -u /pfad/zur/neuen/datei.php /tmp/alt/datei.php
 ### 3.4 Konfiguration neu erzeugen
 
 ```bash
-docker compose exec portal bash -c 'MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh'
+docker compose exec portal bash -c 'MB_FORCE_MBCONF=1 /opt/geoportal/scripts/render-config.sh'
 docker compose restart portal
 ```
 
@@ -387,6 +387,38 @@ docker compose exec mediawiki bash -c 'tar xzf /tmp/wiki-images.tar.gz -C /var/l
 docker compose exec mediawiki php /var/lib/mediawiki/maintenance/run.php update --quick
 docker compose exec mediawiki chown -R www-data:www-data /var/lib/mediawiki/images
 ```
+
+### 4.1 Nativ (MediaWiki aus dem Debian-Paket)
+
+`mysqldump -u root -p` funktioniert über SSH nicht interaktiv. Erprobter Weg:
+Zugangsdaten aus der alten `LocalSettings.php` lesen und über die
+Standardeingabe übergeben – so taucht das Passwort nicht in der Prozessliste auf.
+
+```bash
+# Zugangsdaten der Altinstanz (Werte $wgDBname, $wgDBuser, $wgDBpassword)
+ssh admin@altserver 'sudo -n grep -E "^\$wgDB(name|user|password)" /etc/mediawiki/LocalSettings.php'
+
+# Abzug – Datei danach unbedingt prüfen: ein leerer Abzug lässt sich
+# fehlerfrei „einspielen“ und fällt erst im Browser auf
+printf '[client]\nuser=%s\npassword=%s\n' "<wgDBuser>" "<wgDBpassword>" \
+  | ssh admin@altserver 'sudo -n mysqldump --defaults-extra-file=/dev/stdin \
+        --default-character-set=utf8mb4 --single-transaction <wgDBname>' > wiki.sql
+ls -lh wiki.sql; tail -1 wiki.sql          # muss "-- Dump completed" zeigen
+
+# Einspielen mit eigenem Datenbanknutzer (nicht root)
+mysql -e "CREATE DATABASE <wgDBname>; CREATE USER 'wikiuser'@'localhost' IDENTIFIED BY '…';
+          GRANT ALL ON <wgDBname>.* TO 'wikiuser'@'localhost';"
+mysql <wgDBname> < wiki.sql
+rsync -a --rsync-path="sudo -n rsync" admin@altserver:/var/lib/mediawiki/images/ /var/lib/mediawiki/images/
+
+# LocalSettings.php: $wgDBuser/$wgDBpassword anpassen und, damit das Wiki
+# sowohl unter der Test-IP als auch später unter dem Namen funktioniert:
+#   $wgServer = WebRequest::detectServer();
+php /usr/share/mediawiki/maintenance/run.php update --quick   # 1.35 -> 1.43 in einem Schritt
+```
+
+In der Umgebungsdatei `WIKI_URL=http://127.0.0.1/mediawiki` setzen (die
+Vorgabe `http://mediawiki/mediawiki` ist der Docker-Dienstname).
 
 ---
 
@@ -452,9 +484,55 @@ Altinstanz unangetastet bleibt:
 | „function astext(geometry) does not exist" | Kompatibilitätsschicht fehlt | `psql -f scripts/sql/postgis-legacy-compat.sql` |
 | Suche liefert keine Treffer | materialisierte Sichten leer | `REFRESH MATERIALIZED VIEW search_wms_view;` usw., oder `migrate-database.sh restore` erneut |
 | Angemeldete Nutzer sehen nur die Standardoberfläche | `guiapi.php` fehlt | `docker compose exec portal /opt/geoportal/scripts/install-app-files.sh` |
-| Umleitung nach `https://` obwohl HTTP betrieben | alte `mapbender.conf` zurückkopiert | `MB_FORCE_CONFIG=1 scripts/render-config.sh` |
+| Umleitung nach `https://` obwohl HTTP betrieben | alte `mapbender.conf` zurückkopiert | `MB_FORCE_MBCONF=1 scripts/render-config.sh` |
 | Anmeldung wird im Portal nicht angezeigt | `SESSION_NAME` weicht ab | Wert in `.env` **und** `mapbender.conf` vergleichen |
 | Umlaute falsch dargestellt | Zeichensatz beim Abzug | Abzug mit `--encoding=UTF8` erneut erstellen |
+| Suche leer, beim Neuaufbau „relation … does not exist" (PostgreSQL 17) | PG 17 führt `REFRESH MATERIALIZED VIEW` mit festem Suchpfad aus; Funktionen ohne Schemaangabe finden ihre Tabellen nicht | `migrate-database.sh restore` setzt den Suchpfad der Funktionen; nachträglich: `ALTER FUNCTION … SET search_path = mapbender, public` |
+| Karten laden nicht, `map.php` HTTP 500, „Attempt to assign property … on null" | PHP-8-Stelle, die `php84-migrate.py --objects` nicht erkannt hat | Zeile aus `php_error.log` → `scripts/php84-migrate.py app/mapbender --objects` |
+| Autovervollständigung/Suche kaputt nach `migrate-application.sh apply` | alte PHP-7-Skripte aus `http/geoportal` haben die neuen überschrieben (ältere Fassungen dieses Skripts) | Repo-Stand von `app/mapbender/http/geoportal/*.php` zurückspielen |
+| Anwendung kommt nicht an die Datenbank, Rolle ohne Passwort | `mapbenderdbuser` wurde beim Einspielen ohne Passwort angelegt | `--app-password` bzw. `ALTER ROLE mapbenderdbuser PASSWORD '…'` |
+| Apache startet unter systemd nicht (AH00015) | Logs nach `/dev/stdout` (Container-Vorlage) | aktuelle `install.sh` setzt `${APACHE_LOG_DIR}` |
+| Anmeldung im Testbetrieb (http) scheitert | `DJANGO_COOKIE_SECURE=1` | `scripts/switch-hostname.sh --test <IP>` |
+| `install.sh` endet ohne Meldung | ältere `common.sh` hat ab dem Warten auf die Datenbank stderr verschluckt | aktuellen Stand verwenden |
+
+---
+
+## Stolpersteine aus der Praxis
+
+Gesammelt bei der Migration einer gewachsenen Installation (Debian 11 → 13,
+getrennte Anwendungs- und Datenbankserver, Zugang nur über ein Konto mit sudo):
+
+- **Kein root-Login** auf dem Altsystem: `--src-ssh konto@host --src-sudo` bei
+  beiden Migrationsskripten. Das Konto braucht sudo ohne Passwortabfrage.
+  Manche sudoers-Regeln verlangen für `/bin/bash` trotzdem ein Passwort –
+  die Skripte rufen deshalb `sh` auf.
+- **Ausgehender Proxy**: `install.sh` gibt `MB_HTTP_PROXY_HOST/PORT` auch an
+  pip weiter. Für apt muss er vorher eingerichtet sein.
+- **Protokolltabellen** machen oft über 90 % der Datenbank aus.
+  `migrate-database.sh --without-logs` überträgt sie ohne Daten und sichert die
+  Sequenzstände; die Daten lassen sich nach dem Umschalten nachladen.
+- **Gruppen-IDs**: Die Vorgaben 21/22 haben in gewachsenen Datenbanken oft eine
+  andere Bedeutung. Vor dem ersten Start abgleichen (siehe `.env.example`).
+- **Konfigurationsdateien mit Standortwerten** (API-Schlüssel, CKAN, eigene
+  WFS-Konfigurationen) werden nicht übernommen. `migrate-application.sh apply`
+  listet die abweichenden Dateien; die Werte von Hand übertragen.
+  `MB_FORCE_CONFIG=1` würde sie wieder überschreiben – zum Neuerzeugen von
+  `mapbender.conf` `MB_FORCE_MBCONF=1` verwenden.
+- **Testbetrieb unter der IP**, solange der DNS-Name noch auf das Altsystem
+  zeigt: `scripts/switch-hostname.sh --test <IP>`, später `--prod --name …`.
+  Absolute URLs in der Datenbank zeigen im Test weiter auf das Altsystem.
+- **Standortanpassungen** (eigene Apache-Routen, Overlays) überleben einen
+  erneuten `install.sh`-Lauf über `/etc/apache2/geoportal.d/*.conf` und
+  `--site-hook`.
+- **PostgreSQL-Datenverzeichnis außerhalb von `/var/lib`** (z.B. auf einem
+  eigenen Datenträger unter `/data`): vor dem ersten Start
+  `data_directory` in `/etc/postgresql/<ver>/main/postgresql.conf` setzen,
+  Verzeichnis mit `install -d -o postgres -g postgres -m 700` anlegen und
+  `pg_dropcluster`/`pg_createcluster -d <pfad>` verwenden – nachträgliches
+  Verschieben erfordert einen Neustart des Clusters.
+- **ModSecurity** wird mit `--no-install-recommends` ohne Regelwerk installiert.
+  Wer es nutzt: `modsecurity-crs` nachinstallieren und zunächst
+  `SecRuleEngine DetectionOnly` fahren, Ausnahmen aus dem Altsystem übernehmen.
 
 ---
 

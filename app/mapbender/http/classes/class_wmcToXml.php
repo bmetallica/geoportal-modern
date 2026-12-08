@@ -349,7 +349,7 @@ class WmcToXml {
 		}
 
 		// Data URL
-		if ($currentLayer->layer_dataurl[0]->href){
+		if (!empty($currentLayer->layer_dataurl[0]->href)){
 			$e_layer_data_url = $this->doc->createElement("DataURL");
 			$e_layer_data_url_or = $this->doc->createElement("OnlineResource");
 			$e_layer_data_url_or->setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
@@ -360,7 +360,7 @@ class WmcToXml {
 		}
 
 		// Metadata URL
-		if ($currentLayer->layer_metadataurl[0]->href){
+		if (!empty($currentLayer->layer_metadataurl[0]->href)){
 			$e_layer_metadata_url = $this->doc->createElement("MetadataURL");
 			// Metadata URL online resource
 			$e_layer_metadata_url_or = $this->doc->createElement("OnlineResource");

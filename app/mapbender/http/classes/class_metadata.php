@@ -27,6 +27,8 @@ require_once(dirname(__FILE__) . "/class_mb_exception.php");
 require_once(dirname(__FILE__) . "/class_json.php");
 require_once(dirname(__FILE__) . "/../php/mod_getDownloadOptions.php");
 
+// PHP 8.2+: Eigenschaften werden zur Laufzeit angelegt ("Creation of dynamic property")
+#[\AllowDynamicProperties]
 class searchMetadata
 {
 	var $userId;
@@ -2087,6 +2089,8 @@ $layer_id_sorted wird befüllt mit der obigen getMetadata Abfrage
 	*/
 	private function filter_by_value($array, $index, $value)
 	{
+		// PHP 8: ohne Treffer war $newarray undefiniert (Warnung bei jeder Suche)
+		$newarray = array();
 		if (is_array($array) && mb_count($array) > 0) {
 			foreach (array_keys($array) as $key) {
 				$temp[$key] = $array[$key][$index];

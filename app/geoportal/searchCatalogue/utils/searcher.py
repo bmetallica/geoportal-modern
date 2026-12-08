@@ -323,7 +323,7 @@ class Searcher:
 
             result = self.session.get(
                 url=url, params=params, verify=INTERNAL_SSL)
-            result.update("keyword", search_text)
+            result["keyword"] = search_text
             ret_val.append(result)
 
         return ret_val
