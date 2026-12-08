@@ -234,7 +234,8 @@ Es gibt genau **eine** Stelle: `.env` (Docker) bzw.
 ```
 
 **Wichtig:** `mapbender.conf` wird **erzeugt**, nicht gepflegt. Wer sie von Hand
-ändert, verliert die Änderung beim nächsten `MB_FORCE_CONFIG=1`. Dauerhafte
+ändert, verliert die Änderung beim nächsten `MB_FORCE_MBCONF=1` (bzw. `MB_FORCE_CONFIG=1`,
+das alle conf-Dateien neu erzeugt). Dauerhafte
 Änderungen gehören in `.env` oder in die `-dist`-Vorlage.
 
 ---

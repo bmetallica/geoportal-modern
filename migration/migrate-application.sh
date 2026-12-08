@@ -45,6 +45,10 @@ Quelle
   --src PFAD              Wurzel der Altinstallation (mit mapbender/ und
                           GeoPortal.rlp/ darunter), Vorgabe: /data
   --src-ssh BENUTZER@HOST Altinstanz liegt auf einem anderen Rechner
+  --src-sudo              Befehle dort per "sudo -n" ausfuehren (kein root-Login;
+                          erfordert sudo ohne Passwortabfrage)
+  --without-metadata      mapbender/metadata auslassen (separat per rsync
+                          uebertragen, z.B. bei sehr grossen Bestaenden)
   --custom-files DATEI    Liste zusätzlicher Dateien (eine je Zeile),
                           entspricht custom_files.txt der Altinstallation
 
@@ -61,6 +65,13 @@ Beispiele
   # Erst ansehen, was sich unterscheidet
   migration/migrate-application.sh analyze --src-ssh root@altserver:/data
 
+  # Ohne root-Login: Konto mit sudo (ohne Passwortabfrage) auf dem Altserver
+  migration/migrate-application.sh analyze --src-ssh admin@altserver:/data --src-sudo
+
+  # Nativ (ohne Docker) direkt nach /data übernehmen, Metadaten separat
+  migration/migrate-application.sh full --src-ssh admin@altserver:/data \
+      --src-sudo --dst /data --without-metadata
+
   # Einsammeln und in den laufenden Container übernehmen
   migration/migrate-application.sh full \
       --src-ssh root@altserver:/data --dst-docker portal
@@ -68,7 +79,8 @@ EOF
 }
 
 MODE="full"
-SRC="/data"; SRC_SSH=""; DST="$REPO_DIR/app"; DST_DOCKER=""
+SRC="/data"; SRC_SSH=""; SRC_SUDO=""; WITHOUT_METADATA=0
+DST="$REPO_DIR/app"; DST_DOCKER=""
 ARCHIVE=""; CUSTOM_FILES=""; WITH_TMP=0; ASSUME_YES=0
 
 case "${1:-}" in
@@ -79,6 +91,8 @@ esac
 while [ $# -gt 0 ]; do
     case "$1" in
         --src) SRC="$2"; shift 2 ;;
+        --src-sudo) SRC_SUDO="sudo -n"; shift ;;
+        --without-metadata) WITHOUT_METADATA=1; shift ;;
         --src-ssh) SRC_SSH="${2%%:*}"; [ "${2#*:}" != "$2" ] && SRC="${2#*:}"; shift 2 ;;
         --dst) DST="$2"; shift 2 ;;
         --dst-docker) DST_DOCKER="$2"; shift 2 ;;
@@ -94,10 +108,34 @@ done
 [ -n "$ARCHIVE" ] || ARCHIVE="./geoportal-dateien-$(date +%Y%m%d-%H%M).tar.gz"
 
 # Auf der Quelle ausführen — lokal oder über SSH.
+# SRC_SUDO (z.B. "sudo -n"): Befehle auf der Quelle mit erhoehten Rechten,
+# wenn dort kein root-Login moeglich ist (--src-ssh benutzer@host).
+# "sh" statt "bash": manche sudoers-Regeln verlangen fuer /bin/bash ein Passwort.
 src_run() {
-    if [ -n "$SRC_SSH" ]; then ssh "$SRC_SSH" "$1"; else bash -c "$1"; fi
+    if [ -n "$SRC_SSH" ]; then
+        ssh "$SRC_SSH" "${SRC_SUDO:-} sh -c $(printf '%q' "$1")"
+    else
+        bash -c "$1"
+    fi
 }
 src_exists() { src_run "[ -e '$1' ]" 2>/dev/null; }
+
+# Verbindung und Rechte vorab prüfen. Ohne diese Prüfung verschluckt
+# src_exists jeden SSH- oder sudo-Fehler, und die Meldung lautet irreführend
+# "Kein mapbender/ gefunden".
+check_source() {
+    [ -n "$SRC_SSH" ] || return 0
+    local err
+    err=$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$SRC_SSH" true 2>&1) \
+        || fail "SSH-Verbindung zu $SRC_SSH fehlgeschlagen: $err
+       (Schlüssel hinterlegt? root-Login gesperrt? -> Konto mit sudo und --src-sudo)"
+    if [ -n "$SRC_SUDO" ]; then
+        err=$(ssh -o BatchMode=yes "$SRC_SSH" "$SRC_SUDO sh -c true" 2>&1) \
+            || fail "sudo auf $SRC_SSH nicht ohne Passwort möglich: $err
+       (sudoers: Konto braucht NOPASSWD für /bin/sh, tar, du, find, cat, sed)"
+    fi
+    ok "Verbindung zu $SRC_SSH${SRC_SUDO:+ (mit sudo)} steht"
+}
 
 confirm() {
     [ "$ASSUME_YES" = "1" ] && return 0
@@ -236,9 +274,9 @@ do_analyze() {
     echo
     step "MediaWiki"
     if src_exists "/etc/mediawiki/LocalSettings.php"; then
-        ok "LocalSettings.php gefunden — Wiki-Inhalte separat sichern:"
-        echo "      mysqldump -u root -p <wiki-datenbank> > wiki.sql"
-        echo "      tar czf wiki-images.tar.gz /var/lib/mediawiki/images"
+        ok "LocalSettings.php gefunden — Wiki-Inhalte separat übertragen"
+        echo "      Ablauf (auch ohne root-Login, Passwort nicht in der Prozessliste):"
+        echo "      migration/MIGRATION.md, Schritt 4 bzw. 4.1 (nativ)"
     else
         warn "kein MediaWiki unter /etc/mediawiki gefunden"
     fi
@@ -252,6 +290,9 @@ do_collect() {
 
     local paths=()
     for p in "${COLLECT_PATHS[@]}"; do
+        if [ "${WITHOUT_METADATA:-0}" = "1" ] && [ "$p" = "mapbender/metadata" ]; then
+            warn "mapbender/metadata ausgelassen (--without-metadata)"; continue
+        fi
         src_exists "$SRC/$p" && paths+=("$p")
     done
     [ "${#paths[@]}" -gt 0 ] || fail "Nichts zu übernehmen gefunden"
@@ -261,12 +302,18 @@ do_collect() {
 
     if [ -n "$SRC_SSH" ]; then
         # shellcheck disable=SC2029
-        ssh "$SRC_SSH" "tar czf - -C '$SRC' $excludes ${paths[*]}" > "$ARCHIVE" \
-            || fail "Einsammeln über SSH fehlgeschlagen"
+        # GNU tar: Exit 1 = "Datei hat sich beim Lesen geändert" - bei einem
+        # laufenden Altsystem der Normalfall und unkritisch. Erst ab 2 ist es
+        # ein echter Fehler.
+        local rc=0
+        ssh "$SRC_SSH" "${SRC_SUDO:-} tar czf - --warning=no-file-changed -C '$SRC' $excludes ${paths[*]}" > "$ARCHIVE" || rc=$?
+        [ "$rc" -le 1 ] || fail "Einsammeln über SSH fehlgeschlagen (tar/ssh rc=$rc)"
+        [ "$rc" -eq 1 ] && warn "einige Dateien haben sich beim Einsammeln geändert (laufendes System) - unkritisch"
     else
         # shellcheck disable=SC2086
-        tar czf "$ARCHIVE" -C "$SRC" $excludes "${paths[@]}" \
-            || fail "Einsammeln fehlgeschlagen"
+        local rc=0
+        tar czf "$ARCHIVE" --warning=no-file-changed -C "$SRC" $excludes "${paths[@]}" || rc=$?
+        [ "$rc" -le 1 ] || fail "Einsammeln fehlgeschlagen (tar rc=$rc)"
     fi
 
     [ -s "$ARCHIVE" ] || fail "Das Archiv ist leer"
@@ -277,6 +324,35 @@ do_collect() {
 # =============================================================================
 #  Übernehmen
 # =============================================================================
+
+# Programmcode aus dem Altsystem darf die neue Fassung nicht überschreiben.
+# Unter mapbender/http/geoportal und GeoPortal.rlp/templates liegen neben
+# Bildern auch PHP-Skripte und Vorlagen; die alten Fassungen sind nicht
+# PHP-8-tauglich (z.B. count() auf null -> TypeError). Dateien, die es in der
+# Neuinstallation schon gibt, behalten deshalb den neuen Stand. Code, den es
+# dort nicht gibt (eigene Erweiterungen), wird übernommen, aber gemeldet –
+# er muss auf PHP 8 geprüft werden (scripts/php84-migrate.py).
+CODE_EXT_RE='\.(php|js|py|html?|inc|phtml)$'
+protect_code() {
+    local from="$1" to="$2" kept=0 new_code=()
+    while IFS= read -r -d '' f; do
+        local rel="${f#"$from"/}"
+        if [ -e "$to/$rel" ]; then
+            if ! cmp -s "$f" "$to/$rel"; then
+                rm -f "$f"; kept=$((kept+1))
+            fi
+        else
+            new_code+=("$rel")
+        fi
+    done < <(find "$from" -type f -regextype posix-extended -iregex ".*$CODE_EXT_RE" -print0)
+    [ "$kept" -eq 0 ] || warn "$kept Code-Dateien in $(basename "$to") weichen ab – neuer Stand bleibt (eigene Änderungen von Hand nachziehen)"
+    if [ "${#new_code[@]}" -gt 0 ]; then
+        warn "${#new_code[@]} eigene Code-Dateien übernommen – auf PHP 8 prüfen:"
+        printf "      %s\n" "${new_code[@]}" | head -30
+        [ "${#new_code[@]}" -le 30 ] || echo "      … (weitere)"
+    fi
+}
+
 do_apply() {
     [ -f "$ARCHIVE" ] || fail "Archiv nicht gefunden: $ARCHIVE"
     step "Dateien in die Neuinstallation übernehmen"
@@ -297,7 +373,9 @@ do_apply() {
     # rückgängig machen und die Installation wieder kaputt machen.
     # -------------------------------------------------------------------------
     if [ -d "$tmpdir/mapbender/conf" ]; then
-        mkdir -p "$REPO_DIR/migration/alte-konfiguration"
+        # Enthält Zugangsdaten im Klartext: nur für root lesbar, steht in .gitignore
+        (umask 077; mkdir -p "$REPO_DIR/migration/alte-konfiguration")
+        chmod 700 "$REPO_DIR/migration/alte-konfiguration"
         cp -a "$tmpdir/mapbender/conf/." "$REPO_DIR/migration/alte-konfiguration/" 2>/dev/null
         rm -rf "$tmpdir/mapbender/conf"
         ok "alte Konfiguration zum Nachschlagen abgelegt unter migration/alte-konfiguration/"
@@ -315,6 +393,28 @@ do_apply() {
         fi
     done
 
+    # Weitere Konfigurationsdateien: nicht übernehmen (die Vorlagen haben neue
+    # Konstanten), aber melden, wo die alte Fassung abweicht – dort stecken
+    # Standortwerte wie API-Schlüssel und Dienst-URLs, die sonst verloren gehen.
+    if [ -d "$REPO_DIR/migration/alte-konfiguration" ] && [ -d "$DST/mapbender/conf" ]; then
+        local differ=()
+        for old in "$REPO_DIR"/migration/alte-konfiguration/*; do
+            local n; n=$(basename "$old")
+            [ -f "$old" ] || continue
+            case "$n" in mapbender.conf|*-dist|*.vor-*|*.bak|*~) continue ;; esac
+            if [ -f "$DST/mapbender/conf/$n" ]; then
+                cmp -s "$old" "$DST/mapbender/conf/$n" || differ+=("$n")
+            else
+                differ+=("$n (nur im Altsystem)")
+            fi
+        done
+        if [ "${#differ[@]}" -gt 0 ]; then
+            warn "${#differ[@]} Konfigurationsdateien weichen vom neuen Stand ab – Werte prüfen und übertragen:"
+            printf "      %s\n" "${differ[@]}"
+            echo  "      Vergleich: diff migration/alte-konfiguration/<datei> $DST/mapbender/conf/<datei>"
+        fi
+    fi
+
     # -------------------------------------------------------------------------
     # Dateiebene übernehmen
     # -------------------------------------------------------------------------
@@ -324,9 +424,11 @@ do_apply() {
         local target
         case "$p" in
             mapbender)     target="$DST/mapbender" ;;
-            GeoPortal.rlp) target="$DST/geoportal" ;;
+            # nativ heisst das Verzeichnis wie auf dem Altsystem
+            GeoPortal.rlp) if [ -d "$DST/GeoPortal.rlp" ]; then target="$DST/GeoPortal.rlp"; else target="$DST/geoportal"; fi ;;
         esac
         [ -d "$target" ] || { warn "Ziel fehlt: $target"; continue; }
+        protect_code "$tmpdir/$p" "$target"
         cp -a "$tmpdir/$p/." "$target/" && applied=$((applied+1))
         ok "übernommen: $p -> $target"
     done
@@ -349,6 +451,22 @@ do_apply() {
             && ok "collectstatic ausgeführt" || warn "collectstatic meldete Probleme"
     fi
 
+    if [ -z "$DST_DOCKER" ] && [ -d "$DST/mapbender/http" ] && [ "$(id -u)" = "0" ]; then
+        step "Rechte richten (nativ)"
+        chown -R www-data:www-data "$DST/mapbender/http/geoportal" \
+            "$DST/mapbender/metadata" "$DST/mapbender/http/tmp" 2>/dev/null || true
+        ok "Rechte gesetzt"
+        local gp=""
+        for d in "$DST/GeoPortal.rlp" "$DST/geoportal"; do [ -f "$d/manage.py" ] && gp="$d" && break; done
+        if [ -n "$gp" ]; then
+            step "Statische Dateien neu einsammeln"
+            local py="python3"; [ -x "$gp/../venv/bin/python" ] && py="$gp/../venv/bin/python"
+            [ -x /opt/geoportal/venv/bin/python ] && py=/opt/geoportal/venv/bin/python
+            (cd "$gp" && "$py" manage.py collectstatic --noinput >/dev/null 2>&1) \
+                && ok "collectstatic ausgeführt" || warn "collectstatic meldete Probleme"
+        fi
+    fi
+
     ok "$applied Bereiche übernommen"
 }
 
@@ -356,6 +474,10 @@ do_apply() {
 echo "=============================================================================="
 echo " Anwendungs-Migration GeoPortal.rlp   (Betriebsart: $MODE)"
 echo "=============================================================================="
+
+case "$MODE" in
+    analyze|collect|full) check_source ;;
+esac
 
 case "$MODE" in
     analyze) do_analyze ;;
@@ -371,9 +493,14 @@ cat <<EOF
 
 Nächste Schritte:
   1. Die unter "Abweichende Einstellungen" genannten Werte in die .env eintragen
-  2. Konfiguration neu erzeugen:
-       docker compose exec portal bash -c 'MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh'
-       docker compose restart portal
-  3. Prüfen:
+     (Gruppen-IDs MB_GUEST_GROUP_ID / MB_SUBADMIN_GROUP_ID unbedingt mit der
+     migrierten Datenbank abgleichen – die Vorgaben 22/21 passen dort selten)
+  2. Abweichende Konfigurationsdateien (siehe oben) von Hand abgleichen
+  3. mapbender.conf neu erzeugen:
+       Docker:  docker compose exec portal bash -c 'MB_FORCE_MBCONF=1 /opt/geoportal/scripts/render-config.sh'
+                docker compose restart portal
+       nativ:   MB_FORCE_MBCONF=1 /opt/geoportal-src/scripts/render-config.sh
+                systemctl restart apache2 geoportal-gunicorn
+  4. Prüfen:
        python3 tests/functional_test.py
 EOF

@@ -84,7 +84,7 @@ RUN a2dismod -f mpm_event mpm_worker 2>/dev/null || true; \
 
 COPY docker/portal/apache/geoportal.conf /etc/apache2/sites-available/geoportal.conf
 COPY docker/portal/apache/security-hardening.conf /etc/apache2/conf-available/geoportal-security.conf
-RUN a2dissite 000-default && a2ensite geoportal && a2enconf geoportal-security
+RUN mkdir -p /etc/apache2/geoportal.d && a2dissite 000-default && a2ensite geoportal && a2enconf geoportal-security
 
 # PHP-Konfiguration (ersetzt die php.ini-seds aus install.bash Zeile 252-258)
 COPY docker/portal/php/99-geoportal.ini /tmp/99-geoportal.ini

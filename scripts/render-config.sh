@@ -8,7 +8,13 @@
 #  aus Umgebungsvariablen statt aus Variablen am Skriptanfang.
 #
 #  Idempotent: laeuft bei jedem Containerstart, ueberschreibt aber keine Datei,
-#  die bereits ohne Platzhalter existiert (MB_FORCE_CONFIG=1 erzwingt Neuaufbau).
+#  die bereits ohne Platzhalter existiert.
+#
+#    MB_FORCE_MBCONF=1  nur mapbender.conf neu aus der Vorlage erzeugen
+#                       (z.B. nach Aenderung von Hostname oder Gruppen-IDs)
+#    MB_FORCE_CONFIG=1  ALLE conf-Dateien neu aus den Vorlagen erzeugen –
+#                       ueberschreibt standortspezifische Dateien
+#                       (wfs_*.conf, ckan.conf, bkgGeocoding.conf, ...)!
 # =============================================================================
 set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/lib/common.sh"
@@ -19,11 +25,17 @@ log() { printf '\033[0;36m[config]\033[0m %s\n' "$*"; }
 
 # --- 1. Vorlagen ausrollen ---------------------------------------------------
 # install.bash Zeile 309-313: cp conf/ + rename "s/-dist//"
+if [ "${MB_FORCE_CONFIG:-0}" = "1" ]; then
+    log "WARNUNG: MB_FORCE_CONFIG=1 – alle conf-Dateien werden aus den Vorlagen neu erzeugt,"
+    log "         eigene Werte darin gehen verloren (nur mapbender.conf: MB_FORCE_MBCONF=1)"
+fi
 for dist in "$CONF"/*-dist; do
     [ -e "$dist" ] || continue
     target="${dist%-dist}"
     if [ -e "$target" ] && [ "${MB_FORCE_CONFIG:-0}" != "1" ]; then
-        continue
+        if ! [ "${MB_FORCE_MBCONF:-0}" = "1" ] || [ "$(basename "$target")" != "mapbender.conf" ]; then
+            continue
+        fi
     fi
     cp -a "$dist" "$target"
     log "ausgerollt: $(basename "$target")"
@@ -31,18 +43,32 @@ done
 
 MBCONF="$CONF/mapbender.conf"
 
-# Wenn die Konfiguration schon fertig gerendert ist, nichts weiter tun.
-if ! grep -q '%%' "$MBCONF" 2>/dev/null && [ "${MB_FORCE_CONFIG:-0}" != "1" ]; then
+# Ist mapbender.conf schon fertig gerendert, werden nur ihre Schritte (2-7)
+# uebersprungen. Die uebrigen Dateien (8-10) werden trotzdem behandelt – ihre
+# Ersetzungen sind idempotent, und frueher kamen geaenderte env-Werte dort nie
+# an, weil das Skript an dieser Stelle schon endete.
+RENDER_MBCONF=1
+if ! grep -q '%%' "$MBCONF" 2>/dev/null; then
     log "mapbender.conf bereits gerendert — uebersprungen"
-    exit 0
+    RENDER_MBCONF=0
 fi
 
+# Ersetzt Platzhalter ueber Umgebungsvariablen statt sed-Ausdruecken: Werte wie
+# Passwoerter duerfen dann #, &, / und \ enthalten.
+subst_env() {   # subst_env DATEI PLATZHALTER=VARIABLE ...
+    local f="$1"; shift
+    local pair
+    for pair in "$@"; do
+        local var="${pair#*=}"
+        PH="${pair%%=*}" VAL="${!var:-}" perl -pi -e 's/\Q$ENV{PH}\E/$ENV{VAL}/g' "$f"
+    done
+}
+
+if [ "$RENDER_MBCONF" = "1" ]; then
+
 # --- 2. Datenbankverbindung (install.bash Zeile 554-558) ---------------------
-sed -i "s/%%DBSERVER%%/${SQL_HOST}/g"       "$MBCONF"
-sed -i "s/%%DBPORT%%/${SQL_PORT}/g"         "$MBCONF"
-sed -i "s/%%DBNAME%%/${SQL_DATABASE}/g"     "$MBCONF"
-sed -i "s/%%DBOWNER%%/${SQL_USER}/g"        "$MBCONF"
-sed -i "s/%%DBPASSWORD%%/${SQL_PASSWORD}/g" "$MBCONF"
+subst_env "$MBCONF" %%DBSERVER%%=SQL_HOST %%DBPORT%%=SQL_PORT %%DBNAME%%=SQL_DATABASE \
+                    %%DBOWNER%%=SQL_USER %%DBPASSWORD%%=SQL_PASSWORD
 
 # --- 3. Pfade, Kontakt, Hostnamen (install.bash Zeile 559-564) ---------------
 sed -i "s#%%INSTALLATIONFOLDER%%#${INSTALL_ROOT}/#g"    "$MBCONF"
@@ -65,9 +91,14 @@ if [ -n "${TRUSTED_NETWORKS:-}" ]; then
     if [ -n "$TRUSTED_EXPANDED" ]; then
         HOSTNAME_WHITELIST="${HOSTNAME_WHITELIST},${TRUSTED_EXPANDED}"
         NOT_PROXY_HOSTS="${NOT_PROXY_HOSTS},${TRUSTED_EXPANDED}"
-        log "vertrauenswuerdige Netze: ${TRUSTED_NETWORKS} -> $(printf '%s' "$TRUSTED_EXPANDED" | tr ',' '\n' | wc -l) Adressen"
+        log "vertrauenswuerdige Netze: ${TRUSTED_NETWORKS} -> $(printf '%s' "$TRUSTED_EXPANDED" | tr ',' '\n' | grep -c . || true) Adressen"
     fi
 fi
+
+# Doppelte Eintraege entfernen, Reihenfolge beibehalten
+dedupe_csv() { printf '%s' "$1" | tr ',' '\n' | awk 'NF && !seen[$0]++' | paste -sd, -; }
+HOSTNAME_WHITELIST=$(dedupe_csv "${HOSTNAME_WHITELIST:-}")
+NOT_PROXY_HOSTS=$(dedupe_csv "${NOT_PROXY_HOSTS:-}")
 
 # HOSTNAME_WHITELIST: Module, die URLs aus einem hostName-GET-Parameter bauen,
 # akzeptieren nur Namen von dieser Liste. Ohne Eintrag bricht u.a. der
@@ -171,6 +202,8 @@ else
     sed -i "s#define(\"SESSION_NAME\", \"[^\"]*\");#define(\"SESSION_NAME\", \"${SESSION_NAME}\");#g" "$MBCONF"
 fi
 
+fi   # RENDER_MBCONF
+
 # --- 8. geoportal.conf (install.bash Zeile 583-586) --------------------------
 GPCONF="$CONF/geoportal.conf"
 if [ -f "$GPCONF" ]; then
@@ -180,8 +213,16 @@ if [ -f "$GPCONF" ]; then
 fi
 
 # --- 9. Mapserver-Mapfile fuer Metadaten-Footprints (Zeile 597-604) ----------
-for f in "$CONF/extents.map" "$CONF/extent_service.conf"; do
+# tools/wms_extent/extents.map ist die Datei, die der Extent-Dienst tatsaechlich
+# nutzt (atomFeedClient, Metadaten-Vorschau). Ihre Datenbankverbindung stand
+# frueher fest auf "user=USERNAME password=PASSWORD" und wurde nie ersetzt.
+for f in "$CONF/extents.map" "$CONF/extent_service.conf" "$MB_DIR/tools/wms_extent/extents.map"; do
     [ -f "$f" ] || continue
+    if grep -q '%%SQL_' "$f"; then
+        subst_env "$f" %%SQL_HOST%%=SQL_HOST %%SQL_PORT%%=SQL_PORT %%SQL_DATABASE%%=SQL_DATABASE \
+                       %%SQL_USER%%=SQL_USER %%SQL_PASSWORD%%=SQL_PASSWORD
+        chgrp www-data "$f" 2>/dev/null && chmod 640 "$f" 2>/dev/null || true
+    fi
     sed -i "s#%%INSTALLATIONFOLDER%%#${INSTALL_ROOT}/#g" "$f"
     sed -i "s#%%BBOXWGS84%%#${BBOX_WGS84}#g"   "$f"
     # Proxy-Zeilen bleiben auskommentiert, wenn kein Proxy gesetzt ist
@@ -207,7 +248,8 @@ for f in "$CONF/config.js" "$CONF/mm2_config.js" "$CONF/atomFeedClient.conf" "$C
 done
 
 # --- 11. Verbliebene Platzhalter melden --------------------------------------
-remaining=$(grep -o '%%[A-Za-z_]*%%' "$MBCONF" 2>/dev/null | sort -u | tr '\n' ' ')
+# "|| true": findet grep nichts (= Erfolgsfall), beendet pipefail sonst das Skript
+remaining=$(grep -o '%%[A-Za-z_]*%%' "$MBCONF" 2>/dev/null | sort -u | tr '\n' ' ' || true)
 if [ -n "$remaining" ]; then
     log "WARNUNG: unaufgeloeste Platzhalter in mapbender.conf: $remaining"
 fi

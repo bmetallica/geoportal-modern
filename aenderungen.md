@@ -1740,3 +1740,46 @@ die Umgebung des Containers nicht.
 Die fünf roten Browserprüfungen sind unverändert die des DWD-Dienstes mit
 193 sichtbaren Layern (siehe `verbesserungsvorschlaege.md`, Punkt 2) — dieselbe
 Zahl wie vor dem Neubau, also keine Nebenwirkung dieser Änderungen.
+
+---
+
+## Erkenntnisse aus einer Produktivmigration (Debian 11 → 13, nativ, getrennte Server)
+
+Gefunden bei der Migration einer gewachsenen Installation mit Zugang nur über
+ein sudo-Konto. Standortspezifisches ist hier bewusst nicht enthalten.
+
+### Fehler mit Wirkung auf jede Installation
+
+| Wo | Fehler | Behebung |
+|---|---|---|
+| `scripts/lib/common.sh` `wait_for_tcp()` | `exec 3<&- 2>/dev/null` gilt dauerhaft: ab dem Warten auf die Datenbank ging **jede** Fehlerausgabe von `install.sh` nach `/dev/null`, das Skript endete stumm mit rc=1 | Zeile entfernt (fd 3 wird nur in der Subshell geöffnet) |
+| `scripts/render-config.sh` | `remaining=$(grep … \| sort \| tr …)` unter `pipefail`: findet `grep` keine Platzhalter mehr (Erfolgsfall), bricht das Skript mit rc=1 ab | `\|\| true` |
+| `scripts/render-config.sh` | endete bei bereits gerenderter `mapbender.conf` sofort – `geoportal.conf`, `extents.map`, Kartenclient-Dateien bekamen geänderte Werte nie | nur die `mapbender.conf`-Schritte werden übersprungen |
+| `scripts/render-config.sh` | `MB_FORCE_CONFIG=1` (in Doku und Abschlussmeldung empfohlen) erzeugt **alle** conf-Dateien neu und überschreibt Standortwerte | neu `MB_FORCE_MBCONF=1` (nur `mapbender.conf`), Warnung bei `MB_FORCE_CONFIG` |
+| `tools/wms_extent/extents.map`, `conf/extents.map(-dist)` | Datenbankverbindung fest `user=USERNAME password=PASSWORD` – Extent-Dienst ohne Datenbank | Platzhalter `%%SQL_*%%`, Ersetzung in `render-config.sh` (perl, sonderzeichenfest), Rechte 640 |
+| `docker/portal/apache/geoportal.conf` nativ | `ErrorLog /dev/stderr` / `CustomLog /dev/stdout`: unter systemd startet Apache nicht (AH00015) | `install.sh` setzt nativ `${APACHE_LOG_DIR}` |
+| dto. | lokales MediaWiki: `ProxyPass /mediawiki` auf `127.0.0.1` ruft den vHost selbst auf | nativ `ProxyPass /mediawiki !` + `a2enconf mediawiki` |
+| dto. | Django-Regel `^/(?!tools|…)` vergleicht keine ganzen Segmente | `(?!(?:…)(?:/|$))`; eigene Routen über `/etc/apache2/geoportal.d/*.conf` |
+| `.env.example` | `INITIAL_CATALOG_WMS_URL=…&…` ohne Anführungszeichen – beim Einlesen startet die Shell Hintergrundprozesse | Anführungszeichen |
+| `deploy/bare-metal/install.sh` | pip ignoriert den apt-Proxy – „No matching distribution found" | `MB_HTTP_PROXY_*` auch für pip |
+| dto. | doppelte Schlüssel in der Umgebungsdatei, letzter gewinnt stillschweigend | Abbruch mit Liste |
+| `migration/migrate-database.sh` | **PostgreSQL 17** führt `REFRESH MATERIALIZED VIEW`/`ANALYZE`/`CREATE INDEX` mit Suchpfad `pg_catalog, pg_temp` aus; Mapbender-Funktionen ohne Schemaangabe scheitern, `search_application_view` bleibt leer (auch beim Cron) | allen Funktionen in `mapbender` ohne eigenen Suchpfad `SET search_path = mapbender, public` |
+| dto. | Anwendungsrolle wurde ohne Passwort angelegt | `--app-password` / `SQL_PASSWORD` |
+| `migration/migrate-application.sh` | `COLLECT_PATHS` übernahm `http/geoportal` samt **PHP-7-Skripten** über die PHP-8-Fassungen (`count()`-TypeError, Autovervollständigung tot) | vorhandene Code-Dateien behalten den neuen Stand, eigene werden gemeldet |
+| dto. | SSH/sudo-Fehler verschluckt („Kein mapbender/ gefunden") | Verbindungsprüfung vorab |
+| dto. | tar-Exit 1 („Datei geändert") bei laufendem Altsystem als Fehler | Warnung, erst ab 2 Fehler |
+| dto. | nativ Ziel `geoportal` statt `GeoPortal.rlp` | Verzeichnis wird erkannt |
+| `class_wmc.php::updateUrlsFromDb()` | `$dbStyleArray[$row["…"]][$n]->name = …` – PHP 8 Fatal, **jede Karte mit Layer-Stilen** lieferte `map.php` HTTP 500 | `mb_obj()`; `php84-migrate.py --objects` erkannte Indizes mit eckigen Klammern nicht (Muster erweitert, fand zusätzlich 10 Stellen in `sld_parse.php`) |
+| `searcher.py` `search_locations()` | `result.update("keyword", text)` – TypeError bei jeder Eingabe, Ortsvorschläge fehlen (Upstream-Fehler) | `result["keyword"] = text` |
+| `atomFeedClient.conf-dist` | Extent-Abfrage fest `http://` – unter HTTPS blockiert (gemischte Inhalte) | schemarelativ `//` |
+
+### Neu
+
+- `migrate-application.sh --src-sudo`, `--without-metadata`; meldet abweichende conf-Dateien; nativer Abschluss (Rechte, collectstatic)
+- `migrate-database.sh --src-sudo`, `--without-logs`, `--exclude-data` (Sequenzstände werden gesichert und wiederhergestellt), Fehlertext beim Neuaufbau der Sichten
+- `scripts/switch-hostname.sh` – Testbetrieb unter der IP / Produktivname
+- `install.sh --site-hook` / `GEOPORTAL_SITE_HOOK` – Standortanpassungen nach dem Ausrollen
+- Cron `clearsessions` (django_session wuchs unbegrenzt)
+- Django-Migration `useroperations/0003` für die nicht verwalteten Modelle `Layer`/`WfsFeaturetype` (beseitigt die Meldung „models have changes")
+- PHP-8-Warnungen bei jeder Suche: `searchMetadata` (`#[AllowDynamicProperties]`), `filter_by_value()`, `mod_getDownloadOptions.php`, `class_wmcToXml.php`
+- `MIGRATION.md`: native Wiki-Migration, Stolpersteine, Szenario D mit `--skip-bootstrap`

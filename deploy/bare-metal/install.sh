@@ -40,6 +40,9 @@ Optionen
   --no-wiki          kein MediaWiki installieren
   --no-packages      Paketinstallation überspringen (bereits erledigt)
   --skip-bootstrap   Datenbank nicht aufsetzen (z.B. nach einer Migration)
+  --site-hook SKRIPT nach dem Ausrollen ausfuehren (Standortanpassungen, die ein
+                     erneuter Lauf sonst ueberschreiben wuerde); auch per
+                     GEOPORTAL_SITE_HOOK in der Umgebungsdatei
   --yes              Rückfragen überspringen
 
 Vorbereitung
@@ -66,6 +69,7 @@ while [ $# -gt 0 ]; do
         --no-wiki) WITH_WIKI=0; shift ;;
         --no-packages) WITH_PACKAGES=0; shift ;;
         --skip-bootstrap) SKIP_BOOTSTRAP=1; shift ;;
+        --site-hook) SITE_HOOK="$2"; shift 2 ;;
         --yes|-y) ASSUME_YES=1; shift ;;
         -h|--help) usage; exit 0 ;;
         *) fail "Unbekannte Option: $1" ;;
@@ -96,7 +100,15 @@ if [ -s /tmp/geoportal-env-check ]; then
     warn "Werte mit Leerzeichen gehoeren in Anfuehrungszeichen."
 fi
 rm -f /tmp/geoportal-env-check
+# Doppelte Schluessel: beim Einlesen gewinnt stillschweigend der letzte Eintrag.
+# Das passiert leicht, wenn Werte an die kopierte Vorlage angehaengt werden.
+dups=$(sed -n 's/^[[:space:]]*\(export[[:space:]]\+\)\?\([A-Za-z_][A-Za-z0-9_]*\)=.*/\2/p' "$ENV_FILE" | sort | uniq -d)
+if [ -n "$dups" ]; then
+    fail "$ENV_FILE enthaelt Schluessel mehrfach – bitte bereinigen:
+$(for k in $dups; do grep -n "^[[:space:]]*\(export[[:space:]]\+\)\?$k=" "$ENV_FILE" | sed 's/=.*/=…/; s/^/       /'; done)"
+fi
 set -a; . "$ENV_FILE"; set +a
+: "${SITE_HOOK:=${GEOPORTAL_SITE_HOOK:-}}"
 . "$REPO_DIR/scripts/lib/common.sh"
 
 if [ "$DJANGO_SECRET_KEY" = "bitte-ersetzen-nicht-fuer-produktivbetrieb-geeignet" ]; then
@@ -117,8 +129,10 @@ ok "Ziel: $MB_DIR (Mapbender) · $GP_DIR (Django) · Datenbank ${SQL_DATABASE}@$
 #
 # Mit --php-version laesst sich eine abweichende Fassung erzwingen, etwa wenn
 # PHP aus einer Fremdquelle (deb.sury.org) installiert ist.
+# os-release immer einlesen (auch bei vorgegebenem PHP_VERSION), sonst
+# meldet die Ausgabe "Debian ?".
+VERSION_ID=$(. /etc/os-release 2>/dev/null; echo "${VERSION_ID:-}")
 if [ -z "${PHP_VERSION:-}" ]; then
-    . /etc/os-release 2>/dev/null || true
     case "${VERSION_ID:-}" in
         13*) PHP_VERSION=8.4 ;;
         12*) PHP_VERSION=8.2 ;;
@@ -209,6 +223,15 @@ ok "PHP $PHP_VERSION eingerichtet (Kompatibilitaetsschicht aktiv)"
 
 # -----------------------------------------------------------------------------
 step "Python-Umgebung"
+# Ausgehender Proxy auch fuer pip – apt nutzt ihn ueber Acquire::http::Proxy,
+# pip kennt diese Einstellung nicht und scheitert sonst mit
+# "No matching distribution found".
+if [ -n "${MB_HTTP_PROXY_HOST:-}" ] && [ -n "${MB_HTTP_PROXY_PORT:-}" ] \
+   && [ -z "${https_proxy:-}${HTTPS_PROXY:-}" ] && ! grep -qs '^proxy' /etc/pip.conf; then
+    export https_proxy="http://${MB_HTTP_PROXY_HOST}:${MB_HTTP_PROXY_PORT}"
+    export http_proxy="$https_proxy"
+    ok "pip nutzt den Proxy ${MB_HTTP_PROXY_HOST}:${MB_HTTP_PROXY_PORT}"
+fi
 [ -d "$VENV_DIR" ] || python3 -m venv "$VENV_DIR"
 "$VENV_DIR/bin/pip" install --quiet --upgrade pip setuptools wheel
 "$VENV_DIR/bin/pip" install --quiet -r "$GP_DIR/requirements.txt" \
@@ -226,7 +249,23 @@ a2enmod mpm_prefork "php$PHP_VERSION" rewrite proxy proxy_http headers \
 sed -e "s#/data/mapbender#${MB_DIR}#g" \
     -e "s#/data/GeoPortal.rlp#${GP_DIR}#g" \
     -e "s#/data/access#${ACCESS_DIR}#g" \
+    -e 's#^\([[:space:]]*\)ErrorLog[[:space:]]\+/dev/stderr#\1ErrorLog  ${APACHE_LOG_DIR}/error.log#' \
+    -e 's#^\([[:space:]]*\)CustomLog[[:space:]]\+/dev/stdout#\1CustomLog ${APACHE_LOG_DIR}/access.log#' \
     "$REPO_DIR/docker/portal/apache/geoportal.conf" > /etc/apache2/sites-available/geoportal.conf
+# Nativ: Logs in Dateien (unter systemd gibt es kein /dev/stdout – Apache
+# startete sonst nur aus einem Terminal heraus).
+mkdir -p /etc/apache2/geoportal.d
+
+# Lokales Wiki: nicht per Proxy auf sich selbst weiterleiten (Endlosschleife),
+# sondern den Alias aus dem Debian-Paket (conf-available/mediawiki.conf) nutzen.
+if [ "$WITH_WIKI" = "1" ] && [ -f /etc/apache2/conf-available/mediawiki.conf ] \
+   && [ "${WIKI_UPSTREAM:-http://127.0.0.1}" = "http://127.0.0.1" ]; then
+    sed -i -e 's#^\([[:space:]]*\)ProxyPass[[:space:]]\+/mediawiki .*#\1ProxyPass /mediawiki !#' \
+           -e '/^[[:space:]]*ProxyPassReverse[[:space:]]\+\/mediawiki /d' \
+        /etc/apache2/sites-available/geoportal.conf
+    a2enconf mediawiki >/dev/null 2>&1 || true
+    ok "MediaWiki lokal unter /mediawiki"
+fi
 cp "$REPO_DIR/docker/portal/apache/security-hardening.conf" \
    /etc/apache2/conf-available/geoportal-security.conf
 
@@ -331,6 +370,13 @@ systemctl enable --now cron >/dev/null 2>&1 \
     && ok "Cronjobs unter /etc/cron.d/geoportal, cron laeuft" \
     || warn "Cronjobs eingetragen, aber der cron-Dienst laeuft nicht" 
 
+if [ -n "${SITE_HOOK:-}" ]; then
+    step "Standortanpassungen: $SITE_HOOK"
+    [ -x "$SITE_HOOK" ] || fail "Standort-Skript nicht ausfuehrbar: $SITE_HOOK"
+    "$SITE_HOOK" || fail "Standort-Skript meldete einen Fehler"
+    ok "Standortanpassungen angewendet"
+fi
+
 step "Apache neu starten"
 systemctl restart apache2 && ok "Apache laeuft" || fail "Apache startet nicht"
 
@@ -362,7 +408,11 @@ cat <<EOF
   Pruefen       python3 ${REPO_DIR}/tests/functional_test.py --base http://${GEOPORTAL_HOSTNAME}
 
   Nach Aenderungen an ${ENV_FILE}:
-      MB_FORCE_CONFIG=1 /opt/geoportal/scripts/render-config.sh
+      MB_FORCE_MBCONF=1 /opt/geoportal/scripts/render-config.sh
       systemctl restart apache2 geoportal-gunicorn
+  (MB_FORCE_CONFIG=1 erzeugt ALLE conf-Dateien neu und ueberschreibt eigene Werte)
+
+  Testbetrieb unter der IP / Umschalten auf den Produktivnamen:
+      /opt/geoportal/scripts/switch-hostname.sh --help
 ==============================================================================
 EOF

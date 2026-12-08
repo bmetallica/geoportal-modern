@@ -245,7 +245,7 @@ def main():
 OBJ_VIVIFY = re.compile(
     r"(\$\w+"                                            # Basisvariable
     r"(?:[ \t]*->[ \t]*(?:\w+|\$\w+|\{[^{}]*\})"         # ->eigenschaft
-    r"|[ \t]*\[[^\[\]]*\])+"                             # oder [index]
+    r"|[ \t]*\[(?:[^\[\]]|\[[^\[\]]*\])*\])+"             # oder [index], auch [$row["id"]]
     r")[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})\s*=(?![=>])"  # ->eigenschaft = (kein == / =>)
 )
 # Die abschliessende Eigenschaft kann auch geschweift geschrieben sein:
@@ -274,15 +274,24 @@ OBJ_VIVIFY = re.compile(
 #
 # in einer Schleife ueber get_object_vars(). Auch das ist eine Zuweisung an
 # eine noch nicht angelegte Stelle und damit unter PHP 8 ein Fatal.
+#
+# Vierte Luecke, gefunden bei einer Migration (Karten/WMC luden nicht,
+# map.php HTTP 500): der Index darf selbst einen Indexzugriff enthalten.
+# class_wmc.php::updateUrlsFromDb() schreibt
+#
+#   $dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles]->name = $row["name"];
+#
+# Das Muster liess im Index keine eckigen Klammern zu und uebersah die Zeile.
+# Eine Verschachtelungsebene ist jetzt erlaubt.
 
 
 # Ein einzelner Zugriffsschritt: ->name, ->$var, ->{ausdruck} oder [index].
-ZUGRIFF = re.compile(r"[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})|[ \t]*(\[[^\[\]]*\])")
+ZUGRIFF = re.compile(r"[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})|[ \t]*(\[(?:[^\[\]]|\[[^\[\]]*\])*\])")
 
 # Eine bereits umgestellte Zuweisung: mb_obj(<kette>)->eigenschaft =
 BEREITS_UMGESTELLT = re.compile(
     r"mb_obj\([ \t]*(\$\w+"
-    r"(?:[ \t]*->[ \t]*(?:\w+|\$\w+|\{[^{}]*\})|[ \t]*\[[^\[\]]*\])*"
+    r"(?:[ \t]*->[ \t]*(?:\w+|\$\w+|\{[^{}]*\})|[ \t]*\[(?:[^\[\]]|\[[^\[\]]*\])*\])*"
     r")[ \t]*\)[ \t]*->[ \t]*(\w+|\$\w+|\{[^{}]*\})\s*=(?![=>])"
 )
 

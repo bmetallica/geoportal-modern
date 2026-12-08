@@ -49,6 +49,8 @@ Quelle (Altinstanz)
   --src-user NUTZER       Vorgabe: postgres
   --src-password PASSWORT (oder Umgebungsvariable SRC_PGPASSWORD)
   --src-ssh BENUTZER@HOST Abzug per SSH auf dem entfernten Rechner erstellen
+  --src-sudo              dort per "sudo -n -u <src-user>" (lokale Anmeldung
+                          ohne Passwort; kein root-Login noetig)
 
 Ziel (Neuinstanz)
   --dst-host HOST         Vorgabe: localhost
@@ -62,6 +64,14 @@ Weiteres
   --dump-file DATEI       Pfad des Abzugs (Vorgabe: ./geoportal-<Datum>.dump)
   --app-user NUTZER       Anwendungsnutzer, dem die Objekte gehören sollen
                           (Vorgabe: mapbenderdbuser)
+  --app-password PASSWORT Passwort fuer einen NEU angelegten Anwendungsnutzer
+                          (oder APP_PGPASSWORD / SQL_PASSWORD aus der Umgebung)
+  --without-logs          Protokolltabellen nur als Struktur uebernehmen (ohne
+                          Daten). Verkuerzt die Ausfallzeit erheblich – sie machen
+                          in gewachsenen Installationen oft >90 % aus. Die
+                          Sequenzstaende werden gesichert, damit spaeter
+                          nachgeladene Zeilen nicht mit neuen kollidieren.
+  --exclude-data MUSTER   weitere Tabelle ohne Daten (pg_dump-Muster, mehrfach)
   --drop                  Zieldatenbank vorher leeren (VORSICHT)
   --yes                   Rückfragen überspringen
 
@@ -73,6 +83,14 @@ Beispiele
 
   # Nur Abzug auf dem Altserver ziehen
   migration/migrate-database.sh dump --src-ssh root@altserver.example.de
+
+  # Ohne root-Login, ohne Protokolldaten (Umschalttermin)
+  migration/migrate-database.sh dump --src-ssh admin@altserver --src-sudo --without-logs
+
+  # Protokolldaten spaeter im laufenden Betrieb nachladen (Beispiel):
+  #   ssh admin@altserver 'sudo -n -u postgres pg_dump -Fc --data-only \
+  #       -t "*.mb_proxy_log" -t "*.mb_monitor" mapbender' > logs.dump
+  #   pg_restore -h <ziel> -U postgres -d mapbender --data-only logs.dump
 EOF
 }
 
@@ -81,7 +99,15 @@ MODE="full"
 SRC_HOST=localhost; SRC_PORT=5432; SRC_DB=mapbender; SRC_USER=postgres; SRC_SSH=""
 DST_HOST=localhost; DST_PORT=5432; DST_DB=mapbender; DST_USER=postgres; DST_DOCKER=""
 DUMP_FILE=""
+SRC_SUDO=0
 APP_USER=mapbenderdbuser
+APP_PASSWORD="${APP_PGPASSWORD:-${SQL_PASSWORD:-}}"
+WITHOUT_LOGS=0
+EXCLUDE_DATA=()
+# Protokoll- und Sitzungstabellen: wachsen unbegrenzt, werden fuer den Betrieb
+# der Neuinstanz nicht gebraucht und lassen sich nachladen.
+LOG_TABLES=("*.mb_proxy_log" "*.oaf_proxy_log" "*.mb_monitor" "*.si_log"
+            "*.mb_log" "*.django_session")
 DO_DROP=0
 ASSUME_YES=0
 
@@ -98,6 +124,10 @@ while [ $# -gt 0 ]; do
         --src-user) SRC_USER="$2"; shift 2 ;;
         --src-password) SRC_PGPASSWORD="$2"; shift 2 ;;
         --src-ssh) SRC_SSH="$2"; shift 2 ;;
+        --src-sudo) SRC_SUDO=1; shift ;;
+        --app-password) APP_PASSWORD="$2"; shift 2 ;;
+        --without-logs) WITHOUT_LOGS=1; shift ;;
+        --exclude-data) EXCLUDE_DATA+=("$2"); shift 2 ;;
         --dst-host) DST_HOST="$2"; shift 2 ;;
         --dst-port) DST_PORT="$2"; shift 2 ;;
         --dst-db) DST_DB="$2"; shift 2 ;;
@@ -116,6 +146,8 @@ done
 : "${SRC_PGPASSWORD:=}"
 : "${DST_PGPASSWORD:=}"
 [ -n "$DUMP_FILE" ] || DUMP_FILE="./geoportal-$(date +%Y%m%d-%H%M).dump"
+[ "$WITHOUT_LOGS" = "1" ] && EXCLUDE_DATA+=("${LOG_TABLES[@]}")
+SEQ_FILE="${DUMP_FILE%.dump}.sequences.sql"
 
 # --- Zugriffshelfer ----------------------------------------------------------
 # Das Ziel kann ein Docker-Dienst oder ein erreichbarer Host sein. Beide Wege
@@ -168,16 +200,45 @@ do_dump() {
         --format=custom --compress=6 --no-owner --no-acl
         --exclude-schema=topology
         --exclude-table=spatial_ref_sys
-        -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" "$SRC_DB"
     )
+    local pat
+    for pat in "${EXCLUDE_DATA[@]}"; do args+=("--exclude-table-data=$pat"); done
+    [ "${#EXCLUDE_DATA[@]}" -eq 0 ] || warn "ohne Daten: ${EXCLUDE_DATA[*]}"
+
+    # Verbindung: mit --src-sudo lokal als Datenbanknutzer ueber den Socket
+    # (peer-Anmeldung), sonst ueber TCP mit Passwort.
+    local conn=(-p "$SRC_PORT" -U "$SRC_USER" "$SRC_DB")
+    if [ "$SRC_SUDO" != "1" ] || [ "$SRC_HOST" != "localhost" ]; then
+        conn=(-h "$SRC_HOST" "${conn[@]}")
+    fi
+    local remote_prefix="PGPASSWORD=$(printf '%q' "$SRC_PGPASSWORD")"
+    [ "$SRC_SUDO" = "1" ] && remote_prefix="sudo -n -u $(printf '%q' "$SRC_USER")"
+
+    # Sequenzstaende sichern, wenn Tabellendaten ausgelassen werden: die
+    # Neuinstanz vergibt sonst IDs, die beim spaeteren Nachladen kollidieren.
+    if [ "${#EXCLUDE_DATA[@]}" -gt 0 ]; then
+        local seq_sql="SELECT format('SELECT setval(%L, GREATEST(%s, (SELECT last_value FROM %s)));', quote_ident(schemaname)||'.'||quote_ident(sequencename), last_value, quote_ident(schemaname)||'.'||quote_ident(sequencename)) FROM pg_sequences WHERE last_value IS NOT NULL"
+        if [ -n "$SRC_SSH" ]; then
+            # shellcheck disable=SC2029
+            ssh "$SRC_SSH" "$remote_prefix psql -qAt $(printf '%q ' "${conn[@]}") -c $(printf '%q' "$seq_sql")" > "$SEQ_FILE" \
+                || fail "Sequenzstaende konnten nicht gelesen werden"
+        else
+            local runas=(); [ "$SRC_SUDO" = "1" ] && runas=(sudo -n -u "$SRC_USER")
+            PGPASSWORD="$SRC_PGPASSWORD" "${runas[@]}" psql -qAt "${conn[@]}" -c "$seq_sql" > "$SEQ_FILE" \
+                || fail "Sequenzstaende konnten nicht gelesen werden"
+        fi
+        ok "$(grep -c setval "$SEQ_FILE") Sequenzstaende gesichert: $SEQ_FILE"
+    fi
 
     if [ -n "$SRC_SSH" ]; then
         step "Abzug wird auf $SRC_SSH erzeugt"
         # shellcheck disable=SC2029
-        ssh "$SRC_SSH" "PGPASSWORD='${SRC_PGPASSWORD}' pg_dump ${args[*]}" > "$DUMP_FILE" \
+        ssh "$SRC_SSH" "$remote_prefix pg_dump $(printf '%q ' "${args[@]}" "${conn[@]}")" > "$DUMP_FILE" \
             || fail "pg_dump über SSH fehlgeschlagen"
     else
-        PGPASSWORD="$SRC_PGPASSWORD" pg_dump "${args[@]}" > "$DUMP_FILE" \
+        args+=("${conn[@]}")
+        local runas=(); [ "$SRC_SUDO" = "1" ] && runas=(sudo -n -u "$SRC_USER")
+        PGPASSWORD="$SRC_PGPASSWORD" "${runas[@]}" pg_dump "${args[@]}" > "$DUMP_FILE" \
             || fail "pg_dump fehlgeschlagen"
     fi
 
@@ -234,15 +295,20 @@ SQL
 
     # --- Rolle des Anwendungsnutzers ----------------------------------------
     step "Anwendungsnutzer '$APP_USER' sicherstellen"
-    dst_psql >/dev/null 2>&1 <<SQL
-DO \$\$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$APP_USER') THEN
-        CREATE ROLE "$APP_USER" LOGIN;
-    END IF;
-END
-\$\$;
-SQL
+    local role_exists
+    role_exists=$(dst_psql -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$APP_USER'" 2>/dev/null | tr -d ' ')
+    if [ "$role_exists" = "1" ]; then
+        ok "Rolle vorhanden (Passwort unveraendert)"
+    elif [ -n "$APP_PASSWORD" ]; then
+        # Passwort ueber psql-Variable, damit Sonderzeichen sicher gequotet werden
+        printf "CREATE ROLE %s LOGIN PASSWORD :'pw';\n" "\"$APP_USER\"" \
+            | dst_psql -v pw="$APP_PASSWORD" >/dev/null || fail "Rolle konnte nicht angelegt werden"
+        ok "Rolle mit Passwort angelegt"
+    else
+        dst_psql -c "CREATE ROLE \"$APP_USER\" LOGIN" >/dev/null || fail "Rolle konnte nicht angelegt werden"
+        warn "Rolle OHNE Passwort angelegt – die Anwendung kommt so nicht an die Datenbank."
+        warn "Nachholen: ALTER ROLE \"$APP_USER\" PASSWORD '…';  (Wert wie SQL_PASSWORD)"
+    fi
 
     # --- Daten einspielen ----------------------------------------------------
     # --no-owner: Eigentümer werden anschließend einheitlich gesetzt.
@@ -323,6 +389,17 @@ SQL
     dst_psql -c "ALTER DATABASE \"$DST_DB\" SET search_path TO mapbender,public,pg_catalog,topology" >/dev/null 2>&1
     ok "Suchpfad gesetzt"
 
+    # --- Suchpfad der Funktionen (PostgreSQL 17) ----------------------------
+    # Ab PostgreSQL 17 laufen REFRESH MATERIALIZED VIEW, CREATE INDEX und
+    # ANALYZE mit dem festen Suchpfad "pg_catalog, pg_temp". Mapbender-
+    # Funktionen sprechen Tabellen ohne Schema an (z.B. f_getmd_tou ->
+    # md_termsofuse) und scheitern dann; search_application_view bleibt leer
+    # – auch beim regelmaessigen Neuaufbau per Cron. Abhilfe: jeder Funktion
+    # ohne eigenen Suchpfad einen festen geben. Unschaedlich fuer aeltere
+    # Versionen.
+    step "Suchpfad der Funktionen festlegen (PostgreSQL 17)"
+    fix_function_search_path
+
     # --- Materialisierte Sichten -------------------------------------------
     # Der Suchkatalog liest aus materialisierten Sichten. Ein Abzug enthält sie
     # als Definition, aber ohne Inhalt.
@@ -332,8 +409,13 @@ SQL
     if [ -n "$mviews" ]; then
         while read -r mv; do
             [ -z "$mv" ] && continue
-            dst_psql -c "REFRESH MATERIALIZED VIEW $mv" >/dev/null 2>&1 \
-                && ok "aktualisiert: $mv" || warn "konnte nicht aktualisiert werden: $mv"
+            local out
+            if out=$(dst_psql -v ON_ERROR_STOP=1 -c "REFRESH MATERIALIZED VIEW $mv" 2>&1); then
+                ok "aktualisiert: $mv"
+            else
+                warn "konnte nicht aktualisiert werden: $mv"
+                printf '%s\n' "$out" | grep -E 'ERROR|FEHLER|CONTEXT|KONTEXT' | head -3 | sed 's/^/       /'
+            fi
         done <<< "$mviews"
     else
         warn "keine materialisierten Sichten gefunden"
@@ -419,6 +501,54 @@ do_verify() {
 }
 
 # =============================================================================
+#  Suchpfad der Funktionen (siehe do_restore)
+# =============================================================================
+fix_function_search_path() {
+    local n
+    n=$(dst_psql -v ON_ERROR_STOP=1 -tA 2>&1 <<'SQL'
+DO $$
+DECLARE r record; n int := 0;
+BEGIN
+    FOR r IN
+        SELECT p.oid::regprocedure AS sig
+          FROM pg_proc p
+          JOIN pg_namespace ns ON ns.oid = p.pronamespace
+         WHERE ns.nspname = 'mapbender'
+           AND p.prokind IN ('f','p')
+           AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, '{}')) c
+                            WHERE c LIKE 'search_path=%')
+    LOOP
+        EXECUTE format('ALTER FUNCTION %s SET search_path = mapbender, public', r.sig);
+        n := n + 1;
+    END LOOP;
+    RAISE NOTICE 'fixed=%', n;
+END
+$$;
+SQL
+)
+    if printf '%s' "$n" | grep -q 'fixed='; then
+        ok "$(printf '%s' "$n" | sed -n 's/.*fixed=\([0-9]*\).*/\1/p') Funktionen mit festem Suchpfad"
+    else
+        warn "Suchpfad der Funktionen konnte nicht gesetzt werden:"
+        printf '%s\n' "$n" | head -3 | sed 's/^/       /'
+    fi
+}
+
+# =============================================================================
+#  Sequenzstaende aus dem Abzug wiederherstellen (--without-logs)
+# =============================================================================
+restore_sequence_states() {
+    [ -s "$SEQ_FILE" ] || return 0
+    step "Gesicherte Sequenzstaende einspielen ($SEQ_FILE)"
+    # GREATEST im Skript: nie hinter einen bereits hoeheren Stand zurueck
+    if [ -n "$DST_DOCKER" ]; then
+        docker compose exec -T "$DST_DOCKER" psql -q -U "$DST_USER" -d "$DST_DB" < "$SEQ_FILE" >/dev/null
+    else
+        dst_psql -q -f "$SEQ_FILE" >/dev/null
+    fi && ok "$(grep -c setval "$SEQ_FILE") Sequenzen" || warn "Sequenzstaende konnten nicht gesetzt werden"
+}
+
+# =============================================================================
 #  Sequenzen nachziehen
 # =============================================================================
 fix_sequences() {
@@ -456,8 +586,8 @@ echo "==========================================================================
 
 case "$MODE" in
     dump)    do_dump ;;
-    restore) do_restore; fix_sequences; do_verify ;;
-    full)    do_dump; do_restore; fix_sequences; do_verify ;;
+    restore) do_restore; fix_sequences; restore_sequence_states; do_verify ;;
+    full)    do_dump; do_restore; fix_sequences; restore_sequence_states; do_verify ;;
     verify)  do_verify ;;
     *)       usage; exit 1 ;;
 esac
@@ -469,6 +599,7 @@ cat <<EOF
 Nächste Schritte:
   1. Django-Migrationen anwenden:
        docker compose exec portal python manage.py migrate
+       (nativ: deploy/bare-metal/install.sh --skip-bootstrap … erledigt das)
   2. Anwendungsdaten übertragen:
        migration/migrate-application.sh --help
   3. Anschließend prüfen:

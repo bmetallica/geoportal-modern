@@ -62,3 +62,6 @@ MAILTO=""
 # --- Aufräumen in der Datenbank ---------------------------------------------
 # 13. Nicht aktivierte Konten entfernen
 0 0 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh cleanup-users
+
+# 14. Abgelaufene Django-Sitzungen loeschen (django_session waechst sonst unbegrenzt)
+17 3 * * * www-data  /opt/geoportal/deploy/cron/run-cron.sh clearsessions

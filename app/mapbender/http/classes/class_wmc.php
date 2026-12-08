@@ -687,10 +687,10 @@ class wmc {
 		$numberOfStyles = 0;
 		while($row = db_fetch_array($resStyle)) {
 		    
-		    $dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles]->name = $row["name"];
-		    $dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles]->title = $row["title"];
-		    $dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles]->legendurl = $row["legendurl"];
-		    $dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles]->legendurlformat = $row["legendurlformat"];
+		    mb_obj($dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles])->name = $row["name"];
+		    mb_obj($dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles])->title = $row["title"];
+		    mb_obj($dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles])->legendurl = $row["legendurl"];
+		    mb_obj($dbStyleArray[$row["fkey_layer_id"]][$numberOfStyles])->legendurlformat = $row["legendurlformat"];
 		    $numberOfStyles++;
 		    
 			$style[$row["fkey_layer_id"]][$row["name"]] [$row["legendurlformat"]] = $row["legendurl"];
