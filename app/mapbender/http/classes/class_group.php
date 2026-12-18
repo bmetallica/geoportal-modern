@@ -325,100 +325,100 @@ class Group implements RPCObject {
     function export($outputFormat, $givenRole = false) {
 	$mappingHash = array(
 		//name
-		array(	groupAttribute => "name",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:organisationName/gco:CharacterString",
-			deleteElementPath => false,
-			ckanName => "name"
+		array(	'groupAttribute' => "name",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:organisationName/gco:CharacterString",
+			'deleteElementPath' => false,
+			'ckanName' => "name"
 		),
 		//email
-		array(	groupAttribute => "email",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress/gco:CharacterString",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress",
-			ckanName => "department_email"
+		array(	'groupAttribute' => "email",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress/gco:CharacterString",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress",
+			'ckanName' => "department_email"
 		),
 		//deliveryPoint
-		array(	groupAttribute => "address",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:deliveryPoint/gco:CharacterString",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:deliveryPoint",
-			ckanName => "department_address"
+		array(	'groupAttribute' => "address",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:deliveryPoint/gco:CharacterString",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:deliveryPoint",
+			'ckanName' => "department_address"
 		),
 		//administrativeArea
-		array(	groupAttribute => "adminCode",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:administrativeArea/gmd:Country",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:administrativeArea",
-			ckanName => false
+		array(	'groupAttribute' => "adminCode",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:administrativeArea/gmd:Country",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:administrativeArea",
+			'ckanName' => false
 		),
 		//postalCode
-		array(	groupAttribute => "postcode",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:postalCode/gco:CharacterString",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:postalCode",
-			ckanName => "department_postcode"
+		array(	'groupAttribute' => "postcode",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:postalCode/gco:CharacterString",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:postalCode",
+			'ckanName' => "department_postcode"
 		),
 		//country
-		array(	groupAttribute => "country",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:country/gmd:Country",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:country",
-			ckanName => false
+		array(	'groupAttribute' => "country",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:country/gmd:Country",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:country",
+			'ckanName' => false
 		),
 		//city
-		array(	groupAttribute => "city",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:city/gco:CharacterString",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:city",
-			ckanName => "department_city"
+		array(	'groupAttribute' => "city",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:city/gco:CharacterString",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:city",
+			'ckanName' => "department_city"
 		),
 		//voicetelephone
-		array(	groupAttribute => "voicetelephone",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:voice",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:voice",
-			ckanName => false
+		array(	'groupAttribute' => "voicetelephone",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:voice",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:voice",
+			'ckanName' => false
 		),
 		//facsimiletelephone
-		array(	groupAttribute => "facsimiletelephone",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:facsimile",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:facsimile",
-			ckanName => false
+		array(	'groupAttribute' => "facsimiletelephone",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:facsimile",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:phone/gmd:CI_Telephone/gmd:facsimile",
+			'ckanName' => false
 		),
 		//onlineResource
-		array(	groupAttribute => "homepage",
-			iso19139Path => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:onlineResource/gmd:CI_OnlineResource/gmd:linkage/gmd:URL",
-			deleteElementPath => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:onlineResource",
-			ckanName => false
+		array(	'groupAttribute' => "homepage",
+			'iso19139Path' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:onlineResource/gmd:CI_OnlineResource/gmd:linkage/gmd:URL",
+			'deleteElementPath' => "/mb:groupcontact/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:onlineResource",
+			'ckanName' => false
 		),
 		//created
-		array(	groupAttribute => "timestamp",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => "created"
+		array(	'groupAttribute' => "timestamp",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => "created"
 		),
 		//description
-		array(	groupAttribute => "description",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => "description"
+		array(	'groupAttribute' => "description",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => "description"
 		),
 		//title
-		array(	groupAttribute => "title",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => array("title", "title_long")
+		array(	'groupAttribute' => "title",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => array("title", "title_long")
 		),
 		//uuid
-		array(	groupAttribute => "uuid",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => false
+		array(	'groupAttribute' => "uuid",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => false
 		),
 		//ckan uuid
-		array(	groupAttribute => "ckanId",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => "id"
+		array(	'groupAttribute' => "ckanId",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => "id"
 		),
 		//logo
-		array(	groupAttribute => "logo_path",
-			iso19139Path => false,
-			deleteElementPath => false,
-			ckanName => array("image_display_url", "image_url")
+		array(	'groupAttribute' => "logo_path",
+			'iso19139Path' => false,
+			'deleteElementPath' => false,
+			'ckanName' => array("image_display_url", "image_url")
 		)
 	);
 	switch ($outputFormat) {

@@ -893,12 +893,13 @@ SQL;
 	    $sql = <<<SQL
 SELECT log_id FROM oaf_proxy_log WHERE fkey_wfs_id = $2 AND fkey_wfs_featuretype_id = $3 AND referrer = $1 ORDER BY lastchanged DESC
 SQL;
+	    $logId = array();
 	    $v = array(
 	        $referrer,
 	        $wfs_id,
 	        $wfs_featuretype_id
 	    );
-	    $t = array('s',i,i);
+	    $t = array('s','i','i');
 	    $res = db_prep_query($sql,$v,$t);
 	    while ($row = db_fetch_array($res)){
 	        $logId[] = $row['log_id'];
@@ -941,7 +942,7 @@ SQL;
 					$wmc_serial_id,
 					$api_type
 				);
-				$t = array('s',i,i);
+				$t = array('s','i','i');
 				$res = db_prep_query($sql,$v,$t);
 				return true;
 			}
@@ -957,7 +958,7 @@ SQL;
 			$wmc_serial_id,
 			$api_type
 		);
-		$t = array('s',i,i);
+		$t = array('s','i','i');
 		$res = db_prep_query($sql,$v,$t);
 		while ($row = db_fetch_array($res)){
 			$logId[] = $row['log_id'];	
