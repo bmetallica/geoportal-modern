@@ -103,6 +103,21 @@ class mbSvgDecorator extends mbTemplatePdfDecorator
 //        foreach ($xpath->query("//*[@style]", $doc->documentElement) as $elm) {
 //            $elm->removeAttribute('style');
 //        }
+        // Raphael schreibt Darstellungswerte doppelt: im style-Attribut UND als
+        // eigenes Attribut (fill-opacity="0.5" + style="fill-opacity: 0.5").
+        // ImageMagick 7 verrechnet beide (0.5 * 0.5 = 0.25), zusammen mit der
+        // Gamma-Korrektur der Maske in mb_fpdi wird die Flaeche im PDF praktisch
+        // unsichtbar. ImageMagick 6 nahm den Wert nur einmal. Daher: gilt ein
+        // Wert im style, das gleichnamige Attribut entfernen.
+        foreach ($xpath->query("//*[@style]", $doc->documentElement) as $elm) {
+            foreach (explode(';', $elm->getAttribute('style')) as $decl) {
+                $prop = strtolower(trim(explode(':', $decl, 2)[0]));
+                if ($prop !== '' && $elm->hasAttribute($prop)) {
+                    $elm->removeAttribute($prop);
+                }
+            }
+        }
+
         $imagick = new \Imagick();
         $imagick->setBackgroundColor(new \ImagickPixel('transparent'));
         $imagick->readImageBlob($doc->saveXML());
