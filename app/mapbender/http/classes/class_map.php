@@ -200,7 +200,7 @@ class Map {
             $R = 6371000.0;
             $rho = 180.0 / M_PI;
             $perimeterlon = $xtenty * $rho / $R;
-            $perimeterlat = $ytenty * $rho / ($R * cos((float)(point[1]) / $rho));
+            $perimeterlat = $ytenty * $rho / ($R * cos((float)($point[1]) / $rho));
             //wms 1.3.0 spec 
             //$scale = $distanceInDeegree * ((6378137 * M_PI) / 180) / $this->getHeight() / 0.00028;
             //$e = new mb_exception("classes/class_map.php:  height: " . $this->getHeight());
