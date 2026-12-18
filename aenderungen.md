@@ -1826,3 +1826,4 @@ bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
 | neu `scripts/php84-find-incompatible-overrides.php` | prüft alle Überschreibungen nach den PHP-8-Regeln (Pflichtparameter, Anzahl, Referenz, static) | Lauf über den Bestand: nur diese Stelle |
 | `extensions/fpdf/fpdi_pdf_parser.php` | `parent::pdf_parser()` – der alte Konstruktor heißt seit der PHP-8-Umstellung `__construct()`, der Aufruf blieb stehen: Fatal beim **Druck mit PDF-Vorlage** | `parent::__construct()` |
 | neu `scripts/php84-find-old-constructor-calls.py` | findet solche Aufrufe (Lücke von `php84-fix-old-constructors.py`) | Lauf über den Bestand: nur diese Stelle |
+| `install.sh`, `Dockerfile` | `--no-install-recommends` ließ den SVG-Codec von ImageMagick weg – Druck: `ImagickException: no decode delegate for this image format 'SVG'` | `libmagickcore-*-extra` (Name je Debian-Fassung ermittelt) + `librsvg2-common` |
