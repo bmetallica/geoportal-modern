@@ -424,7 +424,9 @@ class Gml_3_Factory extends GmlFactory {
 						break;
 					case "gml:MultiPoint" :
 						$feature->geometry = self::parseMultiPoint($geomNode);
-						if ($feature->geometry->isEmpty()) {
+						// Gml_2_Factory hat kein parseMultiPoint() – der Rueckgriff
+						// endete mit "Call to undefined method" (schon unter PHP 7)
+						if ($feature->geometry->isEmpty() && method_exists('Gml_2_Factory', 'parseMultiPoint')) {
 							$feature->geometry = Gml_2_Factory::parseMultiPoint($geomNode);
 						}
 						mb_obj(mb_obj($feature)->geometry)->srs = $srs;
