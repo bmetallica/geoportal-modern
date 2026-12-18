@@ -1480,7 +1480,10 @@
         }
         
         //----------------------------------------------------------------------
-        public function estimateBitsModeKanji($size)
+        // PHP 8: wird als QRinput::estimateBitsModeKanji() aus QRinputItem
+        // aufgerufen – ohne static ein Fatal bei QR-Codes im Kanji-Modus
+        // (in qrinput.php ist die Methode bereits static)
+        public static function estimateBitsModeKanji($size)
         {
             return (int)(($size / 2) * 13);
         }

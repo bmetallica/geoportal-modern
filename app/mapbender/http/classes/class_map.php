@@ -607,7 +607,7 @@ class Map {
 			$wms->wms_getfeatureinfo = $currentWms->wms_getfeatureinfo;
 			$wms->wms_getlegendurl = $currentWms->wms_getlegendurl;
 			$wms->wms_filter = $currentWms->wms_filter;
-			$wms->wms_srs = $currentWms->wms_srs;
+			$wms->wms_srs = $currentWms->wms_srs ?? null;
 			$wms->gui_epsg = $currentWms->gui_epsg;
 			$wms->gui_minx = $currentWms->gui_minx;
 			$wms->gui_miny = $currentWms->gui_miny;

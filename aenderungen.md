@@ -1783,3 +1783,15 @@ ein sudo-Konto. Standortspezifisches ist hier bewusst nicht enthalten.
 - Django-Migration `useroperations/0003` für die nicht verwalteten Modelle `Layer`/`WfsFeaturetype` (beseitigt die Meldung „models have changes")
 - PHP-8-Warnungen bei jeder Suche: `searchMetadata` (`#[AllowDynamicProperties]`), `filter_by_value()`, `mod_getDownloadOptions.php`, `class_wmcToXml.php`
 - `MIGRATION.md`: native Wiki-Migration, Stolpersteine, Szenario D mit `--skip-bootstrap`
+
+### Nachtrag: Kartenzusammenstellung speichern (PHP 8)
+
+| Wo | Fehler | Behebung |
+|---|---|---|
+| `class_wmc.php::insert()` (Z. 1175), `class_wmc.php` (Z. 1008), `mod_wps.php` | `DOMDocument::loadXML()`/`::load()` statisch aufgerufen – PHP 8 Fatal, **Speichern jeder WMC** schlug fehl (`mod_savewmc_server.php`) | `new DOMDocument()` + Instanzaufruf; Rückgabe `false` statt Ausnahme ausgewertet |
+| `scripts/php84-find-static-calls.py` | kannte nur Klassen aus dem Bestand, eingebaute (`DOMDocument`, `DOMXPath`, `XSLTProcessor`) fielen durch | Liste eingebauter Instanzmethoden |
+| `class_wms.php` (`wms`, erbt an `layer`), `class_wmc.php`, `class_user.php` | massenhaft „Creation of dynamic property“ bei jedem Kartenaufbau/Speichern | `#[\AllowDynamicProperties]` |
+| `class_map.php` Z. 610, `class_wmcToXml.php` Z. 71, `mod_savewmc_server.php` Z. 135 | Warnungen (fehlende `wms_srs`, `null` an `setAttribute`, fehlendes `keyword`) | `?? null` / `(string)` |
+| `scripts/php84-find-static-calls.py` | übersah kleingeschriebene Klassennamen (`wmc::`, …), Groß-/Kleinschreibung und geerbte Methoden | Muster und Suche erweitert; meldet auch Aufrufe nicht vorhandener Methoden |
+| `extensions/phpqrcode/phpqrcode.php` | `QRinput::estimateBitsModeKanji()` statisch aufgerufen, in der zusammengefassten Bibliotheksdatei nicht `static` – Fatal bei QR-Codes im Kanji-Modus | `static` ergänzt (wie in `qrinput.php`) |
+| `class_gml_3_factory.php` Z. 428 | Rückgriff auf `Gml_2_Factory::parseMultiPoint()`, das es nicht gibt – „Call to undefined method“ bei leerem MultiPoint (schon unter PHP 7) | nur aufrufen, wenn vorhanden |

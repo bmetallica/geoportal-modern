@@ -53,10 +53,10 @@ function createWPSRequest($parameters,$templatefilePath)
 	$parray['width'] = isset($parameters->width) ? $parameters->width : "";
 	$parray['height'] = isset($parameters->height) ? $parameters->height : "";
 
-	try {
-		$WMCDoc = DOMDocument::load($templatefilePath);
-	} 
-	catch (Exception $E) {
+	// PHP 8: DOMDocument::load() nicht statisch aufrufen; load() liefert
+	// bei Fehlern false statt einer Ausnahme
+	$WMCDoc = new DOMDocument();
+	if (!$WMCDoc->load($templatefilePath)) {
 		new mb_exception("WMC XML is broken.");
 		throw new Exception("Could not load WPS Template XML");
 	}   

@@ -68,7 +68,8 @@ class WmcToXml {
 		// ViewContext
 		$e_view_context = $this->doc->createElementNS("http://www.opengis.net/context", "ViewContext");
 		$e_view_context->setAttribute("version", "1.1.0");
-		$e_view_context->setAttribute("id", $this->wmc->wmc_id);
+		// neue WMC haben noch keine ID (PHP 8.1+: null an setAttribute veraltet)
+		$e_view_context->setAttribute("id", (string)($this->wmc->wmc_id ?? ""));
 		$e_view_context->setAttribute("xsi:schemaLocation", "http://www.opengis.net/context http://schemas.opengis.net/context/1.1.0/context.xsd");
 		$e_view_context->setAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance");
 		$e_view_context->setAttribute("xmlns:" . $this->wmc->extensionNamespace, $this->wmc->extensionNamespaceUrl);
