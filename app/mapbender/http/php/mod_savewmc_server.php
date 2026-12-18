@@ -132,7 +132,7 @@ if ($saveInSession === 1) {
 	}
 	// make a keyword array here
     $kwds = explode(",",$attributes->keywords);
-    $wmckwds = $wmc->keyword;
+    $wmckwds = $wmc->keyword ?? null;
    	if(is_array($wmckwds)) {
          foreach ($wmckwds as &$val) {
              $val = trim($val);

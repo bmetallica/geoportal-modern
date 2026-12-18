@@ -17,6 +17,9 @@ require_once dirname(__FILE__) . "/class_iso19139.php";
 require_once(dirname(__FILE__) . "/class_propagateMetadata.php");
 require_once dirname(__FILE__) . "/../classes/class_universal_wms_factory.php";
 
+// PHP 8.2+: class_map.php legt gui_*-/wms_filter-Eigenschaften zur Laufzeit an
+// (gilt auch fuer die abgeleitete Klasse layer)
+#[\AllowDynamicProperties]
 class wms {
 	var $lastURL;
 	var $wms_id;

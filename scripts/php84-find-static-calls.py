@@ -44,6 +44,21 @@ STATIC_CALL = re.compile(r"\b(?P<cls>[A-Z]\w*)::(?P<method>\w+)\s*\(")
 
 IGNORE_CLASSES = {"self", "static", "parent", "Mapbender", "PDO", "DateTime"}
 
+# Eingebaute PHP-Klassen kommen im Bestand nicht als Definition vor und fielen
+# deshalb durch. Gefunden bei einer Migration (Speichern einer Karte:
+# "Non-static method DOMDocument::loadXML() cannot be called statically").
+# Diese Methoden sind Instanzmethoden; ein --apply ist hier nicht moeglich,
+# die Stelle muss auf "$d = new DOMDocument(); $d->loadXML(...)" umgestellt
+# werden (Rueckgabe false statt Ausnahme beachten).
+BUILTIN_INSTANCE = {
+    "DOMDocument": {"load", "loadxml", "loadhtml", "loadhtmlfile", "save",
+                    "savexml", "savehtml", "savehtmlfile", "validate",
+                    "schemavalidate", "schemavalidatesource", "xinclude",
+                    "createelement", "createelementns", "importnode"},
+    "DOMXPath": {"query", "evaluate", "registernamespace"},
+    "XSLTProcessor": {"importstylesheet", "transformtodoc", "transformtoxml"},
+}
+
 
 def collect_methods(files):
     """Liefert {Klasse: {Methode: (ist_static, Datei, Zeile)}}."""
@@ -74,11 +89,17 @@ def main():
     classes = collect_methods(files)
 
     findings = []
+    builtin_findings = []
     for path in files:
         text = path.read_text(encoding="utf-8", errors="ignore")
         clean = _scan.strip_noise(text)
         for m in STATIC_CALL.finditer(clean):
             cls, method = m.group("cls"), m.group("method").lower()
+            builtin = {k.lower(): v for k, v in BUILTIN_INSTANCE.items()}.get(cls.lower())
+            if builtin and method in builtin and cls not in classes:
+                line = clean[: m.start()].count("\n") + 1
+                builtin_findings.append((path, line, cls, m.group("method")))
+                continue
             if cls in IGNORE_CLASSES or cls not in classes:
                 continue
             info = classes[cls].get(method)
@@ -101,7 +122,12 @@ def main():
         if len(uses) > 6:
             print(f"      … und {len(uses) - 6} weitere")
 
-    print(f"\n{len(findings)} statische Aufrufe auf {len(targets)} nicht-statische Methoden")
+    for path, line, cls, method in builtin_findings:
+        print(f"{cls}::{method}()  — eingebaute Instanzmethode, von Hand umstellen: "
+              f"{path.relative_to(root)}:{line}")
+
+    print(f"\n{len(findings)} statische Aufrufe auf {len(targets)} nicht-statische Methoden"
+          + (f", {len(builtin_findings)} auf eingebaute Instanzmethoden" if builtin_findings else ""))
 
     if apply and targets:
         changed = set()

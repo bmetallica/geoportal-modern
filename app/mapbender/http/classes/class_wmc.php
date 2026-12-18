@@ -61,6 +61,8 @@ require_once(dirname(__FILE__) . "/../classes/class_Uuid.php");
  * 		$myWmc->toJavaScript();
  *
  */
+// PHP 8.2+: Eigenschaften werden zur Laufzeit angelegt (keyword, …)
+#[\AllowDynamicProperties]
 class wmc {
 /**
  * Representing the main map in a map application
@@ -1005,7 +1007,9 @@ class wmc {
 	    $layerIndex = 0;
 	    $newParentId = 0;
 	    //storage for new layer tree
-	    $tmpLayerListDocDom = DOMDocument::loadXML('<LayerList></LayerList>');
+	    // PHP 8: DOMDocument::loadXML() ist keine statische Methode mehr
+	    $tmpLayerListDocDom = new DOMDocument();
+	    $tmpLayerListDocDom->loadXML('<LayerList></LayerList>');
 	    //$e = new mb_exception('php/mod_qualify_mb_user_wmc.php: ' . $tmpLayerListDocDom->saveXML());
 	    //start creation of tree
 	    $this->recursiveBuildTreeDom($WMCDocDom, $wmsId, '', $layerIndex, $newParentId, $tmpLayerListDocDom);
@@ -1171,10 +1175,12 @@ class wmc {
 			$overwrite  = ($user->isPublic())? false: $overwrite;
 
 			//put keywords into Document
-			try {
-				$WMCDoc = DOMDocument::loadXML($this->toXml());
-			}
-			catch (Exception $E) {
+			// PHP 8: statischer Aufruf von DOMDocument::loadXML() ist ein
+			// Fatal ("Non-static method … cannot be called statically") –
+			// Speichern jeder Kartenzusammenstellung schlug fehl.
+			// loadXML() wirft keine Ausnahme, sondern liefert false.
+			$WMCDoc = new DOMDocument();
+			if (!$WMCDoc->loadXML($this->toXml())) {
 				new mb_exception("WMC XML is broken.");
 			}
 

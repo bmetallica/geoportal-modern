@@ -14,6 +14,8 @@ require_once(dirname(__FILE__)."/../../lib/spatial_security.php");
 /**
  * A Mapbender user as described in the table mb_user.
  */
+// PHP 8.2+: returnObject u. a. werden zur Laufzeit angelegt
+#[\AllowDynamicProperties]
 class User implements RPCObject{
 	/**
 	 * @var Integer The User ID
