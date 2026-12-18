@@ -114,7 +114,8 @@ class mb_fpdi extends FPDI {
 		        break;
 		}
 		    	
-	    if ($isMask) $x = $this->fwPt + 10; // embed hidden, ouside the canvas  
+	    // fwPt gibt es in FPDF 1.6 nicht; Verhalten wie unter PHP 7 (null + 10)
+	    if ($isMask) $x = ($this->fwPt ?? 0) + 10; // embed hidden, ouside the canvas  
 
     	if($angle!=0){ 
       		$this->_out('q'); 
@@ -154,7 +155,7 @@ class mb_fpdi extends FPDI {
 	        while ($ypx<$hpx){
 	            $color_index = imagecolorat($img, $xpx, $ypx);
 	            $col = imagecolorsforindex($img, $color_index);
-	            imagesetpixel($alpha_img, $xpx, $ypx, $this->_gamma( (127-$col['alpha'])*255/127)  );
+	            imagesetpixel($alpha_img, $xpx, $ypx, (int)$this->_gamma( (127-$col['alpha'])*255/127)  );
 	        ++$ypx;
 	        }
 	        ++$xpx;
