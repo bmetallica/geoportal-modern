@@ -17,12 +17,15 @@
  * Dateien die Standortkonstanten (CKAN_*, GEOS_* …) enthalten:
  *
  *     php scripts/php84-find-undefined-constants.php /data/mapbender
+ *     php scripts/php84-find-undefined-constants.php /data/mapbender --zusammenfassung
  *
  * Grossgeschriebene Funde sind meist fehlende Standortkonstanten (Fatal nur,
  * wenn die Stelle ohne defined()-Pruefung erreicht wird), kleingeschriebene
  * fast immer echte Fehler.
  */
-$root = rtrim($argv[1] ?? 'app/mapbender', '/');
+$args = array_values(array_filter(array_slice($argv, 1), function ($a) { return $a[0] !== '-'; }));
+$summary = in_array('--zusammenfassung', $argv);
+$root = rtrim($args[0] ?? 'app/mapbender', '/');
 $defined = array_change_key_case(get_defined_constants(), CASE_UPPER);
 $userConst = [];
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
@@ -33,13 +36,13 @@ foreach ($files as $f) {
     if (preg_match('#/(examples?|unit_testing|_demo|tests?)/#', $p)) continue;
     $list[] = $p;
     $src = file_get_contents($p);
-    if (preg_match_all('/define\s*\(\s*[\'"]([A-Za-z_][A-Za-z0-9_]*)[\'"]/', $src, $m)) foreach ($m[1] as $c) $userConst[strtoupper($c)] = 1;
+    if (preg_match_all('/define\s*\(\s*[\'"]([A-Za-z_][A-Za-z0-9_]*)[\'"]/i', $src, $m)) foreach ($m[1] as $c) $userConst[strtoupper($c)] = 1;
     if (preg_match_all('/\bconst\s+([A-Za-z_]\w*)\s*=/', $src, $m)) foreach ($m[1] as $c) $userConst[strtoupper($c)] = 1;
 }
 // Konstanten aus den conf-Dateien (mapbender.conf usw. liegen nicht im Repo)
 foreach (glob("$root/conf/*") as $p) {
     $src = @file_get_contents($p);
-    if ($src && preg_match_all('/define\s*\(\s*[\'"]([A-Za-z_][A-Za-z0-9_]*)[\'"]/', $src, $m)) foreach ($m[1] as $c) $userConst[strtoupper($c)] = 1;
+    if ($src && preg_match_all('/define\s*\(\s*[\'"]([A-Za-z_][A-Za-z0-9_]*)[\'"]/i', $src, $m)) foreach ($m[1] as $c) $userConst[strtoupper($c)] = 1;
 }
 $skipPrev = [T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW, T_FUNCTION, T_CLASS, T_CONST, T_USE, T_NAMESPACE,
              T_INSTANCEOF, T_EXTENDS, T_IMPLEMENTS, T_INTERFACE, T_TRAIT, T_GOTO, T_AS, T_INSTEADOF, T_CASE];
@@ -47,6 +50,7 @@ if (defined('T_NULLSAFE_OBJECT_OPERATOR')) $skipPrev[] = T_NULLSAFE_OBJECT_OPERA
 if (defined('T_ENUM')) $skipPrev[] = T_ENUM;
 $found = [];
 foreach ($list as $p) {
+    $lines = file($p);
     $t = @token_get_all(file_get_contents($p));
     $n = count($t);
     for ($i = 0; $i < $n; $i++) {
@@ -75,6 +79,9 @@ foreach ($list as $p) {
             $q = $j; while ($q >= 0 && !(is_array($t[$q]) && in_array($t[$q][0], [T_IMPLEMENTS, T_USE, T_CATCH])) && $t[$q] !== ';' && $t[$q] !== '{') $q--;
             if ($q >= 0 && is_array($t[$q])) continue;
         }
+        // abgesichert: defined('X') in derselben Zeile (if (defined('X') && X))
+        $zeile = $lines[$t[$i][2] - 1] ?? '';
+        if (preg_match('/defined\s*\(\s*[\'"]' . preg_quote($name, '/') . '[\'"]/i', $zeile)) continue;
         $found[] = sprintf("%s:%d: %s", $p, $t[$i][2], $name);
     }
 }
@@ -83,5 +90,13 @@ usort($found, function ($a, $b) {
     $la = ctype_lower(substr(strrchr($a, ' '), 1, 1)); $lb = ctype_lower(substr(strrchr($b, ' '), 1, 1));
     return $la === $lb ? strcmp($a, $b) : ($la ? -1 : 1);
 });
-foreach ($found as $f) echo "$f\n";
+if ($summary) {
+    // je Name: Anzahl und erste Fundstelle
+    $byName = [];
+    foreach ($found as $f) { $n = substr(strrchr($f, ' '), 1); $byName[$n][] = substr($f, 0, strrpos($f, ':')); }
+    uksort($byName, function ($a, $b) { $la = ctype_lower($a[0]); $lb = ctype_lower($b[0]); return $la === $lb ? strcmp($a, $b) : ($la ? -1 : 1); });
+    foreach ($byName as $n => $locs) printf("%-36s %4dx  %s\n", $n, count($locs), $locs[0]);
+} else {
+    foreach ($found as $f) echo "$f\n";
+}
 fwrite(STDERR, count($found) . " Fundstellen\n");

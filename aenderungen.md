@@ -1813,4 +1813,5 @@ bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
 | `class_map.php::getBboxFromPoiScale()` | `point[1]` statt `$point[1]` – Breitenkorrektur bei geographischen KBS war wirkungslos | `$point[1]` |
 | `class_wmc.php` | `row["availability"]` | `$row[…]` |
 | `mod_getSymbolFromRepository.php` | `gettype($key) == integer` | `'integer'` |
+| `mod_treefolderClient.php` | `$language[MSG53]` | `'MSG53'` |
 | phpqrcode (4 Dateien) | `buf`, `string`, `v` ohne `$` | Variablen |
