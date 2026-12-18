@@ -1817,3 +1817,10 @@ bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
 | `phpmailer-6.0.2` `isValidHost()` | `FILTER_FLAG_HOST_REQUIRED` gibt es in PHP 8 nicht mehr – **Fatal beim SMTP-Versand** (Registrierung, Passwort vergessen) | Flag entfernt (wie upstream PHPMailer) |
 | dompdf `php-svg-lib` `CPdf.php` | `if (DEBUGPNG)` ohne Definition (8×, Fehlerzweig beim PNG in SVG) | `defined("DEBUGPNG") && …` wie in `lib/Cpdf.php` |
 | phpqrcode (4 Dateien) | `buf`, `string`, `v` ohne `$` | Variablen |
+
+### Nachtrag: unverträgliche Methodensignaturen (Druck)
+
+| Wo | Fehler | Behebung |
+|---|---|---|
+| `extensions/fpdf/fpdf_tpl.php`, `mb_fpdi.php` `Image()` | `$x`, `$y` Pflicht, in `FPDF::Image()` optional – PHP 8 Fatal beim Laden der Klasse („must be compatible“), **die gesamte PDF-Erzeugung/der Druck brach ab** | `$x=null, $y=null` |
+| neu `scripts/php84-find-incompatible-overrides.php` | prüft alle Überschreibungen nach den PHP-8-Regeln (Pflichtparameter, Anzahl, Referenz, static) | Lauf über den Bestand: nur diese Stelle |

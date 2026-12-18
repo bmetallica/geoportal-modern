@@ -21,7 +21,9 @@ class mb_fpdi extends FPDI {
 	*                               Public methods                                 *
 	*                                                                              *
 	*******************************************************************************/
-	function Image($file,$x,$y,$w=0,$h=0,$type='',$link='', $isMask=false, $maskImg=0, $align='', $angle=0)
+	// PHP 8: Signatur muss zu FPDF::Image() passen ($x/$y optional) – sonst
+	// Fatal beim Laden der Klasse, die gesamte PDF-Erzeugung (Druck) brach ab
+	function Image($file,$x=null,$y=null,$w=0,$h=0,$type='',$link='', $isMask=false, $maskImg=0, $align='', $angle=0)
 	{
 	    //Put an image on the page
 	    if(!isset($this->images[$file]))
