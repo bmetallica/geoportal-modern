@@ -1824,3 +1824,5 @@ bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
 |---|---|---|
 | `extensions/fpdf/fpdf_tpl.php`, `mb_fpdi.php` `Image()` | `$x`, `$y` Pflicht, in `FPDF::Image()` optional – PHP 8 Fatal beim Laden der Klasse („must be compatible“), **die gesamte PDF-Erzeugung/der Druck brach ab** | `$x=null, $y=null` |
 | neu `scripts/php84-find-incompatible-overrides.php` | prüft alle Überschreibungen nach den PHP-8-Regeln (Pflichtparameter, Anzahl, Referenz, static) | Lauf über den Bestand: nur diese Stelle |
+| `extensions/fpdf/fpdi_pdf_parser.php` | `parent::pdf_parser()` – der alte Konstruktor heißt seit der PHP-8-Umstellung `__construct()`, der Aufruf blieb stehen: Fatal beim **Druck mit PDF-Vorlage** | `parent::__construct()` |
+| neu `scripts/php84-find-old-constructor-calls.py` | findet solche Aufrufe (Lücke von `php84-fix-old-constructors.py`) | Lauf über den Bestand: nur diese Stelle |
