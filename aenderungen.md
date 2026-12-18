@@ -1814,4 +1814,6 @@ bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
 | `class_wmc.php` | `row["availability"]` | `$row[…]` |
 | `mod_getSymbolFromRepository.php` | `gettype($key) == integer` | `'integer'` |
 | `mod_treefolderClient.php` | `$language[MSG53]` | `'MSG53'` |
+| `phpmailer-6.0.2` `isValidHost()` | `FILTER_FLAG_HOST_REQUIRED` gibt es in PHP 8 nicht mehr – **Fatal beim SMTP-Versand** (Registrierung, Passwort vergessen) | Flag entfernt (wie upstream PHPMailer) |
+| dompdf `php-svg-lib` `CPdf.php` | `if (DEBUGPNG)` ohne Definition (8×, Fehlerzweig beim PNG in SVG) | `defined("DEBUGPNG") && …` wie in `lib/Cpdf.php` |
 | phpqrcode (4 Dateien) | `buf`, `string`, `v` ohne `$` | Variablen |

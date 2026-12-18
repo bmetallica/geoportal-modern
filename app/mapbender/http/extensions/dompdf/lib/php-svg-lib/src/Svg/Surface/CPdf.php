@@ -4284,7 +4284,7 @@ EOT;
                                 $error = 1;
 
                                 //debugpng
-                                if (DEBUGPNG) {
+                                if (defined("DEBUGPNG") && DEBUGPNG) {
                                     print '[addPngFromFile unsupported compression method ' . $file . ']';
                                 }
 
@@ -4295,7 +4295,7 @@ EOT;
                                 $error = 1;
 
                                 //debugpng
-                                if (DEBUGPNG) {
+                                if (defined("DEBUGPNG") && DEBUGPNG) {
                                     print '[addPngFromFile unsupported filter method ' . $file . ']';
                                 }
 
@@ -4367,7 +4367,7 @@ EOT;
 
                                 //unsupported transparency type
                                 default:
-                                    if (DEBUGPNG) {
+                                    if (defined("DEBUGPNG") && DEBUGPNG) {
                                         print '[addPngFromFile unsupported transparency type ' . $file . ']';
                                     }
                                     break;
@@ -4387,7 +4387,7 @@ EOT;
                     $error = 1;
 
                     //debugpng
-                    if (DEBUGPNG) {
+                    if (defined("DEBUGPNG") && DEBUGPNG) {
                         print '[addPngFromFile information header is missing ' . $file . ']';
                     }
 
@@ -4398,7 +4398,7 @@ EOT;
                     $error = 1;
 
                     //debugpng
-                    if (DEBUGPNG) {
+                    if (defined("DEBUGPNG") && DEBUGPNG) {
                         print '[addPngFromFile no support for interlaced images in pdf ' . $file . ']';
                     }
 
@@ -4410,7 +4410,7 @@ EOT;
                 $error = 1;
 
                 //debugpng
-                if (DEBUGPNG) {
+                if (defined("DEBUGPNG") && DEBUGPNG) {
                     print '[addPngFromFile bit depth of 8 or less is supported ' . $file . ']';
                 }
 
@@ -4438,7 +4438,7 @@ EOT;
                         $error = 1;
 
                         //debugpng
-                        if (DEBUGPNG) {
+                        if (defined("DEBUGPNG") && DEBUGPNG) {
                             print '[addPngFromFile alpha channel not supported: ' . $info['colorType'] . ' ' . $file . ']';
                         }
 
@@ -4565,7 +4565,7 @@ EOT;
         if ($this->image_iscached($imgname)) {
             $label = $this->imagelist[$imgname]['label'];
             //debugpng
-            //if (DEBUGPNG) print '[addJpegImage_common Duplicate '.$imgname.']';
+            //if (defined("DEBUGPNG") && DEBUGPNG) print '[addJpegImage_common Duplicate '.$imgname.']';
 
         } else {
             if ($data == null) {

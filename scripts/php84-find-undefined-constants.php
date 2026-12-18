@@ -80,7 +80,9 @@ foreach ($list as $p) {
             if ($q >= 0 && is_array($t[$q])) continue;
         }
         // abgesichert: defined('X') in derselben Zeile (if (defined('X') && X))
-        $zeile = $lines[$t[$i][2] - 1] ?? '';
+        // abgesichert auch im Block darunter: bis zu 6 Zeilen zurueck schauen
+        $von = max(0, $t[$i][2] - 7);
+        $zeile = implode('', array_slice($lines, $von, $t[$i][2] - $von));
         if (preg_match('/defined\s*\(\s*[\'"]' . preg_quote($name, '/') . '[\'"]/i', $zeile)) continue;
         $found[] = sprintf("%s:%d: %s", $p, $t[$i][2], $name);
     }
