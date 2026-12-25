@@ -47,6 +47,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
 #       deploy/cron/geoportal-cron). Ohne sie altert der Suchindex, und neu
 #       registrierte Dienste tauchen nie im Katalog auf.
 # ----------------------------------------------------------------------------
+# libmagickcore-*-extra: SVG-Codec fuer ImageMagick (Druck rendert SVG);
+# der Paketname haengt von der Debian-Fassung ab und wird ermittelt.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl wget gnupg locales tzdata \
       apache2 libapache2-mod-php${PHP_VERSION} libapache2-mod-security2 \
@@ -61,6 +63,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       gettext zip unzip supervisor netcat-openbsd cron \
       build-essential libpq-dev \
       ghostscript poppler-utils \
+ && apt-get install -y --no-install-recommends librsvg2-common \
+      "$(apt-cache pkgnames libmagickcore- | grep -E -- '-extra$' | sort -V | tail -1)" \
  && rm -rf /var/lib/apt/lists/*
 
 # Locales (das Portal ist zweisprachig de/en, gettext-Kataloge werden kompiliert)

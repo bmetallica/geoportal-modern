@@ -1579,7 +1579,7 @@ if (!class_exists('QRcode', false)) {
 			$words = (int)($inputitem['size'] / 2);
 			$inputitem['bstream'] = array();
 			$inputitem['bstream'] = $this->appendNum($inputitem['bstream'], 4, 0x02);
-			$inputitem['bstream'] = $this->appendNum(v, $this->lengthIndicator(QR_MODE_AN, $version), $inputitem['size']);
+			$inputitem['bstream'] = $this->appendNum($inputitem['bstream'], $this->lengthIndicator(QR_MODE_AN, $version), $inputitem['size']);
 			for ($i=0; $i < $words; ++$i) {
 				$val  = (int)$this->lookAnTable(ord($inputitem['data'][$i*2  ])) * 45;
 				$val += (int)$this->lookAnTable(ord($inputitem['data'][$i*2+1]));
@@ -1728,7 +1728,7 @@ if (!class_exists('QRcode', false)) {
 				return -1;
 			}
 			$buf = array($size, $index, $parity);
-			$entry = $this->newInputItem(QR_MODE_ST, 3, buf);
+			$entry = $this->newInputItem(QR_MODE_ST, 3, $buf);
 			array_unshift($items, $entry);
 			return $items;
 		}

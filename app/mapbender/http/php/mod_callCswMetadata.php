@@ -1152,13 +1152,8 @@ function delTotalFromQuery($paramName,$queryString) {
 }
 //delete all string entries from array
 function deleteEntry($arrayname, $entry) {
-	$n = $arrayname.length;
-	for($i=0; $i<($n+1); $i++){
-		if ($arrayname[$i] == $entry) {
-			$arrayname.splice($i, 1);
-		}
-	}
-	return $arrayname;
+	// war JavaScript-Syntax ($a.length, $a.splice) – unter PHP 8 ein Fatal
+	return array_values(array_filter($arrayname, function ($v) use ($entry) { return $v != $entry; }));
 }
 function correctWmsUrl($wms_url) {
 	//check if last sign is ? or & or none of them

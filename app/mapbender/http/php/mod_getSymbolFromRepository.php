@@ -55,7 +55,7 @@ if (isset($_REQUEST["marker-color"]) & $_REQUEST["marker-color"] != "") {
 
 $key = array_search($marker, $svgFiles);
 
-if (gettype($key) == integer) {
+if (gettype($key) == 'integer') {
 	$svgGraphicFilename = $symbolPath.$svgFiles[$key]."-15.svg";
 } else {
 	$svgGraphicFilename = $symbolPath."marker-15.svg";

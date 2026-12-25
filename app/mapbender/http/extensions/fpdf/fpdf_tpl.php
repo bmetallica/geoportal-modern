@@ -242,7 +242,9 @@ class FPDF_TPL extends FPDF {
     /**
      * See FPDF/TCPDF-Documentation ;-)
      */
-    function Image($file, $x, $y, $w=0, $h=0, $type='', $link='', $align='', $resize=false, $dpi=300) {
+    // PHP 8: Signatur muss zu FPDF::Image() passen ($x/$y optional) – sonst
+    // Fatal beim Laden der Klasse, die gesamte PDF-Erzeugung (Druck) brach ab
+    function Image($file, $x=null, $y=null, $w=0, $h=0, $type='', $link='', $align='', $resize=false, $dpi=300) {
         if (!is_subclass_of($this, 'TCPDF') && func_num_args() > 7) {
             $this->Error('More than 7 arguments for the Image method are only available in TCPDF.');
         }

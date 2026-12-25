@@ -169,6 +169,20 @@ if [ "$WITH_PACKAGES" = "1" ]; then
         build-essential libpq-dev ghostscript poppler-utils \
         || fail "Paketinstallation fehlgeschlagen"
 
+    # SVG fuer ImageMagick/php-imagick: der Druck rendert Zeichnungen und
+    # Nordpfeil als SVG ("no decode delegate for this image format SVG").
+    # Der Codec steckt in libmagickcore-*-extra, das wegen
+    # --no-install-recommends sonst fehlt. Paketname je Debian-Fassung
+    # (12: 6.q16-6, 13: 7.q16-10) – daher ermitteln.
+    magick_extra=$(apt-cache pkgnames libmagickcore- 2>/dev/null | grep -E -- '-extra$' | sort -V | tail -1)
+    if [ -n "$magick_extra" ]; then
+        apt-get install -y --no-install-recommends "$magick_extra" librsvg2-common \
+            && ok "ImageMagick mit SVG ($magick_extra)" \
+            || warn "$magick_extra konnte nicht installiert werden – Druck mit SVG-Elementen scheitert"
+    else
+        warn "kein libmagickcore-*-extra gefunden – Druck mit SVG-Elementen scheitert"
+    fi
+
     if [ "$WITH_DB" = "1" ]; then
         apt-get install -y --no-install-recommends postgresql postgresql-postgis \
             || warn "PostgreSQL/PostGIS konnte nicht installiert werden"

@@ -70,7 +70,9 @@ class fpdi_pdf_parser extends pdf_parser {
         $this->fpdi =& $fpdi;
 		$this->filename = $filename;
 		
-        parent::pdf_parser($filename);
+        // PHP 8: alter Konstruktorname pdf_parser() wurde zu __construct() umgestellt,
+        // der Aufruf hier nicht – Fatal beim Druck mit PDF-Vorlage
+        parent::__construct($filename);
 
         // resolve Pages-Dictonary
         $pages = $this->pdf_resolve_object($this->c, $this->root[1][1]['/Pages']);

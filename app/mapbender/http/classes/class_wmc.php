@@ -599,7 +599,7 @@ class wmc {
             $resultObj[]= array(
                 "title" => $row["wms_title"],
                 "id" => $row["wms_id"],
-                "availability" => row["availability"],
+                "availability" => $row["availability"],
                 "index" => 0
             );  
         }

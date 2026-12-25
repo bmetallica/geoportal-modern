@@ -1795,3 +1795,37 @@ ein sudo-Konto. Standortspezifisches ist hier bewusst nicht enthalten.
 | `scripts/php84-find-static-calls.py` | übersah kleingeschriebene Klassennamen (`wmc::`, …), Groß-/Kleinschreibung und geerbte Methoden | Muster und Suche erweitert; meldet auch Aufrufe nicht vorhandener Methoden |
 | `extensions/phpqrcode/phpqrcode.php` | `QRinput::estimateBitsModeKanji()` statisch aufgerufen, in der zusammengefassten Bibliotheksdatei nicht `static` – Fatal bei QR-Codes im Kanji-Modus | `static` ergänzt (wie in `qrinput.php`) |
 | `class_gml_3_factory.php` Z. 428 | Rückgriff auf `Gml_2_Factory::parseMultiPoint()`, das es nicht gibt – „Call to undefined method“ bei leerem MultiPoint (schon unter PHP 7) | nur aufrufen, wenn vorhanden |
+
+### Nachtrag: nackte Bezeichner als Konstanten (PHP 8)
+
+PHP 7 las einen unbekannten Bezeichner als Zeichenkette (mit Warnung), PHP 8
+bricht mit `Undefined constant` ab. Ausgelöst durch den OGC-API-Features-Proxy
+(`class_administration.php:901`, Protokollierung). Neues Werkzeug
+`scripts/php84-find-undefined-constants.php` – der Lauf über den Bestand fand:
+
+| Wo | Fehler | Behebung |
+|---|---|---|
+| `class_administration.php` (3×) | `array('s',i,i)` | `'i'` |
+| `class_group.php::export()` | 64 Array-Schlüssel ohne Anführungszeichen | gequotet |
+| `geoportal/mod_readOpenSearchResultsDetail.php` | 390 Array-Schlüssel ohne Anführungszeichen (Metadaten-Detailansicht) | gequotet |
+| `javascripts/gui.php`, `group.php`, `user.php` | `__FILE___` (Tippfehler) | `__FILE__` |
+| `mod_callMetadata.php`, `mod_callCswMetadata.php` `deleteEntry()` | JavaScript-Syntax `$a.length` / `$a.splice()` | `array_filter` |
+| `class_map.php::getBboxFromPoiScale()` | `point[1]` statt `$point[1]` – Breitenkorrektur bei geographischen KBS war wirkungslos | `$point[1]` |
+| `class_wmc.php` | `row["availability"]` | `$row[…]` |
+| `mod_getSymbolFromRepository.php` | `gettype($key) == integer` | `'integer'` |
+| `mod_treefolderClient.php` | `$language[MSG53]` | `'MSG53'` |
+| `phpmailer-6.0.2` `isValidHost()` | `FILTER_FLAG_HOST_REQUIRED` gibt es in PHP 8 nicht mehr – **Fatal beim SMTP-Versand** (Registrierung, Passwort vergessen) | Flag entfernt (wie upstream PHPMailer) |
+| dompdf `php-svg-lib` `CPdf.php` | `if (DEBUGPNG)` ohne Definition (8×, Fehlerzweig beim PNG in SVG) | `defined("DEBUGPNG") && …` wie in `lib/Cpdf.php` |
+| phpqrcode (4 Dateien) | `buf`, `string`, `v` ohne `$` | Variablen |
+
+### Nachtrag: unverträgliche Methodensignaturen (Druck)
+
+| Wo | Fehler | Behebung |
+|---|---|---|
+| `extensions/fpdf/fpdf_tpl.php`, `mb_fpdi.php` `Image()` | `$x`, `$y` Pflicht, in `FPDF::Image()` optional – PHP 8 Fatal beim Laden der Klasse („must be compatible“), **die gesamte PDF-Erzeugung/der Druck brach ab** | `$x=null, $y=null` |
+| neu `scripts/php84-find-incompatible-overrides.php` | prüft alle Überschreibungen nach den PHP-8-Regeln (Pflichtparameter, Anzahl, Referenz, static) | Lauf über den Bestand: nur diese Stelle |
+| `extensions/fpdf/fpdi_pdf_parser.php` | `parent::pdf_parser()` – der alte Konstruktor heißt seit der PHP-8-Umstellung `__construct()`, der Aufruf blieb stehen: Fatal beim **Druck mit PDF-Vorlage** | `parent::__construct()` |
+| neu `scripts/php84-find-old-constructor-calls.py` | findet solche Aufrufe (Lücke von `php84-fix-old-constructors.py`) | Lauf über den Bestand: nur diese Stelle |
+| `install.sh`, `Dockerfile` | `--no-install-recommends` ließ den SVG-Codec von ImageMagick weg – Druck: `ImagickException: no decode delegate for this image format 'SVG'` | `libmagickcore-*-extra` (Name je Debian-Fassung ermittelt) + `librsvg2-common` |
+| `print/classes/mbSvgDecorator.php` | Raphael schreibt Deckkraft doppelt (Attribut + `style`); **ImageMagick 7 multipliziert beide** (0,5 × 0,5), mit der Gamma-Maske in `mb_fpdi` wird die gezeichnete Fläche im PDF praktisch unsichtbar | gleichnamige Attribute entfernen, wenn der Wert im `style` steht |
+| `extensions/fpdf/mb_fpdi.php` | Warnungen (`fwPt`, float→int) | ohne Verhaltensänderung beseitigt |

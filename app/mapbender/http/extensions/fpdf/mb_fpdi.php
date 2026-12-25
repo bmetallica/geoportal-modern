@@ -21,7 +21,9 @@ class mb_fpdi extends FPDI {
 	*                               Public methods                                 *
 	*                                                                              *
 	*******************************************************************************/
-	function Image($file,$x,$y,$w=0,$h=0,$type='',$link='', $isMask=false, $maskImg=0, $align='', $angle=0)
+	// PHP 8: Signatur muss zu FPDF::Image() passen ($x/$y optional) – sonst
+	// Fatal beim Laden der Klasse, die gesamte PDF-Erzeugung (Druck) brach ab
+	function Image($file,$x=null,$y=null,$w=0,$h=0,$type='',$link='', $isMask=false, $maskImg=0, $align='', $angle=0)
 	{
 	    //Put an image on the page
 	    if(!isset($this->images[$file]))
@@ -112,7 +114,8 @@ class mb_fpdi extends FPDI {
 		        break;
 		}
 		    	
-	    if ($isMask) $x = $this->fwPt + 10; // embed hidden, ouside the canvas  
+	    // fwPt gibt es in FPDF 1.6 nicht; Verhalten wie unter PHP 7 (null + 10)
+	    if ($isMask) $x = ($this->fwPt ?? 0) + 10; // embed hidden, ouside the canvas  
 
     	if($angle!=0){ 
       		$this->_out('q'); 
@@ -152,7 +155,7 @@ class mb_fpdi extends FPDI {
 	        while ($ypx<$hpx){
 	            $color_index = imagecolorat($img, $xpx, $ypx);
 	            $col = imagecolorsforindex($img, $color_index);
-	            imagesetpixel($alpha_img, $xpx, $ypx, $this->_gamma( (127-$col['alpha'])*255/127)  );
+	            imagesetpixel($alpha_img, $xpx, $ypx, (int)$this->_gamma( (127-$col['alpha'])*255/127)  );
 	        ++$ypx;
 	        }
 	        ++$xpx;
